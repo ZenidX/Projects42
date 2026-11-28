@@ -25,13 +25,14 @@
 <p class="sub">«Garden Guardian»: el módulo de las excepciones. Cinco ejercicios, del rank 02,
 que siguen en el huerto de los módulos anteriores — ahora lleno de sensores que fallan — y
 enseñan <code>try</code>, <code>except</code>, <code>raise</code>, <code>finally</code> y las
-excepciones propias. <strong>Módulo en curso</strong>: ex0 está hecho y explicado con su
+excepciones propias. <strong>Módulo en curso</strong>: ex0 y ex4 están hechos y explicados con su
 código; del resto, esta ficha explica solo lo que pide el enunciado, y el código llegará cuando
 esté terminado.</p>
 
 <p><b>Estado:</b> ex0 terminado (salida igual que el ejemplo del enunciado, mypy sin errores,
 flake8 solo con <code>W191</code> por las tabulaciones) · ex1 a medias (todavía no compila) ·
-ex2–ex4 pendientes.</p>
+ex2–ex3 pendientes · ex4 terminado (salida igual que el ejemplo, flake8 y mypy sin
+errores).</p>
 
 <ul class="toc">
   <li><a href="#glosario">G — Glosario de teoría</a></li>
@@ -460,7 +461,7 @@ vez de uno predefinido, y cómo ayuda la herencia a organizarlos.</div>
 </div>
 
 <div class="card" id="ex4">
-<h2><span class="ex">ex4</span>ft_finally_block <span class="tag pend">pendiente</span></h2>
+<h2><span class="ex">ex4</span>ft_finally_block</h2>
 <div class="meta"><span>Entrega: <b>ex4/ft_finally_block.py</b></span><span>Autorizado: <b>print(), str.capitalize()</b></span></div>
 <p>Una función <code>water_plant(plant_name)</code> que «riega» la planta si su nombre está
 capitalizado e imprime un mensaje de éxito; si no, <a href="#g-raise">lanza</a> la <code>PlantError</code> del
@@ -470,6 +471,81 @@ riego (basta con un mensaje), riega varias plantas con una estructura
 <strong>detiene la prueba y vuelve de inmediato a main</strong>. El sistema de riego se cierra
 siempre en el bloque <code>finally</code>: el ejemplo muestra «Closing watering system» tanto
 en la tanda válida como en la que falla a mitad.</p>
+<pre><code>def water_plant(plant_name: str) -&gt; None:
+    if plant_name == plant_name.capitalize():
+        print(f"Watering {plant_name}: [OK]")
+    else:
+        raise PlantError(f"Invalid plant name to water: '{plant_name}'")
+
+
+def test_watering_system(plants: list[str]) -&gt; None:
+    print("Opening watering system")
+    try:
+        for plant in plants:
+            water_plant(plant)
+    except PlantError as error:
+        print(f"Caught PlantError: {error}")
+        print(".. ending tests and returning to main")
+        return
+    finally:
+        print("Closing watering system")
+
+
+def main() -&gt; None:
+    print("=== Garden Watering System ===")
+    print()
+    print("Testing valid plants...")
+    test_watering_system(["Tomato", "Lettuce", "Carrots"])
+    print()
+    print("Testing invalid plants...")
+    test_watering_system(["Tomato", "lettuce", "Carrots"])
+    print()
+    print("Cleanup always happens, even with errors!")</code></pre>
+<pre><code>$&gt; python3 ft_finally_block.py
+=== Garden Watering System ===
+
+Testing valid plants...
+Opening watering system
+Watering Tomato: [OK]
+Watering Lettuce: [OK]
+Watering Carrots: [OK]
+Closing watering system
+
+Testing invalid plants...
+Opening watering system
+Watering Tomato: [OK]
+Caught PlantError: Invalid plant name to water: 'lettuce'
+.. ending tests and returning to main
+Closing watering system
+
+Cleanup always happens, even with errors!</code></pre>
+<p>Encima van las mismas clases <code>GardenError</code> y <code>PlantError</code> del
+<a href="#ex3">ex3</a>. <code>water_plant</code> no captura nada: compara el nombre con su
+versión <code>capitalize()</code> y, si no coinciden, <a href="#g-raise">lanza</a>
+<code>PlantError</code> con el nombre dentro del mensaje. Quien decide qué hacer con el error
+es quien la llama (<a href="#g-propagacion">propagación</a>).</p>
+<p><b>El <code>try</code> envuelve el bucle entero, no cada vuelta.</b> Es la decisión que
+más cambia el resultado. Con el <code>try</code> dentro del <code>for</code>, el error de
+«lettuce» se capturaría y el bucle seguiría con «Carrots»: el programa diría que termina la
+prueba y luego seguiría regando. Con el bucle dentro del <code>try</code>, la excepción sale
+del <code>for</code> de golpe y no hace falta ningún <code>break</code>: «Carrots» no llega a
+regarse, que es lo que pide el enunciado con «stop the test».</p>
+<p><b>El <code>return</code> del <code>except</code> no se salta el
+<a href="#g-finally"><code>finally</code></a>.</b> Al llegar al <code>return</code>, Python
+aparta la vuelta a <code>main</code>, ejecuta primero el bloque <code>finally</code> y solo
+entonces sale de la función. Por eso «Closing watering system» aparece después de
+«.. ending tests and returning to main» y no antes. En la tanda válida no hay excepción, el
+<code>except</code> no se ejecuta, y el <code>finally</code> corre igual al acabar el bucle.
+Las dos tandas cierran con la misma línea de código: eso es lo que demuestra el ejercicio.</p>
+<p><b>Por qué no vale un <code>print</code> después del bucle.</b> Daría la misma salida en
+estos dos casos, pero solo por casualidad: un <code>return</code>, o una excepción que el
+<code>except</code> no captura (un <code>TypeError</code>, por ejemplo), saldría de la función
+sin pasar por él. El <code>finally</code> se ejecuta en todos esos caminos.</p>
+<p>«Opening watering system» va antes del <code>try</code>: primero se abre el recurso y
+después se protege lo que se hace con él. Las plantas van en una <b>lista</b> y no en un
+conjunto (<code>{...}</code>), porque un conjunto no guarda el orden y la salida cambiaría de
+una ejecución a otra. Los títulos de cada tanda los imprime <code>main</code>, que llama dos
+veces a la misma función con listas distintas.</p>
 <div class="trasfondo"><b>Qué te obliga a aprender</b> — Que liberar recursos no puede
 depender de que todo vaya bien. En C, cada salida anticipada de una función obligaba a repetir
 el <code>free</code> o el <code>close</code> (o a un <code>goto</code> hacia el final);
