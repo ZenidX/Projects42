@@ -53,7 +53,7 @@ for c in terminator watch awk sed; do
         missing=1
     fi
 done
-for c in tree norminette cc git; do
+for c in tree norminette flake8 cc git; do
     if command -v "$c" >/dev/null 2>&1; then
         ok "$c"
     else

@@ -54,7 +54,7 @@ overview() {
     item 'zentest' 'compila y lanza el runner del pack activo'
     item 'zentest --compact' 'el resumen por ejercicio que sale en el panel'
     item 'zentest --pack DIR' 'fuerza un pack concreto en vez del activo'
-    item 'zennorm' 'norminette con los flags que pida el pack (.zennorm)'
+    item 'zennorm' 'norminette (flake8 si el repo es Python) + flags de .zennorm'
     item 'zenin repo tree' 'ejecuta un comando dentro del pack activo'
     item 'zenwatch -n 5 repo tree -C' 'lo repite en bucle: es lo que hacen los paneles'
 
@@ -71,10 +71,10 @@ overview() {
 
     head2 'como se llaman las cosas'
     printf '   %spacks/ETAPA/NNN_nombre/%s   repo/ lo que entregas · test/ sus tests · extra/\n' "$D" "$R"
-    printf '   %sla etapa%s es el tramo de 42 (piscine, cursus) y %sNNN%s el orden real\n' "$D" "$R" "$D" "$R"
+    printf '   %sla etapa%s es el tramo de 42 (piscine, cursus, outercore) y %sNNN%s el orden real\n' "$D" "$R" "$D" "$R"
     printf '   %spacks/ETAPA/MN/NNN_nombre/%s el pack dentro de su milestone (cursus/M1/100_ft_printf)\n' "$D" "$R"
     printf '   %sMN%s es el milestone y numera desde N00; sus titulos, en ETAPA/.milestones\n' "$D" "$R"
-    printf '   %s.zennorm%s en un pack = flags extra de norminette solo para el\n' "$D" "$R"
+    printf '   %s.zennorm%s en un pack = flags extra de la norma (norminette o flake8) solo para el\n' "$D" "$R"
 
     head2 'mas detalle'
     item 'zenhelp <comando>' 'la ayuda propia de ese comando'

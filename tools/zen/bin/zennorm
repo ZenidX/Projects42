@@ -1,7 +1,12 @@
 #!/usr/bin/env bash
-# zennorm - lanza `norminette` con los flags que pida el pack activo.
+# zennorm - pasa la norma que toca al codigo del directorio actual.
 #
-#   zennorm [ARGS...]      corre norminette en el directorio actual
+#   zennorm [ARGS...]      norminette, o flake8 si es un proyecto de Python
+#
+# Si hay .py y ningun .c ni .h, la norma es flake8 (los Python Module y
+# A-Maze-ing la exigen); en cualquier otro caso, norminette. Se decide en cada
+# pasada mirando los ficheros, no el nombre del pack: asi vale tambien fuera
+# de packs/ y no hay que mantener ninguna lista.
 #
 # Pensado para el panel: `zenin` ya ha entrado en <pack>/repo cuando esto
 # arranca. Si el pack tiene un fichero .zennorm, sus flags se anteponen a los
@@ -15,12 +20,23 @@
 set -uo pipefail
 
 if [ "${1-}" = "-h" ] || [ "${1-}" = "--help" ]; then
-    sed -n '2,15p' "$0" | cut -c3-
+    sed -n '2,21p' "$0" | cut -c3-
     exit 0
 fi
 
 # El pack se resuelve en cada pasada, igual que en zenin: al cambiarlo con
 # `zenpack` el panel se reapunta sin reiniciar nada.
+# Se saltan los directorios ocultos y los entornos virtuales: un venv trae
+# miles de .py que no son tuyos y no deben decidir nada.
+has() {
+    find . \( -name '.?*' -o -name venv -o -name __pycache__ \) -prune -o \
+        -type f \( "$@" \) -print -quit 2>/dev/null | grep -q .
+}
+linter=norminette
+if has -name '*.py' && ! has -name '*.c' -o -name '*.h'; then
+    linter=flake8
+fi
+
 flags=()
 if pack=$(zenpack --print 2>/dev/null) && [ -r "$pack/.zennorm" ]; then
     # Una linea por flag, o varios sueltos; se ignoran comentarios y blancos.
@@ -40,4 +56,14 @@ if [ ${#flags[@]} -gt 0 ]; then
     printf '\033[2mflags del pack: %s\033[0m\n' "${flags[*]}"
 fi
 
-exec norminette "${flags[@]}" "$@"
+if [ "$linter" = norminette ]; then
+    exec norminette "${flags[@]}" "$@"
+fi
+
+# flake8 no dice nada cuando todo esta bien, y un panel vacio no se distingue
+# de uno que no ha arrancado: como norminette, que diga OK.
+printf '\033[2mflake8 (proyecto de Python)\033[0m\n'
+flake8 --extend-exclude=venv "${flags[@]}" "$@"
+rc=$?
+[ "$rc" -eq 0 ] && printf 'flake8: OK!\n'
+exit "$rc"

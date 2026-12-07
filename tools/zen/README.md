@@ -40,7 +40,7 @@ quedan como están.
 ### Dependencias
 
 Imprescindibles: `terminator`, `watch` (procps), `awk`, `sed`.
-Opcionales: `tree`, `norminette`, `cc`, `git` — sin ellos solo falla el panel
+Opcionales: `tree`, `norminette`, `flake8`, `cc`, `git` — sin ellos solo falla el panel
 que los use.
 
 ```sh
@@ -55,7 +55,7 @@ zen           menú de configuración del espacio
 zenlayout     abre Terminator con el layout configurado
 zenpack       elige o crea un pack (y te deja en su repo/)
 zentest       lanza los tests del pack activo
-zennorm       norminette con los flags que pida el pack
+zennorm       norminette (o flake8 si el repo es Python) con los flags del pack
 zengit        git para los repos de entrega (vogsphere)
 zenlibft      lleva tu libft maestra (lib/libft) a los proyectos y vuelta
 zcd repo      salta al repo del pack activo
@@ -95,7 +95,7 @@ zenwatch   envuelve zenin en `watch -n`                   (los paneles)
 zentest    compila y lanza el runner de tests del pack
 zenshell   shell interactiva dentro del pack
 zenlayout  abre Terminator con el layout configurado
-zennorm    norminette con los flags que pida el pack (.zennorm)
+zennorm    norminette, o flake8 si en el repo solo hay .py; flags en .zennorm
 zengit     git para los repos de entrega, con el .git fuera del árbol
 zenlibft   copia lib/libft a <pack>/repo/libft y trae lo nuevo de vuelta
 zen        menú de configuración; genera los layouts
@@ -173,7 +173,7 @@ con `zenpack` reapunta los seis sin reiniciar nada.
 └── extra/
 ```
 
-La **etapa** es el tramo de 42 (`piscine`, `cursus`) y el nombre va numerado
+La **etapa** es el tramo de 42 (`piscine`, `cursus`, `outercore`) y el nombre va numerado
 `NNN_`, de `000` a `999`, en el orden en que se hacen los proyectos — que no es
 el alfabético y es el que quieres ver en el menú:
 
@@ -210,10 +210,18 @@ Con ese fichero, el menú pregunta **primero por el grupo y luego por el pack**,
 en vez de soltar una lista de cincuenta proyectos numerados:
 
 ```
-   1) cursus · rank 00 · arranque   1 pack <- actual
-   2) cursus · rank 01 · fundamentos   3 packs
-   3) piscine                     20 packs
+   0) piscine                                 20 packs
+   1) cursus · rank 00 · arranque              2 packs
+   2) cursus · rank 01 · fundamentos en C      4 packs <- actual
+   …
+   8) outercore  (9 milestones)                0 packs
 ```
+
+Las opciones empiezan en 0 y las etapas van en el orden en que se hacen en 42
+(piscine, cursus, outercore), no en el alfabético; en la piscine, además, la
+opción coincide con el número del pack (`4` es `004_c02`). En cada pregunta,
+también en las de crear un pack, `v` vuelve a las etapas y `q` sale sin tocar
+nada.
 
 Una etapa sin directorios `MN/` ni `.milestones` no se parte y se lista entera — que es lo que le va
 a `piscine`. Y cuando solo hay un grupo, el primer paso se salta.
@@ -221,6 +229,29 @@ a `piscine`. Y cuando solo hay un grupo, el primer paso se salta.
 `zenpack -n` pregunta la etapa, el milestone si la etapa los usa, crea el pack
 dentro de su `MN/` (y el `MN/` si aún no existe) y propone el siguiente número
 libre de esa centena (`100`, `101`, …); si escribes tú un `NNN_`, manda el tuyo.
+
+### El outer core
+
+Después del common core viene el **outer core**: las especialidades. En
+`packs/outercore/` los milestones no son rangos que se cierran uno tras otro,
+sino las 9 ramas (*layers*) del holy graph de la intra:
+
+```
+# packs/outercore/.milestones
+0 = Algo, IA y datos          5 = Gráficos y videojuegos
+1 = Seguridad                 6 = Criptografía y matemáticas
+2 = DevOps y redes            7 = Desarrollo
+3 = Web y móvil               8 = Experiencia profesional
+4 = Sistema y kernel
+```
+
+La etapa existe aunque aún no tenga packs: basta el `.milestones`. Mientras está
+vacía, el menú de `zenpack` la enseña en una sola línea,
+`outercore  (9 milestones)   0 packs`; al elegirla va directo a crear el primer
+pack, pregunta la rama y numera desde su centena (`outercore/M4/400_malloc`).
+Desde ese momento sale como cualquier otro grupo: `outercore · Sistema y kernel`. Un proyecto que esté en varias ramas (zappy está en
+cuatro) va en la primera en la que aparece. Qué proyectos tiene cada rama, con
+su duración y sus requisitos, está en `ref/outercore.md`.
 
 `zentest` equivale a `cd <pack>/test && make && ./runner ../repo`. El `test.c`
 es **propio de cada pack** (sus casos prueban esos ejercicios); el instalador

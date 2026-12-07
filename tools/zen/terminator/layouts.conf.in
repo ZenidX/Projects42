@@ -49,7 +49,7 @@
       profile = default
       title = norminette
       directory = @ZENIDX@
-      command = exec zenwatch -n @N_NORM@ repo norminette
+      command = exec zenwatch -n @N_NORM@ repo zennorm
     [[[terminal4]]]
       type = Terminal
       parent = child4
@@ -126,7 +126,7 @@
       profile = default
       title = norminette
       directory = @ZENIDX@
-      command = exec zenwatch -n @N_NORM@ repo norminette
+      command = exec zenwatch -n @N_NORM@ repo zennorm
     [[[terminal4]]]
       type = Terminal
       parent = child3

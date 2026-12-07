@@ -16,7 +16,7 @@
 # ademas deja la shell en <pack>/repo despues de elegir.
 #
 # Un pack es un directorio ETAPA/NNN_nombre bajo ~/zenidx/packs, con repo/,
-# test/, subject.pdf y extra/. La etapa es el tramo de 42 (piscine, cursus) y el
+# test/, subject.pdf y extra/. La etapa es el tramo de 42 (piscine, cursus, outercore) y el
 # numero, de 000 a 999, es el orden en que se hacen los proyectos, que no es el
 # alfabetico.
 #
@@ -182,7 +182,8 @@ set_pack() {
 # que son milestones y tienen los packs un nivel mas abajo.
 list_packs() {
     local cat pack sub
-    for cat in "$ROOT"/*/; do
+    while IFS= read -r cat; do
+        cat="$ROOT/$cat/"
         for pack in "$cat"*/; do
             [ -d "$pack" ] || continue
             if is_mdir "$(basename "$pack")"; then
@@ -193,14 +194,24 @@ list_packs() {
                 printf '%s\n' "${pack%/}"
             fi
         done
-    done
+    done < <(list_categories)
 }
 
+# Las etapas salen en el orden en que se hacen en 42 y no en el alfabetico:
+# la piscine la primera (la opcion 0 del menu), luego el cursus y el outer
+# core. Una etapa inventada va detras, por orden alfabetico.
+stage_rank() {
+    case $1 in
+        piscine) printf 0 ;; cursus) printf 1 ;; outercore) printf 2 ;; *) printf 9 ;;
+    esac
+}
 list_categories() {
     local cat
     for cat in "$ROOT"/*/; do
-        [ -d "$cat" ] && printf '%s\n' "$(basename "${cat%/}")"
-    done
+        [ -d "$cat" ] || continue
+        cat=$(basename "${cat%/}")
+        printf '%s %s\n' "$(stage_rank "$cat")" "$cat"
+    done | sort -k1,1n -k2,2 | cut -d' ' -f2-
 }
 
 # Resumen de que contiene un pack, para orientarse en el menu.
@@ -276,23 +287,44 @@ next_prefix() {
     fi
 }
 
+# Con un argumento, la etapa ya viene elegida (desde el menu, al escoger una
+# etapa que aun no tiene packs) y solo se pregunta el milestone y el nombre.
+#
+# Si se llega desde el menu (FROM_MENU=1), cada pregunta ofrece tambien
+# "v) volver a las etapas": create_pack devuelve BACK y el menu se repinta.
+# Con `zenpack -n` no hay menu al que volver y la opcion no sale.
+FROM_MENU=0
+BACK=10
+back_line() {
+    [ "$FROM_MENU" -eq 1 ] && printf '    %sv%s) volver a las etapas\n' "$C" "$R"
+    return 0
+}
 create_pack() {
-    local cats cat name pack rel i prefix band
+    local cats cat=${1-} name pack rel i prefix band
     mapfile -t cats < <(list_categories)
 
     printf '\n%sCrear un pack nuevo%s\n\n' "$B" "$R"
-    printf '  Categorias existentes:\n'
-    for i in "${!cats[@]}"; do
-        printf '   %s%2d%s) %s\n' "$C" "$((i + 1))" "$R" "${cats[$i]}"
-    done
-    printf '\n'
-    read -r -p "  Categoria (numero, o un nombre nuevo): " cat \
-        || { printf '\n  %scancelado%s\n' "$Y" "$R"; return 1; }
-    [ -n "$cat" ] || { printf '  %scancelado%s\n' "$Y" "$R"; return 1; }
-    if [[ $cat =~ ^[0-9]+$ ]]; then
-        [ "$cat" -ge 1 ] && [ "$cat" -le "${#cats[@]}" ] \
-            || { printf '  %sno hay categoria %s%s\n' "$Y" "$cat" "$R"; return 1; }
-        cat=${cats[$((cat - 1))]}
+    if [ -z "$cat" ]; then
+        printf '  Categorias existentes:\n'
+        for i in "${!cats[@]}"; do
+            printf '   %s%2d%s) %s\n' "$C" "$i" "$R" "${cats[$i]}"
+        done
+        printf '\n'
+        back_line
+        printf '    %sq%s) salir sin tocar nada\n\n' "$C" "$R"
+        read -r -p "  Categoria (numero, o un nombre nuevo): " cat \
+            || { printf '\n  %ssin cambios%s\n' "$D" "$R"; return 0; }
+        case $cat in
+            ''|q|Q) printf '  %ssin cambios%s\n' "$D" "$R"; return 0 ;;
+            v|V)    [ "$FROM_MENU" -eq 1 ] && return "$BACK" ;;
+        esac
+        if [[ $cat =~ ^[0-9]+$ ]]; then
+            [ "$((10#$cat))" -lt "${#cats[@]}" ] \
+                || { printf '  %sno hay categoria %s%s\n' "$Y" "$cat" "$R"; return 1; }
+            cat=${cats[$((10#$cat))]}
+        fi
+    else
+        printf '  Etapa: %s%s%s\n' "$B" "$cat" "$R"
     fi
     valid_name "$cat" || { printf '  %snombre de categoria no valido%s\n' "$Y" "$R"; return 1; }
 
@@ -302,11 +334,23 @@ create_pack() {
     if has_milestones "$cat"; then
         printf '\n  Milestones de %s%s%s:\n' "$B" "$cat" "$R"
         list_milestones "$cat"
-        printf '\n'
-        read -r -p "  Milestone (numero): " band \
-            || { printf '\n  %scancelado%s\n' "$Y" "$R"; return 1; }
+        # Los mismos controles que el menu: n vuelve a empezar eligiendo la
+        # etapa (por si se llego aqui desde la linea de una etapa vacia) y q sale.
+        printf '\n    %sn%s) crear el pack en otra etapa\n' "$C" "$R"
+        back_line
+        printf '    %sq%s) salir sin tocar nada\n\n' "$C" "$R"
+        local rng v=''
+        [ "$FROM_MENU" -eq 1 ] && v='v/'
+        rng=$(grep -oE '^[[:space:]]*[0-9]' "$ROOT/$cat/.milestones" 2>/dev/null | tr -d '[:space:]' \
+              | awk '{ printf "%s-%s", substr($0, 1, 1), substr($0, length($0), 1) }')
+        read -r -p "  Milestone [${rng:-0-9}/n/${v}q]: " band \
+            || { printf '\n  %ssin cambios%s\n' "$D" "$R"; return 0; }
         case $band in
-            ''|*[!0-9]*) printf '  %smilestone no valido%s\n' "$Y" "$R"; return 1 ;;
+            ''|q|Q)      printf '  %ssin cambios%s\n' "$D" "$R"; return 0 ;;
+            n|N)         create_pack; return $? ;;
+            v|V)         [ "$FROM_MENU" -eq 1 ] && return "$BACK"
+                         printf '  %smilestone no valido%s\n' "$Y" "$R"; return 1 ;;
+            *[!0-9]*)    printf '  %smilestone no valido%s\n' "$Y" "$R"; return 1 ;;
         esac
         band=$((10#$band))
         [ "$band" -le 9 ] || { printf '  %sel milestone va de 0 a 9%s\n' "$Y" "$R"; return 1; }
@@ -348,7 +392,7 @@ create_pack() {
 # va a mas de cincuenta lineas y elegir se convierte en buscar con la vista.
 # Cuando solo hay un grupo el primer paso se salta: no hay nada que elegir.
 menu() {
-    local packs keys labels counts sel cur key lbl i n choice w
+    local packs keys labels counts sel cur key lbl i n choice w rc
     mapfile -t packs < <(list_packs)
     cur=$(current_pack 2>/dev/null || true)
 
@@ -367,6 +411,23 @@ menu() {
         if [ "$n" -eq 1 ]; then counts+=("1 pack"); else counts+=("$n packs"); fi
         [ "${#lbl}" -gt "$w" ] && w=${#lbl}
     done
+    # Una etapa preparada con su .milestones pero aun sin packs (el outer core
+    # antes de empezarlo) no tiene grupos que ensenar. Sale en una sola linea,
+    # con clave +etapa, y elegirla lleva directo a crear su primer pack.
+    local c m have
+    while IFS= read -r c; do
+        [ -r "$ROOT/$c/.milestones" ] || continue
+        have=0
+        for key in "${keys[@]}"; do
+            case $key in "$c"|"$c":*) have=1 ;; esac
+        done
+        [ "$have" -eq 0 ] || continue
+        m=$(grep -cE '^[[:space:]]*[0-9][[:space:]]*=' "$ROOT/$c/.milestones")
+        keys+=("+$c")
+        lbl="$c  ($m milestones)"
+        labels+=("$lbl"); counts+=("0 packs")
+        [ "${#lbl}" -gt "$w" ] && w=${#lbl}
+    done < <(list_categories)
 
     while :; do
         if [ "${#keys[@]}" -eq 1 ]; then
@@ -376,31 +437,37 @@ menu() {
             for i in "${!keys[@]}"; do
                 if [ -n "$cur" ] && [ "$(group_of "$cur")" = "${keys[$i]}" ]; then
                     printf '   %s%2d%s) %s%-*s%s %s%8s%s %s<- actual%s\n' \
-                        "$C" "$((i + 1))" "$R" "$B" "$w" "${labels[$i]}" "$R" \
+                        "$C" "$i" "$R" "$B" "$w" "${labels[$i]}" "$R" \
                         "$D" "${counts[$i]}" "$R" "$G" "$R"
                 else
                     printf '   %s%2d%s) %-*s %s%8s%s\n' \
-                        "$C" "$((i + 1))" "$R" "$w" "${labels[$i]}" \
+                        "$C" "$i" "$R" "$w" "${labels[$i]}" \
                         "$D" "${counts[$i]}" "$R"
                 fi
             done
             printf '\n    %sn%s) crear un pack nuevo\n' "$C" "$R"
             printf '    %sq%s) salir sin tocar nada\n\n' "$C" "$R"
 
-            if ! read -r -p "Etapa [1-${#keys[@]}/n/q]: " choice; then
+            if ! read -r -p "Etapa [0-$((${#keys[@]} - 1))/n/q]: " choice; then
                 printf '\n%ssin cambios. Vuelve a elegir cuando quieras con `zenpack`.%s\n' "$D" "$R"
                 return 0
             fi
             case $choice in
                 ''|q|Q)   printf '%ssin cambios%s\n' "$D" "$R"; return 0 ;;
-                n|N)      create_pack; return $? ;;
+                n|N)      FROM_MENU=1; rc=0; create_pack || rc=$?; FROM_MENU=0
+                          [ "$rc" -eq "$BACK" ] && continue; return "$rc" ;;
                 *[!0-9]*) printf '%sopcion no valida%s\n' "$Y" "$R"; return 1 ;;
             esac
-            if [ "$choice" -lt 1 ] || [ "$choice" -gt "${#keys[@]}" ]; then
+            choice=$((10#$choice))
+            if [ "$choice" -ge "${#keys[@]}" ]; then
                 printf '%sno hay opcion %s%s\n' "$Y" "$choice" "$R"
                 return 1
             fi
-            key=${keys[$((choice - 1))]}
+            key=${keys[$choice]}
+            case $key in
+                +*) FROM_MENU=1; rc=0; create_pack "${key#+}" || rc=$?; FROM_MENU=0
+                    [ "$rc" -eq "$BACK" ] && continue; return "$rc" ;;
+            esac
         fi
 
         mapfile -t sel < <(packs_in_group "$key" "${packs[@]}")
@@ -416,11 +483,11 @@ menu() {
         for i in "${!sel[@]}"; do
             if [ "${sel[$i]}" = "$cur" ]; then
                 printf '   %s%2d%s) %s%-*s%s %s%s%s %s<- actual%s\n' \
-                    "$C" "$((i + 1))" "$R" "$B" "$n" "$(basename "${sel[$i]}")" "$R" \
+                    "$C" "$i" "$R" "$B" "$n" "$(basename "${sel[$i]}")" "$R" \
                     "$D" "$(pack_bits "${sel[$i]}")" "$R" "$G" "$R"
             else
                 printf '   %s%2d%s) %-*s %s%s%s\n' \
-                    "$C" "$((i + 1))" "$R" "$n" "$(basename "${sel[$i]}")" \
+                    "$C" "$i" "$R" "$n" "$(basename "${sel[$i]}")" \
                     "$D" "$(pack_bits "${sel[$i]}")" "$R"
             fi
         done
@@ -429,21 +496,23 @@ menu() {
         [ "${#keys[@]}" -gt 1 ] && printf '    %sv%s) volver a las etapas\n' "$C" "$R"
         printf '    %sq%s) salir sin tocar nada\n\n' "$C" "$R"
 
-        if ! read -r -p "Pack [1-${#sel[@]}/n/q]: " choice; then
+        if ! read -r -p "Pack [0-$((${#sel[@]} - 1))/n/q]: " choice; then
             printf '\n%ssin cambios. Vuelve a elegir cuando quieras con `zenpack`.%s\n' "$D" "$R"
             return 0
         fi
         case $choice in
             ''|q|Q)   printf '%ssin cambios%s\n' "$D" "$R"; return 0 ;;
-            n|N)      create_pack; return $? ;;
+            n|N)      FROM_MENU=1; rc=0; create_pack || rc=$?; FROM_MENU=0
+                      [ "$rc" -eq "$BACK" ] && continue; return "$rc" ;;
             v|V)      if [ "${#keys[@]}" -eq 1 ]; then
                           printf '%ssin cambios%s\n' "$D" "$R"; return 0
                       fi
                       continue ;;
             *[!0-9]*) printf '%sopcion no valida%s\n' "$Y" "$R"; return 1 ;;
         esac
-        if [ "$choice" -ge 1 ] && [ "$choice" -le "${#sel[@]}" ]; then
-            set_pack "${sel[$((choice - 1))]}"
+        choice=$((10#$choice))
+        if [ "$choice" -lt "${#sel[@]}" ]; then
+            set_pack "${sel[$choice]}"
             return 0
         fi
         printf '%sno hay opcion %s%s\n' "$Y" "$choice" "$R"
