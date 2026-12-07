@@ -4,16 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sistema zen — 42.zenidx.com</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261127">
 </head>
 <body>
 <header class="site">
   <div class="wrap">
-    <a class="logo" href="index.html">42.zenidx.com</a>
+    <a class="logo" href="index.html" aria-label="42.zenidx.com — inicio"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
     <nav>
       <a href="index.html">Inicio</a>
       <a href="index.html#piscine">Piscine</a>
       <a href="index.html#cursus">Cursus</a>
+      <a href="outercore.html">Outer core</a>
       <a href="galaxia.html">Galaxia</a>
       <a href="zen.html" class="active">Sistema zen</a>
     </nav>
@@ -24,8 +25,8 @@
 <h1>El sistema zen</h1>
 <p class="sub">Cómo está montado el trabajo detrás de esta web: los ejercicios viven en
 <em>packs</em>, unas pocas herramientas de terminal los eligen, los prueban y los entregan, y la web
-copia la misma estructura. Empezó en la piscine y ahora abarca el cursus entero; la idea es que el
-outer core entre igual.</p>
+copia la misma estructura. Empezó en la piscine, abarca el cursus entero y ya tiene preparado el
+outer core.</p>
 
 <ul class="toc">
   <li><a href="#idea">01 — La idea</a></li>
@@ -36,7 +37,7 @@ outer core entre igual.</p>
   <li><a href="#cursus">06 — Lo que añadió el cursus</a></li>
   <li><a href="#entregas">07 — Entregar: zengit y vogsphere</a></li>
   <li><a href="#web">08 — La web sigue a los packs</a></li>
-  <li><a href="#outer">09 — Lo que viene: el outer core</a></li>
+  <li><a href="#outer">09 — El outer core</a></li>
 </ul>
 
 <div class="card" id="idea">
@@ -79,7 +80,7 @@ por un programa central, así que se pueden usar a mano, en un panel o desde otr
 
 <div class="card" id="etapas">
 <h2><span class="ex">03</span>Etapas, milestones y números</h2>
-<p>La <b>etapa</b> es el tramo de 42: <code>piscine</code> y <code>cursus</code>. Dentro, los packs
+<p>La <b>etapa</b> es el tramo de 42: <code>piscine</code>, <code>cursus</code> y <code>outercore</code>. Dentro, los packs
 van numerados del <code>000</code> al <code>999</code> en el orden en que se hacen, que casi nunca es
 el alfabético:</p>
 <pre><code>packs/piscine/000_shell00 … 015_c13, 016_rush00 … 019_bsq
@@ -87,7 +88,8 @@ packs/cursus/M0/000_C-piscine-reloaded, M0/001_Libft
 packs/cursus/M1/100_ft_printf, 101_get_next_line, 102_push_swap, 103_Exam_atonement
 packs/cursus/M2/200_Born2beroot … 213_Exam_Rank_02
 …
-packs/cursus/M6/600_ft_transcendence … 602_Exam_Rank_06</code></pre>
+packs/cursus/M6/600_ft_transcendence … 602_Exam_Rank_06
+packs/outercore/M0 … M8              (una rama de especialización por milestone)</code></pre>
 <p>La piscine son 20 packs y cabe en una lista. El cursus son más de treinta, así que se parte en
 <b>milestones</b>: un directorio <code>MN/</code> por cada rank de la intra, y la centena del número
 sigue al milestone (<code>M1/100</code>, <code>M2/200</code>…). Los títulos salen de
@@ -196,18 +198,37 @@ GitHub Action la publica en GitHub Pages.</p>
 </div>
 
 <div class="card" id="outer">
-<h2><span class="ex">09</span>Lo que viene: el outer core</h2>
+<h2><span class="ex">09</span>El outer core</h2>
 <p>Después del common core (los ranks 00 a 06) llega el <b>outer core</b>, la parte de
-especialización del cursus. El sistema está pensado para que entre sin cambiar ninguna
-herramienta: será una etapa más, <code>packs/outercore/</code>, con sus milestones en un
-<code>.milestones</code> si hacen falta, sus packs numerados y su reflejo en <code>web/</code>.
-<code>zenpack</code>, <code>zentest</code> y <code>zengit</code> ya entienden cualquier etapa,
-porque no tienen ninguna lista de proyectos escrita dentro. En la <a href="galaxia.html">galaxia</a>,
-el outer core es el anillo exterior, de momento vacío.</p>
+especialización. Ya no es una escalera: al validar el common core se abren nueve ramas a la vez,
+y cada una tiene sus propias cadenas de proyectos. En zen es la tercera etapa,
+<code>packs/outercore/</code>, y sus milestones son las ramas del holy graph de la intra:</p>
+<pre><code># packs/outercore/.milestones
+0 = Algo, IA y datos          5 = Gráficos y videojuegos
+1 = Seguridad                 6 = Criptografía y matemáticas
+2 = DevOps y redes            7 = Desarrollo
+3 = Web y móvil               8 = Experiencia profesional
+4 = Sistema y kernel</code></pre>
+<p>No ha hecho falta tocar ninguna herramienta, porque ninguna lleva escrita dentro una lista
+de proyectos. Basta ese fichero para que <code>zenpack -n</code> ofrezca la etapa, pregunte la
+rama y numere desde su centena:</p>
+<pre><code>$ zenpack -n
+  Categorias existentes:  1) cursus  2) outercore  3) piscine
+  Categoria: outercore
+  Milestone (numero): 4                 ← Sistema y kernel
+  Nombre del pack: malloc
+  creado outercore/M4/400_malloc  (repo/ test/ extra/)</code></pre>
+<p>Un proyecto que está en varias ramas (zappy sale en cuatro) va en la primera. El reparto
+completo sale del JSON del holy graph: <code>ref/project_data_21_46.json</code> trae cada
+proyecto con su duración y sus requisitos, y <code>ref/holygraph_layers.json</code> dice qué
+proyectos tiene cada rama. A partir de ahí, <code>ref/gen_outercore.py</code> genera
+<code>ref/outercore.md</code>, la página del <a href="outercore.html">outer core</a> y el anillo
+exterior de la <a href="galaxia.html">galaxia</a>. Cuando la intra cambie, basta bajar el JSON de
+nuevo y volver a lanzarlo.</p>
 </div>
 
 <footer>42.zenidx.com — el sistema zen · <a href="index.html">volver al inicio →</a></footer>
 </div>
-<script src="toc.js" defer></script>
+<script src="toc.js?v=20261127" defer></script>
 </body>
 </html>

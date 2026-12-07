@@ -1,0 +1,4883 @@
+[
+ {
+  "id": 13216,
+  "kind": "project",
+  "name": "Agent Smith",
+  "x": 0.0,
+  "y": 0.0,
+  "by": [],
+  "project_id": 2703,
+  "difficulty": 10042,
+  "duration": "about 100 hours",
+  "rules": "You must not have those projects ongoing or validated: agent-smith and tree_nity. You must have validated all of quests: common-core-rank-04 and 42next. You must not have validated any of quests common-core and common-core-rank-05",
+  "description": "This is a project where you build an autonomous AI agent capable of reasoning, generating, executing, and iterating on code to solve programming challenges in a secure, sandboxed environment.",
+  "slug": "agent-smith"
+ },
+ {
+  "id": 13027,
+  "kind": "project",
+  "name": "A-Maze-ing",
+  "x": 0.0,
+  "y": 0.0,
+  "by": [],
+  "project_id": 2688,
+  "difficulty": 1142,
+  "duration": "about 50 hours",
+  "rules": "You must not have validated any of quests common-core and common-core-rank-02. You must not have those projects ongoing or validated: a-maze-ing. You must have validated all of quests: common-core-rank-01, 42next, and 42bcn-libft-exam",
+  "description": "Crea tu propio programa que genere un laberinto completamente utilizable que cumpla varios requisitos y lo muestre.",
+  "slug": "a-maze-ing"
+ },
+ {
+  "id": 13048,
+  "kind": "project",
+  "name": "Fly-in",
+  "x": 0.0,
+  "y": 0.0,
+  "by": [],
+  "project_id": 2705,
+  "difficulty": 2646,
+  "duration": "about 120 hours",
+  "rules": "You must not have those projects ongoing or validated: fly-in. You must have validated all of quests: common-core-rank-02 and 42next. You must not have validated any of quests common-core and common-core-rank-03",
+  "description": "Design and implement an efficient drone routing system that navigates multiple autonomous drones from a central base to a target location through a dynamic network. This Python project challenges learners to create a custom pathfinding algorithm that handles simultaneous drone movement while respecting zone occupancy rules, movement costs, and conflict resolution. The system must parse complex map files, implement object-oriented design principles, and optimize for minimal simulation turns. Learners will develop skills in graph algorithms, concurrent pathfinding, and performance optimization while working with real-world constraints such as restricted zones, bottlenecks, and deadlock prevention.",
+  "slug": "fly-in"
+ },
+ {
+  "id": 8567,
+  "kind": "project",
+  "name": "libasm",
+  "x": 3960.0,
+  "y": 2468.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      3960,
+      2468
+     ],
+     [
+      3875,
+      2528
+     ]
+    ]
+   }
+  ],
+  "project_id": 1330,
+  "difficulty": 966,
+  "duration": "about 20 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "El objetivo de este proyecto es familiarizarse con el lenguaje ensamblador\n",
+  "slug": "libasm"
+ },
+ {
+  "id": 13781,
+  "kind": "project",
+  "name": "RAG against the machine ",
+  "x": 1631.0,
+  "y": 2434.0,
+  "by": [
+   {
+    "parent_id": 2745,
+    "points": [
+     [
+      1631,
+      2434
+     ],
+     [
+      1756,
+      2433
+     ]
+    ]
+   }
+  ],
+  "project_id": 2744,
+  "difficulty": 7717,
+  "duration": "about 150 hours",
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert. You must not have those projects ongoing or validated: rag-against-the-machine and 42cursus-rag-against-the-machine. You must register to 42cursus-call-me-maybe",
+  "description": "Build a Retrieval-Augmented Generation system that answers questions about codebases by retrieving relevant information and generating evidence-based responses, implementing intelligent chunking, efficient retrieval (TF-IDF/BM25)",
+  "slug": "42cursus-rag-against-the-machine"
+ },
+ {
+  "id": 13046,
+  "kind": "project",
+  "name": "RAG against the machine",
+  "x": 0.0,
+  "y": 0.0,
+  "by": [],
+  "project_id": 2700,
+  "difficulty": 7717,
+  "duration": "about 150 hours",
+  "rules": "You must not have those projects ongoing or validated: rag-against-the-machine. You must not have validated any of quests common-core and common-core-rank-04. You must have validated all of quests: common-core-rank-03 and 42next",
+  "description": "Build a Retrieval-Augmented Generation system that answers questions about codebases by retrieving relevant information and generating evidence-based responses, implementing intelligent chunking, efficient retrieval (TF-IDF/BM25)",
+  "slug": "rag-against-the-machine"
+ },
+ {
+  "id": 14027,
+  "kind": "project",
+  "name": "tree_nity",
+  "x": 0.0,
+  "y": 0.0,
+  "by": [],
+  "project_id": 2702,
+  "difficulty": 10042,
+  "duration": "about 100 hours",
+  "rules": "You must not have those projects ongoing or validated: tree_nity and agent-smith. You must not have validated any of quests common-core and common-core-rank-05. You must have validated all of quests: common-core-rank-04 and 42next",
+  "description": "Build a message queue system with topics, producers, and consumers, handling IPC, concurrency, and efficient data structures for asynchronous, event-driven communication",
+  "slug": "tree_nity"
+ },
+ {
+  "id": 13217,
+  "kind": "project",
+  "name": "Codexion",
+  "x": 0.0,
+  "y": 0.0,
+  "by": [],
+  "project_id": 2704,
+  "difficulty": 1764,
+  "duration": "about 80 hours",
+  "rules": "You must not have those projects ongoing or validated: codexion. You must have validated all of quests: common-core-rank-02 and 42next. You must not have validated any of quests common-core and common-core-rank-03",
+  "description": "Master concurrent programming in C through an intense simulation where coders race against burnout while competing for scarce USB dongles. Implement POSIX threads, mutexes, condition variables, and sophisticated scheduling algorithms (FIFO/EDF) to orchestrate resource sharing, prevent deadlocks, and ensure fair access—all while keeping your coders productive before the deadline strikes.",
+  "slug": "codexion"
+ },
+ {
+  "id": 13041,
+  "kind": "project",
+  "name": "Python Module 08",
+  "x": 0.0,
+  "y": 0.0,
+  "by": [],
+  "project_id": 2698,
+  "difficulty": 100,
+  "duration": "about 8 hours",
+  "rules": "You must not have those projects ongoing or validated: python-module-08. You must not have validated any of quests common-core and common-core-rank-02. You must have validated all of quests: common-core-rank-01 and 42next. You must have validated python-module-07",
+  "description": "Bienvenido al mundo real: este proyecto con temática de Matrix explora herramientas esenciales de ingeniería de datos —entornos virtuales, gestión de paquetes (pip/Poetry) y variables de entorno— a través de tres ejercicios progresivos en los que los estudiantes se convierten en arquitectos de datos en Sion.",
+  "slug": "python-module-08"
+ },
+ {
+  "id": 13035,
+  "kind": "project",
+  "name": "Python Module 03",
+  "x": 0.0,
+  "y": 0.0,
+  "by": [],
+  "project_id": 2693,
+  "difficulty": 80,
+  "duration": "about 5 hours",
+  "rules": "You must not have those projects ongoing or validated: python-module-03. You must not have validated any of quests common-core and common-core-rank-02. You must have validated all of quests: common-core-rank-01 and 42next",
+  "description": "Sumérgete en la Dimensión Píxel y domina las estructuras de datos de Python mediante el análisis de juegos al mismo tiempo en que creas pipelines de datos en streaming.",
+  "slug": "python-module-03"
+ },
+ {
+  "id": 13045,
+  "kind": "project",
+  "name": "Call Me Maybe",
+  "x": 0.0,
+  "y": 0.0,
+  "by": [],
+  "project_id": 2689,
+  "difficulty": 1764,
+  "duration": "about 80 hours",
+  "rules": "You must not have those projects ongoing or validated: call-me-maybe. You must have validated all of quests: common-core-rank-02 and 42next. You must not have validated any of quests common-core and common-core-rank-03",
+  "description": "This project introduces function calling in Large Language Models by building a system that translates natural language prompts into structured function calls with typed arguments. You'll implement constrained decoding to guarantee valid JSON output, achieving near-perfect reliability with a small 0.5B parameter model, bridging the gap between human language and computer-executable operations.",
+  "slug": "call-me-maybe"
+ },
+ {
+  "id": 13098,
+  "kind": "project",
+  "name": "push_swap",
+  "x": 0.0,
+  "y": 0.0,
+  "by": [],
+  "project_id": 2687,
+  "difficulty": 1855,
+  "duration": "about 70 hours",
+  "rules": "You must not have those projects ongoing or validated: 42next-push_swap and 42cursus-push_swap. You must not have validated any of quests common-core and common-core-rank-01. You must have validated all of quests: common-core-rank-00 and 42next",
+  "description": "Este proyecto consiste en ordenar datos utilizando un stack, con un conjunto limitado de instrucciones, y procurando hacerlo con el menor número de movimientos posible. Para lograrlo, tendrás que trabajar con distintos algoritmos de ordenación y elegir la solución más adecuada para obtener un resultado optimizado.",
+  "slug": "42next-push_swap"
+ },
+ {
+  "id": 8591,
+  "kind": "project",
+  "name": "ready set boole",
+  "x": 1878.0,
+  "y": 2696.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      1878,
+      2696
+     ],
+     [
+      2022,
+      2797
+     ]
+    ]
+   }
+  ],
+  "project_id": 2076,
+  "difficulty": 7000,
+  "duration": "about 110 hours",
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert",
+  "description": "Discover the basics of computer-related mathematics with Boolean Algebra and Sets Theory!",
+  "slug": "ready-set-boole"
+ },
+ {
+  "id": 8596,
+  "kind": "project",
+  "name": "Inception-of-Things",
+  "x": 2321.0,
+  "y": 2164.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      2321,
+      2164
+     ],
+     [
+      2255,
+      2235
+     ]
+    ]
+   }
+  ],
+  "project_id": 2064,
+  "difficulty": 25450,
+  "duration": "about 200 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": " This project aims to introduce you to Kubernetes from a developer's perspective.\n You will have to set up small clusters and discover the mechanics of continuous integration.\n At the end of this project, you will be able to set up a working cluster in Docker and have a usable continuous integration pipeline for your applications.",
+  "slug": "inception-of-things"
+ },
+ {
+  "id": 8569,
+  "kind": "project",
+  "name": "malloc",
+  "x": 4173.0,
+  "y": 3171.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      4173,
+      3171
+     ],
+     [
+      3988,
+      3139
+     ]
+    ]
+   }
+  ],
+  "project_id": 1468,
+  "difficulty": 9450,
+  "duration": "about 49 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "What’s the deal with malloc? You’ve been using it since the piscine C but it’s not a system call. Find out the workings behind optimum memory management and recode it, as well as free and realloc.",
+  "slug": "42cursus-malloc"
+ },
+ {
+  "id": 8584,
+  "kind": "project",
+  "name": "red-tetris",
+  "x": 1770.0,
+  "y": 3743.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      1770,
+      3743
+     ],
+     [
+      1785,
+      3568
+     ]
+    ]
+   }
+  ],
+  "project_id": 1428,
+  "difficulty": 15750,
+  "duration": "about 147 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "The objective of this project is to develop a networked multiplayer Tetris game using a software stack that is exclusively Full Stack JavaScript.",
+  "slug": "42cursus-red-tetris"
+ },
+ {
+  "id": 13288,
+  "kind": "project",
+  "name": "hypertube",
+  "x": 1697.0,
+  "y": 3374.0,
+  "by": [
+   {
+    "parent_id": 1401,
+    "points": [
+     [
+      1697,
+      3374
+     ],
+     [
+      1751,
+      3485
+     ]
+    ]
+   }
+  ],
+  "project_id": 1402,
+  "difficulty": 15750,
+  "duration": "about 196 hours",
+  "rules": "You should have validated 42cursus-matcha. You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "Hypertube introduces you to a powerful category of tools: MVC frameworks. You will learn how to work with an MVC framework—using the programming language of your choice—to build a video streaming website with content downloaded via the BitTorrent protocol.",
+  "slug": "42cursus-hypertube"
+ },
+ {
+  "id": 8581,
+  "kind": "project",
+  "name": "matcha",
+  "x": 1758.0,
+  "y": 3485.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      1758,
+      3485
+     ],
+     [
+      1790,
+      3569
+     ]
+    ]
+   }
+  ],
+  "project_id": 1401,
+  "difficulty": 9450,
+  "duration": "about 98 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "This second project introduces a more advanced tool for building web applications: the micro-framework. You are invited to create a dating site in the programming language of your choice. User interaction is at the heart of this project!",
+  "slug": "42cursus-matcha"
+ },
+ {
+  "id": 8585,
+  "kind": "project",
+  "name": "camagru",
+  "x": 1910.0,
+  "y": 3709.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      1910,
+      3709
+     ],
+     [
+      1787,
+      3568
+     ]
+    ]
+   }
+  ],
+  "project_id": 1396,
+  "difficulty": 4200,
+  "duration": "about 49 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "This project is a warm-up for web development. You will need to create a small, Instagram-like website that allows users to create and share photomontages. From scratch, you will implement the basic functionalities commonly used by any website with a user base.",
+  "slug": "42cursus-camagru"
+ },
+ {
+  "id": 10133,
+  "kind": "project",
+  "name": "Very_Real_Engine",
+  "x": 3655.0,
+  "y": 4380.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      3655,
+      4380
+     ],
+     [
+      3578,
+      4169
+     ]
+    ]
+   },
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      3655,
+      4380
+     ],
+     [
+      3426,
+      4368
+     ]
+    ]
+   }
+  ],
+  "project_id": 2553,
+  "difficulty": 30000,
+  "duration": "about 600 hours",
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert. You should have validated 2 of ft_minecraft and ft_newton",
+  "description": "Create and implement a library containing all necessary tools, notably a graphics engine and a physics engine.",
+  "slug": "very_real_engine"
+ },
+ {
+  "id": 1079,
+  "kind": "project",
+  "name": "Work Experience I",
+  "x": 2238.0,
+  "y": 4162.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      2238,
+      4162
+     ],
+     [
+      2314,
+      4226
+     ]
+    ]
+   }
+  ],
+  "project_id": 1638,
+  "difficulty": 42000,
+  "duration": "about 120 days",
+  "rules": "You must not have those projects ongoing or validated: startup-experience and work-experience-ii. You must doesn't have fr-alternance-rncp6-1-an, fr-alternance-rncp6-2-ans, fr-alternance-rncp7-1-an, and fr-alternance-rncp7-2-ans ongoing. You must have validated at least one of quests: common-core and 42-to-42cursus-transfert",
+  "description": "Tu primera experiencia en empresa es un hito importante en tu cursus 42. Esta experiencia te permite descubrir el mundo laboral y poner en práctica tus conocimientos  y tus habilidades adquiridas. Es el comienzo de tu curriculum y una oportunidad de descubrir nuevos sectores de interés.",
+  "slug": "work-experience-i"
+ },
+ {
+  "id": 1080,
+  "kind": "project",
+  "name": "Work Experience II",
+  "x": 2117.0,
+  "y": 4160.0,
+  "by": [],
+  "project_id": 1644,
+  "difficulty": 63000,
+  "duration": "about 120 days",
+  "rules": "You must not have validated more than 2 of work-experience-i, work-experience-ii, part_time-i, part_time-ii, startup-experience, and apprenticeship-i. You must have validated 1 of first-internship and work-experience-i. You must be at least level 14 in cursus 42cursus. You must doesn't have fr-alternance-rncp6-1-an, fr-alternance-rncp6-2-ans, fr-alternance-rncp7-1-an, and fr-alternance-rncp7-2-ans ongoing",
+  "description": "  Your course 42 can be continued with a second period of professional integration: the second internship. This internship is the accomplishment of your journey, and will have you demonstrate your expertise professionally in a company. This will be the springboard for your career.",
+  "slug": "work-experience-ii"
+ },
+ {
+  "id": 7562,
+  "kind": "project",
+  "name": "Part_Time I",
+  "x": 2375.0,
+  "y": 4160.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      2375,
+      4160
+     ],
+     [
+      2310,
+      4224
+     ]
+    ]
+   }
+  ],
+  "project_id": 1650,
+  "difficulty": 42000,
+  "duration": "about 120 days",
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert. You must have validated 1 of exam-rank-06 and c-exam-alone-in-the-dark-beginner",
+  "description": " Your first step in a company is an important milestone of your 42 training. This internship entails discovering the professional world and putting your work and adaptation skills at the service of the market. This is a first element for your resume and the opportunity to see emerge your future domain of interest. ",
+  "slug": "part_time-i"
+ },
+ {
+  "id": 1082,
+  "kind": "project",
+  "name": "Part_Time II",
+  "x": 2525.0,
+  "y": 4162.0,
+  "by": [],
+  "project_id": 1656,
+  "difficulty": 63000,
+  "duration": "about 120 days",
+  "rules": "You must be at least level 14 in cursus 42cursus. You must not have validated more than 3 of work-experience-i, work-experience-ii, part_time-i, part_time-ii, and startup-experience",
+  "description": " Your first step in a company is an important milestone of your 42 training. This internship entails discovering the professional world and putting your work and adaptation skills at the service of the market. This is a first element for your resume and the opportunity to see emerge your future domain of interest. ",
+  "slug": "part_time-ii"
+ },
+ {
+  "id": 12048,
+  "kind": "project",
+  "name": "TokenZwap",
+  "x": 1635.0,
+  "y": 3299.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      1635,
+      3299
+     ],
+     [
+      1816,
+      3311
+     ]
+    ]
+   }
+  ],
+  "project_id": 2719,
+  "difficulty": 9000,
+  "duration": "about 150 hours",
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert. You should have validated tokenizeart",
+  "description": "This project introduces you to the fundamentals of decentralized finance (DeFi). You will build an Automated Market Maker (AMM) where users can swap tokens and buy/sell NFTs!",
+  "slug": "tokenzwap"
+ },
+ {
+  "id": 9610,
+  "kind": "project",
+  "name": "TokenizeArt",
+  "x": 1812.0,
+  "y": 3313.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      1812,
+      3313
+     ],
+     [
+      1959,
+      3283
+     ]
+    ]
+   }
+  ],
+  "project_id": 2600,
+  "difficulty": 9450,
+  "duration": "about 98 hours",
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert. You should have validated tokenizer",
+  "description": "This project allows you to learn the basics in web3. You will have to create your non-fungible token!",
+  "slug": "tokenizeart"
+ },
+ {
+  "id": 7670,
+  "kind": "project",
+  "name": "Tokenizer",
+  "x": 1960.0,
+  "y": 3282.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      1960,
+      3282
+     ],
+     [
+      2035,
+      3260
+     ]
+    ]
+   }
+  ],
+  "project_id": 2485,
+  "difficulty": 9450,
+  "duration": "about 98 hours",
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert",
+  "description": "This project allows you to learn the basics in web3. You will have to create your personal token!",
+  "slug": "tokenizer"
+ },
+ {
+  "id": 7217,
+  "kind": "project",
+  "name": "Leaffliction",
+  "x": 1687.0,
+  "y": 2185.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      1687,
+      2185
+     ],
+     [
+      1846,
+      2211
+     ]
+    ]
+   }
+  ],
+  "project_id": 2372,
+  "difficulty": 15750,
+  "duration": "about 294 hours",
+  "rules": "You should have validated 42cursus-dslr. You must have validated at least one of quests: common-core and 42-to-42cursus-transfert",
+  "description": "An innovative computer vision project utilizing leaf image analysis for disease recognition.",
+  "slug": "leaffliction"
+ },
+ {
+  "id": 13049,
+  "kind": "project",
+  "name": "Pac-Man",
+  "x": 0.0,
+  "y": 0.0,
+  "by": [],
+  "project_id": 2706,
+  "difficulty": 7717,
+  "duration": "about 150 hours",
+  "rules": "You must not have those projects ongoing or validated: pac-man. You must not have validated any of quests common-core and common-core-rank-04. You must have validated all of quests: common-core-rank-03 and 42next. You must have validated 1 of a-maze-ing",
+  "description": "Recreate the famous arcade game Pac-Man with a modern Python codebase, a clean project structure, and a deployable build.",
+  "slug": "pac-man"
+ },
+ {
+  "id": 13777,
+  "kind": "project",
+  "name": "Agent smith",
+  "x": 1502.0,
+  "y": 2433.0,
+  "by": [
+   {
+    "parent_id": 2744,
+    "points": [
+     [
+      1502,
+      2433
+     ],
+     [
+      1631,
+      2434
+     ]
+    ]
+   }
+  ],
+  "project_id": 2743,
+  "difficulty": 10042,
+  "duration": "about 100 hours",
+  "rules": "You must not have those projects ongoing or validated: agent-smith and 42cursus-agent-smith. You must have validated at least one of quests: common-core and 42-to-42cursus-transfert",
+  "description": "This is a project where you build an autonomous AI agent capable of reasoning, generating, executing, and iterating on code to solve programming challenges in a secure, sandboxed environment.",
+  "slug": "42cursus-agent-smith"
+ },
+ {
+  "id": 1008,
+  "kind": "project",
+  "name": "rainfall",
+  "x": 3986.0,
+  "y": 2061.0,
+  "by": [
+   {
+    "parent_id": 1404,
+    "points": [
+     [
+      3986,
+      2061
+     ],
+     [
+      3884,
+      2143
+     ]
+    ]
+   }
+  ],
+  "project_id": 1417,
+  "difficulty": 25200,
+  "duration": "about 28 days",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core. You should have validated 42cursus-snow-crash",
+  "description": "Rainfall picks up where Snow Crash left off and goes deeper. On a deliberately vulnerable VM, you climb from one account to the next by exploiting a series of SUID ELF binaries: reading their code, mapping how they lay out memory, and turning their flaws into control of execution. Each level tightens the protections (NX, then stack canaries), so your techniques must grow with them. Full RELRO and PIE await in the bonus part. Will you reach the last level?",
+  "slug": "42cursus-rainfall"
+ },
+ {
+  "id": 5342,
+  "kind": "project",
+  "name": "NetPractice",
+  "x": 2672.0,
+  "y": 3577.0,
+  "by": [],
+  "project_id": 2007,
+  "difficulty": 3160,
+  "duration": "about 50 hours",
+  "rules": "You must not have those projects ongoing or validated: netpractice. You must not have validated any of quests common-core and common-core-rank-04. You must have finished quest(s) common-core-rank-03",
+  "description": "NetPractice es un ejercicio práctico general para ayudarte a descubrir\nel networking.\n",
+  "slug": "netpractice"
+ },
+ {
+  "id": 1038,
+  "kind": "project",
+  "name": "nibbler",
+  "x": 4456.0,
+  "y": 3129.0,
+  "by": [
+   {
+    "parent_id": 1464,
+    "points": [
+     [
+      4456,
+      3129
+     ],
+     [
+      4320,
+      3202
+     ]
+    ]
+   }
+  ],
+  "project_id": 1386,
+  "difficulty": 9450,
+  "duration": "about 98 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core. You should have validated 42cursus-lem-ipc",
+  "description": "This project in C++ will make you recode a Snake where you can switch the interface at run time",
+  "slug": "42cursus-nibbler"
+ },
+ {
+  "id": 13454,
+  "kind": "project",
+  "name": "ft_lgtm",
+  "x": 2139.0,
+  "y": 1947.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      2139,
+      1947
+     ],
+     [
+      2060,
+      2037
+     ]
+    ]
+   }
+  ],
+  "project_id": 2747,
+  "difficulty": 16200,
+  "duration": "about 180 hours",
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert. You should have validated inception-of-things",
+  "description": "Build a web application that runs untrusted code securely with WASM/WASI, uploads it to IPFS, and monitors everything with a complete LGTM observability stack on Kubernetes.",
+  "slug": "ft_lgtm"
+ },
+ {
+  "id": 13826,
+  "kind": "project",
+  "name": "Ecomesh",
+  "x": 2338.0,
+  "y": 2142.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      2338,
+      2142
+     ],
+     [
+      2399,
+      2200
+     ]
+    ]
+   }
+  ],
+  "project_id": 2752,
+  "difficulty": 19286,
+  "duration": "about 200 hours",
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert",
+  "description": "One deployment, one year, zero reset. A mesh of battery-powered sensors is dropped in a nature reserve with no way back in: no recharge, no replacement, no repair. Your job is not to build the network, it is to keep it alive and honest.\n You build, in code, a real carbon cost model of the system using the Software Carbon Intensity standard, accounting for both the energy the nodes spend and the carbon embodied in the hardware itself, including what is stranded for good when a node runs out of battery or wears out early. Then you design an adaptive policy that spreads component wear and places computation, so no single node burns out and drags a whole branch of the mesh down with it.\n Everything runs on real Contiki-NG firmware inside a headless Cooja / MSPSim emulation, on a procedurally generated scenario you have never seen and cannot memorize. By the end, you can explain every decision in terms of the Green Software Engineering principles it serves.",
+  "slug": "ecomesh"
+ },
+ {
+  "id": 7826,
+  "kind": "project",
+  "name": "ft_kleene",
+  "x": 1744.0,
+  "y": 2669.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      1744,
+      2669
+     ],
+     [
+      1879,
+      2694
+     ]
+    ]
+   }
+  ],
+  "project_id": 2531,
+  "difficulty": 13500,
+  "duration": "about 140 hours",
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert. You should have validated ready-set-boole",
+  "description": "Delve deep into the mathematics of computer science by learning how programming languages and compilers are built: through language theory and automata theory !",
+  "slug": "ft_kleene"
+ },
+ {
+  "id": 14213,
+  "kind": "project",
+  "name": "Python Module 06 bis",
+  "x": 0.0,
+  "y": 0.0,
+  "by": [],
+  "project_id": 2782,
+  "difficulty": 190,
+  "duration": "about 11 hours",
+  "rules": "You must have validated all of quests: 42next and common-core-rank-01. You must not have those projects ongoing or validated: python-module-06, python-module-05, python-module-07, and python-module-08. You must not have validated any of quests common-core and common-core-rank-02",
+  "description": "Master abstract base classes, method overriding and subtype polymorphism, then apply the design patterns that build on them: structural typing with Protocol, abstract factories, and interchangeable strategies.",
+  "slug": "python-module-06-bis"
+ },
+ {
+  "id": 14212,
+  "kind": "project",
+  "name": "Python Module 05 bis",
+  "x": 0.0,
+  "y": 0.0,
+  "by": [],
+  "project_id": 2781,
+  "difficulty": 200,
+  "duration": "about 10 hours",
+  "rules": "You must not have validated any of quests common-core and common-core-rank-02. You must have validated all of quests: common-core-rank-01 and 42next. You must not have those projects ongoing or validated: python-module-05, python-module-06, python-module-07, and python-module-08",
+  "description": "Build a Python project the way a professional does: seal a virtual environment, manage dependencies with pip and Poetry, keep secrets in the environment, then organise your code into a real package and master every import mystery from __init__.py to circular dependencies.",
+  "slug": "python-module-05-bis"
+ },
+ {
+  "id": 13745,
+  "kind": "project",
+  "name": "Call Me Maybe",
+  "x": 1756.0,
+  "y": 2433.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      1756,
+      2433
+     ],
+     [
+      1941,
+      2279
+     ]
+    ]
+   }
+  ],
+  "project_id": 2745,
+  "difficulty": 1764,
+  "duration": "about 80 hours",
+  "rules": "You must not have those projects ongoing or validated: call-me-maybe and 42cursus-call-me-maybe. You must have validated at least one of quests: common-core and 42-to-42cursus-transfert",
+  "description": "This project introduces function calling in Large Language Models by building a system that translates natural language prompts into structured function calls with typed arguments. You'll implement constrained decoding to guarantee valid JSON output, achieving near-perfect reliability with a small 0.5B parameter model, bridging the gap between human language and computer-executable operations.",
+  "slug": "42cursus-call-me-maybe"
+ },
+ {
+  "id": 13038,
+  "kind": "project",
+  "name": "Python Module 05",
+  "x": 0.0,
+  "y": 0.0,
+  "by": [],
+  "project_id": 2695,
+  "difficulty": 90,
+  "duration": "about 6 hours",
+  "rules": "You must not have validated any of quests common-core and common-core-rank-02. You must have validated all of quests: common-core-rank-01 and 42next. You must not have those projects ongoing or validated: python-module-05-bis and python-module-05. You must have validated python-module-04",
+  "description": "Domina la sobrecarga de métodos y el polimorfismo de subtipos mediante la construcción de un procesador de sistemas de temática cyberpunk en el núcleo de la matriz digital.",
+  "slug": "python-module-05"
+ },
+ {
+  "id": 13034,
+  "kind": "project",
+  "name": "Python Module 02",
+  "x": 0.0,
+  "y": 0.0,
+  "by": [],
+  "project_id": 2692,
+  "difficulty": 80,
+  "duration": "about 5 hours",
+  "rules": "You must not have those projects ongoing or validated: python-module-02. You must not have validated any of quests common-core and common-core-rank-02. You must have validated all of quests: common-core-rank-01 and 42next",
+  "description": "Crea pipelines de datos sólidas para tu huerto, y así nunca se marchitarán. Domina el manejo de excepciones en Python a través de sistemas inteligentes de monitorización agrícola, aprende a detectar fallos en los sensores, crea alertas personalizadas para tus plantas y mantén tu invernadero digital en pleno rendimiento incluso cuando las cosas vayan mal.",
+  "slug": "python-module-02"
+ },
+ {
+  "id": 13097,
+  "kind": "project",
+  "name": "Born2beroot",
+  "x": 0.0,
+  "y": 0.0,
+  "by": [],
+  "project_id": 2686,
+  "difficulty": 577,
+  "duration": "about 50 hours",
+  "rules": "You must not have those projects ongoing or validated: 42next-born2beroot and born2beroot. You must not have validated any of quests common-core and common-core-rank-02. You must have validated all of quests: common-core-rank-01, 42next, and 42bcn-libft-exam",
+  "description": "Este proyecto tiene como objetivo introducirte al increíble mundo de la virtualización.",
+  "slug": "42next-born2beroot"
+ },
+ {
+  "id": 13213,
+  "kind": "project",
+  "name": "ft_resume",
+  "x": 3190.0,
+  "y": 2028.0,
+  "by": [],
+  "project_id": 2623,
+  "difficulty": 2100,
+  "duration": "about 15 hours",
+  "rules": "You must not have those projects ongoing or validated: 42_collaborative_resume. You must have finished quest(s) common-core-rank-05. You must not have validated any of quests common-core",
+  "description": "Build your communication and self-reflection skills by working closely with a peer. Through mutual interviews, you’ll learn to recognize and express both your strengths and theirs—helping you craft genuine, effective resumes.",
+  "slug": "42_collaborative_resume"
+ },
+ {
+  "id": 13290,
+  "kind": "big_project",
+  "name": "Exam atonement",
+  "x": 12147.0,
+  "y": 13274.0,
+  "by": [],
+  "project_id": 2125,
+  "difficulty": null,
+  "duration": "about 9 hours",
+  "rules": "You must not have validated any of quests 42bcn-libft-exam and common-core-rank-01. You must have finished quest(s) common-core-rank-00. You must not have those projects ongoing or validated: exam-atonement",
+  "description": "Demuestra los conocimientos que has asentado desde la piscina",
+  "slug": "exam-atonement"
+ },
+ {
+  "id": 13215,
+  "kind": "project",
+  "name": "The Answer Protocol",
+  "x": 0.0,
+  "y": 0.0,
+  "by": [],
+  "project_id": 2701,
+  "difficulty": 15836,
+  "duration": "about 150 hours",
+  "rules": "You must not have those projects ongoing or validated: the-answer-protocol. You must have validated all of quests: common-core-rank-04 and 42next. You must not have validated any of quests common-core and common-core-rank-05",
+  "description": "Create a multiplayer text adventure that unites learners in a shared virtual world with dynamic item management. Working in pairs, build a robust TCP server implementing RFC 42TAP (The Answer Protocol) using systems programming languages (C, C++, Rust, Go, or Zig — Python is strictly forbidden for this activity), develop both command-line and graphical clients, and implement real-time networking features like chat, presence events, group coordination, and a sophisticated item economy. Master network programming concepts and RFC-compliant protocol implementation while crafting an engaging game experience where items exist as unique instances that can be taken, dropped, and shared between players, preventing duplication and creating realistic resource scarcity. Learn to write production-quality network protocols following Internet standards conventions with proper ABNF syntax definitions, comprehensive error handling, and formal technical documentation. Your collaborative code becomes the foundation of storytelling, exploration, and strategic resource management in a persistent networked world.",
+  "slug": "the-answer-protocol"
+ },
+ {
+  "id": 11242,
+  "kind": "piscine",
+  "name": "Mobile",
+  "x": 2156.0,
+  "y": 3673.0,
+  "by": [],
+  "project_id": 2355,
+  "difficulty": 0,
+  "duration": null,
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "Piscines are an important time in your cursus, during which you will have the occasion to learn a new language, or even a new paradigm!",
+  "slug": "mobile"
+ },
+ {
+  "id": 11241,
+  "kind": "piscine",
+  "name": "Unity",
+  "x": 2940.0,
+  "y": 4045.0,
+  "by": [],
+  "project_id": 2288,
+  "difficulty": 0,
+  "duration": null,
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert",
+  "description": "Piscines are an important part of your curriculum, giving you the opportunity to learn a new language — or even explore a completely new paradigm!",
+  "slug": "unity"
+ },
+ {
+  "id": 11240,
+  "kind": "piscine",
+  "name": "Cybersecurity",
+  "x": 3787.0,
+  "y": 2237.0,
+  "by": [],
+  "project_id": 2346,
+  "difficulty": 0,
+  "duration": null,
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "Piscines are an important time in your cursus, during which you will have the occasion to learn a new language, or even a new paradigm!",
+  "slug": "cybersecurity"
+ },
+ {
+  "id": 11239,
+  "kind": "piscine",
+  "name": "Piscine Symfony",
+  "x": 1986.0,
+  "y": 3557.0,
+  "by": [],
+  "project_id": 2199,
+  "difficulty": 0,
+  "duration": null,
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert",
+  "description": "Piscines are an important time in your cursus, during which you will have the occasion to learn a new language, or even a new paradigm!",
+  "slug": "piscine-symfony"
+ },
+ {
+  "id": 11238,
+  "kind": "piscine",
+  "name": "Piscine RoR",
+  "x": 1986.0,
+  "y": 3499.0,
+  "by": [],
+  "project_id": 2179,
+  "difficulty": 0,
+  "duration": null,
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "Piscines are an important time in your cursus, during which you will have the occasion to learn a new language, or even a new paradigm!",
+  "slug": "piscine-ror"
+ },
+ {
+  "id": 11237,
+  "kind": "piscine",
+  "name": "Piscine Django",
+  "x": 1985.0,
+  "y": 3442.0,
+  "by": [],
+  "project_id": 2189,
+  "difficulty": 0,
+  "duration": null,
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "Piscines are an important time in your cursus, during which you will have the occasion to learn a new language, or even a new paradigm!",
+  "slug": "piscine-django"
+ },
+ {
+  "id": 13043,
+  "kind": "project",
+  "name": "Python Module 09",
+  "x": 0.0,
+  "y": 0.0,
+  "by": [],
+  "project_id": 2707,
+  "difficulty": 110,
+  "duration": "about 9 hours",
+  "rules": "You must have validated 1 of python-module-06-bis and python-module-08. You must not have those projects ongoing or validated: python-module-09. You must not have validated any of quests common-core and common-core-rank-02. You must have validated all of quests: common-core-rank-01 and 42next",
+  "description": "Master Pydantic - Python's powerful data validation library - through space-themed exercises. Learn to create robust data models, implement custom validation rules, and handle complex nested structures while processing data.",
+  "slug": "python-module-09"
+ },
+ {
+  "id": 7546,
+  "kind": "project",
+  "name": "CPP Module 09",
+  "x": 2222.0,
+  "y": 3332.0,
+  "by": [],
+  "project_id": 2309,
+  "difficulty": 10042,
+  "duration": "about 40 hours",
+  "rules": "You must have validated cpp-module-08. You must not have those projects ongoing or validated: cpp-module-09 and ft_containers. You must not have validated any of quests common-core, common-core-rank-05, and 42next. You must have finished quest(s) common-core-rank-04",
+  "description": "This module is designed to help you understand containers in C++.",
+  "slug": "cpp-module-09"
+ },
+ {
+  "id": 7675,
+  "kind": "project",
+  "name": "CPP Module 08",
+  "x": 2238.0,
+  "y": 3434.0,
+  "by": [],
+  "project_id": 1346,
+  "difficulty": 0,
+  "duration": "about 25 hours",
+  "rules": "You must have finished quest(s) common-core-rank-04. You must have validated cpp-module-07. You must not have those projects ongoing or validated: cpp-module-08. You must not have validated any of quests common-core-rank-05, common-core, and 42next",
+  "description": "This module is designed to help you understand templated containers, iterators, and algorithms in C++.",
+  "slug": "cpp-module-08"
+ },
+ {
+  "id": 870,
+  "kind": "project",
+  "name": "CPP Module 07",
+  "x": 2337.0,
+  "y": 3466.0,
+  "by": [],
+  "project_id": 1345,
+  "difficulty": 0,
+  "duration": "about 25 hours",
+  "rules": "You must have validated cpp-module-06. You must not have those projects ongoing or validated: cpp-module-07. You must have finished quest(s) common-core-rank-04. You must not have validated any of quests common-core-rank-05, common-core, and 42next",
+  "description": "This module is designed to help you understand templates in C++.",
+  "slug": "cpp-module-07"
+ },
+ {
+  "id": 869,
+  "kind": "project",
+  "name": "CPP Module 06",
+  "x": 2399.0,
+  "y": 3380.0,
+  "by": [],
+  "project_id": 1344,
+  "difficulty": 0,
+  "duration": "about 25 hours",
+  "rules": "You must have validated cpp-module-05. You must not have those projects ongoing or validated: cpp-module-06. You must have finished quest(s) common-core-rank-04. You must not have validated any of quests common-core-rank-05, common-core, and 42next",
+  "description": "This module is designed to help you understand the different types of casting in C++.",
+  "slug": "cpp-module-06"
+ },
+ {
+  "id": 868,
+  "kind": "project",
+  "name": "CPP Module 05",
+  "x": 2324.0,
+  "y": 3302.0,
+  "by": [],
+  "project_id": 1343,
+  "difficulty": 0,
+  "duration": "about 25 hours",
+  "rules": "You must have validated cpp-module-04. You must not have those projects ongoing or validated: cpp-module-05. You must have finished quest(s) common-core-rank-04. You must not have validated any of quests common-core-rank-05, common-core, and 42next",
+  "description": "This module is designed to help you understand try/catch and exceptions in C++.",
+  "slug": "cpp-module-05"
+ },
+ {
+  "id": 7677,
+  "kind": "project",
+  "name": "CPP Module 04",
+  "x": 3425.0,
+  "y": 2412.0,
+  "by": [],
+  "project_id": 1342,
+  "difficulty": 9660,
+  "duration": "about 12 hours",
+  "rules": "You must have validated cpp-module-03. You must not have those projects ongoing or validated: cpp-module-04. You must have finished quest(s) common-core-rank-03. You must not have validated any of quests common-core, common-core-rank-04, and 42next",
+  "description": "This module is designed to help you understand subtype polymorphism, abstract classes, and interfaces in C++.",
+  "slug": "cpp-module-04"
+ },
+ {
+  "id": 866,
+  "kind": "project",
+  "name": "CPP Module 03",
+  "x": 3358.0,
+  "y": 2348.0,
+  "by": [],
+  "project_id": 1341,
+  "difficulty": 0,
+  "duration": "about 12 hours",
+  "rules": "You must have validated cpp-module-02. You must not have those projects ongoing or validated: cpp-module-03. You must have finished quest(s) common-core-rank-03. You must not have validated any of quests common-core, common-core-rank-04, and 42next",
+  "description": "This module is designed to help you understand inheritance in C++.",
+  "slug": "cpp-module-03"
+ },
+ {
+  "id": 865,
+  "kind": "project",
+  "name": "CPP Module 02",
+  "x": 3276.0,
+  "y": 2398.0,
+  "by": [],
+  "project_id": 1340,
+  "difficulty": 0,
+  "duration": "about 12 hours",
+  "rules": "You must have validated cpp-module-01. You must not have those projects ongoing or validated: cpp-module-02. You must have finished quest(s) common-core-rank-03. You must not have validated any of quests common-core, common-core-rank-04, and 42next",
+  "description": "This module is designed to help you understand ad-hoc polymorphism, function overloading, and orthodox canonical classes in C++.",
+  "slug": "cpp-module-02"
+ },
+ {
+  "id": 7676,
+  "kind": "project",
+  "name": "CPP Module 01",
+  "x": 3283.0,
+  "y": 2496.0,
+  "by": [],
+  "project_id": 1339,
+  "difficulty": 0,
+  "duration": "about 12 hours",
+  "rules": "You must have validated cpp-module-00. You must not have those projects ongoing or validated: cpp-module-01. You must have finished quest(s) common-core-rank-03. You must not have validated any of quests common-core, common-core-rank-04, and 42next",
+  "description": "This module is designed to help you understand memory allocation, references, pointers to members, and the usage of the switch statement in C++.",
+  "slug": "cpp-module-01"
+ },
+ {
+  "id": 1063,
+  "kind": "project",
+  "name": "CPP Module 00",
+  "x": 3383.0,
+  "y": 2502.0,
+  "by": [],
+  "project_id": 1338,
+  "difficulty": 0,
+  "duration": "about 22 hours",
+  "rules": "You must not have those projects ongoing or validated: cpp-module-00. You must have finished quest(s) common-core-rank-03. You must not have validated any of quests common-core, common-core-rank-04, and 42next",
+  "description": "This first module of C++ is designed to help you understand the specificities of the language when compared to C. Time to dive into Object-Oriented Programming!",
+  "slug": "cpp-module-00"
+ },
+ {
+  "id": 13740,
+  "kind": "project",
+  "name": "Datomic",
+  "x": 1802.0,
+  "y": 3446.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      1802,
+      3446
+     ],
+     [
+      2066,
+      3352
+     ]
+    ]
+   }
+  ],
+  "project_id": 2751,
+  "difficulty": 0,
+  "duration": "about 49 hours",
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert",
+  "description": "Datomic is a databases project. On a single self-contained VM you climb twenty levels across six engines (SQLite, PostgreSQL, Redis, ClickHouse, Neo4j and DuckDB), building up SQL and then moving on to columnar, key-value and graph stores. The point is not the syntax of six databases but knowing which tool fits which problem, and federating them instead of duplicating data. Every level draws from a bank of validated variants and your data is renamed for your login, so nobody hands you a solved copy. You discover the SQL yourself in a browser playground and prove it in a live review exam, with nothing to hand in.",
+  "slug": "datomic"
+ },
+ {
+  "id": 13825,
+  "kind": "piscine",
+  "name": "Piscine Deep Learning",
+  "x": 2068.0,
+  "y": 2305.0,
+  "by": [],
+  "project_id": 2773,
+  "difficulty": 0,
+  "duration": "about 35 hours",
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert. You should have validated piscine-data-science",
+  "description": "Presentation of the Deep Learning piscine and the modules to validate.",
+  "slug": "piscine-deep-learning"
+ },
+ {
+  "id": 13044,
+  "kind": "project",
+  "name": "Python Module 10",
+  "x": 0.0,
+  "y": 0.0,
+  "by": [],
+  "project_id": 2699,
+  "difficulty": 110,
+  "duration": "about 9 hours",
+  "rules": "You must not have those projects ongoing or validated: python-module-10. You must not have validated any of quests common-core and common-core-rank-02. You must have validated all of quests: common-core-rank-01 and 42next. You must have validated python-module-09",
+  "description": "Master Python's advanced functional programming through FuncMage Chronicles - an epic cyberpunk RPG. Become a Function Mage in 2142, and use higher-order functions, decorators, and lambda spells to save the digital realm from chaos.",
+  "slug": "python-module-10"
+ },
+ {
+  "id": 13040,
+  "kind": "project",
+  "name": "Python Module 07",
+  "x": 0.0,
+  "y": 0.0,
+  "by": [],
+  "project_id": 2697,
+  "difficulty": 100,
+  "duration": "about 7 hours",
+  "rules": "You must have validated all of quests: common-core-rank-01 and 42next. You must not have those projects ongoing or validated: python-module-07. You must not have validated any of quests common-core and common-core-rank-02. You must have validated python-module-06",
+  "description": "¡Domina las clases abstractas e interfaces de Python construyendo DataDeck, un épico motor de juego de cartas coleccionables que convierte patrones de programación complejos en aventuras prácticas y envolventes con criaturas, hechizos y artefactos mágicos!",
+  "slug": "python-module-07"
+ },
+ {
+  "id": 13039,
+  "kind": "project",
+  "name": "Python Module 06",
+  "x": 0.0,
+  "y": 0.0,
+  "by": [],
+  "project_id": 2696,
+  "difficulty": 100,
+  "duration": "about 7 hours",
+  "rules": "You must not have those projects ongoing or validated: python-module-06. You must not have validated any of quests common-core and common-core-rank-02. You must have validated all of quests: common-core-rank-01 and 42next. You must have validated python-module-05",
+  "description": "Domina el sistema de importación de Python mediante experimentos de alquímia: Aprende el control de paquetes mediante __init__py, estilos de importación, diferencia entre importación absoluta y relativa y resolución de la dependencia circular mediante la construcción de un paquete digno de los mejores laboratorios de alquimia.",
+  "slug": "python-module-06"
+ },
+ {
+  "id": 13037,
+  "kind": "project",
+  "name": "Python Module 04",
+  "x": 0.0,
+  "y": 0.0,
+  "by": [],
+  "project_id": 2694,
+  "difficulty": 90,
+  "duration": "about 6 hours",
+  "rules": "You must not have those projects ongoing or validated: python-module-04. You must not have validated any of quests common-core and common-core-rank-02. You must have validated all of quests: common-core-rank-01 and 42next",
+  "description": "Domina las operaciones de archivos en Python a través de misiones de archivo de datos con estética cyberpunk. Aprende manejo de archivos, flujos, gestores de contexto y gestión de errores en los Archivos Cibernéticos.",
+  "slug": "python-module-04"
+ },
+ {
+  "id": 13031,
+  "kind": "project",
+  "name": "Python Module 00",
+  "x": 0.0,
+  "y": 0.0,
+  "by": [],
+  "project_id": 2690,
+  "difficulty": 70,
+  "duration": "about 4 hours",
+  "rules": "You must not have those projects ongoing or validated: python-module-00. You must not have validated any of quests common-core and common-core-rank-02. You must have validated all of quests: common-core-rank-01, 42next, and 42bcn-libft-exam",
+  "description": "Introducción a la programación en Python a través de situaciones prácticas en huertos comunitarios.",
+  "slug": "python-module-00"
+ },
+ {
+  "id": 13032,
+  "kind": "project",
+  "name": "Python Module 01",
+  "x": 0.0,
+  "y": 0.0,
+  "by": [],
+  "project_id": 2691,
+  "difficulty": 70,
+  "duration": "about 4 hours",
+  "rules": "You must not have those projects ongoing or validated: python-module-01. You must not have validated any of quests common-core and common-core-rank-02. You must have validated all of quests: common-core-rank-01 and 42next",
+  "description": "Aprende programación orientada a objetos aprendiendo accidentalmente en jardinería digital, porque, al parecer, la mejor manera de entender las clases es cultivar plantas virtuales y darte cuenta de que has estado haciendo POO todo este tiempo.",
+  "slug": "python-module-01"
+ },
+ {
+  "id": 5265,
+  "kind": "project",
+  "name": "push_swap",
+  "x": 2794.0,
+  "y": 2740.0,
+  "by": [],
+  "project_id": 1471,
+  "difficulty": 1855,
+  "duration": "about 50 hours",
+  "rules": "You must not have those projects ongoing or validated: 42cursus-push_swap and 42next-push_swap. You must not have validated any of quests common-core, common-core-rank-02, and 42next. You must have finished quest(s) common-core-rank-01",
+  "description": "Este proyecto involucra ordenar datos en un stack, con un conjunto limitado de instrucciones\nen el número más pequeño de movimientos. Para hacerlo posible, tendrás que manipular varios\nalgoritmos de ordenación y elegir la solución más apropiada para un ordenamiento óptimo.\n",
+  "slug": "42cursus-push_swap"
+ },
+ {
+  "id": 13455,
+  "kind": "project",
+  "name": "Supercharge",
+  "x": 1920.0,
+  "y": 2444.0,
+  "by": [
+   {
+    "parent_id": 2225,
+    "points": [
+     [
+      1920,
+      2444
+     ],
+     [
+      2042,
+      2504
+     ]
+    ]
+   }
+  ],
+  "project_id": 2748,
+  "difficulty": 12600,
+  "duration": "about 140 hours",
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert. You should have validated ftl_quantum",
+  "description": "Go from a quantum algorithm to a real optimization problem. Build a web app that places electric vehicle charging stations on a real map, and compares a classical brute-force solver against a quantum QAOA solver to show why quantum matters at scale.",
+  "slug": "supercharge"
+ },
+ {
+  "id": 13456,
+  "kind": "project",
+  "name": "RetroEmu",
+  "x": 4588.0,
+  "y": 3260.0,
+  "by": [
+   {
+    "parent_id": 1464,
+    "points": [
+     [
+      4588,
+      3260
+     ],
+     [
+      4318,
+      3202
+     ]
+    ]
+   }
+  ],
+  "project_id": 2749,
+  "difficulty": 37800,
+  "duration": "about 420 hours",
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert. You must not have those projects ongoing or validated: gbmu",
+  "description": "This project involves coding an emulator for an 8-bit handheld console (DMG model) and its color variant (CGB model). You will become familiar with technical documentation, better apprehend hardware emulation and understand the inner workings of a real piece of hardware as well as ROM cartridges.",
+  "slug": "retroemu"
+ },
+ {
+  "id": 13453,
+  "kind": "project",
+  "name": "Inception of wisdom",
+  "x": 1853.0,
+  "y": 1866.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      1853,
+      1866
+     ],
+     [
+      2327,
+      2262
+     ]
+    ]
+   }
+  ],
+  "project_id": 2750,
+  "difficulty": 21600,
+  "duration": "about 240 hours",
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert. You should have validated inception-of-context",
+  "description": "Autonomous self-healing on your laptop. The agent watches a real service, notices when it crashes, retrieves the relevant code and config from its own index, asks a local language model what to change, applies the patch, commits it, restarts the service, and rolls everything back when the fix does not take.\n This project ties together what Inception-of-Things taught about GitOps-driven deployment and what Inception-of-Context taught about retrieval-augmented patching, into a closed observe / think / act / verify loop that never leaves the project broken.\n By the end, you will have an agent that catches a bug you planted, finds it without your help, fixes it, and proves it stayed fixed.",
+  "slug": "inception-of-wisdom"
+ },
+ {
+  "id": 13452,
+  "kind": "project",
+  "name": "Inception of context",
+  "x": 2044.0,
+  "y": 1835.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      2044,
+      1835
+     ],
+     [
+      1947,
+      1945
+     ]
+    ]
+   }
+  ],
+  "project_id": 2746,
+  "difficulty": 19800,
+  "duration": "about 220 hours",
+  "rules": "You should have validated inception-of-things. You must have validated at least one of quests: common-core and 42-to-42cursus-transfert",
+  "description": "Every senior team now ships with an AI coding assistant. Most engineers use one; almost nobody has built one. In this project you build your own, end to end on your laptop: a local model, a vector index over your code, a retriever that answers grounded questions, and a patch loop that applies, validates, and rolls back when things break. No cloud, no API key, no token bill. By the end, you will know how Copilot and Cursor actually work, because you will have built one.",
+  "slug": "inception-of-context"
+ },
+ {
+  "id": 875,
+  "kind": "project",
+  "name": "ft_transcendence",
+  "x": 3766.0,
+  "y": 3639.0,
+  "by": [],
+  "project_id": 1337,
+  "difficulty": 24360,
+  "duration": "about 245 hours",
+  "rules": "You must not have those projects ongoing or validated: ft_transcendence. You must have finished quest(s) common-core-rank-05. You must not have validated any of quests common-core",
+  "description": "Design, develop, and organize a full-stack web application with complete creative freedom. Choose your project concept, select from a wide range of technical modules, and make key architectural decisions. This highly flexible project allows you to explore modern web development while demonstrating your technical skills and creativity through a modular approach.",
+  "slug": "ft_transcendence"
+ },
+ {
+  "id": 955,
+  "kind": "project",
+  "name": "ft_ssl_md5",
+  "x": 2792.0,
+  "y": 1659.0,
+  "by": [
+   {
+    "parent_id": 1397,
+    "points": [
+     [
+      2792,
+      1659
+     ],
+     [
+      2799,
+      1847
+     ]
+    ]
+   }
+  ],
+  "project_id": 1451,
+  "difficulty": 9450,
+  "duration": "about 49 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core. You should have validated 42cursus-ft_ping",
+  "description": "You will recode part of the OpenSSL program, specifically the MD5 Hashing Algorithm.",
+  "slug": "42cursus-ft_ssl_md5"
+ },
+ {
+  "id": 13827,
+  "kind": "rush",
+  "name": "AI Rushes",
+  "x": 2415.0,
+  "y": 3990.0,
+  "by": [],
+  "project_id": 2763,
+  "difficulty": 0,
+  "duration": "about 480 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "",
+  "slug": "ai-rushes"
+ },
+ {
+  "id": 853,
+  "kind": "project",
+  "name": "Libft",
+  "x": 3001.0,
+  "y": 3000.0,
+  "by": [],
+  "project_id": 1314,
+  "difficulty": 462,
+  "duration": "about 70 hours",
+  "rules": "You must not have validated 42cursus-libft. You must not have validated any of quests common-core and common-core-rank-00",
+  "description": "Este es tu primer proyecto como estudiante de 42. Deberás programar algunas funciones de la librería estándar de C, así como otras funciones que te serán útiles a lo largo de todo tu cursus.",
+  "slug": "42cursus-libft"
+ },
+ {
+  "id": 9612,
+  "kind": "project",
+  "name": "Learn2Slither",
+  "x": 1713.0,
+  "y": 2315.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      1713,
+      2315
+     ],
+     [
+      1843,
+      2212
+     ]
+    ]
+   }
+  ],
+  "project_id": 2551,
+  "difficulty": 9450,
+  "duration": "about 98 hours",
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert. You should have validated 42cursus-dslr",
+  "description": "A cutting-edge Q-learning project focused on autonomous decision-making in a dynamic environment.",
+  "slug": "learn2slither"
+ },
+ {
+  "id": 5336,
+  "kind": "project",
+  "name": "Inception",
+  "x": 3457.0,
+  "y": 3692.0,
+  "by": [],
+  "project_id": 1983,
+  "difficulty": 15836,
+  "duration": "about 150 hours",
+  "rules": "You must not have those projects ongoing or validated: inception. You must have finished quest(s) common-core-rank-04. You must not have validated any of quests common-core and common-core-rank-05",
+  "description": "Broaden your system administration skills by working with Docker. In this project, you'll set up a complete infrastructure using Docker Compose, creating and managing multiple containerized services including NGINX with SSL/TLS, WordPress with php-fpm, and MariaDB. You'll gain hands-on experience with containerization, networking, volume management, and secure web service deployment within your own personal virtual machine.",
+  "slug": "inception"
+ },
+ {
+  "id": 9613,
+  "kind": "project",
+  "name": "ft_yacc",
+  "x": 3998.0,
+  "y": 2271.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      3998,
+      2271
+     ],
+     [
+      3884,
+      2342
+     ]
+    ]
+   },
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      3998,
+      2271
+     ],
+     [
+      4152,
+      2255
+     ]
+    ]
+   }
+  ],
+  "project_id": 2381,
+  "difficulty": 20000,
+  "duration": "about 300 hours",
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert. You should have validated ft_lex",
+  "description": "A project about syntactic analysis and stack automata",
+  "slug": "ft_yacc"
+ },
+ {
+  "id": 9819,
+  "kind": "project",
+  "name": "B",
+  "x": 4081.0,
+  "y": 2376.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      4081,
+      2376
+     ],
+     [
+      3961,
+      2467
+     ]
+    ]
+   },
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      4081,
+      2376
+     ],
+     [
+      4155,
+      2259
+     ]
+    ]
+   }
+  ],
+  "project_id": 2606,
+  "difficulty": 9450,
+  "duration": "about 50 hours",
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert. You should have validated libasm",
+  "description": "The letter before C",
+  "slug": "b"
+ },
+ {
+  "id": 9609,
+  "kind": "project",
+  "name": "libftpp",
+  "x": 4189.0,
+  "y": 3559.0,
+  "by": [
+   {
+    "parent_id": 2364,
+    "points": [
+     [
+      4189,
+      3559
+     ],
+     [
+      4039,
+      3504
+     ]
+    ]
+   }
+  ],
+  "project_id": 2550,
+  "difficulty": 5880,
+  "duration": "about 98 hours",
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert",
+  "description": "This subject aims to introduce you to advanced C++ concepts through the development of complex tools and systems.",
+  "slug": "libftpp"
+ },
+ {
+  "id": 7517,
+  "kind": "project",
+  "name": "Abstract_data",
+  "x": 4389.0,
+  "y": 3567.0,
+  "by": [
+   {
+    "parent_id": 2550,
+    "points": [
+     [
+      4389,
+      3567
+     ],
+     [
+      4189,
+      3559
+     ]
+    ]
+   }
+  ],
+  "project_id": 2371,
+  "difficulty": 20084,
+  "duration": "about 290 hours",
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert. You should have validated piscine-object",
+  "description": "The multiple available containers in C++ all have a very different usage. To make sure you understand them all, let's re-implement them!",
+  "slug": "abstract_data"
+ },
+ {
+  "id": 9614,
+  "kind": "project",
+  "name": "ft_lex",
+  "x": 3880.0,
+  "y": 2344.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      3880,
+      2344
+     ],
+     [
+      3795,
+      2394
+     ]
+    ]
+   }
+  ],
+  "project_id": 2380,
+  "difficulty": 15000,
+  "duration": "about 250 hours",
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert",
+  "description": "A project about lexical analysis and finite automata. In this project you will implement a powerful regex engine",
+  "slug": "ft_lex"
+ },
+ {
+  "id": 10325,
+  "kind": "rush",
+  "name": "Rushes",
+  "x": 2415.0,
+  "y": 3925.0,
+  "by": [],
+  "project_id": 2065,
+  "difficulty": 10000,
+  "duration": "about 0 days",
+  "rules": "",
+  "description": "",
+  "slug": "42cursus-rushes"
+ },
+ {
+  "id": 7649,
+  "kind": "piscine",
+  "name": "Python for Data Science",
+  "x": 2068.0,
+  "y": 2400.0,
+  "by": [],
+  "project_id": 2267,
+  "difficulty": 0,
+  "duration": null,
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert. You must not have validated deprecated-python-module-04",
+  "description": "Piscines are an important time in your cursus, during which you will have the occasion to learn a new language, or even a new paradigm!",
+  "slug": "python-for-data-science"
+ },
+ {
+  "id": 7648,
+  "kind": "piscine",
+  "name": "Piscine Data Science",
+  "x": 2068.0,
+  "y": 2352.0,
+  "by": [],
+  "project_id": 2295,
+  "difficulty": 0,
+  "duration": null,
+  "rules": "You should have validated python-for-data-science. You must not have validated deprecated-ml-module-04. You must have validated at least one of quests: common-core and 42-to-42cursus-transfert",
+  "description": "Introduction to data science via the different professions",
+  "slug": "piscine-data-science"
+ },
+ {
+  "id": 12047,
+  "kind": "project",
+  "name": "Exam Rank 06",
+  "x": 0.0,
+  "y": 0.0,
+  "by": [],
+  "project_id": 2712,
+  "difficulty": null,
+  "duration": "about 1 day",
+  "rules": "You must not have those projects ongoing or validated: 42next-exam-rank-06. You must not have validated any of quests 42-to-42cursus-transfert and common-core. You must have validated all of quests: common-core-rank-05 and 42next",
+  "description": "",
+  "slug": "42next-exam-rank-06"
+ },
+ {
+  "id": 12046,
+  "kind": "project",
+  "name": "Exam Rank 05",
+  "x": 0.0,
+  "y": 0.0,
+  "by": [],
+  "project_id": 2711,
+  "difficulty": null,
+  "duration": "about 1 day",
+  "rules": "You must not have those projects ongoing or validated: 42next-exam-rank-05. You must not have validated any of quests 42-to-42cursus-transfert, common-core-rank-05, and common-core. You must have validated all of quests: common-core-rank-04 and 42next",
+  "description": "",
+  "slug": "42next-exam-rank-05"
+ },
+ {
+  "id": 12045,
+  "kind": "project",
+  "name": "Exam Rank 04",
+  "x": 0.0,
+  "y": 0.0,
+  "by": [],
+  "project_id": 2710,
+  "difficulty": null,
+  "duration": "about 1 day",
+  "rules": "You must not have those projects ongoing or validated: 42next-exam-rank-04. You must not have validated any of quests 42-to-42cursus-transfert, common-core, and common-core-rank-04. You must have validated all of quests: common-core-rank-03 and 42next",
+  "description": "",
+  "slug": "42next-exam-rank-04"
+ },
+ {
+  "id": 12044,
+  "kind": "project",
+  "name": "Exam Rank 03",
+  "x": 0.0,
+  "y": 0.0,
+  "by": [],
+  "project_id": 2709,
+  "difficulty": null,
+  "duration": "about 1 day",
+  "rules": "You must not have those projects ongoing or validated: 42next-exam-rank-03. You must not have validated any of quests 42-to-42cursus-transfert, common-core-rank-03, and common-core. You must have validated all of quests: common-core-rank-02 and 42next",
+  "description": "",
+  "slug": "42next-exam-rank-03"
+ },
+ {
+  "id": 12043,
+  "kind": "project",
+  "name": "Exam Rank 02",
+  "x": 0.0,
+  "y": 0.0,
+  "by": [],
+  "project_id": 2708,
+  "difficulty": null,
+  "duration": "about 1 day",
+  "rules": "You must not have those projects ongoing or validated: 42next-exam-rank-02. You must not have validated any of quests 42-to-42cursus-transfert, common-core, and common-core-rank-02. You must have validated all of quests: common-core-rank-01 and 42next",
+  "description": "",
+  "slug": "42next-exam-rank-02"
+ },
+ {
+  "id": 8571,
+  "kind": "project",
+  "name": "nm",
+  "x": 4112.0,
+  "y": 3047.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      4112,
+      3047
+     ],
+     [
+      4002,
+      3140
+     ]
+    ]
+   }
+  ],
+  "project_id": 1467,
+  "difficulty": 9450,
+  "duration": "about 14 days",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "This project will educate you on a deeper comprehension of how linux handle executables, by re-creating the command nm",
+  "slug": "nm"
+ },
+ {
+  "id": 8582,
+  "kind": "project",
+  "name": "darkly",
+  "x": 1602.0,
+  "y": 3521.0,
+  "by": [
+   {
+    "parent_id": 1482,
+    "points": [
+     [
+      2101,
+      3434
+     ],
+     [
+      1783,
+      3570
+     ]
+    ]
+   },
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      1602,
+      3521
+     ],
+     [
+      1787,
+      3568
+     ]
+    ]
+   }
+  ],
+  "project_id": 1405,
+  "difficulty": 6300,
+  "duration": "about 98 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "Introductory project to computer security in the specific field of the web, this project has you audit a deliberately vulnerable web platform. You will exploit real-world vulnerabilities to escalate your access from an anonymous visitor all the way up to administrator, capture the flags hidden along the way, and understand how each breach could have been prevented, both from a programming and a design perspective.",
+  "slug": "42cursus-darkly"
+ },
+ {
+  "id": 873,
+  "kind": "project",
+  "name": "webserv",
+  "x": 2541.0,
+  "y": 2305.0,
+  "by": [],
+  "project_id": 1332,
+  "difficulty": 21630,
+  "duration": "about 175 hours",
+  "rules": "You must not have those projects ongoing or validated: ft_irc and webserv. You must not have validated any of quests common-core, common-core-rank-05, and 42next. You must have finished quest(s) common-core-rank-04. You should have validated 1 of cpp-module-09 and ft_containers",
+  "description": "This project aims to create your own HTTP server. You will be able to test it with a real web browser. HTTP is one of the most used protocols on the internet. Knowing its intricacies will be useful, even if web development is not on your carreer path.",
+  "slug": "webserv"
+ },
+ {
+  "id": 985,
+  "kind": "project",
+  "name": "boot2root",
+  "x": 3881.0,
+  "y": 1995.0,
+  "by": [
+   {
+    "parent_id": 1404,
+    "points": [
+     [
+      3881,
+      1995
+     ],
+     [
+      3884,
+      2143
+     ]
+    ]
+   }
+  ],
+  "project_id": 1446,
+  "difficulty": 11500,
+  "duration": "about 49 hours",
+  "rules": "You should have validated 42cursus-snow-crash. You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "This project introduces computer security through a hands-on challenge: you are given access to a deliberately vulnerable Linux server and must become root by at least two distinct methods. Each path requires reconnaissance, web exploitation, and a chain of privilege escalations across multiple user accounts. You will document every step in a writeup, explain the vulnerability behind each breach, and understand how it could have been prevented.",
+  "slug": "42cursus-boot2root"
+ },
+ {
+  "id": 999,
+  "kind": "project",
+  "name": "override",
+  "x": 4085.0,
+  "y": 1981.0,
+  "by": [
+   {
+    "parent_id": 1417,
+    "points": [
+     [
+      4085,
+      1981
+     ],
+     [
+      3986,
+      2061
+     ]
+    ]
+   }
+  ],
+  "project_id": 1448,
+  "difficulty": 35700,
+  "duration": "about 196 hours",
+  "rules": "You should have validated 42cursus-rainfall. You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "Override is the direct sequel to Rainfall, and it is another level entirely. Rainfall taught you the stack; Override drops you into modern, fully mitigated 64-bit binaries on glibc 2.39, all protections on by default. Stripped binaries, no shortcuts, the heap and the network in play. This is serious binary exploitation. Come prepared.",
+  "slug": "42cursus-override"
+ },
+ {
+  "id": 1003,
+  "kind": "project",
+  "name": "snow-crash",
+  "x": 3884.0,
+  "y": 2143.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      3884,
+      2143
+     ],
+     [
+      3716,
+      2302
+     ]
+    ]
+   }
+  ],
+  "project_id": 1404,
+  "difficulty": 9450,
+  "duration": "about 147 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "Eleven independent security challenges on a deliberately vulnerable Linux VM. Each level requires a distinct technique: binary analysis, process and filesystem inspection, code injection through configuration files and templates, protocol reverse engineering, jail escapes, and side-channel attacks. You will learn to read and exploit systems you did not write, using the tools and mindset of a security researcher.",
+  "slug": "42cursus-snow-crash"
+ },
+ {
+  "id": 854,
+  "kind": "project",
+  "name": "minishell",
+  "x": 3407.0,
+  "y": 3284.0,
+  "by": [],
+  "project_id": 1331,
+  "difficulty": 2814,
+  "duration": "about 210 hours",
+  "rules": "You must not have those projects ongoing or validated: 42cursus-minishell. You must have finished quest(s) common-core-rank-02. You must not have validated any of quests common-core, common-core-rank-03, and 42next",
+  "description": "El objetivo de este proyecto es crear un sencillo shell.\n",
+  "slug": "42cursus-minishell"
+ },
+ {
+  "id": 995,
+  "kind": "project",
+  "name": "ft_traceroute",
+  "x": 2549.0,
+  "y": 1849.0,
+  "by": [
+   {
+    "parent_id": 1397,
+    "points": [
+     [
+      2549,
+      1849
+     ],
+     [
+      2799,
+      1847
+     ]
+    ]
+   }
+  ],
+  "project_id": 1399,
+  "difficulty": 4200,
+  "duration": "about 49 hours",
+  "rules": "You should have validated 1 of ft_ping and 42cursus-ft_ping. You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "Re-coding the traceroute command will be the opportunity to deepen your knowledge of TCP/IP networks by following the paths of an IP packet from one machine to another.",
+  "slug": "42cursus-ft_traceroute"
+ },
+ {
+  "id": 7817,
+  "kind": "project",
+  "name": "MicroForensX",
+  "x": 2414.0,
+  "y": 1675.0,
+  "by": [
+   {
+    "parent_id": 2523,
+    "points": [
+     [
+      2414,
+      1675
+     ],
+     [
+      2252,
+      1674
+     ]
+    ]
+   }
+  ],
+  "project_id": 2527,
+  "difficulty": 9450,
+  "duration": "about 49 hours",
+  "rules": "You should have validated accessibledirectory. You must have validated at least one of quests: common-core and 42-to-42cursus-transfert",
+  "description": "Analyze recent file activity with a user-friendly desktop app.",
+  "slug": "microforensx"
+ },
+ {
+  "id": 7819,
+  "kind": "project",
+  "name": "ActiveTechTales",
+  "x": 2093.0,
+  "y": 1675.0,
+  "by": [
+   {
+    "parent_id": 2523,
+    "points": [
+     [
+      2093,
+      1675
+     ],
+     [
+      2252,
+      1674
+     ]
+    ]
+   }
+  ],
+  "project_id": 2529,
+  "difficulty": 15750,
+  "duration": "about 140 hours",
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert. You should have validated 42cursus-override and accessibledirectory",
+  "description": "Discover the world of binary exploitation on Windows.",
+  "slug": "activetechtales"
+ },
+ {
+  "id": 7816,
+  "kind": "project",
+  "name": "AccessibleDirectory",
+  "x": 2252.0,
+  "y": 1674.0,
+  "by": [
+   {
+    "parent_id": 2522,
+    "points": [
+     [
+      2252,
+      1674
+     ],
+     [
+      2249,
+      1800
+     ]
+    ]
+   }
+  ],
+  "project_id": 2523,
+  "difficulty": 9450,
+  "duration": "about 70 hours",
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert. You should have validated administrativedirectory",
+  "description": "In this subject, you learn how to use AD via internet interaction, configure OpenSSH on Windows, and host a web server on Microsoft.",
+  "slug": "accessibledirectory"
+ },
+ {
+  "id": 7815,
+  "kind": "project",
+  "name": "AdministrativeDirectory",
+  "x": 2249.0,
+  "y": 1800.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      2249,
+      1800
+     ],
+     [
+      2297,
+      1905
+     ]
+    ]
+   }
+  ],
+  "project_id": 2522,
+  "difficulty": 9450,
+  "duration": "about 63 hours",
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert. You should have validated automaticdirectory",
+  "description": "This subject introduces you to Active Directory's GPO and SIEM for analyzing your event log.",
+  "slug": "administrativedirectory"
+ },
+ {
+  "id": 7800,
+  "kind": "project",
+  "name": "AutomaticDirectory",
+  "x": 2322.0,
+  "y": 1913.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      2322,
+      1913
+     ],
+     [
+      2373,
+      2000
+     ]
+    ]
+   }
+  ],
+  "project_id": 2521,
+  "difficulty": 9450,
+  "duration": "about 49 hours",
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert. You should have validated activediscovery",
+  "description": "This project introduces you to PowerShell and ActiveDirectory scripting commands.",
+  "slug": "automaticdirectory"
+ },
+ {
+  "id": 7818,
+  "kind": "project",
+  "name": "ActiveConnect",
+  "x": 2257.0,
+  "y": 1537.0,
+  "by": [
+   {
+    "parent_id": 2523,
+    "points": [
+     [
+      2257,
+      1537
+     ],
+     [
+      2252,
+      1674
+     ]
+    ]
+   }
+  ],
+  "project_id": 2395,
+  "difficulty": 15750,
+  "duration": "about 140 hours",
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert. You should have validated accessibledirectory",
+  "description": "In this project, you will create a web application that utilizes OpenID for user authentication and authorization",
+  "slug": "activeconnect"
+ },
+ {
+  "id": 857,
+  "kind": "project",
+  "name": "cub3d",
+  "x": 2401.0,
+  "y": 2711.0,
+  "by": [],
+  "project_id": 1326,
+  "difficulty": 5775,
+  "duration": "about 280 hours",
+  "rules": "You must not have those projects ongoing or validated: minirt and cub3d. You must have finished quest(s) common-core-rank-03. You must not have validated any of quests common-core, common-core-rank-04, and 42next",
+  "description": "This project is inspired by the world-famous eponymous 90's game, which was the first FPS ever. It will enable you to explore ray-casting. Your goal will be to make a dynamic view inside a maze, in which you'll have to find your way.",
+  "slug": "cub3d"
+ },
+ {
+  "id": 7673,
+  "kind": "project",
+  "name": "ft_irc",
+  "x": 2629.0,
+  "y": 2257.0,
+  "by": [],
+  "project_id": 1336,
+  "difficulty": 21630,
+  "duration": "about 175 hours",
+  "rules": "You must not have validated any of quests common-core, common-core-rank-05, and 42next. You must have finished quest(s) common-core-rank-04. You should have validated 1 of cpp-module-09 and ft_containers. You must not have those projects ongoing or validated: ft_irc and webserv",
+  "description": "Create your own IRC server in C++98, compatible with a standard IRC client for the required features.",
+  "slug": "ft_irc"
+ },
+ {
+  "id": 8599,
+  "kind": "project",
+  "name": "ft_ping",
+  "x": 2799.0,
+  "y": 1847.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      2799,
+      1847
+     ],
+     [
+      2809,
+      2020
+     ]
+    ]
+   }
+  ],
+  "project_id": 1397,
+  "difficulty": 4200,
+  "duration": "about 49 hours",
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert",
+  "description": "Re-coding the ping command will allow you to become acquainted with raw IP communication between two machines on a network.",
+  "slug": "42cursus-ft_ping"
+ },
+ {
+  "id": 8592,
+  "kind": "project",
+  "name": "computorv1",
+  "x": 1992.0,
+  "y": 2616.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      1992,
+      2616
+     ],
+     [
+      2067,
+      2647
+     ]
+    ]
+   }
+  ],
+  "project_id": 1382,
+  "difficulty": 4200,
+  "duration": "about 49 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "The goal of this project is to get acquainted with handling elementary math tools that may be helpful for other 42 projects. You will not “do math for doing math”, but to develop a progressive and relaxed approach to projects where these tools are needed. You can choose the language of your choice for this subject.",
+  "slug": "42cursus-computorv1"
+ },
+ {
+  "id": 5340,
+  "kind": "project",
+  "name": "FdF",
+  "x": 3319.0,
+  "y": 3085.0,
+  "by": [],
+  "project_id": 2008,
+  "difficulty": 1000,
+  "duration": "about 60 hours",
+  "rules": "You must not have those projects ongoing or validated: 42cursus-fdf, 42cursus-fract-ol, and so_long. You must have finished quest(s) common-core-rank-01. You must not have validated any of quests common-core, common-core-rank-02, and 42next",
+  "description": "Todos los programas que has escrito hasta ahora se han ejecutado a través\nde una CLI. Ahora, es momento de descubrir cosas más interesantes.\n¿Qué tal suena abrir una ventana gráfica y dibujar en ella? Para empezar\ntu travesía en la programación de gráficos, FdF te ofrece representar\nmeshes de \"redes de hierro\" en 3D.\n",
+  "slug": "42cursus-fdf"
+ },
+ {
+  "id": 855,
+  "kind": "project",
+  "name": "Philosophers",
+  "x": 2549.0,
+  "y": 3210.0,
+  "by": [],
+  "project_id": 1334,
+  "difficulty": 3360,
+  "duration": "about 70 hours",
+  "rules": "You must not have those projects ongoing or validated: 42cursus-philosophers. You must not have validated any of quests common-core, common-core-rank-03, and 42next. You must have finished quest(s) common-core-rank-02",
+  "description": "This project aims to teach concurrent programming, focusing on multithreading and multiprocessing.",
+  "slug": "42cursus-philosophers"
+ },
+ {
+  "id": 5339,
+  "kind": "project",
+  "name": "pipex",
+  "x": 3219.0,
+  "y": 2747.0,
+  "by": [],
+  "project_id": 2004,
+  "difficulty": 1142,
+  "duration": "about 50 hours",
+  "rules": "You must not have those projects ongoing or validated: pipex and minitalk. You must have finished quest(s) common-core-rank-01. You must not have validated any of quests common-core, common-core-rank-02, and 42next",
+  "description": "Este proyecto busca profundizar un poco en dos conceptos que ya conoces: Las redirecciones y los pipes. Es un proyecto de introducción para proyectos de UNIX más grandes que verás más tarde en el cursus.\n",
+  "slug": "pipex"
+ },
+ {
+  "id": 9818,
+  "kind": "project",
+  "name": "Peace_Break",
+  "x": 1821.0,
+  "y": 3930.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      1821,
+      3930
+     ],
+     [
+      1933,
+      3851
+     ]
+    ]
+   }
+  ],
+  "project_id": 2552,
+  "difficulty": 9000,
+  "duration": "about 150 hours",
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert. You should have validated swifty-proteins",
+  "description": "Inspired by the classic game 'Brick Breaker', this project is a great introduction to mobile development. You'll design a user-friendly interface, manage user data, implement core gameplay features, and gain key skills in mobile app creation.",
+  "slug": "peace_break"
+ },
+ {
+  "id": 5337,
+  "kind": "project",
+  "name": "Born2beroot",
+  "x": 2859.0,
+  "y": 2919.0,
+  "by": [],
+  "project_id": 1994,
+  "difficulty": 577,
+  "duration": "about 50 hours",
+  "rules": "You must not have validated any of quests common-core, common-core-rank-01, and 42next. You must have finished quest(s) common-core-rank-00. You must not have those projects ongoing or validated: born2beroot and 42next-born2beroot",
+  "description": "Este proyecto tiene como objetivo introducirte al increíble mundo de la virtualización.",
+  "slug": "born2beroot"
+ },
+ {
+  "id": 1007,
+  "kind": "project",
+  "name": "little-penguin-1",
+  "x": 4172.0,
+  "y": 2682.0,
+  "by": [
+   {
+    "parent_id": 1415,
+    "points": [
+     [
+      4172,
+      2682
+     ],
+     [
+      4049,
+      2759
+     ]
+    ]
+   }
+  ],
+  "project_id": 1416,
+  "difficulty": 9450,
+  "duration": "about 100 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core. You must have validated 42cursus-ft_linux",
+  "description": "The start of a series of challenges inspired by Eudyptula. You will get acquainted with many points of Kernel development.",
+  "slug": "42cursus-little-penguin-1"
+ },
+ {
+  "id": 961,
+  "kind": "project",
+  "name": "humangl",
+  "x": 3294.0,
+  "y": 4198.0,
+  "by": [
+   {
+    "parent_id": 1390,
+    "points": [
+     [
+      3294,
+      4198
+     ],
+     [
+      3252,
+      4057
+     ]
+    ]
+   }
+  ],
+  "project_id": 1394,
+  "difficulty": 4200,
+  "duration": "about 49 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core. You should have validated 42cursus-scop",
+  "description": "This intermediate OpenGL project is an introduction to hierarchical modeling. You will learn to use matrices in order to link various parts of a humanoid model, and animate them.",
+  "slug": "42cursus-humangl"
+ },
+ {
+  "id": 969,
+  "kind": "project",
+  "name": "kfs-7",
+  "x": 4554.0,
+  "y": 2863.0,
+  "by": [
+   {
+    "parent_id": 1438,
+    "points": [
+     [
+      4554,
+      2863
+     ],
+     [
+      4554,
+      2691
+     ]
+    ]
+   }
+  ],
+  "project_id": 1439,
+  "difficulty": 35700,
+  "duration": "about 630 hours",
+  "rules": "You should have validated 42cursus-kfs-6. You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "This project will teach you how to build your own syscalls for your kernel, as well as user accounts, sockets, and a Unix-like hierarchy. Almost a full kernel here!",
+  "slug": "42cursus-kfs-7"
+ },
+ {
+  "id": 851,
+  "kind": "project",
+  "name": "ft_printf",
+  "x": 3144.0,
+  "y": 2916.0,
+  "by": [],
+  "project_id": 1316,
+  "difficulty": 882,
+  "duration": "about 55 hours",
+  "rules": "You must not have validated any of quests common-core and common-core-rank-01. You must have finished quest(s) common-core-rank-00. You must not have those projects ongoing or validated: 42cursus-ft_printf",
+  "description": "Este proyecto va bastante al grano, tienes que programar la función printf.\nAprenderás qué significa esto y cómo implementar funciones variádicas. Una vez\nque valides el proyecto, podrás utilizar esta función en tus futuros proyectos.\n",
+  "slug": "42cursus-ft_printf"
+ },
+ {
+  "id": 5980,
+  "kind": "project",
+  "name": "fract-ol",
+  "x": 3282.0,
+  "y": 3179.0,
+  "by": [],
+  "project_id": 1476,
+  "difficulty": 1000,
+  "duration": "about 60 hours",
+  "rules": "You must not have validated any of quests common-core, common-core-rank-02, and 42next. You must not have those projects ongoing or validated: 42cursus-fdf, 42cursus-fract-ol, and so_long. You must have finished quest(s) common-core-rank-01",
+  "description": "Descubre la programación 2D y el psicodélico universo\nde los fractales en este proyecto, utilizando la miniLibX.\n",
+  "slug": "42cursus-fract-ol"
+ },
+ {
+  "id": 5338,
+  "kind": "project",
+  "name": "minitalk",
+  "x": 3134.0,
+  "y": 2692.0,
+  "by": [],
+  "project_id": 2005,
+  "difficulty": 1142,
+  "duration": "about 50 hours",
+  "rules": "You must not have those projects ongoing or validated: minitalk and pipex. You must have finished quest(s) common-core-rank-01. You must not have validated any of quests common-core, common-core-rank-02, and 42next",
+  "description": "El propósito de este proyecto es programar un pequeño programa de intercambio\nde datos utilizando señales de UNIX. Es un proyecto de introducción a\nproyectos de UNIX más grandes que aparecerán más tarde en el cursus.\n",
+  "slug": "minitalk"
+ },
+ {
+  "id": 982,
+  "kind": "project",
+  "name": "swifty-proteins",
+  "x": 1934.0,
+  "y": 3852.0,
+  "by": [
+   {
+    "parent_id": 1395,
+    "points": [
+     [
+      1934,
+      3852
+     ],
+     [
+      2037,
+      3760
+     ]
+    ]
+   }
+  ],
+  "project_id": 1406,
+  "difficulty": 15750,
+  "duration": "about 147 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core. You should have validated 42cursus-swifty-companion",
+  "description": "Build a professional mobile application for visualizing protein ligands in 3D. \nYou'll fetch molecular data from the RCSB Protein Data Bank, parse Chemical Information \nFiles (.cif format), and render complex molecular structures using native 3D frameworks \n(SceneKit on iOS or equivalent on Android). The app features secure biometric authentication, \ninteractive 3D models with CPK coloring and ball-and-stick representation, gesture-based \ncontrols for rotation and zoom, and social sharing capabilities. This project combines \nbioinformatics, mobile security, network programming, and advanced 3D graphics rendering.\n",
+  "slug": "42cursus-swifty-proteins"
+ },
+ {
+  "id": 11173,
+  "kind": "project",
+  "name": "cc1",
+  "x": 4151.0,
+  "y": 2259.0,
+  "by": [],
+  "project_id": 2625,
+  "difficulty": 50000,
+  "duration": "about 300 hours",
+  "rules": "You should have validated b and ft_yacc. You must have validated at least one of quests: common-core and 42-to-42cursus-transfert",
+  "description": "This project is about creating a C compiler",
+  "slug": "cc1"
+ },
+ {
+  "id": 852,
+  "kind": "project",
+  "name": "get_next_line",
+  "x": 3001.0,
+  "y": 3165.0,
+  "by": [],
+  "project_id": 1327,
+  "difficulty": 882,
+  "duration": "about 55 hours",
+  "rules": "You must not have those projects ongoing or validated: 42cursus-get_next_line. You must not have validated any of quests common-core and common-core-rank-01. You must have finished quest(s) common-core-rank-00",
+  "description": "Ya sea un archivo, la entrada, o incluso una conexión de red, tendrás que\nleer siempre el contenido línea por línea. Es hora de empezar a trabajar\nen esta función, que será esencial en tus proyectos futuros.\n",
+  "slug": "42cursus-get_next_line"
+ },
+ {
+  "id": 6163,
+  "kind": "project",
+  "name": "ft_script",
+  "x": 4290.0,
+  "y": 3039.0,
+  "by": [],
+  "project_id": 1466,
+  "difficulty": 4200,
+  "duration": "about 7 days",
+  "rules": "You must have finished quest(s) common-core",
+  "description": "By re-coding the script command you will have the opportunity to understand interactions between user input and tty, notably line discipline as well as pseudo-terminals. Once the project finished, you will know why a Ctrl-C in your shell interrupts the ongoing program!",
+  "slug": "42cursus-ft_script"
+ },
+ {
+  "id": 954,
+  "kind": "project",
+  "name": "ft_ssl_des",
+  "x": 2793.0,
+  "y": 1551.0,
+  "by": [
+   {
+    "parent_id": 1451,
+    "points": [
+     [
+      2793,
+      1551
+     ],
+     [
+      2792,
+      1659
+     ]
+    ]
+   }
+  ],
+  "project_id": 1452,
+  "difficulty": 9450,
+  "duration": "about 49 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core. You should have validated 42cursus-ft_ssl_md5",
+  "description": "You will reimplement part of the OpenSSL program, specifically BASE64, DES-ECB, and DES-CBC.",
+  "slug": "42cursus-ft_ssl_des"
+ },
+ {
+  "id": 993,
+  "kind": "project",
+  "name": "ft_nmap",
+  "x": 2542.0,
+  "y": 1446.0,
+  "by": [
+   {
+    "parent_id": 1399,
+    "points": [
+     [
+      2542,
+      1446
+     ],
+     [
+      2549,
+      1849
+     ]
+    ]
+   }
+  ],
+  "project_id": 1400,
+  "difficulty": 15750,
+  "duration": "about 49 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core. You should have validated 42cursus-ft_traceroute",
+  "description": "Re-coding the nmap command will be the opportunity to deepen your knowledge of TCP/IP networks and thus understand advanced use of threads in real life.",
+  "slug": "42cursus-ft_nmap"
+ },
+ {
+  "id": 9825,
+  "kind": "piscine",
+  "name": "Piscine Object",
+  "x": 3990.0,
+  "y": 3452.0,
+  "by": [],
+  "project_id": 2364,
+  "difficulty": 0,
+  "duration": null,
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert",
+  "description": "Piscines are an important time in your cursus, during which you will have the occasion to learn a new language, or even a new paradigm!",
+  "slug": "piscine-object"
+ },
+ {
+  "id": 7799,
+  "kind": "project",
+  "name": "ActiveDiscovery",
+  "x": 2395.0,
+  "y": 2032.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      2395,
+      2032
+     ],
+     [
+      2475,
+      2151
+     ]
+    ]
+   }
+  ],
+  "project_id": 2520,
+  "difficulty": 15750,
+  "duration": "about 140 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "This project introduces you to the basics of system administration under the Microsoft Server operating system.",
+  "slug": "activediscovery"
+ },
+ {
+  "id": 1018,
+  "kind": "project",
+  "name": "computorv2",
+  "x": 1840.0,
+  "y": 2566.0,
+  "by": [
+   {
+    "parent_id": 1382,
+    "points": [
+     [
+      1840,
+      2566
+     ],
+     [
+      1992,
+      2616
+     ]
+    ]
+   }
+  ],
+  "project_id": 1433,
+  "difficulty": 9450,
+  "duration": "about 147 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core. You should have validated 42cursus-computorv1",
+  "description": "Now that you have programmed your equation solver, it’s time to go further. Computor V2 lets you create your own calculator from the command line, which will integrate your Computor V1 as well as functions for matrix calculus, function solving, calculations with complex numbers, and more.",
+  "slug": "42cursus-computorv2"
+ },
+ {
+  "id": 989,
+  "kind": "project",
+  "name": "dslr",
+  "x": 1844.0,
+  "y": 2211.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      1844,
+      2211
+     ],
+     [
+      2169,
+      2445
+     ]
+    ]
+   }
+  ],
+  "project_id": 1453,
+  "difficulty": 6000,
+  "duration": "about 98 hours",
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert",
+  "description": "Discover Data Science through this project by recreating the Hogwarts Sorting Hat using logistic regression!",
+  "slug": "42cursus-dslr"
+ },
+ {
+  "id": 5263,
+  "kind": "project",
+  "name": "42sh",
+  "x": 3534.0,
+  "y": 1902.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      3534,
+      1902
+     ],
+     [
+      3470,
+      2024
+     ]
+    ]
+   }
+  ],
+  "project_id": 1854,
+  "difficulty": 15750,
+  "duration": "about 294 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core. You must not have validated 42sh",
+  "description": "This project consists of creating a complete shell. A minimum set of functionalities is asked, from which you will build your own finalized shell, potentially going as far as job control and shell scripting. This project will involve a large variety of standard UNIX (and POSIX) functionalities.",
+  "slug": "42cursus-42sh"
+ },
+ {
+  "id": 992,
+  "kind": "project",
+  "name": "ft_linear_regression",
+  "x": 1976.0,
+  "y": 2165.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      1976,
+      2165
+     ],
+     [
+      1914,
+      2262
+     ]
+    ]
+   }
+  ],
+  "project_id": 1391,
+  "difficulty": 4200,
+  "duration": "about 70 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "This project will be your first steps into AI and Machine Learning. You're going to start with a simple, basic machine learning algorithm. You will have to create a program that predicts the price of a car by using a linear function train with a gradient descent algorithm.",
+  "slug": "42cursus-ft_linear_regression"
+ },
+ {
+  "id": 979,
+  "kind": "project",
+  "name": "shaderpixel",
+  "x": 3305.0,
+  "y": 4369.0,
+  "by": [
+   {
+    "parent_id": 1394,
+    "points": [
+     [
+      3305,
+      4369
+     ],
+     [
+      3294,
+      4218
+     ]
+    ]
+   }
+  ],
+  "project_id": 1454,
+  "difficulty": 15750,
+  "duration": "about 147 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core. You should have validated 42cursus-humangl",
+  "description": "Now that you are familiar with 3D objects and basic rendering techniques, we can get serious now and really work in the space of the graphic card. It’s up to you to design and create the weirdest objects thanks to shaders programming.",
+  "slug": "42cursus-shaderpixel"
+ },
+ {
+  "id": 5341,
+  "kind": "project",
+  "name": "so_long",
+  "x": 3332.0,
+  "y": 2985.0,
+  "by": [],
+  "project_id": 2009,
+  "difficulty": 1000,
+  "duration": "about 60 hours",
+  "rules": "You must not have those projects ongoing or validated: 42cursus-fdf, 42cursus-fract-ol, and so_long. You must not have validated any of quests common-core, common-core-rank-02, and 42next. You must have finished quest(s) common-core-rank-01",
+  "description": "Este proyecto es un pequeño juego 2D con la minilibx.\nAprenderás sobre texturas, sprites y tiles.\n",
+  "slug": "so_long"
+ },
+ {
+  "id": 1012,
+  "kind": "project",
+  "name": "matt-daemon",
+  "x": 4325.0,
+  "y": 3440.0,
+  "by": [
+   {
+    "parent_id": 1381,
+    "points": [
+     [
+      4325,
+      3440
+     ],
+     [
+      4137,
+      3377
+     ]
+    ]
+   }
+  ],
+  "project_id": 1420,
+  "difficulty": 9450,
+  "duration": "about 49 hours",
+  "rules": "You should have validated 42cursus-taskmaster. You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "A Unix project to create a server-type daemon. This server will listen on a given port and interpret a list of commands.",
+  "slug": "42cursus-matt-daemon"
+ },
+ {
+  "id": 7668,
+  "kind": "project",
+  "name": "UnleashTheBox",
+  "x": 4006.0,
+  "y": 1889.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      4006,
+      1889
+     ],
+     [
+      3884,
+      1999
+     ]
+    ]
+   }
+  ],
+  "project_id": 2393,
+  "difficulty": 15750,
+  "duration": "about 147 hours",
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert. You should have validated 42cursus-boot2root",
+  "description": "An immersive cybersecurity project where participants learn to exploit systems and acquire essential skills to navigate the dynamic world of information security.",
+  "slug": "unleashthebox"
+ },
+ {
+  "id": 1017,
+  "kind": "project",
+  "name": "famine",
+  "x": 3121.0,
+  "y": 1658.0,
+  "by": [
+   {
+    "parent_id": 1419,
+    "points": [
+     [
+      3121,
+      1658
+     ],
+     [
+      3126,
+      1827
+     ]
+    ]
+   }
+  ],
+  "project_id": 1430,
+  "difficulty": 9450,
+  "duration": "about 98 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core. You should have validated 42cursus-woody-woodpacker",
+  "description": "Welcome to the wonderful world of viruses, trojans and other <Insert random antiVirus software>… Your goal here is to put your skills on handling binary files and make your first virus. WARNING: this project is solely for educational purposes!",
+  "slug": "42cursus-famine"
+ },
+ {
+  "id": 7674,
+  "kind": "project",
+  "name": "miniRT",
+  "x": 2453.0,
+  "y": 2625.0,
+  "by": [],
+  "project_id": 1315,
+  "difficulty": 5775,
+  "duration": "about 280 hours",
+  "rules": "You must not have those projects ongoing or validated: minirt and cub3d. You must not have validated any of quests common-core, common-core-rank-04, and 42next. You must have finished quest(s) common-core-rank-03",
+  "description": "This project is an introduction to the beautiful world of Raytracing.",
+  "slug": "minirt"
+ },
+ {
+  "id": 8600,
+  "kind": "project",
+  "name": "tinky-winkey",
+  "x": 3287.0,
+  "y": 1933.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      3287,
+      1933
+     ],
+     [
+      3263,
+      2033
+     ]
+    ]
+   }
+  ],
+  "project_id": 2097,
+  "difficulty": 16800,
+  "duration": "about 210 hours",
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert",
+  "description": "Introduction to windows operating system by creating a service that run a keylogger.",
+  "slug": "tinky-winkey"
+ },
+ {
+  "id": 8595,
+  "kind": "project",
+  "name": "cloud-1",
+  "x": 2158.0,
+  "y": 2140.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      2158,
+      2140
+     ],
+     [
+      2303,
+      2283
+     ]
+    ]
+   }
+  ],
+  "project_id": 1414,
+  "difficulty": 9450,
+  "duration": "about 100 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "This project is an introduction to cloud servers.",
+  "slug": "42cursus-cloud-1"
+ },
+ {
+  "id": 8589,
+  "kind": "project",
+  "name": "lem_in",
+  "x": 1864.0,
+  "y": 2932.0,
+  "by": [],
+  "project_id": 1470,
+  "difficulty": 9450,
+  "duration": "about 98 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "Your ant colony must move from on point to another. How do you do it in the shortest time possible? This project will get you acquainted with graph traversal algorithms: your program will have to intelligently select paths and precise movements used by the ants",
+  "slug": "42cursus-lem_in"
+ },
+ {
+  "id": 8587,
+  "kind": "project",
+  "name": "rubik",
+  "x": 1867.0,
+  "y": 3126.0,
+  "by": [],
+  "project_id": 1393,
+  "difficulty": 9450,
+  "duration": "about 98 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "Non-trivial algorithm project: Create a Rubik’s cube solver. You can choose the language you want for this project.",
+  "slug": "42cursus-rubik"
+ },
+ {
+  "id": 8583,
+  "kind": "project",
+  "name": "music-room",
+  "x": 1605.0,
+  "y": 3671.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      1605,
+      3671
+     ],
+     [
+      1785,
+      3568
+     ]
+    ]
+   }
+  ],
+  "project_id": 1427,
+  "difficulty": 25200,
+  "duration": "about 196 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "In a group, create a complete mobile app for collaborative playlists using a relevant SDK and API. The tasks include mobile development, back-end development, and the creation of a REST API.",
+  "slug": "42cursus-music-room"
+ },
+ {
+  "id": 8590,
+  "kind": "project",
+  "name": "matrix",
+  "x": 1852.0,
+  "y": 2803.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      1852,
+      2803
+     ],
+     [
+      2021,
+      2798
+     ]
+    ]
+   }
+  ],
+  "project_id": 2077,
+  "difficulty": 7000,
+  "duration": "about 110 hours",
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert",
+  "description": "You've probably encountered vectors and vector spaces before. Now it's time to formalize them through Linear Algebra and to learn how matrices and linear transformations work.",
+  "slug": "matrix"
+ },
+ {
+  "id": 981,
+  "kind": "project",
+  "name": "swifty-companion",
+  "x": 2037.0,
+  "y": 3760.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      2037,
+      3760
+     ],
+     [
+      2220,
+      3624
+     ]
+    ]
+   }
+  ],
+  "project_id": 1395,
+  "difficulty": 4200,
+  "duration": "about 49 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "This project is an introduction to mobile programming. The goal is to create, an application which will allow you to get infos about 42students, using the API.",
+  "slug": "42cursus-swifty-companion"
+ },
+ {
+  "id": 8575,
+  "kind": "project",
+  "name": "mod1",
+  "x": 3596.0,
+  "y": 3881.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      3596,
+      3881
+     ],
+     [
+      3519,
+      3924
+     ]
+    ]
+   }
+  ],
+  "project_id": 1462,
+  "difficulty": 9450,
+  "duration": "about 98 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "This simulation graphic project will have you represent a surface in 3D, on which water will flow. Empirical or scientific (with many equations), recreate a wave, a tsunami or maybe just rain on your surface.",
+  "slug": "42cursus-mod1"
+ },
+ {
+  "id": 8568,
+  "kind": "project",
+  "name": "ft_linux",
+  "x": 4049.0,
+  "y": 2759.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      4049,
+      2759
+     ],
+     [
+      3969,
+      2766
+     ]
+    ]
+   }
+  ],
+  "project_id": 1415,
+  "difficulty": 4200,
+  "duration": "about 49 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "The first project of the Kernel branch! This is a simple LFS so that you can build your own distribution which will be used in the next projects",
+  "slug": "42cursus-ft_linux"
+ },
+ {
+  "id": 8576,
+  "kind": "project",
+  "name": "guimp",
+  "x": 3570.0,
+  "y": 4015.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      3570,
+      4015
+     ],
+     [
+      3489,
+      3873
+     ]
+    ]
+   }
+  ],
+  "project_id": 1455,
+  "difficulty": 12600,
+  "duration": "about 147 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "The goal of this project is to create a graphic interface library. You will have to prove it works correctly with a small 2D image software. This library must as complete and modular as possible, the goal being to re-use it in future projects, whether for projects in the graphic branch or other projects of you training.",
+  "slug": "42cursus-guimp"
+ },
+ {
+  "id": 8573,
+  "kind": "project",
+  "name": "avaj-launcher",
+  "x": 3914.0,
+  "y": 3561.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      3914,
+      3561
+     ],
+     [
+      3853,
+      3512
+     ]
+    ]
+   }
+  ],
+  "project_id": 1435,
+  "difficulty": 4200,
+  "duration": "about 50 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "First project of the Java projects arc. Implementation of a simple Java program according to a given class diagram written in UML.",
+  "slug": "42cursus-avaj-launcher"
+ },
+ {
+  "id": 8572,
+  "kind": "project",
+  "name": "taskmaster",
+  "x": 4137.0,
+  "y": 3377.0,
+  "by": [
+   {
+    "parent_id": 1324,
+    "points": [
+     [
+      4137,
+      3377
+     ],
+     [
+      3947,
+      3309
+     ]
+    ]
+   }
+  ],
+  "project_id": 1381,
+  "difficulty": 9450,
+  "duration": "about 98 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "This program is a job control task, in any language. The project is very close to the supervisor program on your computer",
+  "slug": "42cursus-taskmaster"
+ },
+ {
+  "id": 8565,
+  "kind": "project",
+  "name": "woody-woodpacker",
+  "x": 3126.0,
+  "y": 1827.0,
+  "by": [
+   {
+    "parent_id": 1467,
+    "points": [
+     [
+      3126,
+      1827
+     ],
+     [
+      3126,
+      2009
+     ]
+    ]
+   }
+  ],
+  "project_id": 1419,
+  "difficulty": 9450,
+  "duration": "about 49 hours",
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert",
+  "description": "A logical follow-up project on nm/otools that is designed to modify the headers of a ELF64 file. The goal here is to add a chunk of code and hide a non-stripped part of a file.",
+  "slug": "42cursus-woody-woodpacker"
+ },
+ {
+  "id": 8564,
+  "kind": "project",
+  "name": "dr-quine",
+  "x": 3033.0,
+  "y": 1924.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      3033,
+      1924
+     ],
+     [
+      3123,
+      1924
+     ]
+    ]
+   }
+  ],
+  "project_id": 1418,
+  "difficulty": 2520,
+  "duration": "about 14 hours",
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert",
+  "description": "This small algo project will get you acquainted with auto-replication problems and confront the Kleene recursion theorem.",
+  "slug": "42cursus-dr-quine"
+ },
+ {
+  "id": 8570,
+  "kind": "project",
+  "name": "ft_ls",
+  "x": 4075.0,
+  "y": 3261.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      4075,
+      3261
+     ],
+     [
+      4003,
+      3144
+     ]
+    ]
+   }
+  ],
+  "project_id": 1479,
+  "difficulty": 4200,
+  "duration": "about 49 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "For knowing the filesystem inside out, and how files and directories are sorted, you will code by yourself one of the most used command: ls.",
+  "slug": "42cursus-ft_ls"
+ },
+ {
+  "id": 998,
+  "kind": "project",
+  "name": "krpsim",
+  "x": 1602.0,
+  "y": 3036.0,
+  "by": [
+   {
+    "parent_id": 1385,
+    "points": [
+     [
+      1602,
+      3036
+     ],
+     [
+      1817,
+      3033
+     ]
+    ]
+   }
+  ],
+  "project_id": 1392,
+  "difficulty": 9450,
+  "duration": "about 49 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core. You should have validated 1 of 42cursus-lem_in, 42cursus-n-puzzle, and 42cursus-rubik",
+  "description": "This algorithm project consists of creating a program that will optimize rendering of a process graph, with some resource constraints. It’s up to you to explore the existing algorithms and choose, possibly create, what you seem most fit. For this project, you can choose the language you want",
+  "slug": "42cursus-krpsim"
+ },
+ {
+  "id": 6198,
+  "kind": "project",
+  "name": "Ftl_quantum",
+  "x": 2042.0,
+  "y": 2504.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      2042,
+      2504
+     ],
+     [
+      2111,
+      2549
+     ]
+    ]
+   }
+  ],
+  "project_id": 2225,
+  "difficulty": 6500,
+  "duration": "about 98 hours",
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert",
+  "description": "This project is an introduction to quantum programming. It will challenge you to create different quantum programs, and run them on a real quantum computer.",
+  "slug": "ftl_quantum"
+ },
+ {
+  "id": 5981,
+  "kind": "project",
+  "name": " Bgp At Doors of Autonomous Systems is Simple",
+  "x": 2599.0,
+  "y": 1954.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      2599,
+      1954
+     ],
+     [
+      2647,
+      2068
+     ]
+    ]
+   }
+  ],
+  "project_id": 2071,
+  "difficulty": 22450,
+  "duration": "about 200 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "The purpose of this project is to deepen your knowledge of NetPractice.\n You will have to simulate several networks (VXLAN+BGP-EVPN) in GNS3. ",
+  "slug": "bgp-at-doors-of-autonomous-systems-is-simple"
+ },
+ {
+  "id": 952,
+  "kind": "project",
+  "name": "ft_ality",
+  "x": 3943.0,
+  "y": 3992.0,
+  "by": [
+   {
+    "parent_id": 1403,
+    "points": [
+     [
+      3943,
+      3992
+     ],
+     [
+      3830,
+      3884
+     ]
+    ]
+   }
+  ],
+  "project_id": 1407,
+  "difficulty": 4200,
+  "duration": "about 98 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core. You should have validated 42cursus-ft_turing",
+  "description": "This project will get you acquainted with problems linked to automatic syntax analysis (“parsin”) by studying finite automation in a combat game.",
+  "slug": "42cursus-ft_ality"
+ },
+ {
+  "id": 1029,
+  "kind": "project",
+  "name": "42run",
+  "x": 3156.0,
+  "y": 4154.0,
+  "by": [
+   {
+    "parent_id": 1390,
+    "points": [
+     [
+      3156,
+      4154
+     ],
+     [
+      3252,
+      4057
+     ]
+    ]
+   }
+  ],
+  "project_id": 1387,
+  "difficulty": 9450,
+  "duration": "about 98 hours",
+  "rules": "You must have finished quest(s) common-core. You should have validated 42cursus-scop",
+  "description": "Do you know the mobile game Temple Run? Time to settle and create it on your own! This OpenGL project aims to create a graphic game using the power of GPUs, manipulating 3D meshes, and implementing classical gameplay features.",
+  "slug": "42cursus-42run"
+ },
+ {
+  "id": 996,
+  "kind": "project",
+  "name": "ft_vox",
+  "x": 3392.0,
+  "y": 4060.0,
+  "by": [
+   {
+    "parent_id": 1390,
+    "points": [
+     [
+      3392,
+      4060
+     ],
+     [
+      3249,
+      4059
+     ]
+    ]
+   }
+  ],
+  "project_id": 1449,
+  "difficulty": 15750,
+  "duration": "about 147 hours",
+  "rules": "You should have validated 1 of scop and 42cursus-scop. You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "ft_vox is a project that introduces voxel engines, inspired by Minecraft, where you must create a randomly generated world.",
+  "slug": "42cursus-ft_vox"
+ },
+ {
+  "id": 988,
+  "kind": "project",
+  "name": "death",
+  "x": 3115.0,
+  "y": 1500.0,
+  "by": [
+   {
+    "parent_id": 1444,
+    "points": [
+     [
+      3115,
+      1500
+     ],
+     [
+      3386,
+      1499
+     ]
+    ]
+   }
+  ],
+  "project_id": 1445,
+  "difficulty": 35700,
+  "duration": "about 147 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core. You must have validated 42cursus-war",
+  "description": "Last virus project. Create with your Famine, Pestilence and War a real metamorphic code.",
+  "slug": "42cursus-death"
+ },
+ {
+  "id": 966,
+  "kind": "project",
+  "name": "kfs-4",
+  "x": 4419.0,
+  "y": 2690.0,
+  "by": [
+   {
+    "parent_id": 1426,
+    "points": [
+     [
+      4419,
+      2690
+     ],
+     [
+      4295,
+      2859
+     ]
+    ]
+   }
+  ],
+  "project_id": 1431,
+  "difficulty": 25200,
+  "duration": "about 196 hours",
+  "rules": "You should have validated 42cursus-kfs-3. You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "Project aimed at creating an Interrupt Description Table and handle interrupts within your Kernel",
+  "slug": "42cursus-kfs-4"
+ },
+ {
+  "id": 5865,
+  "kind": "project",
+  "name": "doom-nukem",
+  "x": 3698.0,
+  "y": 3996.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      3698,
+      3996
+     ],
+     [
+      3635,
+      3891
+     ]
+    ]
+   }
+  ],
+  "project_id": 1458,
+  "difficulty": 15750,
+  "duration": "about 294 hours",
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert. You must not have validated doom-nukem. You should have validated cub3d",
+  "description": "Doom Nukem pushes the possibilities of Raycasting much further while bringing a dimension of Game design, so you are going to have to make a mix of Doom and Duke Nukem 3D.  It's up to you to find the one that suits you and that will allow you to add the requested features as well as those you want to see there.",
+  "slug": "42cursus-doom-nukem"
+ },
+ {
+  "id": 6196,
+  "kind": "project",
+  "name": "ft_minecraft",
+  "x": 3580.0,
+  "y": 4168.0,
+  "by": [
+   {
+    "parent_id": 1449,
+    "points": [
+     [
+      3580,
+      4168
+     ],
+     [
+      3392,
+      4060
+     ]
+    ]
+   }
+  ],
+  "project_id": 2126,
+  "difficulty": 20750,
+  "duration": "about 560 hours",
+  "rules": "You should have validated 42cursus-ft_vox. You must have validated at least one of quests: common-core and 42-to-42cursus-transfert",
+  "description": "ft_minecraft is the continuation of ft_vox, with a more advanced approach to procedural generation, rendering techniques and networking.",
+  "slug": "ft_minecraft"
+ },
+ {
+  "id": 8588,
+  "kind": "project",
+  "name": "n-puzzle",
+  "x": 1866.0,
+  "y": 3029.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      1866,
+      3029
+     ],
+     [
+      2002,
+      3028
+     ]
+    ]
+   }
+  ],
+  "project_id": 1385,
+  "difficulty": 9450,
+  "duration": "about 98 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "We are going to create, in any language, a programme capable of solving N-puzzles of various sizes, as efficiently as possible.",
+  "slug": "42cursus-n-puzzle"
+ },
+ {
+  "id": 9404,
+  "kind": "project",
+  "name": "freddie-mercury",
+  "x": 2746.0,
+  "y": 4373.0,
+  "by": [
+   {
+    "parent_id": 1408,
+    "points": [
+     [
+      2746,
+      4373
+     ],
+     [
+      2786,
+      4259
+     ]
+    ]
+   }
+  ],
+  "project_id": 1883,
+  "difficulty": 12600,
+  "duration": "about 14 days",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "VR escape game",
+  "slug": "freddie-mercury"
+ },
+ {
+  "id": 967,
+  "kind": "project",
+  "name": "kfs-5",
+  "x": 4419.0,
+  "y": 2862.0,
+  "by": [
+   {
+    "parent_id": 1431,
+    "points": [
+     [
+      4419,
+      2862
+     ],
+     [
+      4419,
+      2690
+     ]
+    ]
+   }
+  ],
+  "project_id": 1432,
+  "difficulty": 35700,
+  "duration": "about 392 hours",
+  "rules": "You should have validated 42cursus-kfs-4. You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "You must now develop process managing in your Kernel, by implementing how to interpret the command :(){ :|:& }",
+  "slug": "42cursus-kfs-5"
+ },
+ {
+  "id": 968,
+  "kind": "project",
+  "name": "kfs-6",
+  "x": 4554.0,
+  "y": 2691.0,
+  "by": [
+   {
+    "parent_id": 1432,
+    "points": [
+     [
+      4554,
+      2691
+     ],
+     [
+      4419,
+      2862
+     ]
+    ]
+   }
+  ],
+  "project_id": 1438,
+  "difficulty": 25200,
+  "duration": "about 294 hours",
+  "rules": "You should have validated 42cursus-kfs-5. You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "Keep on developping your own kernel. This project will help you set up your own filesystem.",
+  "slug": "42cursus-kfs-6"
+ },
+ {
+  "id": 5264,
+  "kind": "project",
+  "name": "rt",
+  "x": 3001.0,
+  "y": 4206.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      3001,
+      4206
+     ],
+     [
+      3024,
+      4085
+     ]
+    ]
+   }
+  ],
+  "project_id": 1855,
+  "difficulty": 20750,
+  "duration": "about 294 hours",
+  "rules": "You must not have validated rt. You should have validated minirt. You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "RT pushes the limits of what Ray Tracing can do: mirror effect, transparency, object cutting, texture application... . Use the preceding project to create an infrastructure capable of supporting all these ramifications and obtain sublime computer-generated images.",
+  "slug": "42cursus-rt"
+ },
+ {
+  "id": 1034,
+  "kind": "project",
+  "name": "corewar",
+  "x": 3664.0,
+  "y": 1814.0,
+  "by": [],
+  "project_id": 1475,
+  "difficulty": 17500,
+  "duration": "about 196 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "This project involves creating a virtual arena, and having simplistic-language programs fight each other. You will thus get acquainted with VM conception (with instructions it recognizes, registers, etc) and compilation problems of an assembly language in bytecode. In bonus, the pleasure to have your champions fight in the arena.",
+  "slug": "42cursus-corewar"
+ },
+ {
+  "id": 949,
+  "kind": "project",
+  "name": "expert-system",
+  "x": 1607.0,
+  "y": 3145.0,
+  "by": [
+   {
+    "parent_id": 1385,
+    "points": [
+     [
+      1607,
+      3145
+     ],
+     [
+      1867,
+      3031
+     ]
+    ]
+   }
+  ],
+  "project_id": 1384,
+  "difficulty": 9450,
+  "duration": "about 98 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core. You should have validated 1 of 42cursus-lem_in, 42cursus-rubik, and 42cursus-n-puzzle",
+  "description": "This project involves creating, in the language of your choice, an expert system in proposal calculation. In other words, a program that can reason on a set of rules and initial facts to deduce other facts.",
+  "slug": "42cursus-expert-system"
+ },
+ {
+  "id": 1024,
+  "kind": "project",
+  "name": "lem-ipc",
+  "x": 4320.0,
+  "y": 3199.0,
+  "by": [
+   {
+    "parent_id": 1468,
+    "points": [
+     [
+      4320,
+      3199
+     ],
+     [
+      4173,
+      3171
+     ]
+    ]
+   }
+  ],
+  "project_id": 1464,
+  "difficulty": 9450,
+  "duration": "about 98 hours",
+  "rules": "You should have validated 42cursus-malloc. You must have validated at least one of quests: common-core and 42-to-42cursus-transfert",
+  "description": "You have already learned how processes can communicate over a network using TCP/IP. Next, you will explore Unix tools that enable processes to communicate locally. You will practice these concepts by building a client for a classic board game.",
+  "slug": "42cursus-lem-ipc"
+ },
+ {
+  "id": 6041,
+  "kind": "project",
+  "name": "ft_kalman",
+  "x": 1707.0,
+  "y": 2802.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      1707,
+      2802
+     ],
+     [
+      1811,
+      2803
+     ]
+    ]
+   }
+  ],
+  "project_id": 2098,
+  "difficulty": 16800,
+  "duration": "about 210 hours",
+  "rules": "You should have validated matrix. You must have validated at least one of quests: common-core and 42-to-42cursus-transfert",
+  "description": "Aboard a generic vehicle with flawed sensors, you will need to create a kalman filter in order to track his position coordinates. This project is a good introduction to signal filtering, matrix operations, gaussian noise and correlation.",
+  "slug": "ft_kalman"
+ },
+ {
+  "id": 11285,
+  "kind": "project",
+  "name": "abstract-vm",
+  "x": 4362.0,
+  "y": 3692.0,
+  "by": [
+   {
+    "parent_id": 2550,
+    "points": [
+     [
+      4362,
+      3692
+     ],
+     [
+      4189,
+      3559
+     ]
+    ]
+   }
+  ],
+  "project_id": 1461,
+  "difficulty": 9450,
+  "duration": "about 21 days",
+  "rules": "You must have finished quest(s) common-core",
+  "description": "This project gets you back into the flow after the C++ piscine and involves creating a virtual machine capable of executing code in basic pseudo-ASM. You will use a stack for basic arithmetic operations, similar to the dc command.",
+  "slug": "42cursus-abstract-vm"
+ },
+ {
+  "id": 1023,
+  "kind": "project",
+  "name": "zappy",
+  "x": 3001.0,
+  "y": 4352.0,
+  "by": [],
+  "project_id": 1463,
+  "difficulty": 25200,
+  "duration": "about 294 hours",
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert",
+  "description": "You will now create a multi-player game in a TCP/IP network. The game will consist of a server managing the game field, a graphic client which displays the state of the board, and IA clients that connect to the server to pilot a player on the filed. This is a real complete project that will let you express your creativity on top of your technical knowledge.",
+  "slug": "42cursus-zappy"
+ },
+ {
+  "id": 978,
+  "kind": "project",
+  "name": "process-and-memory",
+  "x": 4301.0,
+  "y": 2533.0,
+  "by": [
+   {
+    "parent_id": 1416,
+    "points": [
+     [
+      4301,
+      2533
+     ],
+     [
+      4172,
+      2682
+     ]
+    ]
+   }
+  ],
+  "project_id": 1421,
+  "difficulty": 9450,
+  "duration": "about 98 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core. You must have validated 42cursus-ft_linux",
+  "description": "An introduction to syscalls and memory management within linux kernel",
+  "slug": "42cursus-process-and-memory"
+ },
+ {
+  "id": 957,
+  "kind": "project",
+  "name": "ft_turing",
+  "x": 3830.0,
+  "y": 3884.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      3830,
+      3884
+     ],
+     [
+      3670,
+      3739
+     ]
+    ]
+   }
+  ],
+  "project_id": 1403,
+  "difficulty": 9450,
+  "duration": "about 98 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "ft_turing will help you discover the turing model using imperative programming through an implementation of this model with OCaml",
+  "slug": "42cursus-ft_turing"
+ },
+ {
+  "id": 1016,
+  "kind": "project",
+  "name": "h42n42",
+  "x": 4017.0,
+  "y": 3879.0,
+  "by": [
+   {
+    "parent_id": 1403,
+    "points": [
+     [
+      4017,
+      3879
+     ],
+     [
+      3830,
+      3884
+     ]
+    ]
+   }
+  ],
+  "project_id": 1429,
+  "difficulty": 9450,
+  "duration": "about 98 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core. You should have validated 42cursus-ft_turing",
+  "description": "An introductory project to the OCSIGEN framework for creating rich web applications in OCaml. The goal is to design a simulator where creatures try to escape a dangerous virus.",
+  "slug": "42cursus-h42n42"
+ },
+ {
+  "id": 974,
+  "kind": "project",
+  "name": "multilayer-perceptron",
+  "x": 1889.0,
+  "y": 2054.0,
+  "by": [
+   {
+    "parent_id": 1453,
+    "points": [
+     [
+      1889,
+      2054
+     ],
+     [
+      1844,
+      2211
+     ]
+    ]
+   }
+  ],
+  "project_id": 1457,
+  "difficulty": 9450,
+  "duration": "about 98 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core. You should have validated 42cursus-dslr",
+  "description": "This project is an introduction to artificial neural networks through the implementation of a multilayer perceptron.",
+  "slug": "42cursus-multilayer-perceptron"
+ },
+ {
+  "id": 980,
+  "kind": "project",
+  "name": "strace",
+  "x": 4424.0,
+  "y": 3332.0,
+  "by": [
+   {
+    "parent_id": 1464,
+    "points": [
+     [
+      4424,
+      3332
+     ],
+     [
+      4320,
+      3199
+     ]
+    ]
+   }
+  ],
+  "project_id": 1388,
+  "difficulty": 9450,
+  "duration": "about 49 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core. You should have validated 42cursus-lem-ipc",
+  "description": "First step in a serie of projects in C language leading to creation of a mini-GDB, this project will ask you to recode strace, a tool allowing you to list syscalls done by a running program",
+  "slug": "42cursus-strace"
+ },
+ {
+  "id": 1078,
+  "kind": "project",
+  "name": "particle-system",
+  "x": 3189.0,
+  "y": 4369.0,
+  "by": [
+   {
+    "parent_id": 1394,
+    "points": [
+     [
+      3189,
+      4369
+     ],
+     [
+      3291,
+      4218
+     ]
+    ]
+   }
+  ],
+  "project_id": 1410,
+  "difficulty": 15750,
+  "duration": "about 147 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core. You should have validated 42cursus-humangl",
+  "description": "This infographics project is an introduction to the fascinating world of GPU programming. You will design a particle system while meeting performance constraints, using GPU libraries such as OpenGL, OpenCL, Metal, CUDA, Vulkan, WebGPU (...) to parallelize computations.",
+  "slug": "42cursus-particle-system"
+ },
+ {
+  "id": 1020,
+  "kind": "project",
+  "name": "total-perspective-vortex",
+  "x": 1770.0,
+  "y": 2079.0,
+  "by": [
+   {
+    "parent_id": 1453,
+    "points": [
+     [
+      1770,
+      2079
+     ],
+     [
+      1844,
+      2211
+     ]
+    ]
+   }
+  ],
+  "project_id": 1460,
+  "difficulty": 9450,
+  "duration": "about 98 hours",
+  "rules": "You should have validated 1 of 42cursus-dslr and dslr. You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "Learn to use python tools to process large dimension data, and create a man-machine interface thanks to brainwaves.",
+  "slug": "42cursus-total-perspective-vortex"
+ },
+ {
+  "id": 1019,
+  "kind": "project",
+  "name": "userspace_digressions",
+  "x": 4084.0,
+  "y": 2546.0,
+  "by": [
+   {
+    "parent_id": 1416,
+    "points": [
+     [
+      4084,
+      2546
+     ],
+     [
+      4172,
+      2682
+     ]
+    ]
+   }
+  ],
+  "project_id": 1456,
+  "difficulty": 16800,
+  "duration": "about 294 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core. You should have validated 42cursus-little-penguin-1",
+  "description": "Make your own userspace init binary.",
+  "slug": "42cursus-userspace_digressions"
+ },
+ {
+  "id": 1039,
+  "kind": "project",
+  "name": "bomberman",
+  "x": 3432.0,
+  "y": 4197.0,
+  "by": [
+   {
+    "parent_id": 1394,
+    "points": [
+     [
+      3432,
+      4197
+     ],
+     [
+      3294,
+      4198
+     ]
+    ]
+   }
+  ],
+  "project_id": 1389,
+  "difficulty": 25200,
+  "duration": "about 196 hours",
+  "rules": "You should have validated 42cursus-humangl. You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "Bomberman is a classic video game: as simple in its gameplay as it is fun to play! You will leverage its simplicity here to undertake your first major professional-grade C++ project. Your goal is to recode a version of Bomberman in C++ and OpenGL, with the aim of creating the most polished game possible.",
+  "slug": "42cursus-bomberman"
+ },
+ {
+  "id": 990,
+  "kind": "project",
+  "name": "ft_shield",
+  "x": 3385.0,
+  "y": 1827.0,
+  "by": [
+   {
+    "parent_id": 1419,
+    "points": [
+     [
+      3385,
+      1827
+     ],
+     [
+      3126,
+      1827
+     ]
+    ]
+   }
+  ],
+  "project_id": 1447,
+  "difficulty": 15750,
+  "duration": "about 196 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core. You should have validated 42cursus-woody-woodpacker",
+  "description": "Use your skills to create a daemon to create your first basic trojan.",
+  "slug": "42cursus-ft_shield"
+ },
+ {
+  "id": 11902,
+  "kind": "project",
+  "name": "Startup Experience",
+  "x": 1983.0,
+  "y": 4164.0,
+  "by": [],
+  "project_id": 1662,
+  "difficulty": 63000,
+  "duration": "about 900 hours",
+  "rules": "You must have validated 1 of exam-rank-06 and c-exam-alone-in-the-dark-beginner. You must have validated at least one of quests: common-core and 42-to-42cursus-transfert. You must not have validated more than 2 of work-experience-i, work-experience-ii, part_time-i, part_time-ii, apprentissage-2-ans-2eme-annee, and apprentissage-1-an",
+  "description": "Successful professional integration remains one of the school’s fundamental objectives. This project offers you the opportunity to found a startup and work on it full-time for at least the next six months.",
+  "slug": "startup-experience"
+ },
+ {
+  "id": 8579,
+  "kind": "project",
+  "name": "ft_hangouts",
+  "x": 2248.0,
+  "y": 3790.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      2248,
+      3790
+     ],
+     [
+      2153,
+      3675
+     ]
+    ]
+   }
+  ],
+  "project_id": 1379,
+  "difficulty": 4200,
+  "duration": "about 49 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "The goal of this project is to introduce you to mobile application development. You will build a contact management app for Android, allowing users to create, manage, and interact with their contacts. Throughout the project, you will learn how a mobile app works, how the Android system manages application lifecycles, and how to use the Android SDK effectively.",
+  "slug": "42cursus-ft_hangouts"
+ },
+ {
+  "id": 963,
+  "kind": "project",
+  "name": "kfs-1",
+  "x": 4166.0,
+  "y": 2857.0,
+  "by": [
+   {
+    "parent_id": 1416,
+    "points": [
+     [
+      4166,
+      2857
+     ],
+     [
+      4165,
+      2645
+     ]
+    ]
+   }
+  ],
+  "project_id": 1425,
+  "difficulty": 15750,
+  "duration": "about 294 hours",
+  "rules": "You should have validated 42cursus-little-penguin-1. You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "Discover the world of \"Kernel Programming\" and learn how to create your very own Kernel from scratch.",
+  "slug": "42cursus-kfs-1"
+ },
+ {
+  "id": 5335,
+  "kind": "project",
+  "name": "ft_newton",
+  "x": 3428.0,
+  "y": 4366.0,
+  "by": [
+   {
+    "parent_id": 1394,
+    "points": [
+     [
+      3428,
+      4366
+     ],
+     [
+      3290,
+      4201
+     ]
+    ]
+   }
+  ],
+  "project_id": 1962,
+  "difficulty": 24360,
+  "duration": "about 98 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core. You should have validated 1 of humangl and 42cursus-humangl",
+  "description": "Basic physics engine - motion - gravity - collisions.",
+  "slug": "ft_newton"
+ },
+ {
+  "id": 951,
+  "kind": "project",
+  "name": "fix-me",
+  "x": 4143.0,
+  "y": 3727.0,
+  "by": [
+   {
+    "parent_id": 1436,
+    "points": [
+     [
+      4143,
+      3727
+     ],
+     [
+      4035,
+      3648
+     ]
+    ]
+   }
+  ],
+  "project_id": 1437,
+  "difficulty": 15750,
+  "duration": "about 196 hours",
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert. You should have validated 42cursus-swingy",
+  "description": "Final project of the Java Programming arc. You will write a program that simulates stock exchanges and handles trading algorithms, including networking and socket implementations.",
+  "slug": "42cursus-fix-me"
+ },
+ {
+  "id": 972,
+  "kind": "project",
+  "name": "kfs-x",
+  "x": 4787.0,
+  "y": 2756.0,
+  "by": [
+   {
+    "parent_id": 1441,
+    "points": [
+     [
+      4787,
+      2756
+     ],
+     [
+      4684,
+      2861
+     ]
+    ]
+   }
+  ],
+  "project_id": 1442,
+  "difficulty": 35700,
+  "duration": "about 56 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core. You should have validated 42cursus-kfs-9",
+  "description": "This is the final kernel project. It just requires you to create a complete linux environment. Maybe name your kernel aswell?",
+  "slug": "42cursus-kfs-x"
+ },
+ {
+  "id": 997,
+  "kind": "project",
+  "name": "in-the-shadows",
+  "x": 2829.0,
+  "y": 4138.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      2829,
+      4138
+     ],
+     [
+      2852,
+      3986
+     ]
+    ]
+   }
+  ],
+  "project_id": 1409,
+  "difficulty": 9450,
+  "duration": "about 147 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "This project wants you to develop a complete game using a bit of algo and a lot of creativity.",
+  "slug": "42cursus-in-the-shadows"
+ },
+ {
+  "id": 1123,
+  "kind": "project",
+  "name": "ft_malcolm",
+  "x": 2723.0,
+  "y": 1932.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      2723,
+      1932
+     ],
+     [
+      2748,
+      2036
+     ]
+    ]
+   }
+  ],
+  "project_id": 1840,
+  "difficulty": 6000,
+  "duration": "about 49 hours",
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert",
+  "description": "An introduction to network security with Man In The Middle attack",
+  "slug": "ft_malcolm"
+ },
+ {
+  "id": 1000,
+  "kind": "project",
+  "name": "pestilence",
+  "x": 3388.0,
+  "y": 1656.0,
+  "by": [
+   {
+    "parent_id": 1430,
+    "points": [
+     [
+      3388,
+      1656
+     ],
+     [
+      3121,
+      1658
+     ]
+    ]
+   }
+  ],
+  "project_id": 1443,
+  "difficulty": 15750,
+  "duration": "about 196 hours",
+  "rules": "You must have validated 42cursus-famine. You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "Second virus project. Reuse the Famine base to add a hiding method of your code.",
+  "slug": "42cursus-pestilence"
+ },
+ {
+  "id": 965,
+  "kind": "project",
+  "name": "kfs-3",
+  "x": 4295.0,
+  "y": 2859.0,
+  "by": [
+   {
+    "parent_id": 1424,
+    "points": [
+     [
+      4295,
+      2859
+     ],
+     [
+      4299,
+      2683
+     ]
+    ]
+   }
+  ],
+  "project_id": 1426,
+  "difficulty": 35700,
+  "duration": "about 294 hours",
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert. You should have validated 42cursus-kfs-2",
+  "description": "Third Kernel from Scratch project. Learn how to manage the memory in you kernel.",
+  "slug": "42cursus-kfs-3"
+ },
+ {
+  "id": 964,
+  "kind": "project",
+  "name": "kfs-2",
+  "x": 4299.0,
+  "y": 2683.0,
+  "by": [
+   {
+    "parent_id": 1425,
+    "points": [
+     [
+      4299,
+      2683
+     ],
+     [
+      4166,
+      2857
+     ]
+    ]
+   }
+  ],
+  "project_id": 1424,
+  "difficulty": 15750,
+  "duration": "about 294 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core. You must have finished quest(s) common-core. You should have validated 42cursus-kfs-1",
+  "description": "Discover the world of Kernel Programming and learn how to create your very own Kernel from scratch.",
+  "slug": "42cursus-kfs-2"
+ },
+ {
+  "id": 970,
+  "kind": "project",
+  "name": "kfs-8",
+  "x": 4687.0,
+  "y": 2690.0,
+  "by": [
+   {
+    "parent_id": 1439,
+    "points": [
+     [
+      4687,
+      2690
+     ],
+     [
+      4554,
+      2863
+     ]
+    ]
+   }
+  ],
+  "project_id": 1440,
+  "difficulty": 15750,
+  "duration": "about 196 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core. You should have validated 42cursus-kfs-7",
+  "description": "Build a module interface for your kernel.",
+  "slug": "42cursus-kfs-8"
+ },
+ {
+  "id": 1004,
+  "kind": "project",
+  "name": "war",
+  "x": 3386.0,
+  "y": 1499.0,
+  "by": [
+   {
+    "parent_id": 1443,
+    "points": [
+     [
+      3386,
+      1499
+     ],
+     [
+      3388,
+      1656
+     ]
+    ]
+   }
+  ],
+  "project_id": 1444,
+  "difficulty": 35700,
+  "duration": "about 196 hours",
+  "rules": "You must have validated 42cursus-pestilence. You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "Third virus project. Reuse Pestilence, and manage to have your binary modify its signature on runtime.",
+  "slug": "42cursus-war"
+ },
+ {
+  "id": 1005,
+  "kind": "project",
+  "name": "xv",
+  "x": 2786.0,
+  "y": 4259.0,
+  "by": [
+   {
+    "parent_id": 1409,
+    "points": [
+     [
+      2786,
+      4259
+     ],
+     [
+      2829,
+      4138
+     ]
+    ]
+   }
+  ],
+  "project_id": 1408,
+  "difficulty": 22000,
+  "duration": "about 392 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core. You should have validated 42cursus-in-the-shadows",
+  "description": "This project was designed by the Daher company and has you develop a graphic interface under Unity for optimizing industrial processes.",
+  "slug": "42cursus-xv"
+ },
+ {
+  "id": 983,
+  "kind": "project",
+  "name": "swingy",
+  "x": 4035.0,
+  "y": 3648.0,
+  "by": [
+   {
+    "parent_id": 1435,
+    "points": [
+     [
+      4035,
+      3648
+     ],
+     [
+      3914,
+      3561
+     ]
+    ]
+   }
+  ],
+  "project_id": 1436,
+  "difficulty": 9450,
+  "duration": "about 98 hours",
+  "rules": "You should have validated 42cursus-avaj-launcher. You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "This is the second project from the Java world at 42. You will learn to develop GUI applications with the SWING framework, in order to create an RPG game.",
+  "slug": "42cursus-swingy"
+ },
+ {
+  "id": 1013,
+  "kind": "project",
+  "name": "filesystem",
+  "x": 4301.0,
+  "y": 2396.0,
+  "by": [
+   {
+    "parent_id": 1421,
+    "points": [
+     [
+      4301,
+      2396
+     ],
+     [
+      4301,
+      2533
+     ]
+    ]
+   },
+   {
+    "parent_id": 1422,
+    "points": [
+     [
+      4301,
+      2396
+     ],
+     [
+      4179,
+      2479
+     ]
+    ]
+   }
+  ],
+  "project_id": 1423,
+  "difficulty": 15750,
+  "duration": "about 196 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core. You must have validated 42cursus-ft_linux",
+  "description": "Create your own filesystem, for your linux kernel.",
+  "slug": "42cursus-filesystem"
+ },
+ {
+  "id": 971,
+  "kind": "project",
+  "name": "kfs-9",
+  "x": 4684.0,
+  "y": 2861.0,
+  "by": [
+   {
+    "parent_id": 1440,
+    "points": [
+     [
+      4684,
+      2861
+     ],
+     [
+      4687,
+      2690
+     ]
+    ]
+   }
+  ],
+  "project_id": 1441,
+  "difficulty": 15750,
+  "duration": "about 245 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core. You should have validated 42cursus-kfs-8",
+  "description": "Create an ELF parser and loader for your kernel.",
+  "slug": "42cursus-kfs-9"
+ },
+ {
+  "id": 956,
+  "kind": "project",
+  "name": "ft_ssl_rsa",
+  "x": 2790.0,
+  "y": 1445.0,
+  "by": [
+   {
+    "parent_id": 1452,
+    "points": [
+     [
+      2790,
+      1445
+     ],
+     [
+      2793,
+      1551
+     ]
+    ]
+   }
+  ],
+  "project_id": 1450,
+  "difficulty": 15750,
+  "duration": "about 49 hours",
+  "rules": "You should have validated 42cursus-ft_ssl_des. You must have validated at least one of quests: 42-to-42cursus-transfert and common-core",
+  "description": "You will code your own random prime number generator and use it to make private RSA keys.",
+  "slug": "42cursus-ft_ssl_rsa"
+ },
+ {
+  "id": 948,
+  "kind": "project",
+  "name": "drivers-and-interrupts",
+  "x": 4179.0,
+  "y": 2479.0,
+  "by": [
+   {
+    "parent_id": 1416,
+    "points": [
+     [
+      4179,
+      2479
+     ],
+     [
+      4172,
+      2682
+     ]
+    ]
+   }
+  ],
+  "project_id": 1422,
+  "difficulty": 15750,
+  "duration": "about 98 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core. You must have validated 42cursus-ft_linux",
+  "description": "Learn how to connect a driver to your kernel. We will use a keyboard driver for this project.",
+  "slug": "42cursus-drivers-and-interrupts"
+ },
+ {
+  "id": 10503,
+  "kind": "project",
+  "name": "ft_select",
+  "x": 4250.0,
+  "y": 3300.0,
+  "by": [],
+  "project_id": 1469,
+  "difficulty": 4200,
+  "duration": "about 7 days",
+  "rules": "You must have finished quest(s) common-core",
+  "description": "The goal of this project is to get you started on terminal manipulation with termcaps. Here you will learn how to create a user interface for a program launched on the terminal.",
+  "slug": "42cursus-ft_select"
+ },
+ {
+  "id": 959,
+  "kind": "project",
+  "name": "gomoku",
+  "x": 1597.0,
+  "y": 2918.0,
+  "by": [
+   {
+    "parent_id": 1385,
+    "points": [
+     [
+      1597,
+      2918
+     ],
+     [
+      1860,
+      3032
+     ]
+    ]
+   }
+  ],
+  "project_id": 1383,
+  "difficulty": 25200,
+  "duration": "about 196 hours",
+  "rules": "You must have validated at least one of quests: 42-to-42cursus-transfert and common-core. You should have validated 1 of 42cursus-lem_in, 42cursus-rubik, and 42cursus-n-puzzle",
+  "description": "This project involves creating, in the language of your choice, a Gomoku game integrating an AI player capable of beating a human player the fastest way possible. To do this, you will implement a min-max algorithm but also do research, trial and error to find the most adapted heuristics. This will not be as easy as checkers.",
+  "slug": "42cursus-gomoku"
+ },
+ {
+  "id": 10509,
+  "kind": "piscine",
+  "name": "Piscine ocaml",
+  "x": 3739.0,
+  "y": 3792.0,
+  "by": [],
+  "project_id": 2228,
+  "difficulty": 0,
+  "duration": "about 63 hours",
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert. You must not have validated deprecated-piscine-ocaml",
+  "description": "Piscines are an important time in your cursus, during which you will have the occasion to learn a new language, or even a new paradigm!",
+  "slug": "42cursus-piscine-ocaml"
+ },
+ {
+  "id": 8577,
+  "kind": "project",
+  "name": "scop",
+  "x": 3252.0,
+  "y": 4057.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      3252,
+      4057
+     ],
+     [
+      3234,
+      3973
+     ]
+    ]
+   }
+  ],
+  "project_id": 1390,
+  "difficulty": 9450,
+  "duration": "about 49 hours",
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert",
+  "description": "Your introduction to 3D rendering on the GPU using OpenGL, Vulkan, or Metal. Through this small graphical project, you'll explore the core concepts of modern 3D graphics.",
+  "slug": "42cursus-scop"
+ },
+ {
+  "id": 880,
+  "kind": "exam",
+  "name": "Exam Rank 06",
+  "x": 2275.0,
+  "y": 2361.0,
+  "by": [],
+  "project_id": 1324,
+  "difficulty": 0,
+  "duration": "about 0 days",
+  "rules": "You must not have those projects ongoing or validated: exam-rank-06. You must not have validated any of quests common-core and 42next. You must have finished quest(s) common-core-rank-05",
+  "description": "",
+  "slug": "exam-rank-06"
+ },
+ {
+  "id": 7667,
+  "kind": "piscine",
+  "name": "Exam Rank 05",
+  "x": 3722.0,
+  "y": 2583.0,
+  "by": [],
+  "project_id": 1323,
+  "difficulty": 0,
+  "duration": "about 0 days",
+  "rules": "You must have finished quest(s) common-core-rank-04. You must not have validated any of quests common-core, common-core-rank-05, and 42next. You must not have those projects ongoing or validated: exam-rank-05. You should have validated 1 of cpp-module-09 and ft_containers",
+  "description": "",
+  "slug": "exam-rank-05"
+ },
+ {
+  "id": 878,
+  "kind": "exam",
+  "name": "Exam Rank 04",
+  "x": 3577.0,
+  "y": 3333.0,
+  "by": [],
+  "project_id": 1322,
+  "difficulty": 0,
+  "duration": "about 0 days",
+  "rules": "You must have validated at least one of quests: common-core-rank-03. You must not have those projects ongoing or validated: exam-rank-04. You must not have validated any of quests common-core, common-core-rank-04, and 42next",
+  "description": "",
+  "slug": "exam-rank-04"
+ },
+ {
+  "id": 877,
+  "kind": "exam",
+  "name": "Exam Rank 03",
+  "x": 3036.0,
+  "y": 2497.0,
+  "by": [],
+  "project_id": 1321,
+  "difficulty": 0,
+  "duration": "about 0 days",
+  "rules": "You must have finished quest(s) common-core-rank-02. You must not have validated any of quests common-core, common-core-rank-03, 42-to-42cursus-transfert, and 42next",
+  "description": "",
+  "slug": "exam-rank-03"
+ },
+ {
+  "id": 876,
+  "kind": "exam",
+  "name": "Exam Rank 02",
+  "x": 3014.0,
+  "y": 3334.0,
+  "by": [],
+  "project_id": 1320,
+  "difficulty": 0,
+  "duration": "about 0 days",
+  "rules": "You must have finished quest(s) common-core-rank-01. You must not have those projects ongoing or validated: exam-rank-02. You must not have validated any of quests common-core, common-core-rank-02, 42-to-42cursus-transfert, and 42next",
+  "description": "",
+  "slug": "exam-rank-02"
+ },
+ {
+  "id": 1087,
+  "kind": "project",
+  "name": "Open Project",
+  "x": 2668.0,
+  "y": 4055.0,
+  "by": [
+   {
+    "parent_id": 0,
+    "points": [
+     [
+      2668,
+      4055
+     ],
+     [
+      2704,
+      3953
+     ]
+    ]
+   }
+  ],
+  "project_id": 1635,
+  "difficulty": 31500,
+  "duration": "about 180 days",
+  "rules": "You must have validated at least one of quests: common-core and 42-to-42cursus-transfert",
+  "description": "This project offers the opportunity for long-term project management on a topic of your choice, including some computer science related elements. Collaborate with other 42 students and complete within 6 months.",
+  "slug": "open-project"
+ }
+]

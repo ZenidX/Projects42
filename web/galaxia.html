@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Galaxia — 42.zenidx.com</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261127">
 <style>
   :root { --done: #00babc; --curso: #e3b341; --pend: #484f58; --star: #c9d1d9; }
   html, body { height: 100%; }
@@ -33,6 +33,8 @@
       text-anchor: middle; paint-order: stroke; stroke: #06090f; stroke-width: 4px; stroke-linejoin: round; }
   .node.pend text { fill: #8b949e; }
   .node.small text { font-size: 10px; }
+  .node.oc text { fill: #8b949e; font-size: 9px; }
+  .node.oc .body { stroke-width: 1.6; }
   .node:hover .body, .node:focus .body, .node.sel .body { stroke: #fff; stroke-width: 3; }
   .node:focus-visible .body { stroke: #fff; stroke-width: 4; }
   .core-txt { fill: #e6edf3; font: 700 30px "Cascadia Code", Consolas, monospace; text-anchor: middle; }
@@ -86,11 +88,12 @@
 <body>
 <header class="site">
   <div class="wrap">
-    <a class="logo" href="index.html">42.zenidx.com</a>
+    <a class="logo" href="index.html" aria-label="42.zenidx.com — inicio"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
     <nav>
       <a href="index.html">Inicio</a>
       <a href="index.html#piscine">Piscine</a>
       <a href="index.html#cursus">Cursus</a>
+      <a href="outercore.html">Outer core</a>
       <a href="galaxia.html" class="active">Galaxia</a>
       <a href="zen.html">Sistema zen</a>
     </nav>
@@ -120,9 +123,9 @@
 
   <div class="panel legend">
     <h1>Galaxia</h1>
-    <p>La piscine en el centro y cada rank del cursus en su órbita, como en el holy graph de la
-    intra. Cada estrella lleva a la página del proyecto; el examen de cada rank enlaza con la
-    órbita siguiente.</p>
+    <p>La piscine en el centro, cada rank del common core en su órbita y, fuera del último
+    anillo, el outer core: nueve ramas de especialización. Cada estrella lleva a la página de su
+    proyecto; las líneas son los requisitos.</p>
     <div class="rows">
       <div class="row"><span class="dot done"></span>Hecho</div>
       <div class="row"><span class="dot curso"></span>En curso</div>
@@ -146,6 +149,7 @@
   <a href="index.html#cursus">portada</a>.</noscript>
 </main>
 
+<script src="outercore.js"></script>
 <script>
 var P = [
 {
@@ -750,10 +754,88 @@ var P = [
          (my * bend).toFixed(1) + ' ' + to.x.toFixed(1) + ' ' + to.y.toFixed(1) }, spokes);
   }
 
-  // Outer core: anillo exterior, aún vacío.
+  // ---- Outer core ----
+  // Un sector por rama alrededor del anillo exterior, de tamaño proporcional a
+  // sus proyectos. Dentro, cada proyecto se aleja del centro tantos escalones
+  // como requisitos encadenados tiene (los kfs, uno detrás de otro), y una
+  // curva lo une con lo que pide antes, como las ramas del holy graph.
   el('circle', { class: 'orbit outer', r: OUTER_R }, orbits);
-  t = el('text', { class: 'outer-txt', y: OUTER_R + 34 }, orbits);
-  t.textContent = 'Outer core · próximamente';
+  var OUTER = [];
+  var maxR = OUTER_R;
+  if (typeof OC !== 'undefined') {
+    var HUES = ['#58a6ff', '#f85149', '#3fb950', '#d2a8ff', '#e3b341', '#ff7b72', '#79c0ff', '#56d4dd', '#a5d6a7'];
+    var byId = {};
+    OC.projects.forEach(function (p) { byId[p.id] = p; });
+    var memo = {};
+    function depth(id, stack) {
+      if (id in memo) return memo[id];
+      var ps = byId[id].par.filter(function (q) { return byId[q] && stack.indexOf(q) < 0; });
+      var d = 0;
+      ps.forEach(function (q) { d = Math.max(d, 1 + depth(q, stack.concat([id]))); });
+      return (memo[id] = d);
+    }
+    var R0 = OUTER_R + 85, STEP = 72, PAD = 0.035;
+    var total = OC.projects.length;
+    var a0 = -Math.PI / 2;
+    var span = Math.PI * 2 - PAD * OC.branches.length;
+    OC.branches.forEach(function (br, bi) {
+      var items = OC.projects.filter(function (p) { return p.b === bi; });
+      var w = span * (items.length + 2) / (total + 2 * OC.branches.length);
+      var s0 = a0 + PAD / 2, s1 = s0 + w;
+      a0 = s1 + PAD / 2;
+      var hue = HUES[bi % HUES.length];
+      // Nombre de la rama, centrado en su sector junto al anillo.
+      var mid = (s0 + s1) / 2, top = Math.sin(mid) <= 0, h = Math.min(w / 2, 0.6);
+      var path = top ? arc(OUTER_R + 14, mid - h, mid + h, 1) : arc(OUTER_R + 26, mid + h, mid - h, 0);
+      el('path', { id: 'ob' + bi, fill: 'none', d: path }, orbits);
+      var lab = el('text', { class: 'ring-label', 'text-anchor': 'middle', style: 'fill:' + hue }, orbits);
+      var tp = el('textPath', { href: '#ob' + bi, startOffset: '50%' }, lab);
+      tp.textContent = br.t;
+      el('path', { fill: 'none', stroke: hue, 'stroke-opacity': .35, 'stroke-width': 3,
+        d: arc(OUTER_R, s0, s1, 1) }, orbits);
+      // Por niveles: los de nivel 0 se reparten por todo el sector; los demás
+      // buscan el ángulo medio de sus requisitos y se separan si chocan.
+      var levels = {};
+      items.forEach(function (p) { var d = depth(p.id, []); (levels[d] = levels[d] || []).push(p); });
+      Object.keys(levels).map(Number).sort(function (x, y) { return x - y; }).forEach(function (d) {
+        var lv = levels[d], R = R0 + d * STEP;
+        maxR = Math.max(maxR, R);
+        if (d === 0) {
+          lv.forEach(function (p, i) { p.ang = s0 + (i + .5) * (s1 - s0) / lv.length; });
+        } else {
+          lv.forEach(function (p) {
+            var ps = p.par.filter(function (q) { return byId[q] && byId[q].ang !== undefined && byId[q].b === bi; });
+            p.ang = ps.length ? ps.reduce(function (s, q) { return s + byId[q].ang; }, 0) / ps.length : mid;
+          });
+          lv.sort(function (x, y) { return x.ang - y.ang; });
+          var gap = 30 / R;
+          for (var i = 1; i < lv.length; i++) if (lv[i].ang - lv[i - 1].ang < gap) lv[i].ang = lv[i - 1].ang + gap;
+          var over = lv[lv.length - 1].ang - (s1 - gap / 2);
+          if (over > 0) lv.forEach(function (p) { p.ang -= over; });
+          for (i = lv.length - 2; i >= 0; i--) if (lv[i + 1].ang - lv[i].ang < gap) lv[i].ang = lv[i + 1].ang - gap;
+        }
+        lv.forEach(function (p) {
+          p.R = R; p.x = Math.cos(p.ang) * R; p.y = Math.sin(p.ang) * R; p.hue = hue;
+          p.ringName = 'Outer core · ' + br.t;
+          OUTER.push(p);
+        });
+      });
+    });
+    // Enlaces: del anillo a los de nivel 0 y de cada requisito a lo que abre.
+    OUTER.forEach(function (p) {
+      var ps = p.par.filter(function (q) { return byId[q] && byId[q].x !== undefined; });
+      if (!ps.length) {
+        el('line', { class: 'spoke', 'stroke-opacity': .7, x1: Math.cos(p.ang) * OUTER_R, y1: Math.sin(p.ang) * OUTER_R,
+          x2: p.x, y2: p.y }, spokes);
+      }
+      ps.forEach(function (q) {
+        q = byId[q];
+        var cross = q.b !== p.b;
+        el('line', { class: 'spoke', stroke: cross ? '#2f4a63' : p.hue, 'stroke-opacity': cross ? .5 : .45,
+          'stroke-dasharray': cross ? '3 5' : null, x1: q.x, y1: q.y, x2: p.x, y2: p.y }, spokes);
+      });
+    });
+  }
 
   var byHref = {};
   P.forEach(function (p) {
@@ -779,18 +861,33 @@ var P = [
     byHref[p.h] = a;
   });
 
-  // Progreso
+  // Estrellas del outer core: más pequeñas, con el color de su rama.
+  OUTER.forEach(function (p) {
+    var a = el('a', { href: 'outercore.html#' + p.a, class: 'node pend small oc',
+      'aria-label': p.t + ' — outer core, pendiente' }, nodes);
+    var g = el('g', { transform: 'translate(' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + ')' }, a);
+    el('circle', { class: 'body', r: 8, style: 'stroke:' + p.hue }, g);
+    var lx = Math.cos(p.ang), ly = Math.sin(p.ang);
+    var tx = el('text', { x: (lx * 14).toFixed(1), y: (ly * 14 + 3).toFixed(1) }, g);
+    if (Math.abs(lx) > .35) tx.setAttribute('style', 'text-anchor:' + (lx > 0 ? 'start' : 'end'));
+    tx.textContent = p.t;
+    a.__p = { t: p.t, s: 'pend', d: p.d + (p.dur && p.dur !== '—' ? ' (' + p.dur + ')' : ''),
+      h: 'outercore.html#' + p.a, ring: { name: p.ringName } };
+  });
+
+  // Progreso (del common core y la piscine; el outer core va aparte)
   var done = P.filter(function (p) { return p.s === 'done'; }).length;
   var cur = P.filter(function (p) { return p.s === 'curso'; }).length;
   document.getElementById('bar').style.width = (100 * done / P.length).toFixed(1) + '%';
   document.getElementById('count').textContent =
-    done + ' hechos · ' + cur + ' en curso · ' + (P.length - done - cur) + ' pendientes';
+    done + ' hechos · ' + cur + ' en curso · ' + (P.length - done - cur) + ' pendientes' +
+    (OUTER.length ? ' · y ' + OUTER.length + ' en el outer core' : '');
 
   // ---- Cámara: arrastrar, rueda y pellizco ----
   var view = { x: 0, y: 0, k: 1 };
   function fit() {
     var w = svg.clientWidth, h = svg.clientHeight;
-    var k = Math.min(w, h) / (2 * (OUTER_R + 70));
+    var k = Math.min(w, h) / (2 * (maxR + 90));
     view = { x: w / 2, y: h / 2, k: k };
     apply();
   }

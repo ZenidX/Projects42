@@ -1,0 +1,18 @@
+# Milestones del outer core: las 9 ramas (layers) del holy graph de la intra,
+# en el orden de su desplegable. No son rangos que se cierren uno tras otro
+# como los del common core: son especialidades, y un proyecto puede estar en
+# varias (zappy esta en cuatro). Aqui cada pack va en la rama principal, la
+# primera en la que aparece, y numera desde N00: M4/400_malloc.
+#
+# El reparto completo esta en ref/outercore.md, generado de
+# ref/project_data_21_46.json y ref/holygraph_layers.json.
+
+0 = Algo, IA y datos
+1 = Seguridad
+2 = DevOps y redes
+3 = Web y móvil
+4 = Sistema y kernel
+5 = Gráficos y videojuegos
+6 = Criptografía y matemáticas
+7 = Desarrollo
+8 = Experiencia profesional
