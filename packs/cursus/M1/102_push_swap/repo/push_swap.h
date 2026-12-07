@@ -98,8 +98,6 @@ void	sort_adaptive(t_ps *ps);
 void	sort_low(t_ps *ps);
 
 /* stack_utils.c: posiciones en las pilas y subir un nodo a la cima */
-int		lstindex(t_list *list, t_list *p);
-t_list	*indexlst(t_list *list, size_t index);
 int		stack_pos(t_list *s, int v);
 void	rotate_to_top_a(t_ps *ps, int pos);
 void	rotate_to_top_b(t_ps *ps, int pos);
