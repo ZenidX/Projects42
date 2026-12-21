@@ -437,8 +437,16 @@ apt install sudo
 groupadd user42
 usermod -aG sudo,user42 <span class="login">&lt;login&gt;</span>
 exit</code></pre>
-<p><code>-aG</code> <em>añade</em> grupos; sin la <code>a</code> los sustituiría. Los grupos
-se leen al iniciar sesión, así que hay que salir (<code>exit</code>) y volver a entrar.</p>
+<p><code>-aG</code> <em>añade</em> grupos; sin la <code>a</code> los sustituiría.</p>
+<p>Los grupos de una sesión se leen <b>al iniciarla</b>: la sesión que ya tienes abierta
+sigue con los de antes aunque el cambio esté hecho. El <code>exit</code> de arriba solo te
+saca de root y te devuelve a tu sesión de siempre. Hay que cerrarla también, con otro
+<code>exit</code>, hasta ver otra vez <code>login:</code>, y volver a entrar. Si no,
+<code>groups</code> no enseña los grupos nuevos y <code>sudo</code> contesta «is not in the
+sudoers file».</p>
+<pre><code>exit</code></pre>
+<p>Para ver lo que hay guardado sin cerrar la sesión, se pregunta por el usuario con su
+nombre: <code>groups <span class="login">&lt;login&gt;</span></code>.</p>
 <pre><code>groups
 sudo whoami</code></pre>
 <p><b>Comprobación:</b> <code>groups</code> lista <code>sudo</code> y <code>user42</code>, y
