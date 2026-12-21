@@ -9,6 +9,7 @@
 /* La chuleta de comandos: órdenes largas que tienen que poder partirse. */
 table.cmds td code { white-space: normal; overflow-wrap: anywhere; }
 table.cmds td:first-child { width: 14rem; }
+#login-input { font: inherit; padding: .2rem .5rem; margin: 0 .4rem; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: inherit; }
 </style>
 </head>
 <body>
@@ -100,10 +101,14 @@ ninguna otra sección.</p>
 bonus. Hay que decidirlo antes de crear la máquina, porque cambia el disco y el
 particionado, y eso no se puede rehacer sin reinstalar. El bonus solo se evalúa si la parte
 obligatoria está perfecta.</p>
-<p>El login de ejemplo es <code>&lt;login&gt;</code>: cámbialo por el tuyo. Las órdenes con
-<code>$</code> se teclean como usuario normal y las de <code>#</code> como root;
-<code>host$</code> es la terminal del puesto, fuera de la máquina. No basta con copiar: en
-la evaluación hay que explicar cada cosa y repetir varias en directo.</p>
+<p><label for="login-input"><b>Tu login:</b></label>
+<input id="login-input" type="text" size="12" maxlength="20" placeholder="login" autocomplete="off" spellcheck="false">
+Escríbelo aquí y todos los comandos de la página quedan ya con él puesto, listos para
+copiar. Mientras no lo pongas aparece <code>&lt;login&gt;</code>.</p>
+<p>Los comandos van sin símbolo delante para poder copiarlos tal cual. Se teclean
+<b>dentro de la máquina</b>, salvo los bloques marcados «En el puesto», que van en la
+terminal del puesto. No basta con copiar: en la evaluación hay que explicar cada cosa y
+repetir varias en directo.</p>
 
 <h3>A. La máquina y la instalación</h3>
 <details id="p-iso">
@@ -117,11 +122,12 @@ con el publicado demuestra que la descarga no está corrupta. La misma idea vuel
 con la firma del disco.</div>
 <p>La imagen <em>netinst</em> de la última Debian estable, para amd64, de la web oficial. Se
 guarda en <code>sgoinfre</code> porque en la home no cabe.</p>
-<pre><code>host$ mkdir -p /sgoinfre/students/&lt;login&gt;/born2beroot
-host$ cd /sgoinfre/students/&lt;login&gt;/born2beroot
-host$ wget https://cdimage.debian.org/debian-cd/current/amd64/iso-cd/SHA256SUMS
-host$ wget -r -l1 -nd -A 'debian-*-amd64-netinst.iso' https://cdimage.debian.org/debian-cd/current/amd64/iso-cd/
-host$ sha256sum -c SHA256SUMS --ignore-missing</code></pre>
+<p><b>En el puesto:</b></p>
+<pre><code>mkdir -p /sgoinfre/students/<span class="login">&lt;login&gt;</span>/born2beroot
+cd /sgoinfre/students/<span class="login">&lt;login&gt;</span>/born2beroot
+wget https://cdimage.debian.org/debian-cd/current/amd64/iso-cd/SHA256SUMS
+wget -r -l1 -nd -A 'debian-*-amd64-netinst.iso' https://cdimage.debian.org/debian-cd/current/amd64/iso-cd/
+sha256sum -c SHA256SUMS --ignore-missing</code></pre>
 <p><b>Comprobación:</b> la última orden contesta <code>debian-…-netinst.iso: OK</code>.</p>
 </details>
 <details id="p-crear">
@@ -140,17 +146,22 @@ puerto 4242 del puesto, mándalo al 4242 de la máquina».</div>
 <p>Disco de 8 GB, 1024 MB de memoria y un procesador. <b>Con bonus</b>, el disco es de
 30,8 GB: en la orden <code>createmedium</code> pon <code>--size 31540</code> en lugar de
 <code>8192</code>.</p>
-<pre><code>host$ VM=Born2beroot
-host$ DIR=/sgoinfre/students/&lt;login&gt;/born2beroot
-host$ ISO=$DIR/debian-13.8.0-amd64-netinst.iso      # el nombre real de tu ISO
-host$ VBoxManage createvm --name $VM --ostype Debian_64 --basefolder $DIR --register
-host$ VBoxManage modifyvm $VM --memory 1024 --cpus 1 --nic1 nat
-host$ VBoxManage createmedium disk --filename $DIR/$VM/$VM.vdi --size 8192 --format VDI
-host$ VBoxManage storagectl $VM --name SATA --add sata --controller IntelAhci
-host$ VBoxManage storageattach $VM --storagectl SATA --port 0 --device 0 --type hdd --medium $DIR/$VM/$VM.vdi
-host$ VBoxManage storageattach $VM --storagectl SATA --port 1 --device 0 --type dvddrive --medium $ISO
-host$ VBoxManage modifyvm $VM --nat-pf1 "ssh,tcp,,4242,,4242"
-host$ VBoxManage startvm $VM</code></pre>
+<p><b>En el puesto, primero las variables:</b></p>
+<pre><code>VM=Born2beroot
+DIR=/sgoinfre/students/<span class="login">&lt;login&gt;</span>/born2beroot
+ISO=$DIR/debian-13.8.0-amd64-netinst.iso</code></pre>
+<p>Son tres variables de la terminal: el nombre de la máquina, la carpeta donde se guarda y
+la ISO. Cambia el nombre de la ISO si el tuyo es otro (<code>ls $DIR</code>). Solo existen en
+esa terminal: si la cierras, hay que volver a pegarlas antes de usar los comandos.</p>
+<p><b>Después, en la misma terminal, los comandos:</b></p>
+<pre><code>VBoxManage createvm --name $VM --ostype Debian_64 --basefolder $DIR --register
+VBoxManage modifyvm $VM --memory 1024 --cpus 1 --nic1 nat
+VBoxManage createmedium disk --filename $DIR/$VM/$VM.vdi --size 8192 --format VDI
+VBoxManage storagectl $VM --name SATA --add sata --controller IntelAhci
+VBoxManage storageattach $VM --storagectl SATA --port 0 --device 0 --type hdd --medium $DIR/$VM/$VM.vdi
+VBoxManage storageattach $VM --storagectl SATA --port 1 --device 0 --type dvddrive --medium $ISO
+VBoxManage modifyvm $VM --nat-pf1 "ssh,tcp,,4242,,4242"
+VBoxManage startvm $VM</code></pre>
 <table>
 <tr><th>Orden</th><th>Qué hace</th></tr>
 <tr><td><code>createvm</code></td><td>Crea la máquina, vacía, y con <code>--register</code> la apunta en la lista de VirtualBox</td></tr>
@@ -183,10 +194,10 @@ Tab y Enter; las casillas se marcan con la barra espaciadora.</p>
 <table>
 <tr><th>Pantalla</th><th>Qué poner</th></tr>
 <tr><td>Language, location, keymap</td><td>Lo que quieras; el teclado, el del puesto</td></tr>
-<tr><td>Hostname</td><td><code>&lt;login&gt;42</code>. Lo comprueba el evaluador</td></tr>
+<tr><td>Hostname</td><td><code><span class="login">&lt;login&gt;</span>42</code>. Lo comprueba el evaluador</td></tr>
 <tr><td>Domain name</td><td>Vacío</td></tr>
 <tr><td>Root password</td><td>Una contraseña: si se deja vacía, Debian desactiva root e instala sudo por su cuenta</td></tr>
-<tr><td>Full name / Username</td><td><code>&lt;login&gt;</code> en los dos</td></tr>
+<tr><td>Full name / Username</td><td><code><span class="login">&lt;login&gt;</span></code> en los dos</td></tr>
 <tr><td>Password del usuario</td><td>Otra, distinta de la de root</td></tr>
 </table>
 <p>Pon ya contraseñas que cumplan la política que se configurará más adelante (10 caracteres, mayúscula,
@@ -381,7 +392,7 @@ reinicia y arranca ya del disco.</p>
 partición cifrada ya abierta y <code>lvm</code> un volumen lógico. MOUNTPOINT es la carpeta
 donde se ve su contenido. Es la orden con la que el evaluador comprueba el particionado.</div>
 <p>Pide la frase de cifrado y luego el login. Entra con tu usuario.</p>
-<pre><code>$ lsblk</code></pre>
+<pre><code>lsblk</code></pre>
 <p><b>Comprobación:</b> la estructura debe ser esta (los tamaños pueden variar). Con bonus,
 la del paso 5, con siete volúmenes <code>LVMGroup-*</code>:</p>
 <pre><code>sda
@@ -395,9 +406,10 @@ la del paso 5, con siete volúmenes <code>LVMGroup-*</code>:</p>
 <p>Si falta <code>home</code> y solo salen <code>root</code> y <code>swap_1</code>, el
 particionado se hizo en modo guiado. Como aún no hay nada configurado, lo más rápido es
 reinstalar: apagar, volver a conectar la ISO y repetir desde el paso 3.</p>
-<pre><code>host$ VBoxManage controlvm Born2beroot poweroff
-host$ VBoxManage storageattach Born2beroot --storagectl SATA --port 1 --device 0 --type dvddrive --medium $ISO
-host$ VBoxManage startvm Born2beroot</code></pre>
+<p><b>En el puesto:</b></p>
+<pre><code>VBoxManage controlvm Born2beroot poweroff
+VBoxManage storageattach Born2beroot --storagectl SATA --port 1 --device 0 --type dvddrive --medium $ISO
+VBoxManage startvm Born2beroot</code></pre>
 </details>
 <h3>B. Usuarios y sudo</h3>
 <details id="p-sudo">
@@ -417,16 +429,17 @@ típica de evaluación.</div>
 <p>Como se puso contraseña a root, <code>sudo</code> no viene instalado. Se entra como root
 con <code>su -</code>: el guion importa, porque carga el entorno de root y con él las rutas
 <code>/sbin</code> donde viven las órdenes de administración.</p>
-<pre><code>$ su -
-# apt update
-# apt install sudo
-# groupadd user42
-# usermod -aG sudo,user42 &lt;login&gt;
-# exit</code></pre>
+<pre><code>su -</code></pre>
+<p><b>Ya como root:</b></p>
+<pre><code>apt update
+apt install sudo
+groupadd user42
+usermod -aG sudo,user42 <span class="login">&lt;login&gt;</span>
+exit</code></pre>
 <p><code>-aG</code> <em>añade</em> grupos; sin la <code>a</code> los sustituiría. Los grupos
 se leen al iniciar sesión, así que hay que salir (<code>exit</code>) y volver a entrar.</p>
-<pre><code>$ groups
-$ sudo whoami</code></pre>
+<pre><code>groups
+sudo whoami</code></pre>
 <p><b>Comprobación:</b> <code>groups</code> lista <code>sudo</code> y <code>user42</code>, y
 <code>sudo whoami</code> contesta <code>root</code>.</p>
 </details>
@@ -442,8 +455,8 @@ ejemplo) pueda usar sudo.</div>
 <p>Las reglas van en un fichero propio dentro de <code>/etc/sudoers.d/</code>, y siempre se
 edita con <code>visudo</code>, que comprueba la sintaxis antes de guardar: un fichero roto
 deja sudo inservible. El nombre del fichero no puede llevar punto.</p>
-<pre><code>$ sudo mkdir -p /var/log/sudo
-$ sudo visudo -f /etc/sudoers.d/born2beroot</code></pre>
+<pre><code>sudo mkdir -p /var/log/sudo
+sudo visudo -f /etc/sudoers.d/born2beroot</code></pre>
 <p>Contenido:</p>
 <pre><code>Defaults  passwd_tries=3
 Defaults  badpass_message="Contraseña incorrecta. Inténtalo otra vez."
@@ -461,9 +474,9 @@ Defaults  secure_path="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/
 <tr><td><code>requiretty</code></td><td>Modo TTY: sudo solo funciona desde una terminal de verdad</td></tr>
 <tr><td><code>secure_path</code></td><td>Las únicas rutas donde sudo busca programas</td></tr>
 </table>
-<pre><code>$ sudo ls /root
-$ sudo cat /var/log/sudo/sudo.log
-$ sudo ls /var/log/sudo</code></pre>
+<pre><code>sudo ls /root
+sudo cat /var/log/sudo/sudo.log
+sudo ls /var/log/sudo</code></pre>
 <p><b>Comprobación:</b> el log tiene una línea <code>COMMAND=/usr/bin/ls /root</code> y en
 la carpeta aparece además un subdirectorio (<code>00</code>) con las entradas y salidas
 grabadas. Prueba también a fallar la contraseña tres veces: sale tu mensaje y al tercero
@@ -484,18 +497,19 @@ identifica a qué programa de la máquina va dirigida una conexión.</div>
 <p>Si en la instalación no marcaste «SSH server»: <code>sudo apt install openssh-server</code>.
 La configuración del servidor está en <code>/etc/ssh/sshd_config</code> (con <code>d</code>:
 <code>ssh_config</code> es la del cliente).</p>
-<pre><code>$ sudo nano /etc/ssh/sshd_config</code></pre>
+<pre><code>sudo nano /etc/ssh/sshd_config</code></pre>
 <p>Busca estas dos líneas, quítales el <code>#</code> y déjalas así:</p>
 <pre><code>Port 4242
 PermitRootLogin no</code></pre>
-<pre><code>$ sudo systemctl restart ssh
-$ sudo systemctl status ssh
-$ ss -tunlp | grep 4242</code></pre>
+<pre><code>sudo systemctl restart ssh
+sudo systemctl status ssh
+ss -tunlp | grep 4242</code></pre>
 <p><b>Comprobación dentro:</b> el estado es <code>active (running)</code> y <code>ss</code>
 enseña el servicio escuchando en <code>:4242</code>.</p>
 <p><b>Comprobación desde el puesto</b> (necesita la redirección del paso 2):</p>
-<pre><code>host$ ssh &lt;login&gt;@localhost -p 4242       # tiene que entrar
-host$ ssh root@localhost -p 4242          # tiene que rechazar la contraseña</code></pre>
+<p><b>En el puesto:</b></p>
+<pre><code>ssh <span class="login">&lt;login&gt;</span>@localhost -p 4242       # tiene que entrar
+ssh root@localhost -p 4242          # tiene que rechazar la contraseña</code></pre>
 <p>Desde aquí es más cómodo seguir por SSH: en esa terminal sí funciona copiar y pegar.</p>
 </details>
 <details id="p-ufw">
@@ -509,10 +523,10 @@ de los permisos de usuario de siempre, limita qué ficheros y recursos puede toc
 programa, aunque se ejecute como root. Lo hace con <em>perfiles</em>, uno por programa. Su
 equivalente en Rocky es SELinux, que en lugar de rutas usa etiquetas en cada fichero y
 proceso.</div>
-<pre><code>$ sudo apt install ufw
-$ sudo ufw allow 4242
-$ sudo ufw enable
-$ sudo ufw status numbered</code></pre>
+<pre><code>sudo apt install ufw
+sudo ufw allow 4242
+sudo ufw enable
+sudo ufw status numbered</code></pre>
 <p>Abre el 4242 <b>antes</b> de <code>enable</code>: al revés, y trabajando por SSH, te
 quedarías fuera. UFW deniega por defecto todo lo que entra y <code>enable</code> lo deja
 además activo en cada arranque.</p>
@@ -520,8 +534,8 @@ además activo en cada arranque.</p>
 otra «(v6)»). Para borrar una regla que sobre: <code>sudo ufw delete &lt;número&gt;</code>, que
 es lo que se pide en la evaluación tras abrir un puerto de prueba.</p>
 <p>AppArmor viene instalado y activo en Debian; solo hay que saber demostrarlo:</p>
-<pre><code>$ sudo aa-status
-$ systemctl is-enabled apparmor</code></pre>
+<pre><code>sudo aa-status
+systemctl is-enabled apparmor</code></pre>
 <p><b>Comprobación:</b> «apparmor module is loaded» con perfiles en modo <em>enforce</em>, y
 <code>enabled</code>.</p>
 </details>
@@ -536,16 +550,16 @@ una cuenta que ya existe. El mínimo de 2 días entre cambios evita que alguien 
 contraseña varias veces seguidas para volver a la antigua.</div>
 <p>Los valores por defecto para las cuentas <b>nuevas</b> están en
 <code>/etc/login.defs</code>:</p>
-<pre><code>$ sudo nano /etc/login.defs</code></pre>
+<pre><code>sudo nano /etc/login.defs</code></pre>
 <pre><code>PASS_MAX_DAYS   30
 PASS_MIN_DAYS   2
 PASS_WARN_AGE   7</code></pre>
 <p>Eso no toca a las cuentas que ya existen. A esas se les aplica a mano con
 <code>chage</code>:</p>
-<pre><code>$ sudo chage -M 30 -m 2 -W 7 &lt;login&gt;
-$ sudo chage -M 30 -m 2 -W 7 root
-$ sudo chage -l &lt;login&gt;
-$ sudo chage -l root</code></pre>
+<pre><code>sudo chage -M 30 -m 2 -W 7 <span class="login">&lt;login&gt;</span>
+sudo chage -M 30 -m 2 -W 7 root
+sudo chage -l <span class="login">&lt;login&gt;</span>
+sudo chage -l root</code></pre>
 <p><b>Comprobación:</b> en las dos salen máximo 30, mínimo 2 y aviso 7.</p>
 </details>
 <details id="p-calidad">
@@ -556,8 +570,8 @@ Modules</em>): un sistema de módulos que los programas (<code>passwd</code>,
 <code>login</code>, <code>sshd</code>, <code>sudo</code>) consultan para todo lo que sea
 autenticar. Cada fichero de <code>/etc/pam.d/</code> es una lista de módulos que se
 ejecutan en orden; <code>pam_pwquality</code> es el que examina la contraseña nueva.</div>
-<pre><code>$ sudo apt install libpam-pwquality
-$ sudo nano /etc/pam.d/common-password</code></pre>
+<pre><code>sudo apt install libpam-pwquality
+sudo nano /etc/pam.d/common-password</code></pre>
 <p>El paquete añade una línea <code>pam_pwquality.so</code>. Se le completan las opciones,
 todo en una sola línea:</p>
 <pre><code>password  requisite  pam_pwquality.so retry=3 minlen=10 ucredit=-1 lcredit=-1 dcredit=-1 maxrepeat=3 reject_username difok=7 enforce_for_root</code></pre>
@@ -577,8 +591,8 @@ sin hacer nada más: a root no se le pide la contraseña anterior, así que no h
 comparar. Es justo la excepción que marca el enunciado.</p>
 <p>Las reglas solo se aplican a contraseñas nuevas, así que hay que <b>cambiar las de todas
 las cuentas</b>:</p>
-<pre><code>$ sudo passwd &lt;login&gt;
-$ sudo passwd root</code></pre>
+<pre><code>sudo passwd <span class="login">&lt;login&gt;</span>
+sudo passwd root</code></pre>
 <p><b>Comprobación:</b> intenta poner una contraseña mala (<code>hola</code>, o una sin
 número): tiene que rechazarla diciendo por qué.</p>
 </details>
@@ -597,8 +611,8 @@ terminales abiertas.</div>
 <p>Va en <code>/usr/local/bin/monitoring.sh</code>, el sitio de los programas propios del
 administrador. Cada dato es una orden cuya salida se guarda en una variable; al final
 <code>wall</code> lo manda a todas las terminales.</p>
-<pre><code>$ sudo nano /usr/local/bin/monitoring.sh
-$ sudo chmod +x /usr/local/bin/monitoring.sh</code></pre>
+<pre><code>sudo nano /usr/local/bin/monitoring.sh
+sudo chmod +x /usr/local/bin/monitoring.sh</code></pre>
 <pre><code>#!/bin/bash
 
 arch=$(uname -a)
@@ -642,7 +656,7 @@ wall "	#Architecture: $arch
 <tr><td>IP y MAC</td><td><code>hostname -I</code> lista las IP; la MAC es el campo que sigue a <code>link/ether</code> en <code>ip link</code></td></tr>
 <tr><td>Órdenes con sudo</td><td>Cada uso de sudo deja en el registro del sistema una línea con <code>COMMAND=</code>; se cuentan</td></tr>
 </table>
-<pre><code>$ sudo /usr/local/bin/monitoring.sh</code></pre>
+<pre><code>sudo /usr/local/bin/monitoring.sh</code></pre>
 <p><b>Comprobación:</b> aparece el mensaje «Broadcast message from root…» con las doce
 líneas y <b>ningún error</b>. Si alguna orden no existe en tu instalación
 (<code>command -v vmstat</code>), instala su paquete; <code>vmstat</code>, <code>free</code> y
@@ -659,17 +673,17 @@ Un <code>*</code> significa «cualquiera». Cada usuario tiene su tabla, y lo qu
 se ejecuta con sus permisos.</div>
 <p>El script tiene que ejecutarse como root (para leer el registro de sudo), así que va en
 la tabla de cron de root:</p>
-<pre><code>$ sudo crontab -u root -e</code></pre>
+<pre><code>sudo crontab -u root -e</code></pre>
 <pre><code>@reboot /usr/local/bin/monitoring.sh
 */10 * * * * /usr/local/bin/monitoring.sh</code></pre>
 <p><code>@reboot</code> lo lanza una vez al arrancar; <code>*/10</code> en el campo de los
 minutos significa «cada minuto divisible por 10»: a las :00, :10, :20…</p>
-<pre><code>$ sudo crontab -u root -l
-$ systemctl is-enabled cron</code></pre>
+<pre><code>sudo crontab -u root -l
+systemctl is-enabled cron</code></pre>
 <p><b>Comprobación:</b> espera al siguiente minuto acabado en 0 y el mensaje sale solo.</p>
 <p><b>Pararlo sin tocar el script</b>, que se pide en la evaluación:</p>
-<pre><code>$ sudo systemctl stop cron        # deja de ejecutarse
-$ sudo systemctl start cron       # vuelve</code></pre>
+<pre><code>sudo systemctl stop cron        # deja de ejecutarse
+sudo systemctl start cron       # vuelve</code></pre>
 <p>Para que tampoco vuelva tras reiniciar: <code>sudo systemctl disable cron</code>, y
 <code>enable</code> para deshacerlo.</p>
 </details>
@@ -682,14 +696,15 @@ que ejecuta el código de la aplicación (PHP) y una <b>base de datos</b> que gu
 contenido (MariaDB). lighttpd no entiende PHP: le pasa cada petición a un proceso PHP
 aparte por un protocolo llamado <b>FastCGI</b> y devuelve al navegador lo que este
 conteste.</div>
-<pre><code>$ sudo apt install lighttpd php-cgi php-mysql wget
-$ sudo lighty-enable-mod fastcgi fastcgi-php
-$ sudo systemctl restart lighttpd
-$ sudo ufw allow 80</code></pre>
+<pre><code>sudo apt install lighttpd php-cgi php-mysql wget
+sudo lighty-enable-mod fastcgi fastcgi-php
+sudo systemctl restart lighttpd
+sudo ufw allow 80</code></pre>
 <p>Para verlo desde el navegador del puesto hace falta otra redirección de puertos, como la
 del SSH; el 80 del puesto no se puede usar sin ser
 root, así que se usa el 8080:</p>
-<pre><code>host$ VBoxManage controlvm Born2beroot natpf1 "http,tcp,,8080,,80"</code></pre>
+<p><b>En el puesto:</b></p>
+<pre><code>VBoxManage controlvm Born2beroot natpf1 "http,tcp,,8080,,80"</code></pre>
 <p><b>Comprobación:</b> <code>http://localhost:8080</code> enseña la página de bienvenida de
 lighttpd.</p>
 </details>
@@ -699,9 +714,9 @@ lighttpd.</p>
 MySQL: guarda datos en tablas y se le habla en SQL. Tiene sus propios usuarios, que no son
 los de Linux. La norma es la misma que en todo el proyecto: mínimo privilegio, un usuario
 que solo puede tocar la base de datos de WordPress.</div>
-<pre><code>$ sudo apt install mariadb-server
-$ sudo mariadb-secure-installation
-$ sudo mariadb</code></pre>
+<pre><code>sudo apt install mariadb-server
+sudo mariadb-secure-installation
+sudo mariadb</code></pre>
 <p>La segunda orden hace unas preguntas para cerrar lo que viene abierto por defecto
 (usuarios anónimos, base de datos de pruebas, acceso remoto de root): a todas, sí. Dentro
 del cliente se crea una base de datos y un usuario que solo puede tocar esa:</p>
@@ -719,13 +734,13 @@ en el cortafuegos.</p>
 <div class="trasfondo"><b>Teoría</b> — <b>WordPress</b> es una aplicación escrita en PHP: un montón de ficheros
 <code>.php</code> que se dejan en la carpeta que sirve el servidor web
 (<code>/var/www/html</code>) y que guardan su contenido en la base de datos.</div>
-<pre><code>$ cd /tmp
-$ wget https://wordpress.org/latest.tar.gz
-$ sudo tar -xzf latest.tar.gz -C /var/www/html --strip-components=1
-$ sudo rm -f /var/www/html/index.lighttpd.html
-$ sudo cp /var/www/html/wp-config-sample.php /var/www/html/wp-config.php
-$ sudo nano /var/www/html/wp-config.php
-$ sudo chown -R www-data:www-data /var/www/html</code></pre>
+<pre><code>cd /tmp
+wget https://wordpress.org/latest.tar.gz
+sudo tar -xzf latest.tar.gz -C /var/www/html --strip-components=1
+sudo rm -f /var/www/html/index.lighttpd.html
+sudo cp /var/www/html/wp-config-sample.php /var/www/html/wp-config.php
+sudo nano /var/www/html/wp-config.php
+sudo chown -R www-data:www-data /var/www/html</code></pre>
 <p>En <code>wp-config.php</code> se ponen los datos del paso anterior:</p>
 <pre><code>define( 'DB_NAME', 'wordpress' );
 define( 'DB_USER', 'wpuser' );
@@ -741,16 +756,16 @@ WordPress; se completa (título, usuario administrador) y queda la web funcionan
 Apache2 no valen. Un ejemplo fácil de defender es <b>fail2ban</b>: vigila los intentos
 fallidos de SSH y bloquea durante un rato la IP que falla demasiadas veces. Encaja con el
 resto del proyecto, que va de endurecer el acceso.</p>
-<pre><code>$ sudo apt install fail2ban
-$ sudo nano /etc/fail2ban/jail.local</code></pre>
+<pre><code>sudo apt install fail2ban
+sudo nano /etc/fail2ban/jail.local</code></pre>
 <pre><code>[sshd]
 enabled  = true
 port     = 4242
 backend  = systemd
 maxretry = 3
 bantime  = 10m</code></pre>
-<pre><code>$ sudo systemctl restart fail2ban
-$ sudo fail2ban-client status sshd</code></pre>
+<pre><code>sudo systemctl restart fail2ban
+sudo fail2ban-client status sshd</code></pre>
 <p><code>port</code> tiene que ser el 4242, no el 22 por defecto; <code>backend =
 systemd</code> le dice que lea los intentos del registro del sistema.</p>
 <p><b>Comprobación:</b> el estado enseña la cárcel <code>sshd</code> activa. Tras tres
@@ -762,9 +777,9 @@ lo elegiste.</p>
 </details>
 <details id="b-final">
 <summary>24. Comprobación final del bonus <span class="tag pend">bonus</span></summary>
-<pre><code>$ lsblk
-$ sudo ufw status
-$ systemctl is-active lighttpd mariadb fail2ban</code></pre>
+<pre><code>lsblk
+sudo ufw status
+systemctl is-active lighttpd mariadb fail2ban</code></pre>
 <p><b>Comprobación:</b> los siete volúmenes, el cortafuegos con el 4242 y el 80 (y ninguno
 más), y los tres servicios en <code>active</code>. Los puertos de más hay que saber
 justificarlos uno a uno.</p>
@@ -781,7 +796,7 @@ otro nombre, algo que ya has hecho en los pasos anteriores.</div>
 <tr><td>Demostrar que no hay entorno gráfico</td><td><code>ls /usr/bin/*session</code> no enseña ningún gestor de escritorio</td></tr>
 <tr><td>Ver el sistema</td><td><code>head -n 2 /etc/os-release</code> · <code>uname -a</code></td></tr>
 <tr><td>Ver servicios</td><td><code>sudo ufw status</code> · <code>sudo systemctl status ssh</code> · <code>sudo aa-status</code></td></tr>
-<tr><td>Ver tus grupos</td><td><code>groups &lt;login&gt;</code></td></tr>
+<tr><td>Ver tus grupos</td><td><code>groups <span class="login">&lt;login&gt;</span></code></td></tr>
 <tr><td>Crear un usuario</td><td><code>sudo adduser nuevo</code> (pide contraseña: tiene que cumplir la política)</td></tr>
 <tr><td>Crear un grupo y meterlo</td><td><code>sudo groupadd evaluating</code> · <code>sudo usermod -aG evaluating nuevo</code> · <code>groups nuevo</code></td></tr>
 <tr><td>Ver su caducidad</td><td><code>sudo chage -l nuevo</code></td></tr>
@@ -807,11 +822,12 @@ disco: si no coinciden, un 0.
 VirtualBox deja de escribir en el <code>.vdi</code> y guarda los cambios en un disco aparte;
 el original queda congelado.</div>
 <p>Es lo último: cualquier arranque posterior cambia la firma.</p>
-<pre><code>$ sudo shutdown now
-host$ VBoxManage list runningvms                # no debe salir nada
-host$ VBoxManage snapshot Born2beroot list      # no debe haber instantáneas
-host$ sha1sum /sgoinfre/students/&lt;login&gt;/born2beroot/Born2beroot/Born2beroot.vdi
-host$ cp /sgoinfre/students/&lt;login&gt;/born2beroot/Born2beroot/Born2beroot.vdi /sgoinfre/students/&lt;login&gt;/born2beroot/respaldo.vdi</code></pre>
+<pre><code>sudo shutdown now</code></pre>
+<p><b>En el puesto:</b></p>
+<pre><code>VBoxManage list runningvms                # no debe salir nada
+VBoxManage snapshot Born2beroot list      # no debe haber instantáneas
+sha1sum /sgoinfre/students/<span class="login">&lt;login&gt;</span>/born2beroot/Born2beroot/Born2beroot.vdi
+cp /sgoinfre/students/<span class="login">&lt;login&gt;</span>/born2beroot/Born2beroot/Born2beroot.vdi /sgoinfre/students/<span class="login">&lt;login&gt;</span>/born2beroot/respaldo.vdi</code></pre>
 <p>Los 40 caracteres del SHA-1 son el contenido de <code>signature.txt</code>. La copia con
 <code>cp</code> tiene la misma firma y sirve para recuperar el disco si se arranca por
 descuido. A partir de aquí, la máquina solo se enciende con una instantánea de por medio.
@@ -823,10 +839,11 @@ Probado con una máquina desechable:</p>
 <tr><td>Restaurar la instantánea y borrarla después</td><td>No</td></tr>
 <tr><td>Copiar el fichero con <code>cp</code></td><td>No, la copia tiene la misma</td></tr>
 </table>
-<pre><code>host$ VBoxManage snapshot Born2beroot take eval       # antes de encender
-host$ VBoxManage startvm Born2beroot
-host$ VBoxManage snapshot Born2beroot restore eval    # con la máquina apagada: tira los cambios
-host$ VBoxManage snapshot Born2beroot delete eval</code></pre>
+<p><b>En el puesto:</b></p>
+<pre><code>VBoxManage snapshot Born2beroot take eval       # antes de encender
+VBoxManage startvm Born2beroot
+VBoxManage snapshot Born2beroot restore eval    # con la máquina apagada: tira los cambios
+VBoxManage snapshot Born2beroot delete eval</code></pre>
 <p>El orden final importa: <code>delete</code> a secas no descarta los cambios, los fusiona
 en el disco original; por eso primero <code>restore</code>.</p>
 <p>Ojo: <code>sgoinfre</code> no es un sitio seguro a largo plazo y puede borrarse; guarda
@@ -840,7 +857,7 @@ en él: lo que prueba que la máquina es la tuya es que su firma coincide.</div>
 <code>README.md</code>. El disco <code>.vdi</code> no se sube nunca. El README lleva:</p>
 <ul>
   <li>primera línea en cursiva: <em>This project has been created as part of the 42
-  curriculum by &lt;login&gt;.</em></li>
+  curriculum by <span class="login">&lt;login&gt;</span>.</em></li>
   <li><b>Description</b>: qué es el proyecto, por qué Debian y no Rocky, y las decisiones
   tomadas (particionado, políticas de seguridad, usuarios, servicios);</li>
   <li>cuatro comparativas: Debian vs Rocky, AppArmor vs SELinux, UFW vs firewalld y
@@ -848,8 +865,9 @@ en él: lo que prueba que la máquina es la tuya es que su firma coincide.</div>
   <li><b>Instructions</b>: cómo arrancar y usar la máquina;</li>
   <li><b>Resources</b>: referencias, y cómo y para qué se ha usado la IA.</li>
 </ul>
-<pre><code>host$ cat signature.txt
-host$ sha1sum /sgoinfre/students/&lt;login&gt;/born2beroot/Born2beroot/Born2beroot.vdi</code></pre>
+<p><b>En el puesto:</b></p>
+<pre><code>cat signature.txt
+sha1sum /sgoinfre/students/<span class="login">&lt;login&gt;</span>/born2beroot/Born2beroot/Born2beroot.vdi</code></pre>
 <p><b>Comprobación:</b> las dos líneas enseñan el mismo SHA-1. El día de la defensa: ninguna
 instantánea al empezar, se toma una (<code>VBoxManage snapshot Born2beroot take eval</code>),
 se evalúa, y al final <code>restore eval</code> y <code>delete eval</code>.</p>
@@ -892,7 +910,7 @@ configuración, en XML), uno o varios discos <code>.vdi</code> y una entrada en 
 VirtualBox del usuario, que es lo que hace que aparezca en la lista.</p>
 <p>En los ejemplos se usan estas variables:</p>
 <pre><code>VM=Born2beroot
-DIR=/sgoinfre/students/&lt;login&gt;/born2beroot
+DIR=/sgoinfre/students/<span class="login">&lt;login&gt;</span>/born2beroot
 ISO=$DIR/debian-13.8.0-amd64-netinst.iso</code></pre>
 <p>La carpeta está en <code>sgoinfre</code> y no en la home porque la cuota de la home no da
 para la ISO más el disco.</p>
@@ -1013,7 +1031,7 @@ VBoxManage modifyvm $VM --nat-pf1 delete=ssh                 # quitar la regla</
 <p>Los campos de IP vacíos significan «cualquiera». El <code>1</code> es el número de la
 tarjeta de red. Con la regla puesta, y el <a href="#red">SSH de la máquina en el 4242</a>,
 se entra desde el anfitrión con:</p>
-<pre><code>ssh &lt;login&gt;@localhost -p 4242</code></pre>
+<pre><code>ssh <span class="login">&lt;login&gt;</span>@localhost -p 4242</code></pre>
 <p>El puerto del anfitrión no tiene por qué ser el mismo: si el 4242 está ocupado se puede
 poner otro, y entonces es ese el que va en <code>-p</code>. La regla no abre nada dentro de
 la máquina: si UFW no deja pasar el 4242, la conexión se queda colgada igual.</p>
@@ -1197,7 +1215,7 @@ día, mes, día de la semana) que dice cuándo ejecutar qué.</div>
 <p>Solo se entregan dos ficheros en la raíz del repositorio:</p>
 <ul>
   <li><b>README.md</b>, con la primera línea en cursiva («This project has been created as
-  part of the 42 curriculum by &lt;login&gt;»), las secciones Description, Instructions y
+  part of the 42 curriculum by <span class="login">&lt;login&gt;</span>»), las secciones Description, Instructions y
   Resources (incluido cómo se ha usado la IA) y, específico de este proyecto, una
   descripción que justifique la elección de sistema, las decisiones de diseño (particiones,
   políticas de seguridad, gestión de usuarios, servicios) y cuatro comparativas:
@@ -1281,15 +1299,18 @@ en el <em>registro</em> de VirtualBox, que es lo que hace que aparezca en la lis
 bien es quitar las tres. Si solo se borra la carpeta a mano, la entrada del registro se
 queda apuntando a ficheros que ya no existen, y VirtualBox la enseña como «inaccessible».</div>
 <p><b>1. Mirar qué hay</b>, antes de borrar nada:</p>
-<pre><code>host$ VBoxManage list vms            # máquinas registradas
-host$ VBoxManage list runningvms     # las que están encendidas
-host$ VBoxManage list hdds           # discos, y de qué máquina son</code></pre>
+<p><b>En el puesto:</b></p>
+<pre><code>VBoxManage list vms            # máquinas registradas
+VBoxManage list runningvms     # las que están encendidas
+VBoxManage list hdds           # discos, y de qué máquina son</code></pre>
 <p><b>2. Apagarla</b>, si sale en <code>runningvms</code>. Una máquina encendida no se
 puede borrar. Como se va a tirar, da igual apagarla en seco:</p>
-<pre><code>host$ VBoxManage controlvm Born2beroot poweroff</code></pre>
+<p><b>En el puesto:</b></p>
+<pre><code>VBoxManage controlvm Born2beroot poweroff</code></pre>
 <p>Si ya estaba apagada contesta «is not currently running»: no pasa nada.</p>
 <p><b>3. Borrarla:</b></p>
-<pre><code>host$ VBoxManage unregistervm Born2beroot --delete</code></pre>
+<p><b>En el puesto:</b></p>
+<pre><code>VBoxManage unregistervm Born2beroot --delete</code></pre>
 <table>
 <tr><th>Qué</th><th>¿Se borra con <code>--delete</code>?</th></tr>
 <tr><td>La entrada en el registro de VirtualBox</td><td>Sí</td></tr>
@@ -1302,15 +1323,16 @@ puede borrar. Como se va a tirar, da igual apagarla en seco:</p>
 <code>--delete</code>, la orden solo quita la máquina de la lista y deja todos los ficheros
 en su sitio.</p>
 <p><b>4. Comprobar</b> que no queda nada:</p>
-<pre><code>host$ VBoxManage list vms
-host$ VBoxManage list hdds
-host$ ls /sgoinfre/students/&lt;login&gt;/born2beroot</code></pre>
+<p><b>En el puesto:</b></p>
+<pre><code>VBoxManage list vms
+VBoxManage list hdds
+ls /sgoinfre/students/<span class="login">&lt;login&gt;</span>/born2beroot</code></pre>
 <p>Las dos primeras no deben enseñar la máquina ni su disco, y en la carpeta debe quedar
 solo la ISO.</p>
 <p><b>Si algo se resiste:</b></p>
 <table class="cmds">
 <tr><th>Lo que pasa</th><th>Qué hacer</th></tr>
-<tr><td>Al crearla de nuevo: «Machine settings file … already exists»</td><td>La máquina anterior sigue existiendo. Bórrala con el paso 3, o si solo queda la carpeta: <code>rm -r /sgoinfre/students/&lt;login&gt;/born2beroot/Born2beroot</code></td></tr>
+<tr><td>Al crearla de nuevo: «Machine settings file … already exists»</td><td>La máquina anterior sigue existiendo. Bórrala con el paso 3, o si solo queda la carpeta: <code>rm -r /sgoinfre/students/<span class="login">&lt;login&gt;</span>/born2beroot/Born2beroot</code></td></tr>
 <tr><td>Un disco sigue saliendo en <code>list hdds</code> sin máquina</td><td><code>VBoxManage closemedium disk &lt;ruta o UUID&gt; --delete</code></td></tr>
 <tr><td>«The machine is not mutable (state is Saved)»</td><td>Se cerró la ventana guardando el estado. Descártalo con <code>VBoxManage discardstate Born2beroot</code> y repite</td></tr>
 <tr><td>No hace falta borrar, solo reinstalar</td><td>Basta con volver a arrancar desde la ISO: <code>VBoxManage controlvm Born2beroot reset</code> si sigue conectada, y el particionado manual empieza creando una tabla de particiones nueva</td></tr>
@@ -1322,5 +1344,22 @@ cual. La ISO descargada sigue valiendo.</p>
 <footer>42.zenidx.com — Born2beroot · <a href="../../index.html#cursus">← volver al cursus</a></footer>
 </div>
 <script src="../../toc.js?v=20261127" defer></script>
+<script>
+// Pone el login tecleado en todos los comandos de la página y lo recuerda.
+(function () {
+  var input = document.getElementById('login-input');
+  if (!input) return;
+  var spans = document.querySelectorAll('.login');
+  function set(v) { spans.forEach(function (e) { e.textContent = v || '<login>'; }); }
+  function clean(v) { return v.replace(/[^A-Za-z0-9_-]/g, ''); }
+  try { var saved = clean(localStorage.getItem('login42') || ''); if (saved) { input.value = saved; set(saved); } } catch (e) {}
+  input.addEventListener('input', function () {
+    var v = clean(input.value);
+    if (v !== input.value) input.value = v;
+    set(v);
+    try { localStorage.setItem('login42', v); } catch (e) {}
+  });
+})();
+</script>
 </body>
 </html>
