@@ -192,7 +192,7 @@ Tab y Enter; las casillas se marcan con la barra espaciadora.</p>
 minúscula, número, sin más de 3 iguales seguidos, sin el login): te ahorra un cambio.</p>
 </details>
 <details id="p-particionar">
-<summary>4. Particionar: LVM cifrado con <code>/home</code> aparte</summary>
+<summary>4. Particionar a mano: LVM cifrado con <code>/home</code> aparte</summary>
 <div class="trasfondo"><b>Teoría</b> — Tres capas, una encima de otra. <b>Particiones</b>: los trozos en que
 se reparte el disco. <b>Cifrado</b> (LUKS): una partición cifrada es ruido sin la frase de
 paso, y el sistema la pide al arrancar; protege los datos si alguien se lleva el disco.
@@ -203,20 +203,55 @@ lo que permite que un servidor crezca sin reinstalar.
 <br><br><code>/boot</code> se queda fuera del cifrado: el cargador de arranque tiene que
 poder leer el núcleo antes de que nadie haya tecleado la frase. Y <b>swap</b> es espacio de
 disco que el sistema usa como memoria de reserva cuando la RAM se llena.</div>
-<p>El enunciado pide al menos dos particiones cifradas con LVM. El modo guiado lo hace
-entero. <b>Con bonus</b>, sáltate este paso y haz en su lugar los cinco siguientes.</p>
+<p>El enunciado pide al menos dos particiones cifradas con LVM, y su ejemplo tiene tres
+volúmenes: <code>/</code>, swap y <code>/home</code>. Se hace en modo <b>Manual</b>. El
+modo guiado («Guided - use entire disk and set up encrypted LVM») no sirve con un disco de
+8 GB: en Debian 13.8 no llega a preguntar por el esquema y crea solo <code>root</code> y
+<code>swap</code>, sin <code>/home</code>. <b>Con bonus</b>, sáltate este paso y haz en su
+lugar los cinco siguientes.</p>
+<p><b>Las dos particiones.</b> En «Partition disks», elige <b>Manual</b>.</p>
 <ol>
-  <li><b>Guided - use entire disk and set up encrypted LVM</b>.</li>
-  <li>Selecciona el disco (<code>sda</code>).</li>
-  <li>En «Partitioning scheme», <b>Separate /home partition</b>. Ojo: la opción que viene
-  marcada es la primera, «All files in one partition», y con ella no se crea
-  <code>/home</code>. Hay que bajar una línea antes de pulsar Enter.</li>
-  <li><b>Yes</b> a escribir los cambios. Empieza a borrar el disco con datos aleatorios: se
-  puede cancelar, en un disco virtual nuevo no aporta nada.</li>
-  <li>La frase de cifrado, dos veces. Habrá que teclearla en cada arranque.</li>
-  <li>Tamaño del grupo de volúmenes: <code>max</code>.</li>
-  <li><b>Finish partitioning and write changes to disk</b>, y <b>Yes</b>.</li>
+  <li>Selecciona el disco (<code>SCSI… (sda)</code>) y responde <b>Yes</b> a «Create new
+  empty partition table on this device?».</li>
+  <li>Sobre <b>FREE SPACE</b>: «Create a new partition», tamaño <code>525 MB</code>,
+  <b>Primary</b>, <b>Beginning</b>. En «Mount point» pon <code>/boot</code> y luego «Done
+  setting up the partition».</li>
+  <li>Sobre el <b>FREE SPACE</b> que queda: «Create a new partition», tamaño
+  <code>max</code>, <b>Logical</b>. En «Mount point» pon «Do not mount it» y luego «Done
+  setting up the partition». Será <code>sda5</code>.</li>
 </ol>
+<p><b>El cifrado.</b></p>
+<ol>
+  <li><b>Configure encrypted volumes</b>, y <b>Yes</b> a escribir los cambios.</li>
+  <li><b>Create encrypted volumes</b>. En la lista, baja hasta <code>/dev/sda5</code> y
+  márcala con la <b>barra espaciadora</b>: debe quedar <code>[*] /dev/sda5</code>. Luego
+  Tab hasta «Continue». Si pulsas Enter sin marcar nada sale «No devices selected».</li>
+  <li>Deja las opciones de cifrado como están: «Done setting up the partition», y
+  <b>Finish</b>.</li>
+  <li>Empieza a borrar la partición con datos aleatorios: se puede cancelar, en un disco
+  virtual nuevo no aporta nada.</li>
+  <li>La frase de cifrado, dos veces. Habrá que teclearla en cada arranque.</li>
+</ol>
+<p><b>LVM.</b></p>
+<ol>
+  <li><b>Configure the Logical Volume Manager</b>, y <b>Yes</b>.</li>
+  <li><b>Create volume group</b>: nombre <code>LVMGroup</code>, y marca con Espacio
+  <code>/dev/mapper/sda5_crypt</code>.</li>
+  <li><b>Create logical volume</b>, tres veces: <code>root</code> de <code>4 GB</code>,
+  <code>swap</code> de <code>1 GB</code> y <code>home</code> con lo que quede (el tamaño
+  que propone).</li>
+  <li><b>Finish</b>.</li>
+</ol>
+<p><b>Para qué se usa cada volumen.</b> De vuelta en el menú principal, cada volumen lógico
+tiene una línea <code>#1</code> debajo. Entra en cada una y cambia «Use as»:</p>
+<table>
+<tr><th>Volumen</th><th>Use as</th><th>Mount point</th></tr>
+<tr><td><code>root</code></td><td>Ext4 journaling file system</td><td><code>/</code></td></tr>
+<tr><td><code>swap</code></td><td>swap area</td><td>(no tiene)</td></tr>
+<tr><td><code>home</code></td><td>Ext4 journaling file system</td><td><code>/home</code></td></tr>
+</table>
+<p>En cada una, «Done setting up the partition». Al final, <b>Finish partitioning and write
+changes to disk</b> y <b>Yes</b>.</p>
 </details>
 <details id="b-objetivo">
 <summary>5. El particionado del bonus: qué hay que conseguir <span class="tag pend">bonus</span></summary>
@@ -353,12 +388,12 @@ la del paso 5, con siete volúmenes <code>LVMGroup-*</code>:</p>
 ├─sda2
 └─sda5
   └─sda5_crypt                crypt
-    ├─&lt;login&gt;42--vg-root      lvm   /
-    ├─&lt;login&gt;42--vg-swap_1    lvm   [SWAP]
-    └─&lt;login&gt;42--vg-home      lvm   /home</code></pre>
-<p>Si faltan <code>home</code> y solo salen <code>root</code> y <code>swap_1</code>, en el
-particionado se quedó «All files in one partition». Como aún no hay nada configurado, lo
-más rápido es reinstalar: apagar, volver a conectar la ISO y repetir desde el paso 3.</p>
+    ├─LVMGroup-root           lvm   /
+    ├─LVMGroup-swap           lvm   [SWAP]
+    └─LVMGroup-home           lvm   /home</code></pre>
+<p>Si falta <code>home</code> y solo salen <code>root</code> y <code>swap_1</code>, el
+particionado se hizo en modo guiado. Como aún no hay nada configurado, lo más rápido es
+reinstalar: apagar, volver a conectar la ISO y repetir desde el paso 3.</p>
 <pre><code>host$ VBoxManage controlvm Born2beroot poweroff
 host$ VBoxManage storageattach Born2beroot --storagectl SATA --port 1 --device 0 --type dvddrive --medium $ISO
 host$ VBoxManage startvm Born2beroot</code></pre>
