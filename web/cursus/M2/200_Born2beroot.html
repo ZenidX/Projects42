@@ -30,11 +30,13 @@ table.cmds td:first-child { width: 14rem; }
 <h1>Cursus — Born2beroot <span class="tag pend">pendiente</span></h1>
 <p class="sub">Montar a mano tu primer servidor Linux en una máquina virtual, sin interfaz
 gráfica y con reglas de seguridad estrictas. Proyecto de administración de sistemas del
-rank 02. <strong>Aún no está hecho</strong>: esta ficha explica qué pide el enunciado; se
-ampliará con la configuración real cuando esté terminado.</p>
+rank 02. <strong>Aún no está hecho</strong>: esta ficha explica qué pide el enunciado y trae
+una <a href="#guia">guía paso a paso</a> de la parte obligatoria; se ampliará con la
+configuración real cuando esté terminado.</p>
 
 <ul class="toc">
   <li><a href="#pide">01 — Qué pide</a></li>
+  <li><a href="#guia">P — Paso a paso</a></li>
   <li><a href="#vm">02 — La máquina virtual y el sistema</a></li>
   <li><a href="#vboxmanage">V — VBoxManage</a></li>
   <li><a href="#particiones">03 — Particiones cifradas con LVM</a></li>
@@ -84,6 +86,374 @@ herramientas.</div>
   <li>Un <code>README.md</code> con comparativas razonadas y un
   <code>signature.txt</code> con el SHA-1 del disco virtual.</li>
 </ul>
+</div>
+
+<div class="card" id="guia">
+<h2><span class="ex">P</span>Paso a paso: la parte obligatoria</h2>
+<p>La receta completa, en orden, para Debian 13 en VirtualBox y sin bonus. Cada paso dice
+qué se hace, por qué, y cómo comprobar que ha quedado bien antes de pasar al siguiente. El
+login de ejemplo es <code>&lt;login&gt;</code>: cámbialo por el tuyo en todas partes. Las
+órdenes con <code>$</code> se teclean como usuario normal y las de <code>#</code> como root;
+<code>host$</code> es la terminal del puesto, fuera de la máquina.</p>
+<p>No basta con copiar: en la evaluación hay que explicar cada cosa y repetir varias en
+directo. Por eso cada paso enlaza a la sección que cuenta qué hay detrás.</p>
+
+<h3>A. La máquina y la instalación</h3>
+<details id="p-iso">
+<summary>1. Descargar la ISO</summary>
+<p>La imagen <em>netinst</em> de la última Debian estable, para amd64, de la web oficial. Se
+guarda en <code>sgoinfre</code> porque en la home no cabe.</p>
+<pre><code>host$ mkdir -p /sgoinfre/students/&lt;login&gt;/born2beroot
+host$ cd /sgoinfre/students/&lt;login&gt;/born2beroot
+host$ wget https://cdimage.debian.org/debian-cd/current/amd64/iso-cd/SHA256SUMS
+host$ wget -r -l1 -nd -A 'debian-*-amd64-netinst.iso' https://cdimage.debian.org/debian-cd/current/amd64/iso-cd/
+host$ sha256sum -c SHA256SUMS --ignore-missing</code></pre>
+<p><b>Comprobación:</b> la última orden contesta <code>debian-…-netinst.iso: OK</code>.</p>
+</details>
+<details id="p-crear">
+<summary>2. Crear la máquina virtual</summary>
+<p>Disco de 8 GB, 1024 MB de memoria y un procesador. Explicado orden por orden en
+<a href="#vboxmanage">VBoxManage</a>.</p>
+<pre><code>host$ VM=Born2beroot
+host$ DIR=/sgoinfre/students/&lt;login&gt;/born2beroot
+host$ ISO=$DIR/debian-13.8.0-amd64-netinst.iso      # el nombre real de tu ISO
+host$ VBoxManage createvm --name $VM --ostype Debian_64 --basefolder $DIR --register
+host$ VBoxManage modifyvm $VM --memory 1024 --cpus 1 --nic1 nat
+host$ VBoxManage createmedium disk --filename $DIR/$VM/$VM.vdi --size 8192 --format VDI
+host$ VBoxManage storagectl $VM --name SATA --add sata --controller IntelAhci
+host$ VBoxManage storageattach $VM --storagectl SATA --port 0 --device 0 --type hdd --medium $DIR/$VM/$VM.vdi
+host$ VBoxManage storageattach $VM --storagectl SATA --port 1 --device 0 --type dvddrive --medium $ISO
+host$ VBoxManage modifyvm $VM --nat-pf1 "ssh,tcp,,4242,,4242"
+host$ VBoxManage startvm $VM</code></pre>
+<p>La penúltima orden deja ya hecha la <a href="#g-vb-natpf">redirección del puerto 4242</a>,
+que hará falta en el paso 9. No ejecutes la orden de «quitar la ISO» de la chuleta: sin ISO y
+con el disco vacío la máquina no tiene de dónde arrancar («No bootable medium found»).</p>
+<p><b>Comprobación:</b> se abre una ventana con el menú del instalador de Debian. Para
+soltar el ratón de la ventana, la tecla Ctrl derecha.</p>
+</details>
+<details id="p-instalar">
+<summary>3. Instalar Debian: idioma, nombre, usuarios</summary>
+<p>En el menú, <b>Install</b> (el de texto, no «Graphical install»). Se navega con flechas,
+Tab y Enter; las casillas se marcan con la barra espaciadora.</p>
+<table>
+<tr><th>Pantalla</th><th>Qué poner</th></tr>
+<tr><td>Language, location, keymap</td><td>Lo que quieras; el teclado, el del puesto</td></tr>
+<tr><td>Hostname</td><td><code>&lt;login&gt;42</code>. Lo comprueba el evaluador</td></tr>
+<tr><td>Domain name</td><td>Vacío</td></tr>
+<tr><td>Root password</td><td>Una contraseña: si se deja vacía, Debian desactiva root e instala sudo por su cuenta</td></tr>
+<tr><td>Full name / Username</td><td><code>&lt;login&gt;</code> en los dos</td></tr>
+<tr><td>Password del usuario</td><td>Otra, distinta de la de root</td></tr>
+</table>
+<p>Pon ya contraseñas que cumplan la política del paso 11 (10 caracteres, mayúscula,
+minúscula, número, sin más de 3 iguales seguidos, sin el login): te ahorra un cambio.</p>
+</details>
+<details id="p-particionar">
+<summary>4. Particionar: LVM cifrado con <code>/home</code> aparte</summary>
+<p>El enunciado pide al menos dos particiones cifradas con LVM. El modo guiado lo hace
+entero. Qué son esas tres capas: <a href="#particiones">Particiones cifradas con LVM</a>.</p>
+<ol>
+  <li><b>Guided - use entire disk and set up encrypted LVM</b>.</li>
+  <li>Selecciona el disco (<code>sda</code>).</li>
+  <li><b>Separate /home partition</b>.</li>
+  <li><b>Yes</b> a escribir los cambios. Empieza a borrar el disco con datos aleatorios: se
+  puede cancelar, en un disco virtual nuevo no aporta nada.</li>
+  <li>La frase de cifrado, dos veces. Habrá que teclearla en cada arranque.</li>
+  <li>Tamaño del grupo de volúmenes: <code>max</code>.</li>
+  <li><b>Finish partitioning and write changes to disk</b>, y <b>Yes</b>.</li>
+</ol>
+</details>
+<details id="p-programas">
+<summary>5. Elegir programas y terminar la instalación</summary>
+<table>
+<tr><th>Pantalla</th><th>Qué poner</th></tr>
+<tr><td>Scan extra installation media?</td><td>No</td></tr>
+<tr><td>Mirror country / archive mirror</td><td>España y cualquiera de la lista; proxy vacío</td></tr>
+<tr><td>Popularity contest</td><td>No</td></tr>
+<tr><td>Software selection</td><td>Desmarca <b>todo</b> con Espacio, sobre todo «Debian desktop environment» y «GNOME». Deja solo «SSH server» y «standard system utilities»</td></tr>
+<tr><td>Install the GRUB boot loader?</td><td>Yes, en <code>/dev/sda</code></td></tr>
+</table>
+<p>Un entorno gráfico instalado es un 0 directo. Al terminar, <b>Continue</b>: la máquina se
+reinicia y arranca ya del disco.</p>
+</details>
+<details id="p-arranque">
+<summary>6. Primer arranque y comprobación del disco</summary>
+<p>Pide la frase de cifrado y luego el login. Entra con tu usuario.</p>
+<pre><code>$ lsblk</code></pre>
+<p><b>Comprobación:</b> la estructura debe ser esta (los tamaños pueden variar):</p>
+<pre><code>sda
+├─sda1                        /boot
+├─sda2
+└─sda5
+  └─sda5_crypt                crypt
+    ├─&lt;login&gt;42--vg-root      lvm   /
+    ├─&lt;login&gt;42--vg-swap_1    lvm   [SWAP]
+    └─&lt;login&gt;42--vg-home      lvm   /home</code></pre>
+</details>
+
+<h3>B. Usuarios y sudo</h3>
+<details id="p-sudo">
+<summary>7. Instalar sudo y crear los grupos</summary>
+<p>Como se puso contraseña a root, <code>sudo</code> no viene instalado. Se entra como root
+con <code>su -</code>: el guion importa, porque carga el entorno de root y con él las rutas
+<code>/sbin</code> donde viven las órdenes de administración.</p>
+<pre><code>$ su -
+# apt update
+# apt install sudo
+# groupadd user42
+# usermod -aG sudo,user42 &lt;login&gt;
+# exit</code></pre>
+<p><code>-aG</code> <em>añade</em> grupos; sin la <code>a</code> los sustituiría. Los grupos
+se leen al iniciar sesión, así que hay que salir (<code>exit</code>) y volver a entrar.</p>
+<pre><code>$ groups
+$ sudo whoami</code></pre>
+<p><b>Comprobación:</b> <code>groups</code> lista <code>sudo</code> y <code>user42</code>, y
+<code>sudo whoami</code> contesta <code>root</code>.</p>
+</details>
+<details id="p-sudoers">
+<summary>8. Las reglas estrictas de sudo</summary>
+<p>Las reglas van en un fichero propio dentro de <code>/etc/sudoers.d/</code>, y siempre se
+edita con <code>visudo</code>, que comprueba la sintaxis antes de guardar: un fichero roto
+deja sudo inservible. El nombre del fichero no puede llevar punto.</p>
+<pre><code>$ sudo mkdir -p /var/log/sudo
+$ sudo visudo -f /etc/sudoers.d/born2beroot</code></pre>
+<p>Contenido:</p>
+<pre><code>Defaults  passwd_tries=3
+Defaults  badpass_message="Contraseña incorrecta. Inténtalo otra vez."
+Defaults  logfile="/var/log/sudo/sudo.log"
+Defaults  log_input, log_output
+Defaults  iolog_dir="/var/log/sudo"
+Defaults  requiretty
+Defaults  secure_path="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin"</code></pre>
+<table>
+<tr><th>Línea</th><th>Requisito del enunciado</th></tr>
+<tr><td><code>passwd_tries=3</code></td><td>Máximo 3 intentos de contraseña</td></tr>
+<tr><td><code>badpass_message</code></td><td>Mensaje propio al fallar; el texto es libre</td></tr>
+<tr><td><code>logfile</code></td><td>Una línea por cada orden ejecutada con sudo</td></tr>
+<tr><td><code>log_input, log_output</code> + <code>iolog_dir</code></td><td>Guardar lo tecleado y lo mostrado, en <code>/var/log/sudo/</code></td></tr>
+<tr><td><code>requiretty</code></td><td>Modo TTY: sudo solo funciona desde una terminal de verdad</td></tr>
+<tr><td><code>secure_path</code></td><td>Las únicas rutas donde sudo busca programas</td></tr>
+</table>
+<pre><code>$ sudo ls /root
+$ sudo cat /var/log/sudo/sudo.log
+$ sudo ls /var/log/sudo</code></pre>
+<p><b>Comprobación:</b> el log tiene una línea <code>COMMAND=/usr/bin/ls /root</code> y en
+la carpeta aparece además un subdirectorio (<code>00</code>) con las entradas y salidas
+grabadas. Prueba también a fallar la contraseña tres veces: sale tu mensaje y al tercero
+se rinde.</p>
+</details>
+
+<h3>C. Red: SSH, cortafuegos y AppArmor</h3>
+<details id="p-ssh">
+<summary>9. SSH en el puerto 4242 y sin root</summary>
+<p>Si en la instalación no marcaste «SSH server»: <code>sudo apt install openssh-server</code>.
+La configuración del servidor está en <code>/etc/ssh/sshd_config</code> (con <code>d</code>:
+<code>ssh_config</code> es la del cliente).</p>
+<pre><code>$ sudo nano /etc/ssh/sshd_config</code></pre>
+<p>Busca estas dos líneas, quítales el <code>#</code> y déjalas así:</p>
+<pre><code>Port 4242
+PermitRootLogin no</code></pre>
+<pre><code>$ sudo systemctl restart ssh
+$ sudo systemctl status ssh
+$ ss -tunlp | grep 4242</code></pre>
+<p><b>Comprobación dentro:</b> el estado es <code>active (running)</code> y <code>ss</code>
+enseña el servicio escuchando en <code>:4242</code>.</p>
+<p><b>Comprobación desde el puesto</b> (necesita la redirección del paso 2):</p>
+<pre><code>host$ ssh &lt;login&gt;@localhost -p 4242       # tiene que entrar
+host$ ssh root@localhost -p 4242          # tiene que rechazar la contraseña</code></pre>
+<p>Desde aquí es más cómodo seguir por SSH: en esa terminal sí funciona copiar y pegar.</p>
+</details>
+<details id="p-ufw">
+<summary>10. Cortafuegos UFW y AppArmor</summary>
+<pre><code>$ sudo apt install ufw
+$ sudo ufw allow 4242
+$ sudo ufw enable
+$ sudo ufw status numbered</code></pre>
+<p>Abre el 4242 <b>antes</b> de <code>enable</code>: al revés, y trabajando por SSH, te
+quedarías fuera. UFW deniega por defecto todo lo que entra y <code>enable</code> lo deja
+además activo en cada arranque.</p>
+<p><b>Comprobación:</b> <code>Status: active</code> y solo reglas del 4242 (una para IPv4 y
+otra «(v6)»). Para borrar una regla que sobre: <code>sudo ufw delete &lt;número&gt;</code>, que
+es lo que se pide en la evaluación tras abrir un puerto de prueba.</p>
+<p>AppArmor viene instalado y activo en Debian; solo hay que saber demostrarlo:</p>
+<pre><code>$ sudo aa-status
+$ systemctl is-enabled apparmor</code></pre>
+<p><b>Comprobación:</b> «apparmor module is loaded» con perfiles en modo <em>enforce</em>, y
+<code>enabled</code>. Qué es: <a href="#vm">La máquina virtual y el sistema</a>.</p>
+</details>
+
+<h3>D. Política de contraseñas</h3>
+<details id="p-caducidad">
+<summary>11. Caducidad: 30 días, mínimo 2, aviso 7</summary>
+<p>Los valores por defecto para las cuentas <b>nuevas</b> están en
+<code>/etc/login.defs</code>:</p>
+<pre><code>$ sudo nano /etc/login.defs</code></pre>
+<pre><code>PASS_MAX_DAYS   30
+PASS_MIN_DAYS   2
+PASS_WARN_AGE   7</code></pre>
+<p>Eso no toca a las cuentas que ya existen. A esas se les aplica a mano con
+<code>chage</code>:</p>
+<pre><code>$ sudo chage -M 30 -m 2 -W 7 &lt;login&gt;
+$ sudo chage -M 30 -m 2 -W 7 root
+$ sudo chage -l &lt;login&gt;
+$ sudo chage -l root</code></pre>
+<p><b>Comprobación:</b> en las dos salen máximo 30, mínimo 2 y aviso 7.</p>
+</details>
+<details id="p-calidad">
+<summary>12. Calidad de la contraseña con PAM</summary>
+<pre><code>$ sudo apt install libpam-pwquality
+$ sudo nano /etc/pam.d/common-password</code></pre>
+<p>El paquete añade una línea <code>pam_pwquality.so</code>. Se le completan las opciones,
+todo en una sola línea:</p>
+<pre><code>password  requisite  pam_pwquality.so retry=3 minlen=10 ucredit=-1 lcredit=-1 dcredit=-1 maxrepeat=3 reject_username difok=7 enforce_for_root</code></pre>
+<table>
+<tr><th>Opción</th><th>Regla</th></tr>
+<tr><td><code>minlen=10</code></td><td>Al menos 10 caracteres</td></tr>
+<tr><td><code>ucredit=-1</code></td><td>Al menos una mayúscula</td></tr>
+<tr><td><code>lcredit=-1</code></td><td>Al menos una minúscula</td></tr>
+<tr><td><code>dcredit=-1</code></td><td>Al menos un dígito</td></tr>
+<tr><td><code>maxrepeat=3</code></td><td>No más de 3 caracteres iguales seguidos</td></tr>
+<tr><td><code>reject_username</code></td><td>No puede contener el nombre del usuario</td></tr>
+<tr><td><code>difok=7</code></td><td>Al menos 7 caracteres que no estuvieran en la anterior</td></tr>
+<tr><td><code>enforce_for_root</code></td><td>Root también cumple la política</td></tr>
+</table>
+<p>El número negativo significa «como mínimo tantos». <code>difok</code> no se aplica a root
+sin hacer nada más: a root no se le pide la contraseña anterior, así que no hay con qué
+comparar. Es justo la excepción que marca el enunciado.</p>
+<p>Las reglas solo se aplican a contraseñas nuevas, así que hay que <b>cambiar las de todas
+las cuentas</b>:</p>
+<pre><code>$ sudo passwd &lt;login&gt;
+$ sudo passwd root</code></pre>
+<p><b>Comprobación:</b> intenta poner una contraseña mala (<code>hola</code>, o una sin
+número): tiene que rechazarla diciendo por qué.</p>
+</details>
+
+<h3>E. monitoring.sh</h3>
+<details id="p-script">
+<summary>13. El script</summary>
+<p>Va en <code>/usr/local/bin/monitoring.sh</code>, el sitio de los programas propios del
+administrador. Cada dato es una orden cuya salida se guarda en una variable; al final
+<code>wall</code> lo manda a todas las terminales.</p>
+<pre><code>$ sudo nano /usr/local/bin/monitoring.sh
+$ sudo chmod +x /usr/local/bin/monitoring.sh</code></pre>
+<pre><code>#!/bin/bash
+
+arch=$(uname -a)
+pcpu=$(grep "physical id" /proc/cpuinfo | sort -u | wc -l)
+vcpu=$(grep -c "^processor" /proc/cpuinfo)
+ram=$(free -m | awk '/^Mem:/ {printf "%d/%dMB (%.2f%%)", $3, $2, $3 * 100 / $2}')
+disk=$(df -BM -x tmpfs -x devtmpfs --total | awk 'END {printf "%d/%.0fGb (%s)", $3, $2 / 1024, $5}')
+cpu=$(vmstat 1 2 | tail -1 | awk '{printf "%.1f%%", 100 - $15}')
+boot=$(uptime -s | cut -c1-16)
+lvm=$(if lsblk | grep -q "lvm"; then echo yes; else echo no; fi)
+tcp=$(ss -Ht state established | wc -l)
+users=$(who | wc -l)
+ip=$(hostname -I | awk '{print $1}')
+mac=$(ip link show | awk '/link\/ether/ {print $2; exit}')
+sudo_n=$(journalctl -q _COMM=sudo | grep -c COMMAND)
+
+wall "	#Architecture: $arch
+	#Physical CPU: $pcpu
+	#vCPU: $vcpu
+	#Memory Usage: $ram
+	#Disk Usage: $disk
+	#CPU load: $cpu
+	#Last boot: $boot
+	#LVM use: $lvm
+	#TCP Connections: $tcp ESTABLISHED
+	#User log: $users
+	#Network: IP $ip ($mac)
+	#Sudo: $sudo_n cmd"</code></pre>
+<table>
+<tr><th>Dato</th><th>De dónde sale</th></tr>
+<tr><td>Arquitectura y núcleo</td><td><code>uname -a</code> lo da todo en una línea</td></tr>
+<tr><td>Procesadores físicos</td><td>En <code>/proc/cpuinfo</code> cada procesador lógico dice a qué chip pertenece («physical id»); se cuentan los valores distintos</td></tr>
+<tr><td>Procesadores virtuales</td><td>Una entrada «processor» por cada uno; <code>grep -c</code> cuenta líneas</td></tr>
+<tr><td>Memoria</td><td><code>free -m</code> en MB; en la fila <code>Mem:</code> la columna 2 es el total y la 3 lo usado</td></tr>
+<tr><td>Disco</td><td><code>df --total</code> añade una última fila con la suma; <code>-x</code> quita los sistemas de ficheros que viven en memoria; <code>END</code> en awk se queda con esa última fila</td></tr>
+<tr><td>Uso de CPU</td><td><code>vmstat 1 2</code> mide dos veces con un segundo de separación; la segunda línea es el uso real ahora, y su columna 15 es el porcentaje desocupado</td></tr>
+<tr><td>Último arranque</td><td><code>uptime -s</code>; <code>cut</code> le quita los segundos</td></tr>
+<tr><td>LVM</td><td>Si <code>lsblk</code> enseña algún dispositivo de tipo <code>lvm</code>, está en uso</td></tr>
+<tr><td>Conexiones TCP</td><td><code>ss</code> filtrando las establecidas; <code>-H</code> quita la cabecera para poder contar líneas</td></tr>
+<tr><td>Usuarios</td><td><code>who</code> da una línea por sesión abierta</td></tr>
+<tr><td>IP y MAC</td><td><code>hostname -I</code> lista las IP; la MAC es el campo que sigue a <code>link/ether</code> en <code>ip link</code></td></tr>
+<tr><td>Órdenes con sudo</td><td>Cada uso de sudo deja en el registro del sistema una línea con <code>COMMAND=</code>; se cuentan</td></tr>
+</table>
+<pre><code>$ sudo /usr/local/bin/monitoring.sh</code></pre>
+<p><b>Comprobación:</b> aparece el mensaje «Broadcast message from root…» con las doce
+líneas y <b>ningún error</b>. Si alguna orden no existe en tu instalación
+(<code>command -v vmstat</code>), instala su paquete; <code>vmstat</code>, <code>free</code> y
+<code>uptime</code> son de <code>procps</code>.</p>
+</details>
+<details id="p-cron">
+<summary>14. Programarlo con cron</summary>
+<p>El script tiene que ejecutarse como root (para leer el registro de sudo), así que va en
+la tabla de cron de root:</p>
+<pre><code>$ sudo crontab -u root -e</code></pre>
+<pre><code>@reboot /usr/local/bin/monitoring.sh
+*/10 * * * * /usr/local/bin/monitoring.sh</code></pre>
+<p><code>@reboot</code> lo lanza una vez al arrancar; <code>*/10</code> en el campo de los
+minutos significa «cada minuto divisible por 10»: a las :00, :10, :20…</p>
+<pre><code>$ sudo crontab -u root -l
+$ systemctl is-enabled cron</code></pre>
+<p><b>Comprobación:</b> espera al siguiente minuto acabado en 0 y el mensaje sale solo.</p>
+<p><b>Pararlo sin tocar el script</b>, que se pide en la evaluación:</p>
+<pre><code>$ sudo systemctl stop cron        # deja de ejecutarse
+$ sudo systemctl start cron       # vuelve</code></pre>
+<p>Para que tampoco vuelva tras reiniciar: <code>sudo systemctl disable cron</code>, y
+<code>enable</code> para deshacerlo.</p>
+</details>
+
+<h3>F. Ensayo, firma y entrega</h3>
+<details id="p-ensayo">
+<summary>15. Ensayar lo que se pide en la evaluación</summary>
+<p>Todo esto se hace en directo. Conviene haberlo hecho antes al menos una vez.</p>
+<table class="cmds">
+<tr><th>Te piden…</th><th>Órdenes</th></tr>
+<tr><td>Demostrar que no hay entorno gráfico</td><td><code>ls /usr/bin/*session</code> no enseña ningún gestor de escritorio</td></tr>
+<tr><td>Ver el sistema</td><td><code>head -n 2 /etc/os-release</code> · <code>uname -a</code></td></tr>
+<tr><td>Ver servicios</td><td><code>sudo ufw status</code> · <code>sudo systemctl status ssh</code> · <code>sudo aa-status</code></td></tr>
+<tr><td>Ver tus grupos</td><td><code>groups &lt;login&gt;</code></td></tr>
+<tr><td>Crear un usuario</td><td><code>sudo adduser nuevo</code> (pide contraseña: tiene que cumplir la política)</td></tr>
+<tr><td>Crear un grupo y meterlo</td><td><code>sudo groupadd evaluating</code> · <code>sudo usermod -aG evaluating nuevo</code> · <code>groups nuevo</code></td></tr>
+<tr><td>Ver su caducidad</td><td><code>sudo chage -l nuevo</code></td></tr>
+<tr><td>Ver el hostname</td><td><code>hostnamectl</code></td></tr>
+<tr><td>Cambiar el hostname</td><td><code>sudo hostnamectl set-hostname nuevo42</code>, cambiar el nombre en la línea <code>127.0.1.1</code> de <code>/etc/hosts</code> y <code>sudo reboot</code>. Después, devolverlo al original</td></tr>
+<tr><td>Ver las particiones</td><td><code>lsblk</code></td></tr>
+<tr><td>Abrir y cerrar un puerto</td><td><code>sudo ufw allow 8080</code> · <code>sudo ufw status numbered</code> · <code>sudo ufw delete &lt;número&gt;</code></td></tr>
+<tr><td>Entrar por SSH con el usuario nuevo</td><td><code>ssh nuevo@localhost -p 4242</code> desde el puesto; con <code>root</code> debe fallar</td></tr>
+<tr><td>Ver el log de sudo</td><td><code>sudo ls /var/log/sudo</code> · <code>sudo cat /var/log/sudo/sudo.log</code></td></tr>
+<tr><td>Ver y parar el script</td><td><code>sudo crontab -u root -l</code> · <code>sudo systemctl stop cron</code></td></tr>
+</table>
+<p>Al acabar el ensayo, deja la máquina como estaba: borra el usuario
+(<code>sudo deluser --remove-home nuevo</code>) y el grupo (<code>sudo groupdel
+evaluating</code>), cierra el puerto de prueba y restaura el hostname.</p>
+</details>
+<details id="p-firma">
+<summary>16. Firmar el disco</summary>
+<p>Es lo último: cualquier arranque posterior cambia la firma.</p>
+<pre><code>$ sudo shutdown now
+host$ VBoxManage list runningvms                # no debe salir nada
+host$ VBoxManage snapshot Born2beroot list      # no debe haber instantáneas
+host$ sha1sum /sgoinfre/students/&lt;login&gt;/born2beroot/Born2beroot/Born2beroot.vdi
+host$ cp /sgoinfre/students/&lt;login&gt;/born2beroot/Born2beroot/Born2beroot.vdi /sgoinfre/students/&lt;login&gt;/born2beroot/respaldo.vdi</code></pre>
+<p>Los 40 caracteres del SHA-1 son el contenido de <code>signature.txt</code>. La copia con
+<code>cp</code> tiene la misma firma y sirve para recuperar el disco si se arranca por
+descuido. A partir de aquí, la máquina solo se enciende con una instantánea de por medio:
+<a href="#g-vb-firma">qué cambia la firma y qué no</a>.</p>
+<p>Ojo: <code>sgoinfre</code> no es un sitio seguro a largo plazo y puede borrarse; guarda
+el respaldo también fuera si faltan días para la evaluación.</p>
+</details>
+<details id="p-entrega">
+<summary>17. Entregar</summary>
+<p>En la raíz del repositorio de vogsphere, solo dos ficheros: <code>signature.txt</code> y
+<code>README.md</code>. Lo que debe llevar el README está en
+<a href="#readme">README y entrega</a>. El disco <code>.vdi</code> no se sube nunca.</p>
+<pre><code>host$ cat signature.txt
+host$ sha1sum /sgoinfre/students/&lt;login&gt;/born2beroot/Born2beroot/Born2beroot.vdi</code></pre>
+<p><b>Comprobación:</b> las dos líneas enseñan el mismo SHA-1. El día de la defensa: ninguna
+instantánea al empezar, se toma una (<code>VBoxManage snapshot Born2beroot take eval</code>),
+se evalúa, y al final <code>restore eval</code> y <code>delete eval</code>.</p>
+</details>
 </div>
 
 <div class="card" id="vm">
