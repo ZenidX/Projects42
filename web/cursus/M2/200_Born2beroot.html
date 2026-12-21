@@ -9,6 +9,7 @@
 /* La chuleta de comandos: órdenes largas que tienen que poder partirse. */
 table.cmds td code { white-space: normal; overflow-wrap: anywhere; }
 table.cmds td:first-child { width: 14rem; }
+table.cmds td:first-child:has(code:only-child) { width: auto; }
 #login-input { font: inherit; padding: .2rem .5rem; margin: 0 .4rem; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: inherit; }
 </style>
 </head>
@@ -508,8 +509,11 @@ ss -tunlp | grep 4242</code></pre>
 enseña el servicio escuchando en <code>:4242</code>.</p>
 <p><b>Comprobación desde el puesto</b> (necesita la redirección del paso 2):</p>
 <p><b>En el puesto:</b></p>
-<pre><code>ssh <span class="login">&lt;login&gt;</span>@localhost -p 4242       # tiene que entrar
-ssh root@localhost -p 4242          # tiene que rechazar la contraseña</code></pre>
+<table class="cmds">
+<tr><th>Comando</th><th>Qué hace</th></tr>
+<tr><td><code>ssh <span class="login">&lt;login&gt;</span>@localhost -p 4242</code></td><td>Tiene que entrar</td></tr>
+<tr><td><code>ssh root@localhost -p 4242</code></td><td>Tiene que rechazar la contraseña</td></tr>
+</table>
 <p>Desde aquí es más cómodo seguir por SSH: en esa terminal sí funciona copiar y pegar.</p>
 </details>
 <details id="p-ufw">
@@ -682,8 +686,11 @@ minutos significa «cada minuto divisible por 10»: a las :00, :10, :20…</p>
 systemctl is-enabled cron</code></pre>
 <p><b>Comprobación:</b> espera al siguiente minuto acabado en 0 y el mensaje sale solo.</p>
 <p><b>Pararlo sin tocar el script</b>, que se pide en la evaluación:</p>
-<pre><code>sudo systemctl stop cron        # deja de ejecutarse
-sudo systemctl start cron       # vuelve</code></pre>
+<table class="cmds">
+<tr><th>Comando</th><th>Qué hace</th></tr>
+<tr><td><code>sudo systemctl stop cron</code></td><td>Deja de ejecutarse</td></tr>
+<tr><td><code>sudo systemctl start cron</code></td><td>Vuelve</td></tr>
+</table>
 <p>Para que tampoco vuelva tras reiniciar: <code>sudo systemctl disable cron</code>, y
 <code>enable</code> para deshacerlo.</p>
 </details>
@@ -824,10 +831,13 @@ el original queda congelado.</div>
 <p>Es lo último: cualquier arranque posterior cambia la firma.</p>
 <pre><code>sudo shutdown now</code></pre>
 <p><b>En el puesto:</b></p>
-<pre><code>VBoxManage list runningvms                # no debe salir nada
-VBoxManage snapshot Born2beroot list      # no debe haber instantáneas
-sha1sum /sgoinfre/students/<span class="login">&lt;login&gt;</span>/born2beroot/Born2beroot/Born2beroot.vdi
-cp /sgoinfre/students/<span class="login">&lt;login&gt;</span>/born2beroot/Born2beroot/Born2beroot.vdi /sgoinfre/students/<span class="login">&lt;login&gt;</span>/born2beroot/respaldo.vdi</code></pre>
+<table class="cmds">
+<tr><th>Comando</th><th>Qué hace</th></tr>
+<tr><td><code>VBoxManage list runningvms</code></td><td>No debe salir nada</td></tr>
+<tr><td><code>VBoxManage snapshot Born2beroot list</code></td><td>No debe haber instantáneas</td></tr>
+<tr><td><code>sha1sum /sgoinfre/students/<span class="login">&lt;login&gt;</span>/born2beroot/Born2beroot/Born2beroot.vdi</code></td><td></td></tr>
+<tr><td><code>cp /sgoinfre/students/<span class="login">&lt;login&gt;</span>/born2beroot/Born2beroot/Born2beroot.vdi /sgoinfre/students/<span class="login">&lt;login&gt;</span>/born2beroot/respaldo.vdi</code></td><td></td></tr>
+</table>
 <p>Los 40 caracteres del SHA-1 son el contenido de <code>signature.txt</code>. La copia con
 <code>cp</code> tiene la misma firma y sirve para recuperar el disco si se arranca por
 descuido. A partir de aquí, la máquina solo se enciende con una instantánea de por medio.
@@ -840,10 +850,13 @@ Probado con una máquina desechable:</p>
 <tr><td>Copiar el fichero con <code>cp</code></td><td>No, la copia tiene la misma</td></tr>
 </table>
 <p><b>En el puesto:</b></p>
-<pre><code>VBoxManage snapshot Born2beroot take eval       # antes de encender
-VBoxManage startvm Born2beroot
-VBoxManage snapshot Born2beroot restore eval    # con la máquina apagada: tira los cambios
-VBoxManage snapshot Born2beroot delete eval</code></pre>
+<table class="cmds">
+<tr><th>Comando</th><th>Qué hace</th></tr>
+<tr><td><code>VBoxManage snapshot Born2beroot take eval</code></td><td>Antes de encender</td></tr>
+<tr><td><code>VBoxManage startvm Born2beroot</code></td><td></td></tr>
+<tr><td><code>VBoxManage snapshot Born2beroot restore eval</code></td><td>Con la máquina apagada: tira los cambios</td></tr>
+<tr><td><code>VBoxManage snapshot Born2beroot delete eval</code></td><td></td></tr>
+</table>
 <p>El orden final importa: <code>delete</code> a secas no descarta los cambios, los fusiona
 en el disco original; por eso primero <code>restore</code>.</p>
 <p>Ojo: <code>sgoinfre</code> no es un sitio seguro a largo plazo y puede borrarse; guarda
@@ -997,10 +1010,13 @@ del disco. Para quitar la ISO a mano:</p>
 <h3>Usarla</h3>
 <details id="g-vb-startvm">
 <summary><code>startvm</code> y <code>controlvm</code>: encender y apagar</summary>
-<pre><code>VBoxManage startvm $VM                    # con ventana
-VBoxManage startvm $VM --type headless    # sin ventana
-VBoxManage controlvm $VM acpipowerbutton  # pulsar el botón de apagado
-VBoxManage controlvm $VM poweroff         # tirar del cable</code></pre>
+<table class="cmds">
+<tr><th>Comando</th><th>Qué hace</th></tr>
+<tr><td><code>VBoxManage startvm $VM</code></td><td>Con ventana</td></tr>
+<tr><td><code>VBoxManage startvm $VM --type headless</code></td><td>Sin ventana</td></tr>
+<tr><td><code>VBoxManage controlvm $VM acpipowerbutton</code></td><td>Pulsar el botón de apagado</td></tr>
+<tr><td><code>VBoxManage controlvm $VM poweroff</code></td><td>Tirar del cable</td></tr>
+</table>
 <p><code>acpipowerbutton</code> avisa al sistema para que se apague ordenadamente;
 <code>poweroff</code> corta en seco, como desenchufar, y puede dejar el sistema de ficheros
 a medias. Lo normal es apagar desde dentro con <code>sudo shutdown now</code>.</p>
@@ -1010,11 +1026,14 @@ pantalla de la máquina en cada arranque, antes de que exista la red.</p>
 </details>
 <details id="g-vb-info">
 <summary><code>list</code> y <code>showvminfo</code>: ver qué hay</summary>
-<pre><code>VBoxManage list vms            # máquinas registradas
-VBoxManage list runningvms     # las que están encendidas
-VBoxManage list hdds           # discos y a qué máquina pertenecen
-VBoxManage showvminfo $VM      # toda la configuración de una
-VBoxManage showvminfo $VM --machinereadable | grep -E '^(memory|cpus|nic1|VMState)='</code></pre>
+<table class="cmds">
+<tr><th>Comando</th><th>Qué hace</th></tr>
+<tr><td><code>VBoxManage list vms</code></td><td>Máquinas registradas</td></tr>
+<tr><td><code>VBoxManage list runningvms</code></td><td>Las que están encendidas</td></tr>
+<tr><td><code>VBoxManage list hdds</code></td><td>Discos y a qué máquina pertenecen</td></tr>
+<tr><td><code>VBoxManage showvminfo $VM</code></td><td>Toda la configuración de una</td></tr>
+<tr><td><code>VBoxManage showvminfo $VM --machinereadable | grep -E '^(memory|cpus|nic1|VMState)='</code></td><td></td></tr>
+</table>
 <p><code>--machinereadable</code> da una línea <code>clave=valor</code> por dato, que es la
 forma cómoda de filtrar con <code>grep</code>.</p>
 </details>
@@ -1024,10 +1043,14 @@ forma cómoda de filtrar con <code>grep</code>.</p>
 dentro de VirtualBox, así que desde el anfitrión no se puede conectar a ella directamente.
 Una regla de redirección dice: «lo que llegue a tal puerto del anfitrión, mándalo a tal
 puerto de la máquina».</p>
-<pre><code># nombre,protocolo,IP anfitrión,puerto anfitrión,IP invitado,puerto invitado
-VBoxManage modifyvm $VM --nat-pf1 "ssh,tcp,,4242,,4242"      # máquina apagada
-VBoxManage controlvm $VM natpf1 "ssh,tcp,,4242,,4242"        # máquina encendida
-VBoxManage modifyvm $VM --nat-pf1 delete=ssh                 # quitar la regla</code></pre>
+<p>El formato de la regla es <code>nombre,protocolo,IP anfitrión,puerto anfitrión,IP
+invitado,puerto invitado</code>:</p>
+<table class="cmds">
+<tr><th>Comando</th><th>Qué hace</th></tr>
+<tr><td><code>VBoxManage modifyvm $VM --nat-pf1 "ssh,tcp,,4242,,4242"</code></td><td>Máquina apagada</td></tr>
+<tr><td><code>VBoxManage controlvm $VM natpf1 "ssh,tcp,,4242,,4242"</code></td><td>Máquina encendida</td></tr>
+<tr><td><code>VBoxManage modifyvm $VM --nat-pf1 delete=ssh</code></td><td>Quitar la regla</td></tr>
+</table>
 <p>Los campos de IP vacíos significan «cualquiera». El <code>1</code> es el número de la
 tarjeta de red. Con la regla puesta, y el <a href="#red">SSH de la máquina en el 4242</a>,
 se entra desde el anfitrión con:</p>
@@ -1058,10 +1081,13 @@ medio.</p>
 </details>
 <details id="g-vb-snapshot">
 <summary><code>snapshot</code>: instantáneas</summary>
-<pre><code>VBoxManage snapshot $VM take eval       # tomar una, llamada «eval»
-VBoxManage snapshot $VM list            # ver las que hay
-VBoxManage snapshot $VM restore eval    # volver a ese punto (máquina apagada)
-VBoxManage snapshot $VM delete eval     # borrarla</code></pre>
+<table class="cmds">
+<tr><th>Comando</th><th>Qué hace</th></tr>
+<tr><td><code>VBoxManage snapshot $VM take eval</code></td><td>Tomar una, llamada «eval»</td></tr>
+<tr><td><code>VBoxManage snapshot $VM list</code></td><td>Ver las que hay</td></tr>
+<tr><td><code>VBoxManage snapshot $VM restore eval</code></td><td>Volver a ese punto (máquina apagada)</td></tr>
+<tr><td><code>VBoxManage snapshot $VM delete eval</code></td><td>Borrarla</td></tr>
+</table>
 <p>Al tomar una instantánea, VirtualBox deja de escribir en el <code>.vdi</code> y crea al
 lado, en <code>Snapshots/</code>, un disco <em>diferencial</em> donde va todo lo que cambie
 desde ese momento. El <code>.vdi</code> original queda congelado, y por eso su firma no se
@@ -1075,8 +1101,11 @@ defensa se crea una y al final se borra.</p>
 </details>
 <details id="g-vb-copia">
 <summary>Copias del disco: <code>cp</code> frente a <code>clonemedium</code></summary>
-<pre><code>cp $DIR/$VM/$VM.vdi $DIR/copia.vdi                              # idéntica, misma firma
-VBoxManage clonemedium disk $DIR/$VM/$VM.vdi $DIR/clon.vdi      # disco nuevo, otra firma</code></pre>
+<table class="cmds">
+<tr><th>Comando</th><th>Qué hace</th></tr>
+<tr><td><code>cp $DIR/$VM/$VM.vdi $DIR/copia.vdi</code></td><td>Idéntica, misma firma</td></tr>
+<tr><td><code>VBoxManage clonemedium disk $DIR/$VM/$VM.vdi $DIR/clon.vdi</code></td><td>Disco nuevo, otra firma</td></tr>
+</table>
 <p>Cada disco lleva dentro un UUID. <code>cp</code> copia el fichero byte a byte, UUID
 incluido: la firma es la misma, pero VirtualBox no deja registrar dos discos con el mismo
 UUID, así que esa copia sirve como respaldo (para volver a ponerla en su sitio si la firma
@@ -1086,8 +1115,11 @@ disco con UUID nuevo, que sí se puede usar en otra máquina, pero su firma ya n
 </details>
 <details id="g-vb-borrar">
 <summary><code>unregistervm</code>: borrar la máquina</summary>
-<pre><code>VBoxManage controlvm $VM poweroff        # solo si está encendida
-VBoxManage unregistervm $VM --delete</code></pre>
+<table class="cmds">
+<tr><th>Comando</th><th>Qué hace</th></tr>
+<tr><td><code>VBoxManage controlvm $VM poweroff</code></td><td>Solo si está encendida</td></tr>
+<tr><td><code>VBoxManage unregistervm $VM --delete</code></td><td></td></tr>
+</table>
 <p>Sin <code>--delete</code> solo la quita del registro y deja los ficheros. Con él borra
 también el <code>.vbox</code>, los discos conectados y las instantáneas; la ISO no se toca.
 No hay papelera: para empezar de cero con otro tamaño de disco es lo más rápido, pero se
@@ -1300,9 +1332,12 @@ bien es quitar las tres. Si solo se borra la carpeta a mano, la entrada del regi
 queda apuntando a ficheros que ya no existen, y VirtualBox la enseña como «inaccessible».</div>
 <p><b>1. Mirar qué hay</b>, antes de borrar nada:</p>
 <p><b>En el puesto:</b></p>
-<pre><code>VBoxManage list vms            # máquinas registradas
-VBoxManage list runningvms     # las que están encendidas
-VBoxManage list hdds           # discos, y de qué máquina son</code></pre>
+<table class="cmds">
+<tr><th>Comando</th><th>Qué hace</th></tr>
+<tr><td><code>VBoxManage list vms</code></td><td>Máquinas registradas</td></tr>
+<tr><td><code>VBoxManage list runningvms</code></td><td>Las que están encendidas</td></tr>
+<tr><td><code>VBoxManage list hdds</code></td><td>Discos, y de qué máquina son</td></tr>
+</table>
 <p><b>2. Apagarla</b>, si sale en <code>runningvms</code>. Una máquina encendida no se
 puede borrar. Como se va a tirar, da igual apagarla en seco:</p>
 <p><b>En el puesto:</b></p>
