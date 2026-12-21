@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Born2beroot — 42.zenidx.com</title>
 <link rel="stylesheet" href="../../style.css?v=20261127">
+<style>
+/* La chuleta de comandos: órdenes largas que tienen que poder partirse. */
+table.cmds td code { white-space: normal; overflow-wrap: anywhere; }
+table.cmds td:first-child { width: 14rem; }
+</style>
 </head>
 <body>
 <header class="site">
@@ -31,6 +36,7 @@ ampliará con la configuración real cuando esté terminado.</p>
 <ul class="toc">
   <li><a href="#pide">01 — Qué pide</a></li>
   <li><a href="#vm">02 — La máquina virtual y el sistema</a></li>
+  <li><a href="#vboxmanage">V — VBoxManage</a></li>
   <li><a href="#particiones">03 — Particiones cifradas con LVM</a></li>
   <li><a href="#red">04 — SSH y cortafuegos</a></li>
   <li><a href="#usuarios">05 — Usuarios, contraseñas y sudo</a></li>
@@ -101,6 +107,205 @@ SELinux, desarrollado originalmente por la NSA, etiqueta cada fichero y proceso 
 reglas sobre esas etiquetas.</div>
 </div>
 
+<div class="card" id="vboxmanage">
+<h2><span class="ex">V</span>VBoxManage: VirtualBox desde la terminal</h2>
+<p>Todo lo que hace la ventana de VirtualBox se puede hacer con la orden
+<code>VBoxManage</code>, que se instala con él. Sirve para crear la máquina sin asistentes,
+repetir el proceso si algo sale mal y dejar escrito exactamente qué se hizo. Las órdenes de
+abajo están probadas con VirtualBox 7.0.18, el de los puestos del campus; no es obligatorio
+usarlas, el enunciado solo exige VirtualBox.</p>
+<p>La forma general es siempre <code>VBoxManage &lt;orden&gt; &lt;máquina&gt; [opciones]</code>.
+La máquina se nombra por su nombre o por su UUID, y cada orden enseña su sintaxis si se
+escribe sin argumentos. Una máquina son tres cosas: un fichero <code>.vbox</code> (su
+configuración, en XML), uno o varios discos <code>.vdi</code> y una entrada en el registro de
+VirtualBox del usuario, que es lo que hace que aparezca en la lista.</p>
+<p>En los ejemplos se usan estas variables:</p>
+<pre><code>VM=Born2beroot
+DIR=/sgoinfre/students/&lt;login&gt;/born2beroot
+ISO=$DIR/debian-13.8.0-amd64-netinst.iso</code></pre>
+<p>La carpeta está en <code>sgoinfre</code> y no en la home porque la cuota de la home no da
+para la ISO más el disco.</p>
+
+<h3 id="vb-comandos">Todos los comandos, de un vistazo</h3>
+<p>La chuleta. Cada orden enlaza a su explicación, más abajo.</p>
+<table class="cmds">
+<tr><th>Para…</th><th>Comando</th></tr>
+<tr><td>Crear y registrar la máquina</td><td><a href="#g-vb-createvm"><code>VBoxManage createvm --name $VM --ostype Debian_64 --basefolder $DIR --register</code></a></td></tr>
+<tr><td>Memoria, CPU y red</td><td><a href="#g-vb-modifyvm"><code>VBoxManage modifyvm $VM --memory 1024 --cpus 1 --nic1 nat</code></a></td></tr>
+<tr><td>Crear el disco (tamaño en MB)</td><td><a href="#g-vb-disco"><code>VBoxManage createmedium disk --filename $DIR/$VM/$VM.vdi --size 8192 --format VDI</code></a></td></tr>
+<tr><td>Crear la controladora SATA</td><td><a href="#g-vb-storage"><code>VBoxManage storagectl $VM --name SATA --add sata --controller IntelAhci</code></a></td></tr>
+<tr><td>Conectar el disco</td><td><a href="#g-vb-storage"><code>VBoxManage storageattach $VM --storagectl SATA --port 0 --device 0 --type hdd --medium $DIR/$VM/$VM.vdi</code></a></td></tr>
+<tr><td>Conectar la ISO</td><td><a href="#g-vb-storage"><code>VBoxManage storageattach $VM --storagectl SATA --port 1 --device 0 --type dvddrive --medium $ISO</code></a></td></tr>
+<tr><td>Quitar la ISO</td><td><a href="#g-vb-storage"><code>VBoxManage storageattach $VM --storagectl SATA --port 1 --device 0 --type dvddrive --medium emptydrive</code></a></td></tr>
+<tr><td>Encender con ventana</td><td><a href="#g-vb-startvm"><code>VBoxManage startvm $VM</code></a></td></tr>
+<tr><td>Encender sin ventana</td><td><a href="#g-vb-startvm"><code>VBoxManage startvm $VM --type headless</code></a></td></tr>
+<tr><td>Apagar ordenadamente</td><td><a href="#g-vb-startvm"><code>VBoxManage controlvm $VM acpipowerbutton</code></a></td></tr>
+<tr><td>Apagar en seco</td><td><a href="#g-vb-startvm"><code>VBoxManage controlvm $VM poweroff</code></a></td></tr>
+<tr><td>Listar máquinas</td><td><a href="#g-vb-info"><code>VBoxManage list vms</code></a></td></tr>
+<tr><td>Listar las encendidas</td><td><a href="#g-vb-info"><code>VBoxManage list runningvms</code></a></td></tr>
+<tr><td>Listar discos</td><td><a href="#g-vb-info"><code>VBoxManage list hdds</code></a></td></tr>
+<tr><td>Ver la configuración</td><td><a href="#g-vb-info"><code>VBoxManage showvminfo $VM</code></a></td></tr>
+<tr><td>Ver un disco</td><td><a href="#g-vb-disco"><code>VBoxManage showmediuminfo disk $DIR/$VM/$VM.vdi</code></a></td></tr>
+<tr><td>Redirigir el puerto del SSH (apagada)</td><td><a href="#g-vb-natpf"><code>VBoxManage modifyvm $VM --nat-pf1 "ssh,tcp,,4242,,4242"</code></a></td></tr>
+<tr><td>Redirigir el puerto del SSH (encendida)</td><td><a href="#g-vb-natpf"><code>VBoxManage controlvm $VM natpf1 "ssh,tcp,,4242,,4242"</code></a></td></tr>
+<tr><td>Quitar la redirección</td><td><a href="#g-vb-natpf"><code>VBoxManage modifyvm $VM --nat-pf1 delete=ssh</code></a></td></tr>
+<tr><td>Firma del disco</td><td><a href="#g-vb-firma"><code>sha1sum $DIR/$VM/$VM.vdi</code></a></td></tr>
+<tr><td>Tomar una instantánea</td><td><a href="#g-vb-snapshot"><code>VBoxManage snapshot $VM take eval</code></a></td></tr>
+<tr><td>Listar instantáneas</td><td><a href="#g-vb-snapshot"><code>VBoxManage snapshot $VM list</code></a></td></tr>
+<tr><td>Volver a una instantánea</td><td><a href="#g-vb-snapshot"><code>VBoxManage snapshot $VM restore eval</code></a></td></tr>
+<tr><td>Borrar una instantánea</td><td><a href="#g-vb-snapshot"><code>VBoxManage snapshot $VM delete eval</code></a></td></tr>
+<tr><td>Clonar el disco</td><td><a href="#g-vb-copia"><code>VBoxManage clonemedium disk $DIR/$VM/$VM.vdi $DIR/clon.vdi</code></a></td></tr>
+<tr><td>Borrar la máquina y sus discos</td><td><a href="#g-vb-borrar"><code>VBoxManage unregistervm $VM --delete</code></a></td></tr>
+</table>
+
+<h3>Crear la máquina</h3>
+<details id="g-vb-createvm">
+<summary><code>createvm</code>: crear y registrar la máquina</summary>
+<pre><code>VBoxManage createvm --name $VM --ostype Debian_64 --basefolder $DIR --register</code></pre>
+<p>Crea la carpeta <code>$DIR/$VM/</code> con el <code>.vbox</code> dentro.
+<code>--ostype</code> solo elige valores por defecto razonables para ese sistema (la lista
+sale con <code>VBoxManage list ostypes</code>); <code>--basefolder</code> dice dónde se
+guarda, y <code>--register</code> la apunta en el registro: sin él, el fichero existe pero
+VirtualBox no la ve.</p>
+<p>La máquina nace vacía: sin disco, sin ISO y con la memoria mínima. Por eso aquí no existe
+la «instalación desatendida» del asistente gráfico, la que pide usuario y dominio e instala
+Debian sola con un particionado que no sirve para el proyecto. En la ventana se evita
+marcando «Skip Unattended Installation».</p>
+</details>
+<details id="g-vb-modifyvm">
+<summary><code>modifyvm</code>: memoria, procesadores y red</summary>
+<pre><code>VBoxManage modifyvm $VM --memory 1024 --cpus 1 --nic1 nat</code></pre>
+<p>Cambia la configuración de una máquina <b>apagada</b>. <code>--memory</code> va en MB.
+<code>--nic1 nat</code> pone la primera tarjeta de red en modo NAT: la máquina sale a
+internet a través del anfitrión, pero desde fuera no se la ve, y por eso hace falta la
+<a href="#g-vb-natpf">redirección de puertos</a>. Con la máquina encendida los cambios se
+hacen con <code>controlvm</code>, que admite muchas menos cosas.</p>
+</details>
+<details id="g-vb-disco">
+<summary><code>createmedium</code>: crear el disco virtual</summary>
+<pre><code>VBoxManage createmedium disk --filename $DIR/$VM/$VM.vdi --size 8192 --format VDI</code></pre>
+<p>El tamaño va en MB: 8192 son 8 GB, y 31540 los 30,8 GB del ejemplo del bonus. Por
+defecto el disco es <em>dinámico</em>: el fichero ocupa solo lo que la máquina ha escrito y
+crece hasta ese tope. Un disco de 8 GB recién creado pesa 2 MB.</p>
+<p><code>VBoxManage showmediuminfo disk fichero.vdi</code> enseña la capacidad, lo que ocupa
+de verdad y qué máquina lo usa. El tamaño hay que decidirlo antes de instalar: de él depende
+el <a href="#particiones">particionado</a>.</p>
+</details>
+<details id="g-vb-storage">
+<summary><code>storagectl</code> y <code>storageattach</code>: conectar el disco y la ISO</summary>
+<pre><code>VBoxManage storagectl $VM --name SATA --add sata --controller IntelAhci
+VBoxManage storageattach $VM --storagectl SATA --port 0 --device 0 --type hdd --medium $DIR/$VM/$VM.vdi
+VBoxManage storageattach $VM --storagectl SATA --port 1 --device 0 --type dvddrive --medium $ISO</code></pre>
+<p>Como en un ordenador real, los discos se enchufan a una controladora. La primera orden
+crea una controladora SATA (el nombre es libre, aquí «SATA») y las otras dos conectan el
+disco al puerto 0 y la ISO, como si fuera un DVD, al puerto 1.</p>
+<p>El orden de arranque por defecto es disquete, DVD y disco, así que la primera vez arranca
+el instalador desde la ISO. Al terminar, el instalador expulsa el DVD y la máquina arranca ya
+del disco. Para quitar la ISO a mano:</p>
+<pre><code>VBoxManage storageattach $VM --storagectl SATA --port 1 --device 0 --type dvddrive --medium emptydrive</code></pre>
+</details>
+
+<h3>Usarla</h3>
+<details id="g-vb-startvm">
+<summary><code>startvm</code> y <code>controlvm</code>: encender y apagar</summary>
+<pre><code>VBoxManage startvm $VM                    # con ventana
+VBoxManage startvm $VM --type headless    # sin ventana
+VBoxManage controlvm $VM acpipowerbutton  # pulsar el botón de apagado
+VBoxManage controlvm $VM poweroff         # tirar del cable</code></pre>
+<p><code>acpipowerbutton</code> avisa al sistema para que se apague ordenadamente;
+<code>poweroff</code> corta en seco, como desenchufar, y puede dejar el sistema de ficheros
+a medias. Lo normal es apagar desde dentro con <code>sudo shutdown now</code>.</p>
+<p>El modo <code>headless</code> solo es cómodo cuando ya funciona el SSH, y en este
+proyecto tiene una pega: la frase del <a href="#particiones">cifrado</a> se teclea en la
+pantalla de la máquina en cada arranque, antes de que exista la red.</p>
+</details>
+<details id="g-vb-info">
+<summary><code>list</code> y <code>showvminfo</code>: ver qué hay</summary>
+<pre><code>VBoxManage list vms            # máquinas registradas
+VBoxManage list runningvms     # las que están encendidas
+VBoxManage list hdds           # discos y a qué máquina pertenecen
+VBoxManage showvminfo $VM      # toda la configuración de una
+VBoxManage showvminfo $VM --machinereadable | grep -E '^(memory|cpus|nic1|VMState)='</code></pre>
+<p><code>--machinereadable</code> da una línea <code>clave=valor</code> por dato, que es la
+forma cómoda de filtrar con <code>grep</code>.</p>
+</details>
+<details id="g-vb-natpf">
+<summary>Redirección de puertos: llegar al SSH de la máquina</summary>
+<p>En modo NAT la máquina tiene una IP privada (normalmente 10.0.2.15) que solo existe
+dentro de VirtualBox, así que desde el anfitrión no se puede conectar a ella directamente.
+Una regla de redirección dice: «lo que llegue a tal puerto del anfitrión, mándalo a tal
+puerto de la máquina».</p>
+<pre><code># nombre,protocolo,IP anfitrión,puerto anfitrión,IP invitado,puerto invitado
+VBoxManage modifyvm $VM --nat-pf1 "ssh,tcp,,4242,,4242"      # máquina apagada
+VBoxManage controlvm $VM natpf1 "ssh,tcp,,4242,,4242"        # máquina encendida
+VBoxManage modifyvm $VM --nat-pf1 delete=ssh                 # quitar la regla</code></pre>
+<p>Los campos de IP vacíos significan «cualquiera». El <code>1</code> es el número de la
+tarjeta de red. Con la regla puesta, y el <a href="#red">SSH de la máquina en el 4242</a>,
+se entra desde el anfitrión con:</p>
+<pre><code>ssh &lt;login&gt;@localhost -p 4242</code></pre>
+<p>El puerto del anfitrión no tiene por qué ser el mismo: si el 4242 está ocupado se puede
+poner otro, y entonces es ese el que va en <code>-p</code>. La regla no abre nada dentro de
+la máquina: si UFW no deja pasar el 4242, la conexión se queda colgada igual.</p>
+</details>
+
+<h3>La firma, las instantáneas y las copias</h3>
+<details id="g-vb-firma">
+<summary>La firma del disco y qué la cambia</summary>
+<pre><code>sha1sum $DIR/$VM/$VM.vdi</code></pre>
+<p>Es el SHA-1 del fichero <code>.vdi</code>, lo que va en <code>signature.txt</code>. Se
+calcula con la máquina apagada. Lo que pasó al probarlo con una máquina desechable:</p>
+<table>
+<tr><th>Acción</th><th>¿Cambia la firma del <code>.vdi</code>?</th></tr>
+<tr><td>Arrancar la máquina, aunque no se toque nada</td><td>Sí</td></tr>
+<tr><td>Tomar una instantánea</td><td>No</td></tr>
+<tr><td>Arrancar con una instantánea tomada</td><td>No</td></tr>
+<tr><td>Restaurar la instantánea y borrarla después</td><td>No</td></tr>
+<tr><td>Copiar el fichero con <code>cp</code></td><td>No, la copia tiene la misma</td></tr>
+<tr><td>Clonar con <code>clonemedium</code></td><td>Sí, el clon tiene otra</td></tr>
+</table>
+<p>La consecuencia: una vez firmado el disco, no se vuelve a arrancar sin una
+<a href="#g-vb-snapshot">instantánea</a> o una <a href="#g-vb-copia">copia</a> de por
+medio.</p>
+</details>
+<details id="g-vb-snapshot">
+<summary><code>snapshot</code>: instantáneas</summary>
+<pre><code>VBoxManage snapshot $VM take eval       # tomar una, llamada «eval»
+VBoxManage snapshot $VM list            # ver las que hay
+VBoxManage snapshot $VM restore eval    # volver a ese punto (máquina apagada)
+VBoxManage snapshot $VM delete eval     # borrarla</code></pre>
+<p>Al tomar una instantánea, VirtualBox deja de escribir en el <code>.vdi</code> y crea al
+lado, en <code>Snapshots/</code>, un disco <em>diferencial</em> donde va todo lo que cambie
+desde ese momento. El <code>.vdi</code> original queda congelado, y por eso su firma no se
+mueve mientras la instantánea exista.</p>
+<p>Ojo con el borrado: <code>delete</code> no descarta los cambios, los <b>fusiona</b> en el
+disco original, que es justo lo que cambia la firma. Para tirar lo hecho durante una
+evaluación y dejar el disco como estaba, primero <code>restore</code> y después
+<code>delete</code>.</p>
+<p>El enunciado las restringe: ninguna instantánea al empezar cada defensa; durante la
+defensa se crea una y al final se borra.</p>
+</details>
+<details id="g-vb-copia">
+<summary>Copias del disco: <code>cp</code> frente a <code>clonemedium</code></summary>
+<pre><code>cp $DIR/$VM/$VM.vdi $DIR/copia.vdi                              # idéntica, misma firma
+VBoxManage clonemedium disk $DIR/$VM/$VM.vdi $DIR/clon.vdi      # disco nuevo, otra firma</code></pre>
+<p>Cada disco lleva dentro un UUID. <code>cp</code> copia el fichero byte a byte, UUID
+incluido: la firma es la misma, pero VirtualBox no deja registrar dos discos con el mismo
+UUID, así que esa copia sirve como respaldo (para volver a ponerla en su sitio si la firma
+se estropea), no para enchufarla a otra máquina a la vez. <code>clonemedium</code> crea un
+disco con UUID nuevo, que sí se puede usar en otra máquina, pero su firma ya no es la de
+<code>signature.txt</code>.</p>
+</details>
+<details id="g-vb-borrar">
+<summary><code>unregistervm</code>: borrar la máquina</summary>
+<pre><code>VBoxManage controlvm $VM poweroff        # solo si está encendida
+VBoxManage unregistervm $VM --delete</code></pre>
+<p>Sin <code>--delete</code> solo la quita del registro y deja los ficheros. Con él borra
+también el <code>.vbox</code>, los discos conectados y las instantáneas; la ISO no se toca.
+No hay papelera: para empezar de cero con otro tamaño de disco es lo más rápido, pero se
+pierde todo lo instalado.</p>
+</details>
+</div>
+
 <div class="card" id="particiones">
 <h2><span class="ex">03</span>Particiones cifradas con LVM</h2>
 <p>Mínimo dos particiones cifradas usando LVM. El enunciado enseña un ejemplo de
@@ -136,7 +341,8 @@ qué. Cambiar el puerto no es seguridad de verdad, pero quita de en medio a los 
 barren el 22. El cortafuegos aplica la regla de «denegar todo salvo lo necesario»: UFW
 (<em>Uncomplicated Firewall</em>) y firewalld son capas amigables sobre el filtrado de
 paquetes del núcleo (netfilter). Y como la máquina está detrás del NAT de VirtualBox, para
-conectar desde el anfitrión tendrás que entender la redirección de puertos.</div>
+conectar desde el anfitrión tendrás que entender la
+<a href="#g-vb-natpf">redirección de puertos</a>.</div>
 </div>
 
 <div class="card" id="usuarios">
@@ -234,7 +440,8 @@ compara la firma con la del disco: si no coinciden, un 0.</p>
 <div class="trasfondo"><b>Qué te obliga a aprender</b> — Qué es un hash: una huella de
 tamaño fijo que cambia por completo si cambia un solo bit del fichero. Por eso arrancar la
 máquina una sola vez altera la firma (el sistema escribe logs, actualiza fechas…), y el
-enunciado sugiere duplicar el disco o usar instantáneas para poder evaluar varias veces.</div>
+enunciado sugiere duplicar el disco o usar instantáneas para poder evaluar varias veces.
+Qué cambia la firma y qué no, probado: <a href="#g-vb-firma">La firma del disco</a>.</div>
 </div>
 
 <div class="card" id="bonus">
@@ -261,7 +468,8 @@ independiente.</div>
 <h2><span class="ex">09</span>Puntos delicados</h2>
 <ul>
   <li><b>Instantáneas.</b> No puede haber ninguna al empezar cada evaluación; durante la
-  defensa se crea una y se borra al final. Conviene practicar con ellas antes de entregar.</li>
+  defensa se crea una y se borra al final. Conviene practicar con ellas antes de entregar:
+<a href="#g-vb-snapshot"><code>snapshot</code></a>.</li>
   <li><b>La firma.</b> Cualquier arranque cambia el SHA-1 del disco. Firma, cierra y no
   vuelvas a arrancar esa copia sin un plan (duplicado o instantánea).</li>
   <li><b>Contraseñas antiguas.</b> Las reglas nuevas no se aplican a las cuentas que ya
