@@ -31,12 +31,14 @@ table.cmds td:first-child { width: 14rem; }
 <p class="sub">Montar a mano tu primer servidor Linux en una máquina virtual, sin interfaz
 gráfica y con reglas de seguridad estrictas. Proyecto de administración de sistemas del
 rank 02. <strong>Aún no está hecho</strong>: esta ficha explica qué pide el enunciado y trae
-una <a href="#guia">guía paso a paso</a> de la parte obligatoria; se ampliará con la
+una guía paso a paso de la <a href="#guia">parte obligatoria</a> y del
+<a href="#guia-bonus">bonus</a>; se ampliará con la
 configuración real cuando esté terminado.</p>
 
 <ul class="toc">
   <li><a href="#pide">01 — Qué pide</a></li>
   <li><a href="#guia">P — Paso a paso</a></li>
+  <li><a href="#guia-bonus">B — Paso a paso: bonus</a></li>
   <li><a href="#vm">02 — La máquina virtual y el sistema</a></li>
   <li><a href="#vboxmanage">V — VBoxManage</a></li>
   <li><a href="#particiones">03 — Particiones cifradas con LVM</a></li>
@@ -90,7 +92,8 @@ herramientas.</div>
 
 <div class="card" id="guia">
 <h2><span class="ex">P</span>Paso a paso: la parte obligatoria</h2>
-<p>La receta completa, en orden, para Debian 13 en VirtualBox y sin bonus. Cada paso dice
+<p>La receta completa, en orden, para Debian 13 en VirtualBox. Si vas a hacer el bonus, lee
+antes <a href="#guia-bonus">su guía</a>: cambia el disco y el particionado. Cada paso dice
 qué se hace, por qué, y cómo comprobar que ha quedado bien antes de pasar al siguiente. El
 login de ejemplo es <code>&lt;login&gt;</code>: cámbialo por el tuyo en todas partes. Las
 órdenes con <code>$</code> se teclean como usuario normal y las de <code>#</code> como root;
@@ -453,6 +456,212 @@ host$ sha1sum /sgoinfre/students/&lt;login&gt;/born2beroot/Born2beroot/Born2bero
 <p><b>Comprobación:</b> las dos líneas enseñan el mismo SHA-1. El día de la defensa: ninguna
 instantánea al empezar, se toma una (<code>VBoxManage snapshot Born2beroot take eval</code>),
 se evalúa, y al final <code>restore eval</code> y <code>delete eval</code>.</p>
+</details>
+</div>
+
+<div class="card" id="guia-bonus">
+<h2><span class="ex">B</span>Paso a paso: el bonus</h2>
+<p>Lo que cambia y lo que se añade respecto a la <a href="#guia">guía de la parte
+obligatoria</a>. El bonus solo se evalúa si la parte obligatoria está perfecta, y hay que
+decidirlo <b>antes de instalar</b>: el particionado no se puede cambiar después sin
+reinstalar. Los servicios (WordPress y el extra) sí se pueden añadir más tarde.</p>
+<p>El orden es: pasos 1 a 3 de la guía con el disco grande, el particionado manual de aquí
+en lugar del paso 4, el resto de la guía igual (pasos 5 a 14), y al final los servicios.</p>
+
+<h3>A. El particionado del bonus</h3>
+<details id="b-disco">
+<summary>1. Un disco de 30,8 GB</summary>
+<p>En el paso 2 de la guía solo cambia el tamaño del disco, que va en MB:</p>
+<pre><code>host$ VBoxManage createmedium disk --filename $DIR/$VM/$VM.vdi --size 31540 --format VDI</code></pre>
+<p>Es el tamaño del ejemplo del enunciado. El disco es dinámico: en el puesto ocupa solo lo
+que se escriba, no los 30 GB.</p>
+</details>
+<details id="b-objetivo">
+<summary>2. Qué hay que conseguir</summary>
+<p>El <code>lsblk</code> del enunciado para el bonus: la misma idea que en la parte
+obligatoria (un <code>/boot</code> sin cifrar y una partición cifrada con LVM dentro), pero
+con siete volúmenes lógicos en lugar de tres.</p>
+<pre><code>sda                       30.8G
+├─sda1                     500M   /boot
+├─sda2                       1K
+└─sda5                    30.3G
+  └─sda5_crypt            30.3G   crypt
+    ├─LVMGroup-root         10G   lvm   /
+    ├─LVMGroup-swap        2.3G   lvm   [SWAP]
+    ├─LVMGroup-home          5G   lvm   /home
+    ├─LVMGroup-var           3G   lvm   /var
+    ├─LVMGroup-srv           3G   lvm   /srv
+    ├─LVMGroup-tmp           3G   lvm   /tmp
+    └─LVMGroup-var--log      4G   lvm   /var/log</code></pre>
+<p>El enunciado pide una estructura <em>similar</em>: los nombres y los puntos de montaje
+importan, los tamaños exactos no. <code>sda2</code> es la partición extendida, un contenedor
+de 1K que el instalador crea solo para poder tener particiones lógicas (<code>sda5</code>).
+El doble guion de <code>var--log</code> es normal: así escribe LVM un guion que forma parte
+del nombre.</p>
+</details>
+<details id="b-particiones">
+<summary>3. Las dos particiones: <code>/boot</code> y la que se cifrará</summary>
+<p>En «Partition disks», elige <b>Manual</b>. Las opciones «Guided» no sirven: ninguna crea
+los siete volúmenes.</p>
+<ol>
+  <li>Selecciona el disco (<code>SCSI… (sda)</code>) y responde <b>Yes</b> a «Create new
+  empty partition table on this device?».</li>
+  <li>Sobre <b>FREE SPACE</b>: «Create a new partition», tamaño <code>525 MB</code>,
+  <b>Primary</b>, <b>Beginning</b>. En «Mount point» pon <code>/boot</code> y luego «Done
+  setting up the partition».</li>
+  <li>Sobre el <b>FREE SPACE</b> que queda: «Create a new partition», tamaño
+  <code>max</code>, <b>Logical</b>. En «Mount point» pon «Do not mount it» y luego «Done
+  setting up the partition».</li>
+</ol>
+<p><code>/boot</code> se queda fuera del cifrado porque el cargador de arranque tiene que
+poder leer el núcleo antes de que nadie haya tecleado la frase.</p>
+</details>
+<details id="b-cifrado">
+<summary>4. Cifrar la partición</summary>
+<ol>
+  <li><b>Configure encrypted volumes</b>, y <b>Yes</b> a escribir los cambios.</li>
+  <li><b>Create encrypted volumes</b>.</li>
+  <li>En la lista, baja hasta <code>/dev/sda5</code> y márcala con la <b>barra
+  espaciadora</b>: debe quedar <code>[*] /dev/sda5</code>. Luego Tab hasta «Continue».</li>
+  <li>Deja las opciones de cifrado como están: «Done setting up the partition».</li>
+  <li><b>Finish</b>. Ofrece borrar la partición con datos aleatorios: se puede cancelar.</li>
+  <li>La frase de cifrado, dos veces.</li>
+</ol>
+<p>El tropiezo típico: pulsar Enter sin haber marcado nada con Espacio. Sale «No devices
+selected. No devices were selected for encryption»; se vuelve atrás y se marca. Solo
+<code>sda5</code>, nunca <code>sda1</code>.</p>
+</details>
+<details id="b-lvm">
+<summary>5. El grupo de volúmenes y los siete volúmenes lógicos</summary>
+<ol>
+  <li><b>Configure the Logical Volume Manager</b>, y <b>Yes</b>.</li>
+  <li><b>Create volume group</b>: nombre <code>LVMGroup</code>, y marca con Espacio
+  <code>/dev/mapper/sda5_crypt</code>.</li>
+  <li><b>Create logical volume</b>, siete veces, con estos nombres y tamaños:</li>
+</ol>
+<table>
+<tr><th>Nombre</th><th>Tamaño que se teclea</th><th>Lo que enseñará <code>lsblk</code></th></tr>
+<tr><td><code>root</code></td><td><code>10.74 GB</code></td><td>10G</td></tr>
+<tr><td><code>swap</code></td><td><code>2.47 GB</code></td><td>2.3G</td></tr>
+<tr><td><code>home</code></td><td><code>5.37 GB</code></td><td>5G</td></tr>
+<tr><td><code>var</code></td><td><code>3.22 GB</code></td><td>3G</td></tr>
+<tr><td><code>srv</code></td><td><code>3.22 GB</code></td><td>3G</td></tr>
+<tr><td><code>tmp</code></td><td><code>3.22 GB</code></td><td>3G</td></tr>
+<tr><td><code>var-log</code></td><td>lo que quede</td><td>unos 4G</td></tr>
+</table>
+<p>Al acabar, <b>Finish</b>.</p>
+<p>Los tamaños son raros porque el instalador cuenta en GB decimales (1 GB = 1000 MB) y
+<code>lsblk</code> en binarios (1G = 1024M): 10G de <code>lsblk</code> son 10,74 GB del
+instalador. Por lo mismo <code>/boot</code> se pide de 525 MB para que salga de 500M.</p>
+</details>
+<details id="b-montaje">
+<summary>6. Sistema de ficheros y punto de montaje de cada volumen</summary>
+<p>De vuelta en el menú principal, cada volumen lógico aparece con una línea
+<code>#1</code> debajo. Entra en cada una y cambia «Use as»:</p>
+<table>
+<tr><th>Volumen</th><th>Use as</th><th>Mount point</th></tr>
+<tr><td><code>root</code></td><td>Ext4 journaling file system</td><td><code>/</code></td></tr>
+<tr><td><code>swap</code></td><td>swap area</td><td>(no tiene)</td></tr>
+<tr><td><code>home</code></td><td>Ext4 journaling file system</td><td><code>/home</code></td></tr>
+<tr><td><code>var</code></td><td>Ext4 journaling file system</td><td><code>/var</code></td></tr>
+<tr><td><code>srv</code></td><td>Ext4 journaling file system</td><td><code>/srv</code></td></tr>
+<tr><td><code>tmp</code></td><td>Ext4 journaling file system</td><td><code>/tmp</code></td></tr>
+<tr><td><code>var-log</code></td><td>Ext4 journaling file system</td><td><code>/var/log</code>, con «Enter manually»</td></tr>
+</table>
+<p>En cada una, «Done setting up the partition». Al final, <b>Finish partitioning and write
+changes to disk</b> y <b>Yes</b>. La instalación sigue por el paso 5 de la guía.</p>
+<p><b>Comprobación</b>, tras el primer arranque: <code>lsblk</code> enseña la estructura del
+punto 2, con los siete <code>LVMGroup-*</code> dentro de <code>sda5_crypt</code>.</p>
+</details>
+
+<h3>B. WordPress con lighttpd, MariaDB y PHP</h3>
+<details id="b-lighttpd">
+<summary>7. El servidor web y PHP</summary>
+<p>Tres piezas: <b>lighttpd</b> sirve las páginas, <b>PHP</b> ejecuta el código de
+WordPress y <b>MariaDB</b> guarda el contenido. lighttpd no entiende PHP: se lo pasa a un
+proceso aparte por FastCGI.</p>
+<pre><code>$ sudo apt install lighttpd php-cgi php-mysql wget
+$ sudo lighty-enable-mod fastcgi fastcgi-php
+$ sudo systemctl restart lighttpd
+$ sudo ufw allow 80</code></pre>
+<p>Para verlo desde el navegador del puesto hace falta otra
+<a href="#g-vb-natpf">redirección de puertos</a>; el 80 del puesto no se puede usar sin ser
+root, así que se usa el 8080:</p>
+<pre><code>host$ VBoxManage controlvm Born2beroot natpf1 "http,tcp,,8080,,80"</code></pre>
+<p><b>Comprobación:</b> <code>http://localhost:8080</code> enseña la página de bienvenida de
+lighttpd.</p>
+</details>
+<details id="b-mariadb">
+<summary>8. La base de datos</summary>
+<pre><code>$ sudo apt install mariadb-server
+$ sudo mariadb-secure-installation
+$ sudo mariadb</code></pre>
+<p>La segunda orden hace unas preguntas para cerrar lo que viene abierto por defecto
+(usuarios anónimos, base de datos de pruebas, acceso remoto de root): a todas, sí. Dentro
+del cliente se crea una base de datos y un usuario que solo puede tocar esa:</p>
+<pre><code>CREATE DATABASE wordpress;
+CREATE USER 'wpuser'@'localhost' IDENTIFIED BY 'una-contraseña';
+GRANT ALL PRIVILEGES ON wordpress.* TO 'wpuser'@'localhost';
+FLUSH PRIVILEGES;
+EXIT;</code></pre>
+<p><b>Comprobación:</b> <code>mariadb -u wpuser -p wordpress</code> entra con esa
+contraseña. MariaDB solo escucha en la propia máquina, así que su puerto (3306) no se abre
+en el cortafuegos.</p>
+</details>
+<details id="b-wordpress">
+<summary>9. WordPress</summary>
+<pre><code>$ cd /tmp
+$ wget https://wordpress.org/latest.tar.gz
+$ sudo tar -xzf latest.tar.gz -C /var/www/html --strip-components=1
+$ sudo rm -f /var/www/html/index.lighttpd.html
+$ sudo cp /var/www/html/wp-config-sample.php /var/www/html/wp-config.php
+$ sudo nano /var/www/html/wp-config.php
+$ sudo chown -R www-data:www-data /var/www/html</code></pre>
+<p>En <code>wp-config.php</code> se ponen los datos del paso anterior:</p>
+<pre><code>define( 'DB_NAME', 'wordpress' );
+define( 'DB_USER', 'wpuser' );
+define( 'DB_PASSWORD', 'una-contraseña' );</code></pre>
+<p><code>www-data</code> es el usuario con el que corre el servidor web: tiene que ser dueño
+de los ficheros para que WordPress pueda escribir (subir imágenes, actualizarse).</p>
+<p><b>Comprobación:</b> <code>http://localhost:8080</code> enseña ahora el instalador de
+WordPress; se completa (título, usuario administrador) y queda la web funcionando.</p>
+</details>
+
+<h3>C. Un servicio a tu elección</h3>
+<details id="b-servicio">
+<summary>10. Ejemplo: fail2ban</summary>
+<p>El enunciado pide un servicio «que consideres útil» y que sepas justificar; NGINX y
+Apache2 no valen. Un ejemplo fácil de defender es <b>fail2ban</b>: vigila los intentos
+fallidos de SSH y bloquea durante un rato la IP que falla demasiadas veces. Encaja con el
+resto del proyecto, que va de endurecer el acceso.</p>
+<pre><code>$ sudo apt install fail2ban
+$ sudo nano /etc/fail2ban/jail.local</code></pre>
+<pre><code>[sshd]
+enabled  = true
+port     = 4242
+backend  = systemd
+maxretry = 3
+bantime  = 10m</code></pre>
+<pre><code>$ sudo systemctl restart fail2ban
+$ sudo fail2ban-client status sshd</code></pre>
+<p><code>port</code> tiene que ser el 4242, no el 22 por defecto; <code>backend =
+systemd</code> le dice que lea los intentos del registro del sistema.</p>
+<p><b>Comprobación:</b> el estado enseña la cárcel <code>sshd</code> activa. Tras tres
+contraseñas falladas por SSH, la IP aparece en «Banned IP list»; se libera con
+<code>sudo fail2ban-client set sshd unbanip &lt;IP&gt;</code>. Ojo al probarlo desde el
+puesto: la IP bloqueada será la tuya y te quedas sin SSH esos diez minutos.</p>
+<p>Es solo un ejemplo: vale cualquier servicio que puedas explicar para qué sirve y por qué
+lo elegiste.</p>
+</details>
+<details id="b-final">
+<summary>11. Comprobación final del bonus</summary>
+<pre><code>$ lsblk
+$ sudo ufw status
+$ systemctl is-active lighttpd mariadb fail2ban</code></pre>
+<p><b>Comprobación:</b> los siete volúmenes, el cortafuegos con el 4242 y el 80 (y ninguno
+más), y los tres servicios en <code>active</code>. Los puertos de más hay que saber
+justificarlos uno a uno. La firma del disco (paso 16 de la guía) se calcula después de todo
+esto.</p>
 </details>
 </div>
 
@@ -827,6 +1036,7 @@ Qué cambia la firma y qué no, probado: <a href="#g-vb-firma">La firma del disc
 </ul>
 <p>Para los servicios extra se pueden abrir más puertos, adaptando las reglas del
 cortafuegos.</p>
+<p>Cómo hacerlo, paso a paso: <a href="#guia-bonus">Paso a paso: el bonus</a>.</p>
 <div class="trasfondo"><b>Qué te obliga a aprender</b> — Por qué se separa
 <code>/var/log</code> o <code>/tmp</code> en volúmenes propios: si un log se descontrola y
 llena su volumen, el resto del sistema sigue funcionando. Y la pila clásica de una web
