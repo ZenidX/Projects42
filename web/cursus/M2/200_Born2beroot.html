@@ -208,7 +208,9 @@ entero. <b>Con bonus</b>, sáltate este paso y haz en su lugar los cinco siguien
 <ol>
   <li><b>Guided - use entire disk and set up encrypted LVM</b>.</li>
   <li>Selecciona el disco (<code>sda</code>).</li>
-  <li><b>Separate /home partition</b>.</li>
+  <li>En «Partitioning scheme», <b>Separate /home partition</b>. Ojo: la opción que viene
+  marcada es la primera, «All files in one partition», y con ella no se crea
+  <code>/home</code>. Hay que bajar una línea antes de pulsar Enter.</li>
   <li><b>Yes</b> a escribir los cambios. Empieza a borrar el disco con datos aleatorios: se
   puede cancelar, en un disco virtual nuevo no aporta nada.</li>
   <li>La frase de cifrado, dos veces. Habrá que teclearla en cada arranque.</li>
@@ -354,6 +356,12 @@ la del paso 5, con siete volúmenes <code>LVMGroup-*</code>:</p>
     ├─&lt;login&gt;42--vg-root      lvm   /
     ├─&lt;login&gt;42--vg-swap_1    lvm   [SWAP]
     └─&lt;login&gt;42--vg-home      lvm   /home</code></pre>
+<p>Si faltan <code>home</code> y solo salen <code>root</code> y <code>swap_1</code>, en el
+particionado se quedó «All files in one partition». Como aún no hay nada configurado, lo
+más rápido es reinstalar: apagar, volver a conectar la ISO y repetir desde el paso 3.</p>
+<pre><code>host$ VBoxManage controlvm Born2beroot poweroff
+host$ VBoxManage storageattach Born2beroot --storagectl SATA --port 1 --device 0 --type dvddrive --medium $ISO
+host$ VBoxManage startvm Born2beroot</code></pre>
 </details>
 <h3>B. Usuarios y sudo</h3>
 <details id="p-sudo">
