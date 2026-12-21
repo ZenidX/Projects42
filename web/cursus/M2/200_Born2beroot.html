@@ -645,7 +645,7 @@ cpu=$(vmstat 1 2 | tail -1 | awk '{printf "%.1f%%", 100 - $15}')
 boot=$(uptime -s | cut -c1-16)
 lvm=$(if lsblk | grep -q "lvm"; then echo yes; else echo no; fi)
 tcp=$(ss -Ht state established | wc -l)
-users=$(who | wc -l)
+users=$(who | awk '{print $1}' | sort -u | wc -l)
 ip=$(hostname -I | awk '{print $1}')
 mac=$(ip link show | awk '/link\/ether/ {print $2; exit}')
 sudo_n=$(journalctl -q _COMM=sudo | grep -c COMMAND)
@@ -673,7 +673,7 @@ wall "	#Architecture: $arch
 <tr><td>Último arranque</td><td><code>uptime -s</code>; <code>cut</code> le quita los segundos</td></tr>
 <tr><td>LVM</td><td>Si <code>lsblk</code> enseña algún dispositivo de tipo <code>lvm</code>, está en uso</td></tr>
 <tr><td>Conexiones TCP</td><td><code>ss</code> filtrando las establecidas; <code>-H</code> quita la cabecera para poder contar líneas</td></tr>
-<tr><td>Usuarios</td><td><code>who</code> da una línea por sesión abierta</td></tr>
+<tr><td>Usuarios</td><td><code>who</code> da una línea por sesión abierta, y en Debian 13 un solo login en la consola ya son dos (<code>seat0</code> y <code>tty1</code>); por eso se cuentan los nombres distintos: <code>awk</code> se queda con la primera columna y <code>sort -u</code> quita los repetidos</td></tr>
 <tr><td>IP y MAC</td><td><code>hostname -I</code> lista las IP; la MAC es el campo que sigue a <code>link/ether</code> en <code>ip link</code></td></tr>
 <tr><td>Órdenes con sudo</td><td>Cada uso de sudo deja en el registro del sistema una línea con <code>COMMAND=</code>; se cuentan</td></tr>
 </table>
