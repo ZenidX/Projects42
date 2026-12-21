@@ -48,6 +48,7 @@ configuración real cuando esté terminado.</p>
   <li><a href="#bonus">08 — Bonus</a></li>
   <li><a href="#delicados">09 — Puntos delicados</a></li>
   <li><a href="#fuente">10 — Fuente</a></li>
+  <li><a href="#borrar">11 — Borrar la máquina virtual</a></li>
 </ul>
 
 <div class="trasfondo"><b>De qué va el proyecto</b> — Hasta ahora el sistema operativo
@@ -1267,6 +1268,55 @@ texto <code>subject.txt</code>. Los ejemplos de particionado y de comprobación 
 imagen en el PDF. El contexto del rank sale de <code>ref/42cursus.md</code>. El trasfondo
 histórico y técnico (LUKS, PAM, cron, Rocky/CentOS) es conocimiento general, no del
 enunciado.</p>
+</div>
+
+<div class="card" id="borrar">
+<h2><span class="ex">11</span>Borrar la máquina virtual y empezar de nuevo</h2>
+<p>Para cuando la instalación ha salido mal y es más rápido tirar la máquina que
+arreglarla. Todo se hace desde la terminal del puesto, con la máquina que se llama
+<code>Born2beroot</code>.</p>
+<div class="trasfondo"><b>Teoría</b> — Una máquina de VirtualBox son tres cosas: un fichero
+<code>.vbox</code> con su configuración, uno o varios discos <code>.vdi</code> y una entrada
+en el <em>registro</em> de VirtualBox, que es lo que hace que aparezca en la lista. Borrarla
+bien es quitar las tres. Si solo se borra la carpeta a mano, la entrada del registro se
+queda apuntando a ficheros que ya no existen, y VirtualBox la enseña como «inaccessible».</div>
+<p><b>1. Mirar qué hay</b>, antes de borrar nada:</p>
+<pre><code>host$ VBoxManage list vms            # máquinas registradas
+host$ VBoxManage list runningvms     # las que están encendidas
+host$ VBoxManage list hdds           # discos, y de qué máquina son</code></pre>
+<p><b>2. Apagarla</b>, si sale en <code>runningvms</code>. Una máquina encendida no se
+puede borrar. Como se va a tirar, da igual apagarla en seco:</p>
+<pre><code>host$ VBoxManage controlvm Born2beroot poweroff</code></pre>
+<p>Si ya estaba apagada contesta «is not currently running»: no pasa nada.</p>
+<p><b>3. Borrarla:</b></p>
+<pre><code>host$ VBoxManage unregistervm Born2beroot --delete</code></pre>
+<table>
+<tr><th>Qué</th><th>¿Se borra con <code>--delete</code>?</th></tr>
+<tr><td>La entrada en el registro de VirtualBox</td><td>Sí</td></tr>
+<tr><td>El fichero <code>.vbox</code> y la carpeta de la máquina</td><td>Sí</td></tr>
+<tr><td>El disco <code>.vdi</code>, con todo lo instalado dentro</td><td>Sí</td></tr>
+<tr><td>Las instantáneas y los registros (<code>Logs/</code>)</td><td>Sí</td></tr>
+<tr><td>La ISO de Debian</td><td>No: es un fichero aparte, solo estaba «en el lector»</td></tr>
+</table>
+<p>No hay papelera ni pregunta de confirmación: lo instalado se pierde. Sin
+<code>--delete</code>, la orden solo quita la máquina de la lista y deja todos los ficheros
+en su sitio.</p>
+<p><b>4. Comprobar</b> que no queda nada:</p>
+<pre><code>host$ VBoxManage list vms
+host$ VBoxManage list hdds
+host$ ls /sgoinfre/students/&lt;login&gt;/born2beroot</code></pre>
+<p>Las dos primeras no deben enseñar la máquina ni su disco, y en la carpeta debe quedar
+solo la ISO.</p>
+<p><b>Si algo se resiste:</b></p>
+<table class="cmds">
+<tr><th>Lo que pasa</th><th>Qué hacer</th></tr>
+<tr><td>Al crearla de nuevo: «Machine settings file … already exists»</td><td>La máquina anterior sigue existiendo. Bórrala con el paso 3, o si solo queda la carpeta: <code>rm -r /sgoinfre/students/&lt;login&gt;/born2beroot/Born2beroot</code></td></tr>
+<tr><td>Un disco sigue saliendo en <code>list hdds</code> sin máquina</td><td><code>VBoxManage closemedium disk &lt;ruta o UUID&gt; --delete</code></td></tr>
+<tr><td>«The machine is not mutable (state is Saved)»</td><td>Se cerró la ventana guardando el estado. Descártalo con <code>VBoxManage discardstate Born2beroot</code> y repite</td></tr>
+<tr><td>No hace falta borrar, solo reinstalar</td><td>Basta con volver a arrancar desde la ISO: <code>VBoxManage controlvm Born2beroot reset</code> si sigue conectada, y el particionado manual empieza creando una tabla de particiones nueva</td></tr>
+</table>
+<p><b>5. Volver a empezar:</b> el paso 2 de la <a href="#guia">guía paso a paso</a>, tal
+cual. La ISO descargada sigue valiendo.</p>
 </div>
 
 <footer>42.zenidx.com — Born2beroot · <a href="../../index.html#cursus">← volver al cursus</a></footer>
