@@ -31,14 +31,13 @@ table.cmds td:first-child { width: 14rem; }
 <p class="sub">Montar a mano tu primer servidor Linux en una máquina virtual, sin interfaz
 gráfica y con reglas de seguridad estrictas. Proyecto de administración de sistemas del
 rank 02. <strong>Aún no está hecho</strong>: esta ficha explica qué pide el enunciado y trae
-una guía paso a paso de la <a href="#guia">parte obligatoria</a> y del
-<a href="#guia-bonus">bonus</a>; se ampliará con la
+una <a href="#guia">guía paso a paso</a>, con la teoría intercalada, de la parte obligatoria y
+del bonus; se ampliará con la
 configuración real cuando esté terminado.</p>
 
 <ul class="toc">
   <li><a href="#pide">01 — Qué pide</a></li>
   <li><a href="#guia">P — Paso a paso</a></li>
-  <li><a href="#guia-bonus">B — Paso a paso: bonus</a></li>
   <li><a href="#vm">02 — La máquina virtual y el sistema</a></li>
   <li><a href="#vboxmanage">V — VBoxManage</a></li>
   <li><a href="#particiones">03 — Particiones cifradas con LVM</a></li>
@@ -91,19 +90,30 @@ herramientas.</div>
 </div>
 
 <div class="card" id="guia">
-<h2><span class="ex">P</span>Paso a paso: la parte obligatoria</h2>
-<p>La receta completa, en orden, para Debian 13 en VirtualBox. Si vas a hacer el bonus, lee
-antes <a href="#guia-bonus">su guía</a>: cambia el disco y el particionado. Cada paso dice
-qué se hace, por qué, y cómo comprobar que ha quedado bien antes de pasar al siguiente. El
-login de ejemplo es <code>&lt;login&gt;</code>: cámbialo por el tuyo en todas partes. Las
-órdenes con <code>$</code> se teclean como usuario normal y las de <code>#</code> como root;
-<code>host$</code> es la terminal del puesto, fuera de la máquina.</p>
-<p>No basta con copiar: en la evaluación hay que explicar cada cosa y repetir varias en
-directo. Por eso cada paso enlaza a la sección que cuenta qué hay detrás.</p>
+<h2><span class="ex">P</span>Paso a paso: de cero a la entrega</h2>
+<p>Un solo hilo, para leer y hacer de arriba abajo, con Debian 13 en VirtualBox. Cada paso
+empieza por la <b>teoría</b> que hace falta para entenderlo, sigue con lo que hay que
+teclear y acaba con la <b>comprobación</b> de que ha quedado bien. No hace falta saltar a
+ninguna otra sección.</p>
+<p>Los pasos marcados <span class="tag pend">bonus</span> solo se hacen si vas a por el
+bonus. Hay que decidirlo antes de crear la máquina, porque cambia el disco y el
+particionado, y eso no se puede rehacer sin reinstalar. El bonus solo se evalúa si la parte
+obligatoria está perfecta.</p>
+<p>El login de ejemplo es <code>&lt;login&gt;</code>: cámbialo por el tuyo. Las órdenes con
+<code>$</code> se teclean como usuario normal y las de <code>#</code> como root;
+<code>host$</code> es la terminal del puesto, fuera de la máquina. No basta con copiar: en
+la evaluación hay que explicar cada cosa y repetir varias en directo.</p>
 
 <h3>A. La máquina y la instalación</h3>
 <details id="p-iso">
 <summary>1. Descargar la ISO</summary>
+<div class="trasfondo"><b>Teoría</b> — Una <b>ISO</b> es la copia exacta de un disco de instalación metida en un fichero: la
+máquina virtual la leerá como si fuera un DVD. La variante <em>netinst</em> trae solo el
+instalador y lo mínimo, y descarga el resto de internet durante la instalación. El fichero
+<code>SHA256SUMS</code> contiene el <b>hash</b> de cada ISO: una huella de tamaño fijo que
+cambia por completo si cambia un solo bit. Calcular el hash de lo descargado y compararlo
+con el publicado demuestra que la descarga no está corrupta. La misma idea vuelve al final,
+con la firma del disco.</div>
 <p>La imagen <em>netinst</em> de la última Debian estable, para amd64, de la web oficial. Se
 guarda en <code>sgoinfre</code> porque en la home no cabe.</p>
 <pre><code>host$ mkdir -p /sgoinfre/students/&lt;login&gt;/born2beroot
@@ -115,8 +125,20 @@ host$ sha256sum -c SHA256SUMS --ignore-missing</code></pre>
 </details>
 <details id="p-crear">
 <summary>2. Crear la máquina virtual</summary>
-<p>Disco de 8 GB, 1024 MB de memoria y un procesador. Explicado orden por orden en
-<a href="#vboxmanage">VBoxManage</a>.</p>
+<div class="trasfondo"><b>Teoría</b> — Una <b>máquina virtual</b> es un ordenador simulado: un programa, el
+<b>hipervisor</b> (aquí VirtualBox), reparte un trozo de la memoria, del procesador y del
+disco del puesto y se lo presenta a otro sistema operativo como si fuera hardware de verdad.
+El puesto es el <em>anfitrión</em> y la máquina el <em>invitado</em>. Su disco duro es un
+simple fichero <code>.vdi</code>, y su configuración otro fichero, <code>.vbox</code>.
+<br><br>Todo lo que hace la ventana de VirtualBox se puede hacer con la orden
+<code>VBoxManage</code>, y así queda escrito exactamente qué se hizo. La red se pone en modo
+<b>NAT</b>: la máquina sale a internet a través del puesto, con una IP privada que solo
+existe dentro de VirtualBox, así que desde fuera nadie la ve. Para poder entrar más adelante
+por SSH hace falta una <b>redirección de puertos</b>: una regla que dice «lo que llegue al
+puerto 4242 del puesto, mándalo al 4242 de la máquina».</div>
+<p>Disco de 8 GB, 1024 MB de memoria y un procesador. <b>Con bonus</b>, el disco es de
+30,8 GB: en la orden <code>createmedium</code> pon <code>--size 31540</code> en lugar de
+<code>8192</code>.</p>
 <pre><code>host$ VM=Born2beroot
 host$ DIR=/sgoinfre/students/&lt;login&gt;/born2beroot
 host$ ISO=$DIR/debian-13.8.0-amd64-netinst.iso      # el nombre real de tu ISO
@@ -128,14 +150,33 @@ host$ VBoxManage storageattach $VM --storagectl SATA --port 0 --device 0 --type 
 host$ VBoxManage storageattach $VM --storagectl SATA --port 1 --device 0 --type dvddrive --medium $ISO
 host$ VBoxManage modifyvm $VM --nat-pf1 "ssh,tcp,,4242,,4242"
 host$ VBoxManage startvm $VM</code></pre>
-<p>La penúltima orden deja ya hecha la <a href="#g-vb-natpf">redirección del puerto 4242</a>,
-que hará falta en el paso 9. No ejecutes la orden de «quitar la ISO» de la chuleta: sin ISO y
+<table>
+<tr><th>Orden</th><th>Qué hace</th></tr>
+<tr><td><code>createvm</code></td><td>Crea la máquina, vacía, y con <code>--register</code> la apunta en la lista de VirtualBox</td></tr>
+<tr><td><code>modifyvm</code></td><td>Le pone memoria (en MB), procesadores y la tarjeta de red en modo NAT</td></tr>
+<tr><td><code>createmedium</code></td><td>Crea el disco virtual; el tamaño va en MB. Es dinámico: el fichero ocupa solo lo que se escriba</td></tr>
+<tr><td><code>storagectl</code></td><td>Crea una controladora SATA, el «enchufe» de los discos</td></tr>
+<tr><td><code>storageattach</code></td><td>Conecta el disco al puerto 0 y la ISO, como un DVD, al puerto 1</td></tr>
+<tr><td><code>modifyvm --nat-pf1</code></td><td>La redirección de puertos: nombre, protocolo, IP y puerto del puesto, IP y puerto de la máquina</td></tr>
+<tr><td><code>startvm</code></td><td>La enciende</td></tr>
+</table>
+<p>El orden de arranque es DVD y luego disco, así que la primera vez arranca el instalador
+desde la ISO. No ejecutes la orden de «quitar la ISO» de la chuleta: sin ISO y
 con el disco vacío la máquina no tiene de dónde arrancar («No bootable medium found»).</p>
 <p><b>Comprobación:</b> se abre una ventana con el menú del instalador de Debian. Para
 soltar el ratón de la ventana, la tecla Ctrl derecha.</p>
 </details>
 <details id="p-instalar">
 <summary>3. Instalar Debian: idioma, nombre, usuarios</summary>
+<div class="trasfondo"><b>Teoría</b> — Hay dos grandes familias de Linux de servidor. <b>Debian</b>: paquetes
+<code>.deb</code>, gestor <code>apt</code>, hecha por una comunidad, y la recomendada por el
+enunciado para empezar. Y la rama Red Hat, de la que <b>Rocky</b> es un clon libre (paquetes
+<code>.rpm</code>, gestor <code>dnf</code>), más laboriosa de configurar. Siempre la versión
+<em>estable</em>.
+<br><br>El <b>hostname</b> es el nombre con el que la máquina se identifica a sí misma y en
+la red. <b>root</b> es el superusuario de Unix, la cuenta que lo puede todo; por eso no se
+trabaja con ella, sino con un usuario normal que pide permiso puntualmente (eso será
+<code>sudo</code>).</div>
 <p>En el menú, <b>Install</b> (el de texto, no «Graphical install»). Se navega con flechas,
 Tab y Enter; las casillas se marcan con la barra espaciadora.</p>
 <table>
@@ -147,13 +188,23 @@ Tab y Enter; las casillas se marcan con la barra espaciadora.</p>
 <tr><td>Full name / Username</td><td><code>&lt;login&gt;</code> en los dos</td></tr>
 <tr><td>Password del usuario</td><td>Otra, distinta de la de root</td></tr>
 </table>
-<p>Pon ya contraseñas que cumplan la política del paso 11 (10 caracteres, mayúscula,
+<p>Pon ya contraseñas que cumplan la política que se configurará más adelante (10 caracteres, mayúscula,
 minúscula, número, sin más de 3 iguales seguidos, sin el login): te ahorra un cambio.</p>
 </details>
 <details id="p-particionar">
 <summary>4. Particionar: LVM cifrado con <code>/home</code> aparte</summary>
+<div class="trasfondo"><b>Teoría</b> — Tres capas, una encima de otra. <b>Particiones</b>: los trozos en que
+se reparte el disco. <b>Cifrado</b> (LUKS): una partición cifrada es ruido sin la frase de
+paso, y el sistema la pide al arrancar; protege los datos si alguien se lleva el disco.
+<b>LVM</b> (<em>Logical Volume Manager</em>): en lugar de formatear las particiones
+directamente, su espacio se junta en un <em>grupo de volúmenes</em> y de ahí se reparten
+<em>volúmenes lógicos</em>, que se pueden agrandar, encoger o añadir sin reparticionar. Es
+lo que permite que un servidor crezca sin reinstalar.
+<br><br><code>/boot</code> se queda fuera del cifrado: el cargador de arranque tiene que
+poder leer el núcleo antes de que nadie haya tecleado la frase. Y <b>swap</b> es espacio de
+disco que el sistema usa como memoria de reserva cuando la RAM se llena.</div>
 <p>El enunciado pide al menos dos particiones cifradas con LVM. El modo guiado lo hace
-entero. Qué son esas tres capas: <a href="#particiones">Particiones cifradas con LVM</a>.</p>
+entero. <b>Con bonus</b>, sáltate este paso y haz en su lugar los cinco siguientes.</p>
 <ol>
   <li><b>Guided - use entire disk and set up encrypted LVM</b>.</li>
   <li>Selecciona el disco (<code>sda</code>).</li>
@@ -165,8 +216,114 @@ entero. Qué son esas tres capas: <a href="#particiones">Particiones cifradas co
   <li><b>Finish partitioning and write changes to disk</b>, y <b>Yes</b>.</li>
 </ol>
 </details>
+<details id="b-objetivo">
+<summary>5. El particionado del bonus: qué hay que conseguir <span class="tag pend">bonus</span></summary>
+<div class="trasfondo"><b>Teoría</b> — Separar <code>/var</code>, <code>/var/log</code>, <code>/tmp</code> o
+<code>/srv</code> en volúmenes propios es una práctica de servidor: si un registro se
+descontrola y llena su volumen, se llena solo ese, y el resto del sistema sigue
+funcionando. <code>/var</code> guarda datos que cambian (bases de datos, colas),
+<code>/var/log</code> los registros, <code>/tmp</code> los temporales y <code>/srv</code>
+lo que la máquina sirve hacia fuera.</div>
+<p>El <code>lsblk</code> del enunciado para el bonus: la misma idea que en la parte
+obligatoria (un <code>/boot</code> sin cifrar y una partición cifrada con LVM dentro), pero
+con siete volúmenes lógicos en lugar de tres.</p>
+<pre><code>sda                       30.8G
+├─sda1                     500M   /boot
+├─sda2                       1K
+└─sda5                    30.3G
+  └─sda5_crypt            30.3G   crypt
+    ├─LVMGroup-root         10G   lvm   /
+    ├─LVMGroup-swap        2.3G   lvm   [SWAP]
+    ├─LVMGroup-home          5G   lvm   /home
+    ├─LVMGroup-var           3G   lvm   /var
+    ├─LVMGroup-srv           3G   lvm   /srv
+    ├─LVMGroup-tmp           3G   lvm   /tmp
+    └─LVMGroup-var--log      4G   lvm   /var/log</code></pre>
+<p>El enunciado pide una estructura <em>similar</em>: los nombres y los puntos de montaje
+importan, los tamaños exactos no. <code>sda2</code> es la partición extendida, un contenedor
+de 1K que el instalador crea solo para poder tener particiones lógicas (<code>sda5</code>).
+El doble guion de <code>var--log</code> es normal: así escribe LVM un guion que forma parte
+del nombre.</p>
+</details>
+<details id="b-particiones">
+<summary>6. Las dos particiones: <code>/boot</code> y la que se cifrará <span class="tag pend">bonus</span></summary>
+<p>En «Partition disks», elige <b>Manual</b>. Las opciones «Guided» no sirven: ninguna crea
+los siete volúmenes. Una partición <em>primaria</em> es de las cuatro que admite la tabla
+clásica del disco; para tener más se crea una <em>extendida</em>, que contiene particiones
+<em>lógicas</em>.</p>
+<ol>
+  <li>Selecciona el disco (<code>SCSI… (sda)</code>) y responde <b>Yes</b> a «Create new
+  empty partition table on this device?».</li>
+  <li>Sobre <b>FREE SPACE</b>: «Create a new partition», tamaño <code>525 MB</code>,
+  <b>Primary</b>, <b>Beginning</b>. En «Mount point» pon <code>/boot</code> y luego «Done
+  setting up the partition».</li>
+  <li>Sobre el <b>FREE SPACE</b> que queda: «Create a new partition», tamaño
+  <code>max</code>, <b>Logical</b>. En «Mount point» pon «Do not mount it» y luego «Done
+  setting up the partition».</li>
+</ol>
+</details>
+<details id="b-cifrado">
+<summary>7. Cifrar la partición <span class="tag pend">bonus</span></summary>
+<ol>
+  <li><b>Configure encrypted volumes</b>, y <b>Yes</b> a escribir los cambios.</li>
+  <li><b>Create encrypted volumes</b>.</li>
+  <li>En la lista, baja hasta <code>/dev/sda5</code> y márcala con la <b>barra
+  espaciadora</b>: debe quedar <code>[*] /dev/sda5</code>. Luego Tab hasta «Continue».</li>
+  <li>Deja las opciones de cifrado como están: «Done setting up the partition».</li>
+  <li><b>Finish</b>. Ofrece borrar la partición con datos aleatorios: se puede cancelar.</li>
+  <li>La frase de cifrado, dos veces.</li>
+</ol>
+<p>El tropiezo típico: pulsar Enter sin haber marcado nada con Espacio. Sale «No devices
+selected. No devices were selected for encryption»; se vuelve atrás y se marca. Solo
+<code>sda5</code>, nunca <code>sda1</code>.</p>
+</details>
+<details id="b-lvm">
+<summary>8. El grupo de volúmenes y los siete volúmenes lógicos <span class="tag pend">bonus</span></summary>
+<ol>
+  <li><b>Configure the Logical Volume Manager</b>, y <b>Yes</b>.</li>
+  <li><b>Create volume group</b>: nombre <code>LVMGroup</code>, y marca con Espacio
+  <code>/dev/mapper/sda5_crypt</code>.</li>
+  <li><b>Create logical volume</b>, siete veces, con estos nombres y tamaños:</li>
+</ol>
+<table>
+<tr><th>Nombre</th><th>Tamaño que se teclea</th><th>Lo que enseñará <code>lsblk</code></th></tr>
+<tr><td><code>root</code></td><td><code>10.74 GB</code></td><td>10G</td></tr>
+<tr><td><code>swap</code></td><td><code>2.47 GB</code></td><td>2.3G</td></tr>
+<tr><td><code>home</code></td><td><code>5.37 GB</code></td><td>5G</td></tr>
+<tr><td><code>var</code></td><td><code>3.22 GB</code></td><td>3G</td></tr>
+<tr><td><code>srv</code></td><td><code>3.22 GB</code></td><td>3G</td></tr>
+<tr><td><code>tmp</code></td><td><code>3.22 GB</code></td><td>3G</td></tr>
+<tr><td><code>var-log</code></td><td>lo que quede</td><td>unos 4G</td></tr>
+</table>
+<p>Al acabar, <b>Finish</b>.</p>
+<p>Los tamaños son raros porque el instalador cuenta en GB decimales (1 GB = 1000 MB) y
+<code>lsblk</code> en binarios (1G = 1024M): 10G de <code>lsblk</code> son 10,74 GB del
+instalador. Por lo mismo <code>/boot</code> se pide de 525 MB para que salga de 500M.</p>
+</details>
+<details id="b-montaje">
+<summary>9. Sistema de ficheros y punto de montaje de cada volumen <span class="tag pend">bonus</span></summary>
+<p>De vuelta en el menú principal, cada volumen lógico aparece con una línea
+<code>#1</code> debajo. Entra en cada una y cambia «Use as»:</p>
+<table>
+<tr><th>Volumen</th><th>Use as</th><th>Mount point</th></tr>
+<tr><td><code>root</code></td><td>Ext4 journaling file system</td><td><code>/</code></td></tr>
+<tr><td><code>swap</code></td><td>swap area</td><td>(no tiene)</td></tr>
+<tr><td><code>home</code></td><td>Ext4 journaling file system</td><td><code>/home</code></td></tr>
+<tr><td><code>var</code></td><td>Ext4 journaling file system</td><td><code>/var</code></td></tr>
+<tr><td><code>srv</code></td><td>Ext4 journaling file system</td><td><code>/srv</code></td></tr>
+<tr><td><code>tmp</code></td><td>Ext4 journaling file system</td><td><code>/tmp</code></td></tr>
+<tr><td><code>var-log</code></td><td>Ext4 journaling file system</td><td><code>/var/log</code>, con «Enter manually»</td></tr>
+</table>
+<p>En cada una, «Done setting up the partition». Al final, <b>Finish partitioning and write
+changes to disk</b> y <b>Yes</b>. La instalación sigue por el paso siguiente.</p>
+</details>
 <details id="p-programas">
-<summary>5. Elegir programas y terminar la instalación</summary>
+<summary>10. Elegir programas y terminar la instalación</summary>
+<div class="trasfondo"><b>Teoría</b> — El instalador ofrece grupos de programas ya preparados. Un servidor lleva
+lo mínimo: cada programa de más es más superficie que atacar y que mantener, y el enunciado
+prohíbe expresamente cualquier servidor gráfico. <b>GRUB</b> es el cargador de arranque: el
+primer programa que se ejecuta al encender, que carga el núcleo de Linux desde
+<code>/boot</code>.</div>
 <table>
 <tr><th>Pantalla</th><th>Qué poner</th></tr>
 <tr><td>Scan extra installation media?</td><td>No</td></tr>
@@ -179,10 +336,16 @@ entero. Qué son esas tres capas: <a href="#particiones">Particiones cifradas co
 reinicia y arranca ya del disco.</p>
 </details>
 <details id="p-arranque">
-<summary>6. Primer arranque y comprobación del disco</summary>
+<summary>11. Primer arranque y comprobación del disco</summary>
+<div class="trasfondo"><b>Teoría</b> — <code>lsblk</code> (<em>list block devices</em>) dibuja el disco como un
+árbol: cada nivel está contenido en el anterior. La columna TYPE dice qué es cada cosa:
+<code>disk</code> el disco, <code>part</code> una partición, <code>crypt</code> una
+partición cifrada ya abierta y <code>lvm</code> un volumen lógico. MOUNTPOINT es la carpeta
+donde se ve su contenido. Es la orden con la que el evaluador comprueba el particionado.</div>
 <p>Pide la frase de cifrado y luego el login. Entra con tu usuario.</p>
 <pre><code>$ lsblk</code></pre>
-<p><b>Comprobación:</b> la estructura debe ser esta (los tamaños pueden variar):</p>
+<p><b>Comprobación:</b> la estructura debe ser esta (los tamaños pueden variar). Con bonus,
+la del paso 5, con siete volúmenes <code>LVMGroup-*</code>:</p>
 <pre><code>sda
 ├─sda1                        /boot
 ├─sda2
@@ -192,10 +355,21 @@ reinicia y arranca ya del disco.</p>
     ├─&lt;login&gt;42--vg-swap_1    lvm   [SWAP]
     └─&lt;login&gt;42--vg-home      lvm   /home</code></pre>
 </details>
-
 <h3>B. Usuarios y sudo</h3>
 <details id="p-sudo">
-<summary>7. Instalar sudo y crear los grupos</summary>
+<summary>12. Instalar sudo y crear los grupos</summary>
+<div class="trasfondo"><b>Teoría</b> — Unix guarda los usuarios en ficheros de texto: <code>/etc/passwd</code> (las
+cuentas), <code>/etc/shadow</code> (las contraseñas, cifradas, y su caducidad) y
+<code>/etc/group</code> (los grupos). Un <b>grupo</b> es una lista de usuarios a la que se
+dan permisos de una vez.
+<br><br><b>sudo</b> ejecuta una orden como otro usuario, normalmente root, pidiendo la
+contraseña <em>propia</em>: nadie comparte la de root y queda registrado quién hizo qué. En
+Debian, pertenecer al grupo <code>sudo</code> es lo que da ese permiso.
+<br><br><code>apt</code> es el gestor de paquetes: descarga programas de los repositorios de
+Debian con sus dependencias. <code>apt update</code> actualiza la lista de lo disponible;
+<code>apt install</code> instala. <code>aptitude</code> hace lo mismo con una interfaz de
+menús y resuelve los conflictos de dependencias proponiendo alternativas; es pregunta
+típica de evaluación.</div>
 <p>Como se puso contraseña a root, <code>sudo</code> no viene instalado. Se entra como root
 con <code>su -</code>: el guion importa, porque carga el entorno de root y con él las rutas
 <code>/sbin</code> donde viven las órdenes de administración.</p>
@@ -213,7 +387,14 @@ $ sudo whoami</code></pre>
 <code>sudo whoami</code> contesta <code>root</code>.</p>
 </details>
 <details id="p-sudoers">
-<summary>8. Las reglas estrictas de sudo</summary>
+<summary>13. Las reglas estrictas de sudo</summary>
+<div class="trasfondo"><b>Teoría</b> — Las reglas de sudo viven en <code>/etc/sudoers</code> y en los ficheros de
+<code>/etc/sudoers.d/</code>. Un error de sintaxis ahí deja sudo inservible, y sin sudo ni
+acceso de root no hay forma de arreglarlo; por eso se editan siempre con
+<code>visudo</code>, que comprueba la sintaxis antes de guardar. Las líneas
+<code>Defaults</code> cambian el comportamiento general. Un <b>TTY</b> es una terminal:
+exigirlo impide que un programa sin terminal (un script lanzado por una web atacada, por
+ejemplo) pueda usar sudo.</div>
 <p>Las reglas van en un fichero propio dentro de <code>/etc/sudoers.d/</code>, y siempre se
 edita con <code>visudo</code>, que comprueba la sintaxis antes de guardar: un fichero roto
 deja sudo inservible. El nombre del fichero no puede llevar punto.</p>
@@ -244,10 +425,18 @@ la carpeta aparece además un subdirectorio (<code>00</code>) con las entradas y
 grabadas. Prueba también a fallar la contraseña tres veces: sale tu mensaje y al tercero
 se rinde.</p>
 </details>
-
 <h3>C. Red: SSH, cortafuegos y AppArmor</h3>
 <details id="p-ssh">
-<summary>9. SSH en el puerto 4242 y sin root</summary>
+<summary>14. SSH en el puerto 4242 y sin root</summary>
+<div class="trasfondo"><b>Teoría</b> — <b>SSH</b> (<em>Secure Shell</em>) es la forma estándar de administrar un
+servidor a distancia: una terminal remota con todo el tráfico cifrado. Sustituyó a telnet,
+que enviaba las contraseñas en claro. Tiene dos partes: el servidor (<code>sshd</code>),
+que escucha en un puerto de la máquina, y el cliente (<code>ssh</code>), desde donde te
+conectas.
+<br><br>Se prohíbe entrar como root para obligar a entrar como un usuario normal y escalar
+con sudo, que deja rastro. Cambiar el puerto 22 por el 4242 no es seguridad de verdad, pero
+quita de en medio a los robots que barren el 22. Un <b>puerto</b> es un número que
+identifica a qué programa de la máquina va dirigida una conexión.</div>
 <p>Si en la instalación no marcaste «SSH server»: <code>sudo apt install openssh-server</code>.
 La configuración del servidor está en <code>/etc/ssh/sshd_config</code> (con <code>d</code>:
 <code>ssh_config</code> es la del cliente).</p>
@@ -266,7 +455,16 @@ host$ ssh root@localhost -p 4242          # tiene que rechazar la contraseña</c
 <p>Desde aquí es más cómodo seguir por SSH: en esa terminal sí funciona copiar y pegar.</p>
 </details>
 <details id="p-ufw">
-<summary>10. Cortafuegos UFW y AppArmor</summary>
+<summary>15. Cortafuegos UFW y AppArmor</summary>
+<div class="trasfondo"><b>Teoría</b> — Un <b>cortafuegos</b> decide qué conexiones entran y salen. La regla de un
+servidor es «denegar todo lo que entra salvo lo necesario». <b>UFW</b> (<em>Uncomplicated
+Firewall</em>) es una capa sencilla sobre el filtrado de paquetes del núcleo de Linux
+(netfilter).
+<br><br><b>AppArmor</b> es un sistema de <em>control de acceso obligatorio</em>: por encima
+de los permisos de usuario de siempre, limita qué ficheros y recursos puede tocar cada
+programa, aunque se ejecute como root. Lo hace con <em>perfiles</em>, uno por programa. Su
+equivalente en Rocky es SELinux, que en lugar de rutas usa etiquetas en cada fichero y
+proceso.</div>
 <pre><code>$ sudo apt install ufw
 $ sudo ufw allow 4242
 $ sudo ufw enable
@@ -281,12 +479,17 @@ es lo que se pide en la evaluación tras abrir un puerto de prueba.</p>
 <pre><code>$ sudo aa-status
 $ systemctl is-enabled apparmor</code></pre>
 <p><b>Comprobación:</b> «apparmor module is loaded» con perfiles en modo <em>enforce</em>, y
-<code>enabled</code>. Qué es: <a href="#vm">La máquina virtual y el sistema</a>.</p>
+<code>enabled</code>.</p>
 </details>
-
 <h3>D. Política de contraseñas</h3>
 <details id="p-caducidad">
-<summary>11. Caducidad: 30 días, mínimo 2, aviso 7</summary>
+<summary>16. Caducidad: 30 días, mínimo 2, aviso 7</summary>
+<div class="trasfondo"><b>Teoría</b> — Las reglas de contraseñas viven en dos sitios distintos. Este paso es el
+primero: la <b>caducidad</b>, que va ligada a cada cuenta y se guarda en
+<code>/etc/shadow</code>. <code>/etc/login.defs</code> solo contiene los valores que
+recibirá una cuenta al crearse; <code>chage</code> (<em>change age</em>) ve y cambia los de
+una cuenta que ya existe. El mínimo de 2 días entre cambios evita que alguien cambie la
+contraseña varias veces seguidas para volver a la antigua.</div>
 <p>Los valores por defecto para las cuentas <b>nuevas</b> están en
 <code>/etc/login.defs</code>:</p>
 <pre><code>$ sudo nano /etc/login.defs</code></pre>
@@ -302,7 +505,13 @@ $ sudo chage -l root</code></pre>
 <p><b>Comprobación:</b> en las dos salen máximo 30, mínimo 2 y aviso 7.</p>
 </details>
 <details id="p-calidad">
-<summary>12. Calidad de la contraseña con PAM</summary>
+<summary>17. Calidad de la contraseña con PAM</summary>
+<div class="trasfondo"><b>Teoría</b> — El segundo sitio: la <b>calidad</b> de la contraseña, que se comprueba en
+el momento de cambiarla. De eso se encarga <b>PAM</b> (<em>Pluggable Authentication
+Modules</em>): un sistema de módulos que los programas (<code>passwd</code>,
+<code>login</code>, <code>sshd</code>, <code>sudo</code>) consultan para todo lo que sea
+autenticar. Cada fichero de <code>/etc/pam.d/</code> es una lista de módulos que se
+ejecutan en orden; <code>pam_pwquality</code> es el que examina la contraseña nueva.</div>
 <pre><code>$ sudo apt install libpam-pwquality
 $ sudo nano /etc/pam.d/common-password</code></pre>
 <p>El paquete añade una línea <code>pam_pwquality.so</code>. Se le completan las opciones,
@@ -329,10 +538,18 @@ $ sudo passwd root</code></pre>
 <p><b>Comprobación:</b> intenta poner una contraseña mala (<code>hola</code>, o una sin
 número): tiene que rechazarla diciendo por qué.</p>
 </details>
-
 <h3>E. monitoring.sh</h3>
 <details id="p-script">
-<summary>13. El script</summary>
+<summary>18. El script</summary>
+<div class="trasfondo"><b>Teoría</b> — Linux expone el estado del sistema como ficheros virtuales en
+<code>/proc</code> y <code>/sys</code>: no existen en disco, el núcleo los genera al
+leerlos. Órdenes como <code>free</code>, <code>df</code>, <code>uptime</code> o
+<code>vmstat</code> solo leen de ahí y lo presentan. El script encadena esas órdenes con
+<b>pipes</b> (<code>|</code>: la salida de una es la entrada de la siguiente) y recorta lo
+que interesa con <code>grep</code> (filtra líneas), <code>awk</code> (elige columnas y hace
+cuentas) y <code>wc -l</code> (cuenta líneas). <code>$( … )</code> guarda la salida de una
+orden en una variable. <code>wall</code> (<em>write all</em>) envía un mensaje a todas las
+terminales abiertas.</div>
 <p>Va en <code>/usr/local/bin/monitoring.sh</code>, el sitio de los programas propios del
 administrador. Cada dato es una orden cuya salida se guarda en una variable; al final
 <code>wall</code> lo manda a todas las terminales.</p>
@@ -388,7 +605,14 @@ líneas y <b>ningún error</b>. Si alguna orden no existe en tu instalación
 <code>uptime</code> son de <code>procps</code>.</p>
 </details>
 <details id="p-cron">
-<summary>14. Programarlo con cron</summary>
+<summary>19. Programarlo con cron</summary>
+<div class="trasfondo"><b>Teoría</b> — <b>cron</b> es el planificador de tareas de Unix: un servicio que cada minuto
+mira unas tablas (<em>crontab</em>) y ejecuta lo que toque. Cada línea tiene cinco campos de
+tiempo y la orden:
+<pre><code># ┌ minuto  ┌ hora  ┌ día del mes  ┌ mes  ┌ día de la semana
+#  *         *       *              *      *     orden</code></pre>
+Un <code>*</code> significa «cualquiera». Cada usuario tiene su tabla, y lo que hay en ella
+se ejecuta con sus permisos.</div>
 <p>El script tiene que ejecutarse como root (para leer el registro de sudo), así que va en
 la tabla de cron de root:</p>
 <pre><code>$ sudo crontab -u root -e</code></pre>
@@ -405,194 +629,32 @@ $ sudo systemctl start cron       # vuelve</code></pre>
 <p>Para que tampoco vuelva tras reiniciar: <code>sudo systemctl disable cron</code>, y
 <code>enable</code> para deshacerlo.</p>
 </details>
-
-<h3>F. Ensayo, firma y entrega</h3>
-<details id="p-ensayo">
-<summary>15. Ensayar lo que se pide en la evaluación</summary>
-<p>Todo esto se hace en directo. Conviene haberlo hecho antes al menos una vez.</p>
-<table class="cmds">
-<tr><th>Te piden…</th><th>Órdenes</th></tr>
-<tr><td>Demostrar que no hay entorno gráfico</td><td><code>ls /usr/bin/*session</code> no enseña ningún gestor de escritorio</td></tr>
-<tr><td>Ver el sistema</td><td><code>head -n 2 /etc/os-release</code> · <code>uname -a</code></td></tr>
-<tr><td>Ver servicios</td><td><code>sudo ufw status</code> · <code>sudo systemctl status ssh</code> · <code>sudo aa-status</code></td></tr>
-<tr><td>Ver tus grupos</td><td><code>groups &lt;login&gt;</code></td></tr>
-<tr><td>Crear un usuario</td><td><code>sudo adduser nuevo</code> (pide contraseña: tiene que cumplir la política)</td></tr>
-<tr><td>Crear un grupo y meterlo</td><td><code>sudo groupadd evaluating</code> · <code>sudo usermod -aG evaluating nuevo</code> · <code>groups nuevo</code></td></tr>
-<tr><td>Ver su caducidad</td><td><code>sudo chage -l nuevo</code></td></tr>
-<tr><td>Ver el hostname</td><td><code>hostnamectl</code></td></tr>
-<tr><td>Cambiar el hostname</td><td><code>sudo hostnamectl set-hostname nuevo42</code>, cambiar el nombre en la línea <code>127.0.1.1</code> de <code>/etc/hosts</code> y <code>sudo reboot</code>. Después, devolverlo al original</td></tr>
-<tr><td>Ver las particiones</td><td><code>lsblk</code></td></tr>
-<tr><td>Abrir y cerrar un puerto</td><td><code>sudo ufw allow 8080</code> · <code>sudo ufw status numbered</code> · <code>sudo ufw delete &lt;número&gt;</code></td></tr>
-<tr><td>Entrar por SSH con el usuario nuevo</td><td><code>ssh nuevo@localhost -p 4242</code> desde el puesto; con <code>root</code> debe fallar</td></tr>
-<tr><td>Ver el log de sudo</td><td><code>sudo ls /var/log/sudo</code> · <code>sudo cat /var/log/sudo/sudo.log</code></td></tr>
-<tr><td>Ver y parar el script</td><td><code>sudo crontab -u root -l</code> · <code>sudo systemctl stop cron</code></td></tr>
-</table>
-<p>Al acabar el ensayo, deja la máquina como estaba: borra el usuario
-(<code>sudo deluser --remove-home nuevo</code>) y el grupo (<code>sudo groupdel
-evaluating</code>), cierra el puerto de prueba y restaura el hostname.</p>
-</details>
-<details id="p-firma">
-<summary>16. Firmar el disco</summary>
-<p>Es lo último: cualquier arranque posterior cambia la firma.</p>
-<pre><code>$ sudo shutdown now
-host$ VBoxManage list runningvms                # no debe salir nada
-host$ VBoxManage snapshot Born2beroot list      # no debe haber instantáneas
-host$ sha1sum /sgoinfre/students/&lt;login&gt;/born2beroot/Born2beroot/Born2beroot.vdi
-host$ cp /sgoinfre/students/&lt;login&gt;/born2beroot/Born2beroot/Born2beroot.vdi /sgoinfre/students/&lt;login&gt;/born2beroot/respaldo.vdi</code></pre>
-<p>Los 40 caracteres del SHA-1 son el contenido de <code>signature.txt</code>. La copia con
-<code>cp</code> tiene la misma firma y sirve para recuperar el disco si se arranca por
-descuido. A partir de aquí, la máquina solo se enciende con una instantánea de por medio:
-<a href="#g-vb-firma">qué cambia la firma y qué no</a>.</p>
-<p>Ojo: <code>sgoinfre</code> no es un sitio seguro a largo plazo y puede borrarse; guarda
-el respaldo también fuera si faltan días para la evaluación.</p>
-</details>
-<details id="p-entrega">
-<summary>17. Entregar</summary>
-<p>En la raíz del repositorio de vogsphere, solo dos ficheros: <code>signature.txt</code> y
-<code>README.md</code>. Lo que debe llevar el README está en
-<a href="#readme">README y entrega</a>. El disco <code>.vdi</code> no se sube nunca.</p>
-<pre><code>host$ cat signature.txt
-host$ sha1sum /sgoinfre/students/&lt;login&gt;/born2beroot/Born2beroot/Born2beroot.vdi</code></pre>
-<p><b>Comprobación:</b> las dos líneas enseñan el mismo SHA-1. El día de la defensa: ninguna
-instantánea al empezar, se toma una (<code>VBoxManage snapshot Born2beroot take eval</code>),
-se evalúa, y al final <code>restore eval</code> y <code>delete eval</code>.</p>
-</details>
-</div>
-
-<div class="card" id="guia-bonus">
-<h2><span class="ex">B</span>Paso a paso: el bonus</h2>
-<p>Lo que cambia y lo que se añade respecto a la <a href="#guia">guía de la parte
-obligatoria</a>. El bonus solo se evalúa si la parte obligatoria está perfecta, y hay que
-decidirlo <b>antes de instalar</b>: el particionado no se puede cambiar después sin
-reinstalar. Los servicios (WordPress y el extra) sí se pueden añadir más tarde.</p>
-<p>El orden es: pasos 1 a 3 de la guía con el disco grande, el particionado manual de aquí
-en lugar del paso 4, el resto de la guía igual (pasos 5 a 14), y al final los servicios.</p>
-
-<h3>A. El particionado del bonus</h3>
-<details id="b-disco">
-<summary>1. Un disco de 30,8 GB</summary>
-<p>En el paso 2 de la guía solo cambia el tamaño del disco, que va en MB:</p>
-<pre><code>host$ VBoxManage createmedium disk --filename $DIR/$VM/$VM.vdi --size 31540 --format VDI</code></pre>
-<p>Es el tamaño del ejemplo del enunciado. El disco es dinámico: en el puesto ocupa solo lo
-que se escriba, no los 30 GB.</p>
-</details>
-<details id="b-objetivo">
-<summary>2. Qué hay que conseguir</summary>
-<p>El <code>lsblk</code> del enunciado para el bonus: la misma idea que en la parte
-obligatoria (un <code>/boot</code> sin cifrar y una partición cifrada con LVM dentro), pero
-con siete volúmenes lógicos en lugar de tres.</p>
-<pre><code>sda                       30.8G
-├─sda1                     500M   /boot
-├─sda2                       1K
-└─sda5                    30.3G
-  └─sda5_crypt            30.3G   crypt
-    ├─LVMGroup-root         10G   lvm   /
-    ├─LVMGroup-swap        2.3G   lvm   [SWAP]
-    ├─LVMGroup-home          5G   lvm   /home
-    ├─LVMGroup-var           3G   lvm   /var
-    ├─LVMGroup-srv           3G   lvm   /srv
-    ├─LVMGroup-tmp           3G   lvm   /tmp
-    └─LVMGroup-var--log      4G   lvm   /var/log</code></pre>
-<p>El enunciado pide una estructura <em>similar</em>: los nombres y los puntos de montaje
-importan, los tamaños exactos no. <code>sda2</code> es la partición extendida, un contenedor
-de 1K que el instalador crea solo para poder tener particiones lógicas (<code>sda5</code>).
-El doble guion de <code>var--log</code> es normal: así escribe LVM un guion que forma parte
-del nombre.</p>
-</details>
-<details id="b-particiones">
-<summary>3. Las dos particiones: <code>/boot</code> y la que se cifrará</summary>
-<p>En «Partition disks», elige <b>Manual</b>. Las opciones «Guided» no sirven: ninguna crea
-los siete volúmenes.</p>
-<ol>
-  <li>Selecciona el disco (<code>SCSI… (sda)</code>) y responde <b>Yes</b> a «Create new
-  empty partition table on this device?».</li>
-  <li>Sobre <b>FREE SPACE</b>: «Create a new partition», tamaño <code>525 MB</code>,
-  <b>Primary</b>, <b>Beginning</b>. En «Mount point» pon <code>/boot</code> y luego «Done
-  setting up the partition».</li>
-  <li>Sobre el <b>FREE SPACE</b> que queda: «Create a new partition», tamaño
-  <code>max</code>, <b>Logical</b>. En «Mount point» pon «Do not mount it» y luego «Done
-  setting up the partition».</li>
-</ol>
-<p><code>/boot</code> se queda fuera del cifrado porque el cargador de arranque tiene que
-poder leer el núcleo antes de que nadie haya tecleado la frase.</p>
-</details>
-<details id="b-cifrado">
-<summary>4. Cifrar la partición</summary>
-<ol>
-  <li><b>Configure encrypted volumes</b>, y <b>Yes</b> a escribir los cambios.</li>
-  <li><b>Create encrypted volumes</b>.</li>
-  <li>En la lista, baja hasta <code>/dev/sda5</code> y márcala con la <b>barra
-  espaciadora</b>: debe quedar <code>[*] /dev/sda5</code>. Luego Tab hasta «Continue».</li>
-  <li>Deja las opciones de cifrado como están: «Done setting up the partition».</li>
-  <li><b>Finish</b>. Ofrece borrar la partición con datos aleatorios: se puede cancelar.</li>
-  <li>La frase de cifrado, dos veces.</li>
-</ol>
-<p>El tropiezo típico: pulsar Enter sin haber marcado nada con Espacio. Sale «No devices
-selected. No devices were selected for encryption»; se vuelve atrás y se marca. Solo
-<code>sda5</code>, nunca <code>sda1</code>.</p>
-</details>
-<details id="b-lvm">
-<summary>5. El grupo de volúmenes y los siete volúmenes lógicos</summary>
-<ol>
-  <li><b>Configure the Logical Volume Manager</b>, y <b>Yes</b>.</li>
-  <li><b>Create volume group</b>: nombre <code>LVMGroup</code>, y marca con Espacio
-  <code>/dev/mapper/sda5_crypt</code>.</li>
-  <li><b>Create logical volume</b>, siete veces, con estos nombres y tamaños:</li>
-</ol>
-<table>
-<tr><th>Nombre</th><th>Tamaño que se teclea</th><th>Lo que enseñará <code>lsblk</code></th></tr>
-<tr><td><code>root</code></td><td><code>10.74 GB</code></td><td>10G</td></tr>
-<tr><td><code>swap</code></td><td><code>2.47 GB</code></td><td>2.3G</td></tr>
-<tr><td><code>home</code></td><td><code>5.37 GB</code></td><td>5G</td></tr>
-<tr><td><code>var</code></td><td><code>3.22 GB</code></td><td>3G</td></tr>
-<tr><td><code>srv</code></td><td><code>3.22 GB</code></td><td>3G</td></tr>
-<tr><td><code>tmp</code></td><td><code>3.22 GB</code></td><td>3G</td></tr>
-<tr><td><code>var-log</code></td><td>lo que quede</td><td>unos 4G</td></tr>
-</table>
-<p>Al acabar, <b>Finish</b>.</p>
-<p>Los tamaños son raros porque el instalador cuenta en GB decimales (1 GB = 1000 MB) y
-<code>lsblk</code> en binarios (1G = 1024M): 10G de <code>lsblk</code> son 10,74 GB del
-instalador. Por lo mismo <code>/boot</code> se pide de 525 MB para que salga de 500M.</p>
-</details>
-<details id="b-montaje">
-<summary>6. Sistema de ficheros y punto de montaje de cada volumen</summary>
-<p>De vuelta en el menú principal, cada volumen lógico aparece con una línea
-<code>#1</code> debajo. Entra en cada una y cambia «Use as»:</p>
-<table>
-<tr><th>Volumen</th><th>Use as</th><th>Mount point</th></tr>
-<tr><td><code>root</code></td><td>Ext4 journaling file system</td><td><code>/</code></td></tr>
-<tr><td><code>swap</code></td><td>swap area</td><td>(no tiene)</td></tr>
-<tr><td><code>home</code></td><td>Ext4 journaling file system</td><td><code>/home</code></td></tr>
-<tr><td><code>var</code></td><td>Ext4 journaling file system</td><td><code>/var</code></td></tr>
-<tr><td><code>srv</code></td><td>Ext4 journaling file system</td><td><code>/srv</code></td></tr>
-<tr><td><code>tmp</code></td><td>Ext4 journaling file system</td><td><code>/tmp</code></td></tr>
-<tr><td><code>var-log</code></td><td>Ext4 journaling file system</td><td><code>/var/log</code>, con «Enter manually»</td></tr>
-</table>
-<p>En cada una, «Done setting up the partition». Al final, <b>Finish partitioning and write
-changes to disk</b> y <b>Yes</b>. La instalación sigue por el paso 5 de la guía.</p>
-<p><b>Comprobación</b>, tras el primer arranque: <code>lsblk</code> enseña la estructura del
-punto 2, con los siete <code>LVMGroup-*</code> dentro de <code>sda5_crypt</code>.</p>
-</details>
-
-<h3>B. WordPress con lighttpd, MariaDB y PHP</h3>
+<h3>F. Bonus: WordPress y un servicio propio</h3>
 <details id="b-lighttpd">
-<summary>7. El servidor web y PHP</summary>
-<p>Tres piezas: <b>lighttpd</b> sirve las páginas, <b>PHP</b> ejecuta el código de
-WordPress y <b>MariaDB</b> guarda el contenido. lighttpd no entiende PHP: se lo pasa a un
-proceso aparte por FastCGI.</p>
+<summary>20. El servidor web y PHP <span class="tag pend">bonus</span></summary>
+<div class="trasfondo"><b>Teoría</b> — Una web dinámica clásica son tres servicios independientes: un
+<b>servidor web</b> que atiende las peticiones del navegador (lighttpd), un <b>intérprete</b>
+que ejecuta el código de la aplicación (PHP) y una <b>base de datos</b> que guarda el
+contenido (MariaDB). lighttpd no entiende PHP: le pasa cada petición a un proceso PHP
+aparte por un protocolo llamado <b>FastCGI</b> y devuelve al navegador lo que este
+conteste.</div>
 <pre><code>$ sudo apt install lighttpd php-cgi php-mysql wget
 $ sudo lighty-enable-mod fastcgi fastcgi-php
 $ sudo systemctl restart lighttpd
 $ sudo ufw allow 80</code></pre>
-<p>Para verlo desde el navegador del puesto hace falta otra
-<a href="#g-vb-natpf">redirección de puertos</a>; el 80 del puesto no se puede usar sin ser
+<p>Para verlo desde el navegador del puesto hace falta otra redirección de puertos, como la
+del SSH; el 80 del puesto no se puede usar sin ser
 root, así que se usa el 8080:</p>
 <pre><code>host$ VBoxManage controlvm Born2beroot natpf1 "http,tcp,,8080,,80"</code></pre>
 <p><b>Comprobación:</b> <code>http://localhost:8080</code> enseña la página de bienvenida de
 lighttpd.</p>
 </details>
 <details id="b-mariadb">
-<summary>8. La base de datos</summary>
+<summary>21. La base de datos <span class="tag pend">bonus</span></summary>
+<div class="trasfondo"><b>Teoría</b> — <b>MariaDB</b> es una base de datos relacional, la continuación libre de
+MySQL: guarda datos en tablas y se le habla en SQL. Tiene sus propios usuarios, que no son
+los de Linux. La norma es la misma que en todo el proyecto: mínimo privilegio, un usuario
+que solo puede tocar la base de datos de WordPress.</div>
 <pre><code>$ sudo apt install mariadb-server
 $ sudo mariadb-secure-installation
 $ sudo mariadb</code></pre>
@@ -609,7 +671,10 @@ contraseña. MariaDB solo escucha en la propia máquina, así que su puerto (330
 en el cortafuegos.</p>
 </details>
 <details id="b-wordpress">
-<summary>9. WordPress</summary>
+<summary>22. WordPress <span class="tag pend">bonus</span></summary>
+<div class="trasfondo"><b>Teoría</b> — <b>WordPress</b> es una aplicación escrita en PHP: un montón de ficheros
+<code>.php</code> que se dejan en la carpeta que sirve el servidor web
+(<code>/var/www/html</code>) y que guardan su contenido en la base de datos.</div>
 <pre><code>$ cd /tmp
 $ wget https://wordpress.org/latest.tar.gz
 $ sudo tar -xzf latest.tar.gz -C /var/www/html --strip-components=1
@@ -626,10 +691,8 @@ de los ficheros para que WordPress pueda escribir (subir imágenes, actualizarse
 <p><b>Comprobación:</b> <code>http://localhost:8080</code> enseña ahora el instalador de
 WordPress; se completa (título, usuario administrador) y queda la web funcionando.</p>
 </details>
-
-<h3>C. Un servicio a tu elección</h3>
 <details id="b-servicio">
-<summary>10. Ejemplo: fail2ban</summary>
+<summary>23. Ejemplo: fail2ban <span class="tag pend">bonus</span></summary>
 <p>El enunciado pide un servicio «que consideres útil» y que sepas justificar; NGINX y
 Apache2 no valen. Un ejemplo fácil de defender es <b>fail2ban</b>: vigila los intentos
 fallidos de SSH y bloquea durante un rato la IP que falla demasiadas veces. Encaja con el
@@ -654,16 +717,101 @@ puesto: la IP bloqueada será la tuya y te quedas sin SSH esos diez minutos.</p>
 lo elegiste.</p>
 </details>
 <details id="b-final">
-<summary>11. Comprobación final del bonus</summary>
+<summary>24. Comprobación final del bonus <span class="tag pend">bonus</span></summary>
 <pre><code>$ lsblk
 $ sudo ufw status
 $ systemctl is-active lighttpd mariadb fail2ban</code></pre>
 <p><b>Comprobación:</b> los siete volúmenes, el cortafuegos con el 4242 y el 80 (y ninguno
 más), y los tres servicios en <code>active</code>. Los puertos de más hay que saber
-justificarlos uno a uno. La firma del disco (paso 16 de la guía) se calcula después de todo
-esto.</p>
+justificarlos uno a uno.</p>
+</details>
+<h3>G. Ensayo, firma y entrega</h3>
+<details id="p-ensayo">
+<summary>25. Ensayar lo que se pide en la evaluación</summary>
+<div class="trasfondo"><b>Teoría</b> — La evaluación no es enseñar una máquina terminada: es demostrar que la
+entiendes modificándola delante de otra persona. Casi todo lo que se pide es repetir, con
+otro nombre, algo que ya has hecho en los pasos anteriores.</div>
+<p>Todo esto se hace en directo. Conviene haberlo hecho antes al menos una vez.</p>
+<table class="cmds">
+<tr><th>Te piden…</th><th>Órdenes</th></tr>
+<tr><td>Demostrar que no hay entorno gráfico</td><td><code>ls /usr/bin/*session</code> no enseña ningún gestor de escritorio</td></tr>
+<tr><td>Ver el sistema</td><td><code>head -n 2 /etc/os-release</code> · <code>uname -a</code></td></tr>
+<tr><td>Ver servicios</td><td><code>sudo ufw status</code> · <code>sudo systemctl status ssh</code> · <code>sudo aa-status</code></td></tr>
+<tr><td>Ver tus grupos</td><td><code>groups &lt;login&gt;</code></td></tr>
+<tr><td>Crear un usuario</td><td><code>sudo adduser nuevo</code> (pide contraseña: tiene que cumplir la política)</td></tr>
+<tr><td>Crear un grupo y meterlo</td><td><code>sudo groupadd evaluating</code> · <code>sudo usermod -aG evaluating nuevo</code> · <code>groups nuevo</code></td></tr>
+<tr><td>Ver su caducidad</td><td><code>sudo chage -l nuevo</code></td></tr>
+<tr><td>Ver el hostname</td><td><code>hostnamectl</code></td></tr>
+<tr><td>Cambiar el hostname</td><td><code>sudo hostnamectl set-hostname nuevo42</code>, cambiar el nombre en la línea <code>127.0.1.1</code> de <code>/etc/hosts</code> y <code>sudo reboot</code>. Después, devolverlo al original</td></tr>
+<tr><td>Ver las particiones</td><td><code>lsblk</code></td></tr>
+<tr><td>Abrir y cerrar un puerto</td><td><code>sudo ufw allow 8080</code> · <code>sudo ufw status numbered</code> · <code>sudo ufw delete &lt;número&gt;</code></td></tr>
+<tr><td>Entrar por SSH con el usuario nuevo</td><td><code>ssh nuevo@localhost -p 4242</code> desde el puesto; con <code>root</code> debe fallar</td></tr>
+<tr><td>Ver el log de sudo</td><td><code>sudo ls /var/log/sudo</code> · <code>sudo cat /var/log/sudo/sudo.log</code></td></tr>
+<tr><td>Ver y parar el script</td><td><code>sudo crontab -u root -l</code> · <code>sudo systemctl stop cron</code></td></tr>
+</table>
+<p>Al acabar el ensayo, deja la máquina como estaba: borra el usuario
+(<code>sudo deluser --remove-home nuevo</code>) y el grupo (<code>sudo groupdel
+evaluating</code>), cierra el puerto de prueba y restaura el hostname.</p>
+</details>
+<details id="p-firma">
+<summary>26. Firmar el disco</summary>
+<div class="trasfondo"><b>Teoría</b> — No se entrega la máquina, sino su <b>firma</b>: el hash SHA-1 del fichero
+<code>.vdi</code>. Como cualquier hash, cambia entero si cambia un bit, y arrancar la
+máquina ya escribe en el disco. En la defensa se compara la firma entregada con la del
+disco: si no coinciden, un 0.
+<br><br>Para poder arrancar sin estropearla están las <b>instantáneas</b>: al tomar una,
+VirtualBox deja de escribir en el <code>.vdi</code> y guarda los cambios en un disco aparte;
+el original queda congelado.</div>
+<p>Es lo último: cualquier arranque posterior cambia la firma.</p>
+<pre><code>$ sudo shutdown now
+host$ VBoxManage list runningvms                # no debe salir nada
+host$ VBoxManage snapshot Born2beroot list      # no debe haber instantáneas
+host$ sha1sum /sgoinfre/students/&lt;login&gt;/born2beroot/Born2beroot/Born2beroot.vdi
+host$ cp /sgoinfre/students/&lt;login&gt;/born2beroot/Born2beroot/Born2beroot.vdi /sgoinfre/students/&lt;login&gt;/born2beroot/respaldo.vdi</code></pre>
+<p>Los 40 caracteres del SHA-1 son el contenido de <code>signature.txt</code>. La copia con
+<code>cp</code> tiene la misma firma y sirve para recuperar el disco si se arranca por
+descuido. A partir de aquí, la máquina solo se enciende con una instantánea de por medio.
+Probado con una máquina desechable:</p>
+<table>
+<tr><th>Acción</th><th>¿Cambia la firma del <code>.vdi</code>?</th></tr>
+<tr><td>Arrancar la máquina, aunque no se toque nada</td><td>Sí</td></tr>
+<tr><td>Tomar una instantánea, y arrancar con ella tomada</td><td>No</td></tr>
+<tr><td>Restaurar la instantánea y borrarla después</td><td>No</td></tr>
+<tr><td>Copiar el fichero con <code>cp</code></td><td>No, la copia tiene la misma</td></tr>
+</table>
+<pre><code>host$ VBoxManage snapshot Born2beroot take eval       # antes de encender
+host$ VBoxManage startvm Born2beroot
+host$ VBoxManage snapshot Born2beroot restore eval    # con la máquina apagada: tira los cambios
+host$ VBoxManage snapshot Born2beroot delete eval</code></pre>
+<p>El orden final importa: <code>delete</code> a secas no descarta los cambios, los fusiona
+en el disco original; por eso primero <code>restore</code>.</p>
+<p>Ojo: <code>sgoinfre</code> no es un sitio seguro a largo plazo y puede borrarse; guarda
+el respaldo también fuera si faltan días para la evaluación.</p>
+</details>
+<details id="p-entrega">
+<summary>27. Entregar</summary>
+<div class="trasfondo"><b>Teoría</b> — El repositorio de entrega solo contiene texto. El disco está prohibido
+en él: lo que prueba que la máquina es la tuya es que su firma coincide.</div>
+<p>En la raíz del repositorio de vogsphere, solo dos ficheros: <code>signature.txt</code> y
+<code>README.md</code>. El disco <code>.vdi</code> no se sube nunca. El README lleva:</p>
+<ul>
+  <li>primera línea en cursiva: <em>This project has been created as part of the 42
+  curriculum by &lt;login&gt;.</em></li>
+  <li><b>Description</b>: qué es el proyecto, por qué Debian y no Rocky, y las decisiones
+  tomadas (particionado, políticas de seguridad, usuarios, servicios);</li>
+  <li>cuatro comparativas: Debian vs Rocky, AppArmor vs SELinux, UFW vs firewalld y
+  VirtualBox vs UTM;</li>
+  <li><b>Instructions</b>: cómo arrancar y usar la máquina;</li>
+  <li><b>Resources</b>: referencias, y cómo y para qué se ha usado la IA.</li>
+</ul>
+<pre><code>host$ cat signature.txt
+host$ sha1sum /sgoinfre/students/&lt;login&gt;/born2beroot/Born2beroot/Born2beroot.vdi</code></pre>
+<p><b>Comprobación:</b> las dos líneas enseñan el mismo SHA-1. El día de la defensa: ninguna
+instantánea al empezar, se toma una (<code>VBoxManage snapshot Born2beroot take eval</code>),
+se evalúa, y al final <code>restore eval</code> y <code>delete eval</code>.</p>
 </details>
 </div>
+
 
 <div class="card" id="vm">
 <h2><span class="ex">02</span>La máquina virtual y el sistema</h2>
@@ -1036,7 +1184,7 @@ Qué cambia la firma y qué no, probado: <a href="#g-vb-firma">La firma del disc
 </ul>
 <p>Para los servicios extra se pueden abrir más puertos, adaptando las reglas del
 cortafuegos.</p>
-<p>Cómo hacerlo, paso a paso: <a href="#guia-bonus">Paso a paso: el bonus</a>.</p>
+<p>Cómo hacerlo: los pasos marcados «bonus» de la <a href="#guia">guía paso a paso</a>.</p>
 <div class="trasfondo"><b>Qué te obliga a aprender</b> — Por qué se separa
 <code>/var/log</code> o <code>/tmp</code> en volúmenes propios: si un log se descontrola y
 llena su volumen, el resto del sistema sigue funcionando. Y la pila clásica de una web
