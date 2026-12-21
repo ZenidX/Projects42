@@ -483,6 +483,15 @@ Defaults  secure_path="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/
 <tr><td><code>requiretty</code></td><td>Modo TTY: sudo solo funciona desde una terminal de verdad</td></tr>
 <tr><td><code>secure_path</code></td><td>Las únicas rutas donde sudo busca programas</td></tr>
 </table>
+<p>Al acabar, el fichero tiene que quedar con permisos <code>0440</code> (solo lectura,
+para root y su grupo). <code>visudo</code> lo crea así, pero si se ha creado o tocado de
+otra forma puede quedar distinto, y entonces la comprobación de sintaxis protesta con «bad
+permissions, should be mode 0440»:</p>
+<pre><code>sudo chmod 0440 /etc/sudoers.d/born2beroot
+sudo visudo -c</code></pre>
+<p><b>Comprobación:</b> <code>visudo -c</code> contesta «parsed OK» en todos los ficheros,
+sin ningún aviso de permisos. Repasa también que <code>secure_path</code> empiece por
+<code>/usr/</code> y no por <code>/user/</code>: es una errata fácil y sudo no avisa.</p>
 <pre><code>sudo ls /root
 sudo cat /var/log/sudo/sudo.log
 sudo ls /var/log/sudo</code></pre>
