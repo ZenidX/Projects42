@@ -695,10 +695,16 @@ se ejecuta con sus permisos.</div>
 <p>El script tiene que ejecutarse como root (para leer el registro de sudo), así que va en
 la tabla de cron de root:</p>
 <pre><code>sudo crontab -u root -e</code></pre>
-<pre><code>@reboot /usr/local/bin/monitoring.sh
+<pre><code>@reboot while [ $(who | wc -l) -eq 0 ]; do sleep 1; done &amp;&amp; /usr/local/bin/monitoring.sh
 */10 * * * * /usr/local/bin/monitoring.sh</code></pre>
-<p><code>@reboot</code> lo lanza una vez al arrancar; <code>*/10</code> en el campo de los
-minutos significa «cada minuto divisible por 10»: a las :00, :10, :20…</p>
+<p><code>@reboot</code> se ejecuta una vez en cada arranque. Pero en ese momento todavía no
+hay nadie conectado, y <code>wall</code> no tendría a quién avisar: el mensaje se perdería.
+Por eso la línea espera antes: <code>while [ $(who | wc -l) -eq 0 ]; do sleep 1; done</code>
+repite «dormir un segundo» mientras el número de sesiones abiertas sea 0, y
+<code>&amp;&amp;</code> lanza el script en cuanto alguien entra. Los espacios dentro de
+<code>[ ]</code> son obligatorios.</p>
+<p><code>*/10</code> en el campo de los minutos significa «cada minuto divisible por 10»: a
+las :00, :10, :20…</p>
 <pre><code>sudo crontab -u root -l
 systemctl is-enabled cron</code></pre>
 <p><b>Comprobación:</b> espera al siguiente minuto acabado en 0 y el mensaje sale solo.</p>
