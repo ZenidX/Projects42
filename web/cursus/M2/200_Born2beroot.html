@@ -144,7 +144,10 @@ simple fichero <code>.vdi</code>, y su configuración otro fichero, <code>.vbox<
 <b>NAT</b>: la máquina sale a internet a través del puesto, con una IP privada que solo
 existe dentro de VirtualBox, así que desde fuera nadie la ve. Para poder entrar más adelante
 por SSH hace falta una <b>redirección de puertos</b>: una regla que dice «lo que llegue al
-puerto 4242 del puesto, mándalo al 4242 de la máquina».</div>
+puerto 2222 del puesto, mándalo al 4242 de la máquina». El puerto del puesto no puede ser
+también el 4242: en los puestos de 42 Barcelona ya lo usa un servicio de la propia escuela,
+y VirtualBox no puede quedárselo (no avisa: solo deja una línea «Failed to redirect…
+Address already in use» en su registro).</div>
 <p>Disco de 8 GB, 1024 MB de memoria y un procesador. <b>Con bonus</b>, el disco es de
 30,8 GB: en la orden <code>createmedium</code> pon <code>--size 31540</code> en lugar de
 <code>8192</code>.</p>
@@ -162,7 +165,7 @@ VBoxManage createmedium disk --filename $DIR/$VM/$VM.vdi --size 8192 --format VD
 VBoxManage storagectl $VM --name SATA --add sata --controller IntelAhci
 VBoxManage storageattach $VM --storagectl SATA --port 0 --device 0 --type hdd --medium $DIR/$VM/$VM.vdi
 VBoxManage storageattach $VM --storagectl SATA --port 1 --device 0 --type dvddrive --medium $ISO
-VBoxManage modifyvm $VM --nat-pf1 "ssh,tcp,,4242,,4242"
+VBoxManage modifyvm $VM --nat-pf1 "ssh,tcp,,2222,,4242"
 VBoxManage startvm $VM</code></pre>
 <table>
 <tr><th>Orden</th><th>Qué hace</th></tr>
@@ -525,12 +528,13 @@ sudo systemctl status ssh
 ss -tunlp | grep 4242</code></pre>
 <p><b>Comprobación dentro:</b> el estado es <code>active (running)</code> y <code>ss</code>
 enseña el servicio escuchando en <code>:4242</code>.</p>
-<p><b>Comprobación desde el puesto</b> (necesita la redirección del paso 2):</p>
+<p><b>Comprobación desde el puesto</b> (necesita la redirección del paso 2). Ojo al puerto:
+desde el puesto se entra por el <b>2222</b>, que VirtualBox reenvía al 4242 de la máquina:</p>
 <p><b>En el puesto:</b></p>
 <table class="cmds">
 <tr><th>Comando</th><th>Qué hace</th></tr>
-<tr><td><code>ssh <span class="login">&lt;login&gt;</span>@localhost -p 4242</code></td><td>Tiene que entrar</td></tr>
-<tr><td><code>ssh root@localhost -p 4242</code></td><td>Tiene que rechazar la contraseña</td></tr>
+<tr><td><code>ssh <span class="login">&lt;login&gt;</span>@localhost -p 2222</code></td><td>Tiene que entrar</td></tr>
+<tr><td><code>ssh root@localhost -p 2222</code></td><td>Tiene que rechazar la contraseña</td></tr>
 </table>
 <p>Desde aquí es más cómodo seguir por SSH: en esa terminal sí funciona copiar y pegar.</p>
 </details>
@@ -835,7 +839,7 @@ otro nombre, algo que ya has hecho en los pasos anteriores.</div>
 <tr><td>Cambiar el hostname</td><td><code>sudo hostnamectl set-hostname nuevo42</code>, cambiar el nombre en la línea <code>127.0.1.1</code> de <code>/etc/hosts</code> y <code>sudo reboot</code>. Después, devolverlo al original</td></tr>
 <tr><td>Ver las particiones</td><td><code>lsblk</code></td></tr>
 <tr><td>Abrir y cerrar un puerto</td><td><code>sudo ufw allow 8080</code> · <code>sudo ufw status numbered</code> · <code>sudo ufw delete &lt;número&gt;</code></td></tr>
-<tr><td>Entrar por SSH con el usuario nuevo</td><td><code>ssh nuevo@localhost -p 4242</code> desde el puesto; con <code>root</code> debe fallar</td></tr>
+<tr><td>Entrar por SSH con el usuario nuevo</td><td><code>ssh nuevo@localhost -p 2222</code> desde el puesto; con <code>root</code> debe fallar</td></tr>
 <tr><td>Ver el log de sudo</td><td><code>sudo ls /var/log/sudo</code> · <code>sudo cat /var/log/sudo/sudo.log</code></td></tr>
 <tr><td>Ver y parar el script</td><td><code>sudo crontab -u root -l</code> · <code>sudo systemctl stop cron</code></td></tr>
 </table>
@@ -963,7 +967,7 @@ dentro de la máquina.</p>
 <tr><th>Comando</th><th>Qué enseña o hace</th></tr>
 <tr><td><code>sudo systemctl status ssh</code></td><td>Estado del servicio SSH</td></tr>
 <tr><td><code>ss -tunlp</code></td><td>Qué está escuchando y en qué puerto; debe salir el 4242</td></tr>
-<tr><td><code>ssh nombre_usuario@localhost -p 4242</code></td><td>Conectarse por SSH, <b>desde el puesto</b>. Con <code>root</code> debe fallar</td></tr>
+<tr><td><code>ssh nombre_usuario@localhost -p 2222</code></td><td>Conectarse por SSH, <b>desde el puesto</b>. Con <code>root</code> debe fallar</td></tr>
 <tr><td><code>sudo ufw status</code></td><td>Si el cortafuegos está activo y la lista de puertos</td></tr>
 <tr><td><code>sudo ufw status numbered</code></td><td>Las reglas, cada una con su número</td></tr>
 <tr><td><code>sudo systemctl status ufw</code></td><td>Estado del servicio ufw</td></tr>
@@ -1119,9 +1123,9 @@ para la ISO más el disco.</p>
 <tr><td>Listar discos</td><td><a href="#g-vb-info"><code>VBoxManage list hdds</code></a></td></tr>
 <tr><td>Ver la configuración</td><td><a href="#g-vb-info"><code>VBoxManage showvminfo $VM</code></a></td></tr>
 <tr><td>Ver un disco</td><td><a href="#g-vb-disco"><code>VBoxManage showmediuminfo disk $DIR/$VM/$VM.vdi</code></a></td></tr>
-<tr><td>Redirigir el puerto del SSH (apagada)</td><td><a href="#g-vb-natpf"><code>VBoxManage modifyvm $VM --nat-pf1 "ssh,tcp,,4242,,4242"</code></a></td></tr>
-<tr><td>Redirigir el puerto del SSH (encendida)</td><td><a href="#g-vb-natpf"><code>VBoxManage controlvm $VM natpf1 "ssh,tcp,,4242,,4242"</code></a></td></tr>
-<tr><td>Quitar la redirección</td><td><a href="#g-vb-natpf"><code>VBoxManage modifyvm $VM --nat-pf1 delete=ssh</code></a></td></tr>
+<tr><td>Redirigir el puerto del SSH (apagada)</td><td><a href="#g-vb-natpf"><code>VBoxManage modifyvm $VM --nat-pf1 "ssh,tcp,,2222,,4242"</code></a></td></tr>
+<tr><td>Redirigir el puerto del SSH (encendida)</td><td><a href="#g-vb-natpf"><code>VBoxManage controlvm $VM natpf1 "ssh,tcp,,2222,,4242"</code></a></td></tr>
+<tr><td>Quitar la redirección</td><td><a href="#g-vb-natpf"><code>VBoxManage modifyvm $VM --nat-pf1 delete ssh</code></a></td></tr>
 <tr><td>Firma del disco</td><td><a href="#g-vb-firma"><code>sha1sum $DIR/$VM/$VM.vdi</code></a></td></tr>
 <tr><td>Tomar una instantánea</td><td><a href="#g-vb-snapshot"><code>VBoxManage snapshot $VM take eval</code></a></td></tr>
 <tr><td>Listar instantáneas</td><td><a href="#g-vb-snapshot"><code>VBoxManage snapshot $VM list</code></a></td></tr>
@@ -1218,17 +1222,19 @@ puerto de la máquina».</p>
 invitado,puerto invitado</code>:</p>
 <table class="cmds">
 <tr><th>Comando</th><th>Qué hace</th></tr>
-<tr><td><code>VBoxManage modifyvm $VM --nat-pf1 "ssh,tcp,,4242,,4242"</code></td><td>Máquina apagada</td></tr>
-<tr><td><code>VBoxManage controlvm $VM natpf1 "ssh,tcp,,4242,,4242"</code></td><td>Máquina encendida</td></tr>
-<tr><td><code>VBoxManage modifyvm $VM --nat-pf1 delete=ssh</code></td><td>Quitar la regla</td></tr>
+<tr><td><code>VBoxManage modifyvm $VM --nat-pf1 "ssh,tcp,,2222,,4242"</code></td><td>Máquina apagada</td></tr>
+<tr><td><code>VBoxManage controlvm $VM natpf1 "ssh,tcp,,2222,,4242"</code></td><td>Máquina encendida</td></tr>
+<tr><td><code>VBoxManage modifyvm $VM --nat-pf1 delete ssh</code></td><td>Quitar la regla</td></tr>
 </table>
 <p>Los campos de IP vacíos significan «cualquiera». El <code>1</code> es el número de la
 tarjeta de red. Con la regla puesta, y el <a href="#red">SSH de la máquina en el 4242</a>,
 se entra desde el anfitrión con:</p>
-<pre><code>ssh <span class="login">&lt;login&gt;</span>@localhost -p 4242</code></pre>
-<p>El puerto del anfitrión no tiene por qué ser el mismo: si el 4242 está ocupado se puede
-poner otro, y entonces es ese el que va en <code>-p</code>. La regla no abre nada dentro de
-la máquina: si UFW no deja pasar el 4242, la conexión se queda colgada igual.</p>
+<pre><code>ssh <span class="login">&lt;login&gt;</span>@localhost -p 2222</code></pre>
+<p>El puerto del anfitrión no es el mismo que el de la máquina. En los puestos de 42
+Barcelona el 4242 ya está ocupado por un servicio de la escuela, así que se usa otro libre,
+aquí el 2222, y ese es el que va en <code>-p</code>. Para ver si un puerto del puesto está
+ocupado: <code>ss -tln | grep 2222</code> no debe enseñar nada. La regla no abre nada dentro
+de la máquina: si UFW no deja pasar el 4242, la conexión se queda colgada igual.</p>
 </details>
 
 <h3>La firma, las instantáneas y las copias</h3>
