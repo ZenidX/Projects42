@@ -41,6 +41,7 @@ configuración real cuando esté terminado.</p>
   <li><a href="#pide">01 — Qué pide</a></li>
   <li><a href="#guia">P — Paso a paso</a></li>
   <li><a href="#chuleta">D — Chuleta para la defensa</a></li>
+  <li><a href="#ensayo">E — Ensayo de la evaluación</a></li>
   <li><a href="#vm">02 — La máquina virtual y el sistema</a></li>
   <li><a href="#vboxmanage">V — VBoxManage</a></li>
   <li><a href="#particiones">03 — Particiones cifradas con LVM</a></li>
@@ -1061,6 +1062,199 @@ saber leer cada tubería de izquierda a derecha.</p>
 <p>La espera hace falta porque al arrancar todavía no hay nadie conectado y
 <code>wall</code> no tendría a quién avisar.</p>
 </details>
+</div>
+
+<div class="card" id="ensayo">
+<h2><span class="ex">E</span>Ensayo: lo que piden teclear en la evaluación</h2>
+<p>Reconstruido a partir del historial de comandos de una evaluación real. Cada bloque dice
+qué te piden, qué se teclea, y dónde es fácil atascarse y por qué. La forma de usarlo: tapa
+la columna de comandos, haz cada cosa de memoria en un clon de la máquina, y repite hasta que
+salga sin mirar. Quien evalúa no mira solo si lo consigues: mira si sabes dónde vive cada
+cosa.</p>
+<p>Antes de ensayar, clona o toma una instantánea, para no cambiar la firma del disco
+entregado:</p>
+<pre><code>VBoxManage snapshot Born2beroot take ensayo</code></pre>
+
+<details id="e-servicios">
+<summary>1. Enseñar que los servicios están en marcha</summary>
+<div class="trasfondo"><b>Teoría</b> — <code>systemctl</code> es la orden con la que se habla
+con systemd, el programa que arranca y vigila los servicios. Su forma es siempre
+<i>verbo</i> y luego <i>servicio</i>: <code>systemctl status ufw</code>. Al revés
+(<code>systemctl ufw status</code>) no funciona, porque «ufw» no es un verbo.</div>
+<table class="cmds">
+<tr><th>Te piden</th><th>Se teclea</th></tr>
+<tr><td>Que el cortafuegos está activo</td><td><code>sudo ufw status</code> o <code>sudo systemctl status ufw</code></td></tr>
+<tr><td>Que el SSH está activo</td><td><code>sudo systemctl status ssh</code></td></tr>
+<tr><td>Qué sistema operativo es</td><td><code>uname -a</code> y <code>cat /etc/os-release</code></td></tr>
+<tr><td>Que no hay entorno gráfico</td><td><code>ls /usr/bin/*session</code> (solo debe salir <code>dbus-run-session</code>)</td></tr>
+</table>
+<p>De <code>systemctl status</code> se sale con la tecla <code>q</code>.</p>
+</details>
+
+<details id="e-usuario">
+<summary>2. Tu usuario, un usuario nuevo y un grupo nuevo</summary>
+<div class="trasfondo"><b>Teoría</b> — <code>usermod</code> modifica una cuenta. Las opciones
+van pegadas a la orden y el usuario va el último: <code>usermod -aG grupo usuario</code>.
+<code>-G</code> dice «estos son sus grupos» y <code>-a</code> dice «añádelos a los que ya
+tiene»; sin la <code>-a</code>, el usuario pierde todos los demás grupos.</div>
+<table class="cmds">
+<tr><th>Te piden</th><th>Se teclea</th></tr>
+<tr><td>Que tu usuario está en <code>sudo</code> y <code>user42</code></td><td><code>groups <span class="login">&lt;login&gt;</span></code></td></tr>
+<tr><td>Crear un usuario</td><td><code>sudo adduser nuevo_usuario</code></td></tr>
+<tr><td>Crear el grupo <code>evaluating</code></td><td><code>sudo addgroup evaluating</code></td></tr>
+<tr><td>Meter el usuario en el grupo</td><td><code>sudo usermod -aG evaluating nuevo_usuario</code></td></tr>
+<tr><td>Comprobarlo</td><td><code>groups nuevo_usuario</code> o <code>getent group evaluating</code></td></tr>
+</table>
+<p><b>Dónde se atasca uno:</b> <code>sudo usermod evaluating nuevo_usuario</code> (faltan las
+opciones) y <code>sudo -aG usermod …</code> (las opciones están puestas a <code>sudo</code>,
+no a <code>usermod</code>).</p>
+</details>
+
+<details id="e-politica">
+<summary>3. Explicar la política de contraseñas</summary>
+<div class="trasfondo"><b>Teoría</b> — La política vive en dos sitios, porque son dos cosas
+distintas. <b>Cuándo caduca</b> la contraseña lo dice <code>/etc/login.defs</code> (para las
+cuentas nuevas) y <code>chage</code> (para las que ya existen). <b>Cómo tiene que ser</b> la
+contraseña lo dice el módulo <code>pam_pwquality</code>, en una línea de
+<code>/etc/pam.d/common-password</code>. El archivo <code>common-session</code> no tiene
+nada que ver: ese trata de lo que pasa al abrir la sesión.</div>
+<table class="cmds">
+<tr><th>Te piden</th><th>Se teclea</th></tr>
+<tr><td>Las reglas de caducidad (30, 2, 7)</td><td><code>grep PASS_ /etc/login.defs</code></td></tr>
+<tr><td>Que se aplican a una cuenta</td><td><code>sudo chage -l nuevo_usuario</code></td></tr>
+<tr><td>Las reglas de calidad</td><td><code>cat /etc/pam.d/common-password</code></td></tr>
+<tr><td>Cambiar una regla</td><td><code>sudo nano /etc/pam.d/common-password</code></td></tr>
+</table>
+<p><b>Dónde se atasca uno:</b> abrir el archivo con <code>nano</code> sin <code>sudo</code>.
+Se abre, pero no deja guardar, porque el archivo es de root.</p>
+<p>Lo que hay que saber decir de la línea de <code>pam_pwquality</code>:
+<code>minlen=10</code> (diez caracteres), <code>ucredit=-1</code>, <code>lcredit=-1</code> y
+<code>dcredit=-1</code> (al menos una mayúscula, una minúscula y un número),
+<code>maxrepeat=3</code> (no más de tres iguales seguidos), <code>reject_username</code> (no
+puede llevar el nombre del usuario), <code>difok=7</code> (siete caracteres que no estaban en
+la anterior; a root no se le aplica) y <code>enforce_for_root</code> (root también cumple el
+resto).</p>
+</details>
+
+<details id="e-hostname">
+<summary>4. Cambiar el nombre de la máquina y volver a ponerlo</summary>
+<div class="trasfondo"><b>Teoría</b> — El nombre de la máquina está guardado en
+<code>/etc/hostname</code>. <code>hostname</code> a secas solo lo enseña;
+<code>hostnamectl set-hostname</code> lo cambia y lo guarda. El nombre aparece además en
+<code>/etc/hosts</code>, en la línea de <code>127.0.1.1</code>, que es la que permite a la
+máquina encontrarse a sí misma por su nombre; si no se cambia ahí también, <code>sudo</code>
+avisa con «unable to resolve host».</div>
+<table class="cmds">
+<tr><th>Te piden</th><th>Se teclea</th></tr>
+<tr><td>Enseñar el nombre</td><td><code>hostname</code></td></tr>
+<tr><td>Cambiarlo por el login de quien evalúa</td><td><code>sudo hostnamectl set-hostname login_evaluador</code></td></tr>
+<tr><td>Cambiarlo también en hosts</td><td><code>sudo nano /etc/hosts</code></td></tr>
+<tr><td>Reiniciar</td><td><code>sudo reboot</code></td></tr>
+<tr><td>Comprobar y deshacer</td><td><code>hostname</code>, y los mismos tres pasos con <code><span class="login">&lt;login&gt;</span>42</code></td></tr>
+<tr><td>Enseñar las particiones</td><td><code>lsblk</code></td></tr>
+</table>
+<p><b>Dónde se atasca uno:</b> buscar la orden con <code>help hostname</code> (<code>help</code>
+solo conoce las órdenes internas de bash; para las demás es <code>man hostname</code> u
+<code>hostname --help</code>). Y apagar con <code>shutdown</code> o <code>poweroff</code> sin
+<code>sudo</code>: no se encuentran, porque están en <code>/usr/sbin</code>, que solo está
+en la ruta de root. <code>sudo shutdown</code> a secas no apaga ya: lo programa para dentro
+de un minuto. Para ya: <code>sudo reboot</code> o <code>sudo shutdown now</code>.</p>
+</details>
+
+<details id="e-sudo">
+<summary>5. Enseñar que sudo está instalado y cómo está configurado</summary>
+<div class="trasfondo"><b>Teoría</b> — <code>sudo</code> <b>no es un servicio</b>. Un
+servicio es un programa que se queda en marcha esperando (ssh, cron, ufw);
+<code>sudo</code> es una orden que se ejecuta, hace lo suyo y termina. Por eso
+<code>systemctl status sudo</code> no enseña nada útil, y no tiene sentido reiniciarlo.
+Que está instalado se enseña preguntando al gestor de paquetes; cómo está configurado, en
+sus archivos de reglas.</div>
+<table class="cmds">
+<tr><th>Te piden</th><th>Se teclea</th></tr>
+<tr><td>Que sudo está instalado</td><td><code>dpkg -l sudo</code> o <code>which sudo</code></td></tr>
+<tr><td>Meter el usuario nuevo en sudo</td><td><code>sudo usermod -aG sudo nuevo_usuario</code></td></tr>
+<tr><td>Enseñar las reglas</td><td><code>sudo cat /etc/sudoers.d/born2beroot</code></td></tr>
+<tr><td>Que existe la carpeta del registro</td><td><code>sudo ls /var/log/sudo</code></td></tr>
+<tr><td>Que el registro crece</td><td><code>sudo cat /var/log/sudo/sudo.log</code>, ejecutar algo con sudo, y mirarlo otra vez</td></tr>
+</table>
+<p><b>Dónde se atasca uno:</b> <code>cd /var/log/sudo</code> da «Permission denied» porque la
+carpeta es de root, y <code>sudo cd /var/log/sudo</code> da «command not found». El motivo:
+<code>cd</code> no es un programa, es una orden interna de la shell, y <code>sudo</code> solo
+sabe lanzar programas. Además, aunque funcionara, cambiaría de carpeta a un proceso que
+termina al instante. Se resuelve sin entrar: <code>sudo ls</code> y <code>sudo cat</code>
+con la ruta completa.</p>
+<p>Lo que hay que saber decir de cada regla: <code>passwd_tries=3</code> (tres intentos),
+<code>badpass_message</code> (el mensaje al fallar), <code>logfile</code> (dónde se apunta
+cada orden), <code>log_input</code> y <code>log_output</code> con <code>iolog_dir</code>
+(guarda lo tecleado y lo mostrado), <code>requiretty</code> (solo desde una terminal de
+verdad, no desde un script o una página web) y <code>secure_path</code> (las carpetas donde
+sudo busca programas, para que nadie le cuele uno falso).</p>
+</details>
+
+<details id="e-ufw">
+<summary>6. Cortafuegos: abrir y cerrar un puerto</summary>
+<div class="trasfondo"><b>Teoría</b> — UFW es una capa sencilla sobre el filtro de paquetes
+del núcleo. Cada regla dice qué puerto se deja pasar. Las reglas van numeradas, y se borran
+por su número; al borrar una, las siguientes se renumeran, así que hay que volver a mirar la
+lista antes de borrar la segunda.</div>
+<table class="cmds">
+<tr><th>Te piden</th><th>Se teclea</th></tr>
+<tr><td>Las reglas activas (solo el 4242)</td><td><code>sudo ufw status numbered</code></td></tr>
+<tr><td>Abrir el 8080</td><td><code>sudo ufw allow 8080</code></td></tr>
+<tr><td>Borrar esa regla</td><td><code>sudo ufw delete N</code>, con el número que salga en la lista; dos veces, una por IPv4 y otra por IPv6</td></tr>
+</table>
+</details>
+
+<details id="e-ssh">
+<summary>7. SSH: entrar con el usuario nuevo y que root no pueda</summary>
+<div class="trasfondo"><b>Teoría</b> — El servidor SSH de la máquina escucha en el puerto
+4242. Desde el puesto no se llega a ese puerto directamente: VirtualBox redirige el 2222 del
+puesto al 4242 de la máquina (el 4242 del puesto está ocupado en 42 Barcelona). Que root no
+pueda entrar lo decide la línea <code>PermitRootLogin no</code>.</div>
+<table class="cmds">
+<tr><th>Te piden</th><th>Se teclea</th></tr>
+<tr><td>Que el SSH usa solo el 4242</td><td><code>sudo ss -tunlp</code> y <code>grep -E "^(Port|PermitRootLogin)" /etc/ssh/sshd_config</code></td></tr>
+<tr><td>Entrar con el usuario nuevo (en el puesto)</td><td><code>ssh nuevo_usuario@localhost -p 2222</code></td></tr>
+<tr><td>Que root no entra (en el puesto)</td><td><code>ssh root@localhost -p 2222</code>, y debe rechazar la contraseña</td></tr>
+</table>
+</details>
+
+<details id="e-cron">
+<summary>8. El script y cron</summary>
+<div class="trasfondo"><b>Teoría</b> — Cron es el servicio que ejecuta órdenes a horas
+fijadas. Cada usuario tiene su propia tabla, y no está en <code>/etc/crontab</code> ni en
+<code>/etc/cron.d</code> (esas son las del sistema): está en
+<code>/var/spool/cron/crontabs</code>, y no se abre a mano, sino con la orden
+<code>crontab</code>. El script se ejecuta desde la tabla de <b>root</b>, así que
+<code>crontab -l</code> a secas enseña la tuya, que está vacía; hay que pedir la de root
+con <code>sudo</code>.</div>
+<table class="cmds">
+<tr><th>Te piden</th><th>Se teclea</th></tr>
+<tr><td>Enseñar el script y explicarlo</td><td><code>cat /usr/local/bin/monitoring.sh</code></td></tr>
+<tr><td>Enseñar cuándo se ejecuta</td><td><code>sudo crontab -l</code></td></tr>
+<tr><td>Que se ejecute cada minuto</td><td><code>sudo crontab -e</code>, y cambiar <code>*/10</code> por <code>*/1</code></td></tr>
+<tr><td>Que deje de ejecutarse sin tocar el script</td><td><code>sudo systemctl stop cron</code> y <code>sudo systemctl disable cron</code></td></tr>
+<tr><td>Reiniciar y comprobar que sigue parado</td><td><code>sudo reboot</code>, y luego <code>systemctl status cron</code></td></tr>
+<tr><td>Dejarlo como estaba</td><td><code>sudo systemctl enable --now cron</code></td></tr>
+</table>
+<p><b>Dónde se atasca uno:</b> buscar la tabla en <code>/etc/cron.d</code> y
+<code>/etc/crontab</code>; <code>crontab help</code> (la ayuda es <code>man crontab</code>, y
+las tres opciones que importan son <code>-l</code> listar, <code>-e</code> editar y
+<code>-u usuario</code>); y <code>cd</code> a un archivo, que solo vale para carpetas.</p>
+<p>De la línea <code>*/10 * * * *</code> hay que saber decir los cinco campos: minuto, hora,
+día del mes, mes y día de la semana. <code>*/10</code> en el primero es «cada diez
+minutos». El script, trozo a trozo, está en la
+<a href="#d-script">chuleta</a>.</p>
+</details>
+
+<h3>Lo que se repite en todos los atascos</h3>
+<table class="cmds">
+<tr><th>Síntoma</th><th>Qué pasa</th></tr>
+<tr><td>«command not found» con una orden de administración</td><td>Está en <code>/usr/sbin</code> y falta el <code>sudo</code></td></tr>
+<tr><td>«Permission denied» al leer o al entrar</td><td>Es de root: <code>sudo cat</code> o <code>sudo ls</code> con la ruta completa</td></tr>
+<tr><td>No sé cómo se usa una orden</td><td><code>man orden</code> u <code>orden --help</code></td></tr>
+<tr><td>No sé si algo es un servicio</td><td>Si se queda esperando en segundo plano, lo es (ssh, cron, ufw). Si se ejecuta y termina, no (sudo, lsblk)</td></tr>
+</table>
 </div>
 
 <div class="card" id="vm">
