@@ -40,6 +40,7 @@ configuración real cuando esté terminado.</p>
 <ul class="toc">
   <li><a href="#pide">01 — Qué pide</a></li>
   <li><a href="#guia">P — Paso a paso</a></li>
+  <li><a href="#chuleta">D — Chuleta para la defensa</a></li>
   <li><a href="#vm">02 — La máquina virtual y el sistema</a></li>
   <li><a href="#vboxmanage">V — VBoxManage</a></li>
   <li><a href="#particiones">03 — Particiones cifradas con LVM</a></li>
@@ -910,6 +911,153 @@ se evalúa, y al final <code>restore eval</code> y <code>delete eval</code>.</p>
 </details>
 </div>
 
+
+<div class="card" id="chuleta">
+<h2><span class="ex">D</span>Chuleta para la defensa</h2>
+<p>Un repaso rápido para la víspera de la evaluación: los comandos que te van a pedir, los
+conceptos que te van a preguntar en una frase, y el script explicado trozo a trozo. Está
+hecha a partir de los apuntes de Helena, corregidos y ordenados. Los comandos se teclean
+dentro de la máquina.</p>
+
+<h3>Comandos</h3>
+<details id="d-sistema">
+<summary>Sistema, disco y LVM</summary>
+<table class="cmds">
+<tr><th>Comando</th><th>Qué enseña o hace</th></tr>
+<tr><td><code>lsblk</code></td><td>Discos, particiones y volúmenes LVM</td></tr>
+<tr><td><code>uname -a</code></td><td>Núcleo, sistema operativo, fecha y arquitectura</td></tr>
+<tr><td><code>cat /etc/os-release</code></td><td>Versión del sistema operativo</td></tr>
+<tr><td><code>hostname</code></td><td>Nombre de la máquina</td></tr>
+<tr><td><code>sudo hostnamectl set-hostname nuevo_nombre</code></td><td>Cambia el nombre de la máquina. Hay que cambiarlo también en <code>/etc/hosts</code> y reiniciar</td></tr>
+<tr><td><code>sudo aa-status</code></td><td>Estado de AppArmor y perfiles cargados</td></tr>
+</table>
+</details>
+<details id="d-usuarios">
+<summary>Usuarios, grupos y contraseñas</summary>
+<table class="cmds">
+<tr><th>Comando</th><th>Qué enseña o hace</th></tr>
+<tr><td><code>id nombre_usuario</code></td><td>Identificadores y grupos del usuario</td></tr>
+<tr><td><code>groups nombre_usuario</code></td><td>Grupos a los que pertenece</td></tr>
+<tr><td><code>getent group nombre_grupo</code></td><td>Usuarios que pertenecen al grupo (por ejemplo <code>sudo</code> o <code>user42</code>)</td></tr>
+<tr><td><code>sudo adduser nuevo_usuario</code></td><td>Crea un usuario; pide contraseña, que debe cumplir la política</td></tr>
+<tr><td><code>sudo addgroup nuevo_grupo</code></td><td>Crea un grupo</td></tr>
+<tr><td><code>sudo usermod -aG nombre_grupo nombre_usuario</code></td><td>Añade el usuario al grupo</td></tr>
+<tr><td><code>cat /etc/login.defs</code></td><td>Caducidad de contraseñas para las cuentas nuevas</td></tr>
+<tr><td><code>sudo chage -l nombre_usuario</code></td><td>Caducidad de la contraseña de una cuenta que ya existe</td></tr>
+<tr><td><code>cat /etc/pam.d/common-password</code></td><td>Política de calidad de las contraseñas</td></tr>
+</table>
+</details>
+<details id="d-sudo">
+<summary>sudo</summary>
+<table class="cmds">
+<tr><th>Comando</th><th>Qué enseña o hace</th></tr>
+<tr><td><code>sudo cat /etc/sudoers.d/born2beroot</code></td><td>Las reglas: intentos, mensaje, log, TTY y rutas</td></tr>
+<tr><td><code>sudo visudo -c</code></td><td>Comprueba la sintaxis y los permisos de las reglas</td></tr>
+<tr><td><code>sudo ls /var/log/sudo</code></td><td>La carpeta del registro de sudo</td></tr>
+<tr><td><code>sudo cat /var/log/sudo/sudo.log</code></td><td>Cada orden que se ha ejecutado con sudo</td></tr>
+</table>
+</details>
+<details id="d-red">
+<summary>Red, SSH y cortafuegos</summary>
+<table class="cmds">
+<tr><th>Comando</th><th>Qué enseña o hace</th></tr>
+<tr><td><code>sudo systemctl status ssh</code></td><td>Estado del servicio SSH</td></tr>
+<tr><td><code>ss -tunlp</code></td><td>Qué está escuchando y en qué puerto; debe salir el 4242</td></tr>
+<tr><td><code>ssh nombre_usuario@localhost -p 4242</code></td><td>Conectarse por SSH, <b>desde el puesto</b>. Con <code>root</code> debe fallar</td></tr>
+<tr><td><code>sudo ufw status</code></td><td>Si el cortafuegos está activo y la lista de puertos</td></tr>
+<tr><td><code>sudo ufw status numbered</code></td><td>Las reglas, cada una con su número</td></tr>
+<tr><td><code>sudo systemctl status ufw</code></td><td>Estado del servicio ufw</td></tr>
+<tr><td><code>sudo systemctl is-enabled ufw</code></td><td>Si está habilitado para iniciarse al arrancar</td></tr>
+<tr><td><code>sudo ufw allow numero_puerto</code></td><td>Abre ese puerto</td></tr>
+<tr><td><code>sudo ufw delete allow numero_puerto</code></td><td>Elimina la regla de ese puerto</td></tr>
+<tr><td><code>sudo ufw delete numero_regla</code></td><td>Borra una regla por su número: el de <code>status numbered</code>, no el del puerto</td></tr>
+</table>
+</details>
+<details id="d-cron">
+<summary>Cron y monitorización</summary>
+<table class="cmds">
+<tr><th>Comando</th><th>Qué enseña o hace</th></tr>
+<tr><td><code>sudo crontab -l</code></td><td>Tareas programadas de root</td></tr>
+<tr><td><code>sudo crontab -e</code></td><td>Abre el editor de esas tareas</td></tr>
+<tr><td><code>sudo /usr/local/bin/monitoring.sh</code></td><td>Lanza el script a mano y muestra el mensaje. Con <code>sudo</code>, para que pueda leer el registro de sudo</td></tr>
+<tr><td><code>sudo nano /usr/local/bin/monitoring.sh</code></td><td>Edita el script</td></tr>
+<tr><td><code>sudo systemctl stop cron</code></td><td>Para el script sin modificarlo</td></tr>
+<tr><td><code>sudo systemctl start cron</code></td><td>Lo vuelve a poner en marcha</td></tr>
+</table>
+</details>
+
+<h3>Conceptos, en una frase</h3>
+<details id="d-conceptos">
+<summary>Lo que te van a preguntar</summary>
+<table>
+<tr><th>Concepto</th><th>Qué es</th></tr>
+<tr><td><b>Máquina virtual</b></td><td>Software que emula un ordenador completo (CPU, RAM, disco) dentro de un ordenador real. Crea entornos aislados para programar, probar, usar otro sistema o romperlo sin que el ordenador real corra riesgo</td></tr>
+<tr><td><b>Debian</b></td><td>Distribución de Linux; usa el gestor de paquetes <code>apt</code></td></tr>
+<tr><td><b>apt</b></td><td>Instala y gestiona paquetes en Debian desde la línea de comandos; es el estándar para órdenes rápidas</td></tr>
+<tr><td><b>aptitude</b></td><td>Hace lo mismo con una interfaz de menús dentro de la terminal (no gráfica) y propone alternativas cuando hay conflictos de dependencias</td></tr>
+<tr><td><b>AppArmor</b></td><td>Módulo de seguridad integrado en el núcleo de Linux. Crea un perfil para cada programa que restringe a qué archivos y recursos puede acceder</td></tr>
+<tr><td><b>LVM</b></td><td><em>Logical Volume Manager</em>. Permite particiones dinámicas: reparte el espacio del disco con flexibilidad y permite añadir más disco en caliente</td></tr>
+<tr><td><b>sudo</b></td><td><em>SuperUser DO</em>. Deja a un usuario normal ejecutar órdenes con privilegios de administrador, por un tiempo limitado y registrando lo que hace</td></tr>
+<tr><td><b>UFW</b></td><td><em>Uncomplicated FireWall</em>. Gestiona el cortafuegos de Linux: bloquea o permite el tráfico de red por puertos</td></tr>
+<tr><td><b>SSH</b></td><td><em>Secure Shell</em>. Protocolo para conectarse al servidor a distancia con todo el tráfico cifrado; es como se administran los servidores</td></tr>
+<tr><td><b>Script</b></td><td>Archivo de texto con órdenes que el ordenador ejecuta solo; sirve para automatizar tareas</td></tr>
+<tr><td><b>Cron</b></td><td>Servicio que ejecuta tareas programadas. Se configura en el crontab con cinco campos antes de la orden: minuto, hora, día del mes, mes y día de la semana. <code>*</code> es «cualquiera» y <code>*/10</code> en los minutos, «cada 10 minutos»</td></tr>
+</table>
+<p>Para el bonus:</p>
+<table>
+<tr><th>Concepto</th><th>Qué es</th></tr>
+<tr><td><b>WordPress</b></td><td>Gestor de contenidos (CMS): permite crear y administrar páginas web sin programarlas desde cero</td></tr>
+<tr><td><b>lighttpd</b></td><td>Servidor web: recibe las peticiones de los navegadores y sirve la página</td></tr>
+<tr><td><b>PHP</b></td><td>Lenguaje que ejecuta el código de WordPress en el servidor para generar las páginas</td></tr>
+<tr><td><b>MariaDB</b></td><td>Gestor de bases de datos: guarda usuarios, publicaciones, contraseñas cifradas y la configuración de WordPress</td></tr>
+<tr><td><b>OpenLiteSpeed</b></td><td>Servidor web de buen rendimiento con muchas conexiones a la vez y poco consumo de RAM y CPU; un ejemplo de servicio a elegir</td></tr>
+</table>
+</details>
+
+<h3>El script, trozo a trozo</h3>
+<details id="d-script">
+<summary>Otra forma de escribir <code>monitoring.sh</code></summary>
+<p>Cada dato se puede sacar de más de una manera. Esta es la versión de los apuntes de
+Helena, distinta de la del paso 18 de la guía; las dos valen. Lo que cuenta en la defensa es
+saber leer cada tubería de izquierda a derecha.</p>
+<table class="cmds">
+<tr><th>Línea</th><th>Cómo se lee</th></tr>
+<tr><td><code>arc=$(uname -a)</code></td><td>Sistema operativo, versión del núcleo, fecha y arquitectura</td></tr>
+<tr><td><code>pcpu=$(grep "physical id" /proc/cpuinfo | sort | uniq | wc -l)</code></td><td>Busca los procesadores físicos en ese archivo del sistema, ordena, elimina duplicados y cuenta líneas</td></tr>
+<tr><td><code>vcpu=$(grep "^processor" /proc/cpuinfo | wc -l)</code></td><td>Busca «processor» al principio de la línea y cuenta</td></tr>
+<tr><td><code>vram=$(free --mega | awk '$1 == "Mem:" {print $3}')</code></td><td>RAM usada: estado de la memoria en MB; en la línea cuya primera palabra es <code>Mem:</code> (con los dos puntos), imprime la tercera columna</td></tr>
+<tr><td><code>tram=$(free --mega | awk '$1 == "Mem:" {print $2}')</code></td><td>RAM total: la segunda columna de esa línea</td></tr>
+<tr><td><code>pram=$(free --mega | awk '$1 == "Mem:" {printf("%.2f", $3 / $2 * 100)}')</code></td><td>El porcentaje, con dos decimales</td></tr>
+<tr><td><code>udisk=$(df -m | grep "/dev/" | grep -v "/boot" | awk '{use += $3} END {print use}')</code></td><td>Disco usado: espacio en MB, solo las particiones reales, sin <code>/boot</code>; suma la columna 3 y la imprime al final</td></tr>
+<tr><td><code>pdisk=$(df -m | grep "/dev/" | grep -v "/boot" | awk '{use += $3} {total += $2} END {printf("%d", use / total * 100)}')</code></td><td>Lo mismo sumando también el total, para sacar el porcentaje</td></tr>
+<tr><td><code>cpul=$(vmstat 1 4 | tail -1 | awk '{printf("%.1f", 100 - $15)}')</code></td><td>Cuatro mediciones, una por segundo; se queda con la última; 100 menos la columna 15 (el tiempo libre) es el porcentaje usado</td></tr>
+<tr><td><code>lb=$(who -b | awk '$1 == "system" {print $3 " " $4}')</code></td><td>Fecha y hora del último arranque: columnas 3 y 4 de la línea que empieza por «system». Alternativa: <code>uptime -s</code></td></tr>
+<tr><td><code>lvmu=$(if [ $(lsblk | grep "lvm" | wc -l) -gt 0 ]; then echo yes; else echo no; fi)</code></td><td>Si el número de líneas con «lvm» es mayor que 0, «yes». Los espacios dentro de <code>[ ]</code> son obligatorios</td></tr>
+<tr><td><code>tcpc=$(ss -ta | grep ESTAB | wc -l)</code></td><td>Conexiones TCP establecidas. Con <code>-a</code>, todas; con <code>-l</code> solo saldrían los puertos a la escucha y nunca habría ninguna ESTAB</td></tr>
+<tr><td><code>nlog=$(users | wc -w)</code></td><td>Usuarios conectados: cuenta palabras, que son los nombres</td></tr>
+<tr><td><code>ip=$(hostname -I)</code></td><td>Dirección IP</td></tr>
+<tr><td><code>mac=$(ip link | grep "link/ether" | awk '{print $2}')</code></td><td>Dirección MAC: el segundo campo de la línea <code>link/ether</code></td></tr>
+<tr><td><code>sudoc=$(journalctl _COMM=sudo | grep COMMAND | wc -l)</code></td><td>Registros del sistema que vienen de sudo; cuenta los que contienen COMMAND</td></tr>
+<tr><td><code>wall "…"</code></td><td>Envía el mensaje a todos los usuarios conectados</td></tr>
+</table>
+</details>
+<details id="d-crontab">
+<summary>Las dos líneas del crontab</summary>
+<pre><code>@reboot while [ $(who | wc -l) -eq 0 ]; do sleep 1; done &amp;&amp; /usr/local/bin/monitoring.sh
+*/10 * * * * /usr/local/bin/monitoring.sh</code></pre>
+<table class="cmds">
+<tr><th>Trozo</th><th>Cómo se lee</th></tr>
+<tr><td><code>@reboot</code></td><td>Una única vez, cada vez que la máquina se enciende o se reinicia</td></tr>
+<tr><td><code>while [ $(who | wc -l) -eq 0 ];</code></td><td>Mientras el número de usuarios conectados sea igual a 0…</td></tr>
+<tr><td><code>do sleep 1;</code></td><td>…espera un segundo</td></tr>
+<tr><td><code>done</code></td><td>Fin del bucle</td></tr>
+<tr><td><code>&amp;&amp; /usr/local/bin/monitoring.sh</code></td><td>Cuando lo anterior termina bien, ejecuta el script</td></tr>
+<tr><td><code>*/10 * * * *</code></td><td>Cada 10 minutos, a cualquier hora de cualquier día</td></tr>
+</table>
+<p>La espera hace falta porque al arrancar todavía no hay nadie conectado y
+<code>wall</code> no tendría a quién avisar.</p>
+</details>
+</div>
 
 <div class="card" id="vm">
 <h2><span class="ex">02</span>La máquina virtual y el sistema</h2>
