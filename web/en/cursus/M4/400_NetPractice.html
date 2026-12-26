@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NetPractice — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../../index.html">Home</a>
+      <a href="../../index.html#piscine">Piscine</a>
+      <a href="../../index.html#cursus" class="active">Cursus</a>
+      <a href="../../outercore.html">Outer core</a>
+      <a href="../../galaxia.html">Galaxy</a>
+      <a href="../../zen.html">Zen system</a>
+      <a class="lang" href="../../../cursus/M4/400_NetPractice.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>Cursus — NetPractice <span class="tag pend">pending</span></h1>
+<p class="sub">Ten small networks that don't work and a web interface for fixing them by editing
+IP addresses, masks, gateways and routes. Nothing is programmed: you calculate. A
+<strong>rank 04</strong> project.</p>
+
+<ul class="toc">
+  <li><a href="#pide">What it asks for</a></li>
+  <li><a href="#interfaz">The training interface</a></li>
+  <li><a href="#ip">IPv4 addresses and masks</a></li>
+  <li><a href="#equipos">Switches, routers and gateway</a></li>
+  <li><a href="#rutas">Routing tables</a></li>
+  <li><a href="#defensa">Submission and defense</a></li>
+  <li><a href="#delicados">Pitfalls</a></li>
+  <li><a href="#fuente">Source</a></li>
+</ul>
+
+<div class="trasfondo"><b>Where it comes from</b> — The Internet works because every machine knows two
+things: which addresses are “on its own network” (it talks to those directly) and whom to hand
+everything else to (its gateway). That is what a subnet mask and a routing table decide, and it is
+what NetPractice makes you calculate by hand. The addressing system used today comes from two
+changes in the 1990s: in 1993 <em>CIDR</em> (RFC 1518 and 1519) replaced the rigid split into
+classes A, B and C with masks of any length (the
+<code>/24</code>, <code>/26</code>… notation), to slow down address exhaustion; and in 1996
+RFC 1918 reserved private ranges (<code>10.0.0.0/8</code>, <code>172.16.0.0/12</code>,
+<code>192.168.0.0/16</code>) that can be repeated in every home or office because they never go out
+to the Internet as they are. NetPractice has been in the common core for years (the current subject
+is at version 6.2) and it is the same on the old path and in 42next.</div>
+
+<div class="card" id="pide">
+<h2><span class="ex">00</span>What it asks for</h2>
+<div class="meta"><span>Rank: <b>04</b></span><span>Language: <b>none</b> (exercises in the browser)</span><span>Team: <b>the subject doesn't say</b></span></div>
+<p>The subject presents it as a practical exercise to discover the basics of networking:
+configuring IP addresses, connecting devices through a router and understanding the role of the
+gateway. You have to complete <strong>10 levels</strong> and push the configuration of each one
+to the repository.</p>
+<ul>
+  <li>The networks are <em>simulated</em>: no real network is touched. Everything happens in a web
+  page you open locally.</li>
+  <li>You need to understand TCP/IP addressing: subnet mask and <em>default gateway</em>,
+  and how routers and switches behave.</li>
+  <li>Submission: 10 exported configuration files (one per level) at the root of the repo, plus a
+  <code>README.md</code> in English with the common cursus requirements and a few additions of its
+  own (see <a href="#defensa">Submission and defense</a>).</li>
+</ul>
+</div>
+
+<div class="card" id="interfaz">
+<h2><span class="ex">01</span>The training interface</h2>
+<p>You download an attachment from the project page on the intra, unzip it into any folder
+and run <code>run.sh</code>, which starts a local web server and opens the browser. If the
+script fails, the subject itself gives the manual alternative:</p>
+<pre><code>python3 -m http.server 49242
+# and open http://localhost:49242 in the browser</code></pre>
+<p>You need a local server (rather than opening the HTML directly) because of browsers'
+security restrictions on pages loaded from <code>file://</code>.</p>
+<p>Inside there are two modes: type your <strong>login</strong> to get your personal configuration
+(the one you submit), or use the <strong>evaluation</strong> tab, which generates random
+configurations and is the one used in the defense. Each level shows a network diagram that doesn't
+work and, at the top, one or more goals (that such-and-such device can talk to another). Only the
+unshaded fields can be changed. Two buttons: <code>Check again</code> to test and
+<code>Get my config</code> to download the configuration. At the bottom there are logs that say why
+it fails (a gateway is missing, an IP isn't valid…).</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — To read a network diagram the way a
+packet would: where it leaves from, through which interface, what each device decides when it
+receives it. The logs at the bottom of the page are your only debugger, just like compiler
+messages in C.</div>
+</div>
+
+<div class="card" id="ip">
+<h2><span class="ex">02</span>IPv4 addresses and masks</h2>
+<p>An IPv4 address is 32 bits, written as four bytes in decimal. The mask says how many of
+those bits, starting from the left, identify the <em>network</em>; the rest identify the
+<em>host</em> inside it. <code>/26</code> and <code>255.255.255.192</code> are the same
+mask: 26 ones followed by 6 zeros. Any old example, to see the mechanics (it's not from any
+level):</p>
+<pre><code>address     192.168.10.77   ...01001101   (77 in binary, last byte)
+mask /26    255.255.255.192 ...11000000
+AND         192.168.10.64   ...01000000   → network address
+broadcast   192.168.10.127  ...01111111   → all host bits set to 1
+hosts       .65 – .126      2^6 − 2 = 62 usable addresses</code></pre>
+<p>It's bit arithmetic, the same as C's <code>&amp;</code> and <code>|</code> operators:
+the network is <code>ip &amp; mask</code> and the broadcast <code>ip | ~mask</code>. Two hosts are
+on the same network if applying the mask gives them the same network address. The first address
+(the network one) and the last (broadcast) can't be assigned to a host.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — To move easily between decimal, binary
+and CIDR notation, and to know which addresses are reserved: the private ranges of RFC 1918, the
+<code>127.0.0.0/8</code> <em>loopback</em> range (the machine itself) and each subnet's network and
+broadcast addresses. Also why two subnets can't <em>overlap</em> if they are connected to the same
+router: the router wouldn't know which side to send to.</div>
+</div>
+
+<div class="card" id="equipos">
+<h2><span class="ex">03</span>Switches, routers and gateway</h2>
+<p>The subject recommends understanding how addressing works in a network with routers and
+switches. The difference, in two lines:</p>
+<ul>
+  <li><b>Switch</b> (layer 2 of the OSI model): distributes frames among the devices of a single
+  local network. It has no IP address of its own in these diagrams and decides nothing about IPs:
+  everything hanging from it forms a single network and must share mask and network address.</li>
+  <li><b>Router</b> (layer 3): joins <em>different</em> networks. Each of its interfaces has an IP
+  within the network it is connected to, and it forwards packets from one to another according to
+  its routing table.</li>
+  <li><b>Default gateway</b>: the address a host sends everything that isn't on its network to.
+  It has to be a directly reachable IP, that is, on its own network — in practice, the router
+  interface facing it.</li>
+</ul>
+<div class="trasfondo"><b>What it forces you to learn</b> — The layered model: OSI (seven layers,
+an ISO standard from 1984) and TCP/IP (four, the one actually implemented). NetPractice lives
+almost entirely in the network layer, but to understand why a switch needs no IP you have to know
+that it works one layer below, with MAC addresses.</div>
+</div>
+
+<div class="card" id="rutas">
+<h2><span class="ex">04</span>Routing tables</h2>
+<p>Every host and every router has a table that says “to reach such network, hand it to such
+next hop”. The special entry <code>default</code> (or <code>0.0.0.0/0</code>) matches
+any destination: it is the default route. When several entries match, the most specific one
+(the one with the longest mask) wins. For communication to work you need the outbound path
+<em>and</em> the return path: the reply packet needs routes too.</p>
+<p>According to public student guides, the levels get progressively harder: first two hosts that
+must share a network, then networks with a switch, then routers with several interfaces,
+chained routing tables and, in the last ones, an “Internet” node you have to reach. Each
+login generates its own values, so there are no universal answers — and none are given here.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That routing is a
+<em>local</em> decision made hop by hop: no device knows the full route, only the next
+step. It's the idea that makes the Internet scale, and the one to keep in mind when debugging a
+“can't reach it” on any real network (or in the Inception containers, later on).</div>
+</div>
+
+<div class="card" id="defensa">
+<h2><span class="ex">05</span>Submission and defense</h2>
+<ul>
+  <li><b>Repository</b>: the 10 files exported with <code>Get my config</code>, one per
+  level, at the root. The subject insists: you must have typed your <em>login</em> into the
+  interface before exporting.</li>
+  <li><b>README</b>: besides the common sections (Description, Instructions, Resources with the
+  use of AI), the Resources section must cite the networking concepts studied (TCP/IP
+  addressing, masks, gateway, routers and switches, OSI layers…), Instructions must explain how
+  to launch the interface, how to export and what is submitted, and it must state that the 10 files
+  go at the root.</li>
+  <li><b>Defense</b>: you have to solve <strong>three random levels</strong> in evaluation
+  mode, with a time limit (the subject doesn't say how long). No external tools are allowed;
+  at most a simple calculator such as <code>bc</code>.</li>
+</ul>
+<div class="trasfondo"><b>What it forces you to learn</b> — That you have to know how to
+calculate, not to have calculated once. The files in the repo show that you did your levels, but
+the grade comes from solving configurations you haven't seen, live, without a subnet
+calculator.</div>
+</div>
+
+<div class="card" id="delicados">
+<h2><span class="ex">!</span>Pitfalls</h2>
+<ul>
+  <li>Assigning a host the network or broadcast address of its subnet.</li>
+  <li>Subnets overlapping on the same router: two different masks can make two ranges that look
+  separate share addresses.</li>
+  <li>A gateway that isn't on the same network as the host using it.</li>
+  <li>Forgetting the return route: A reaching B is no use if B doesn't know how to reply to A.</li>
+  <li>Using private ranges where the packet has to cross the “Internet” in the simulator.</li>
+  <li>Exporting without having entered your login, or moving to the next level without exporting
+  the previous one.</li>
+  <li>Preparing for the defense with the evaluation tab and not only with your personal
+  configuration.</li>
+</ul>
+</div>
+
+<div class="card" id="fuente">
+<h2><span class="ex">src</span>Source</h2>
+<p>The subject is not downloaded into the pack. What is used here is the <code>en.subject</code>
+v6.2, copied as text in a public student repo, cross-checked against the best-known public guides
+(which give per-level answers; they were not used for that):</p>
+<ul>
+  <li><a href="https://github.com/simon231442/netpractice/blob/main/en.subject.txt">github.com/simon231442/netpractice — en.subject.txt (v6.2)</a></li>
+  <li><a href="https://github.com/lpaube/NetPractice">github.com/lpaube/NetPractice</a></li>
+  <li><a href="https://www.rfc-editor.org/rfc/rfc1918">RFC 1918 — private addresses</a> ·
+  <a href="https://www.rfc-editor.org/rfc/rfc4632">RFC 4632 — CIDR</a> (updates RFC 1519)</li>
+</ul>
+<p>The official subject is on the project page on the intra (slug
+<code>netpractice</code>), with the interface archive attached.</p>
+</div>
+
+<footer>42.zenidx.com — NetPractice · <a href="../../index.html#cursus">← back to the cursus</a></footer>
+</div>
+<script src="../../../toc.js?v=20261226" defer></script>
+</body>
+</html>

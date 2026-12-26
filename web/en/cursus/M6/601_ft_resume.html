@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ft_resume — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../../index.html">Home</a>
+      <a href="../../index.html#piscine">Piscine</a>
+      <a href="../../index.html#cursus" class="active">Cursus</a>
+      <a href="../../outercore.html">Outer core</a>
+      <a href="../../galaxia.html">Galaxy</a>
+      <a href="../../zen.html">Zen system</a>
+      <a class="lang" href="../../../cursus/M6/601_ft_resume.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>Cursus — ft_resume <span class="tag pend">pending</span></h1>
+<p class="sub">A project with no code: in pairs, each of you interviews the other and writes
+their résumé. It is one of the two rank 06 projects, along with ft_transcendence. On the intra
+it is called <code>42_collaborative_resume</code> and the subject is titled
+<em>collaborative_resume — Conducting Mutual Interviews and Creating Resumes</em>.</p>
+
+<ul class="toc">
+  <li><a href="#pide">What it asks for</a></li>
+  <li><a href="#contexto">The assignment: Technov</a></li>
+  <li><a href="#entrevista">The interview</a></li>
+  <li><a href="#redaccion">Writing your partner's CV</a></li>
+  <li><a href="#revision">Review and defense</a></li>
+  <li><a href="#entrega">Submission and privacy</a></li>
+  <li><a href="#delicados">Pitfalls</a></li>
+  <li><a href="#fuente">Source</a></li>
+</ul>
+
+<div class="trasfondo"><b>Why there is a project like this at the end of the common core</b> —
+After five ranks writing code, the last step before the internship
+(<em>Apprenticeship</em>) is selling yourself. The subject frames it as an exercise in
+<em>power skills</em>: communication, self-assessment, professional writing and
+teamwork. The trick of the format is that you do not write <em>your</em> résumé, but your
+partner's, based on an interview. That way you practise both sides of a hiring
+process: the one who asks in order to get useful information and the one who has to explain
+clearly what they have done. Writing about someone else also removes the shyness of bragging
+about yourself and forces you to ask “and what exactly does that mean?”, which is just what
+a recruiter will do.</div>
+
+<div class="card" id="pide">
+<h2>What it asks for</h2>
+<div class="meta"><span>Rank: <b>06</b></span><span>Format: <b>PDF</b> (from Markdown, LaTeX, DOCX…)</span><span>Group: <b>pair</b></span><span>Subject: <b>version 4.0</b></span></div>
+<ul>
+  <li>It is done <b>in pairs</b>. Each member interviews the other and writes their résumé.</li>
+  <li>The CV is written in a standard format (Markdown, LaTeX, DOCX, etc.) and submitted
+  <b>exported to PDF</b>.</li>
+  <li>A <code>collaborative_resume/</code> folder with both CVs:
+  <code>resume_[login1].pdf</code> and <code>resume_[login2].pdf</code>.</li>
+  <li>A <code>media/</code> folder with <code>media_[login1].txt</code> and
+  <code>media_[login2].txt</code>, each containing the URL of a <b>public professional
+  profile</b> (LinkedIn is advised).</li>
+  <li>Private data that someone does not want to include is left out.</li>
+  <li>After the project is validated, you must delete the intermediate and final documents
+  that are outside the repository.</li>
+</ul>
+<pre><code>.
+├── collaborative_resume/
+│   ├── resume_login1.pdf
+│   └── resume_login2.pdf
+└── media/
+    ├── media_login1.txt
+    └── media_login2.txt</code></pre>
+</div>
+
+<div class="card" id="contexto">
+<h2>The assignment: Technov</h2>
+<p>The subject sets up a little role-play. You have just joined <b>Technov</b>, a
+tech talent <em>marketplace</em>, and your boss (Jana Doe, head of recruitment) sends you an
+email: the client <b>StartUpDigital</b> is looking for two <em>freelancers</em>; you prepare
+the CV of one of the two candidates and a colleague takes care of the other.</p>
+<p>The attachment is a job offer for a <b>junior freelance developer</b>: small
+features on existing websites (forms, <em>front-end</em> modules, some light
+<em>back-end</em> work), CSS and HTML/JavaScript fixes, testing and occasional support. It
+asks for basic HTML, CSS and JavaScript (vanilla or with Vue or React), some PHP or Python
+and basic Git; it values personal or academic projects (portfolio or GitHub) and, without
+requiring it, previous experience. A 1 to 3 month assignment, around 10–15 hours a week,
+remote.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That a CV is not a list of
+everything you have done, but an answer to a specific offer. The StartUpDigital offer is
+almost a portrait of someone coming out of the common core: academic projects, Git, a bit of
+web. The exercise consists of reading the offer as its author would and deciding what in the
+candidate's life fits it and what is superfluous.</div>
+</div>
+
+<div class="card" id="entrevista">
+<h2>The interview</h2>
+<p>Each of you plays both roles:</p>
+<ul>
+  <li><b>Interviewer (recruiter)</b>: prepares a list of questions covering the
+  sections of the CV —personal details, education, work experience, skills,
+  projects…—, leads the interview, takes accurate notes and clarifies whatever is not
+  clear.</li>
+  <li><b>Interviewee (candidate)</b>: answers honestly and in detail and provides all the
+  relevant information.</li>
+</ul>
+<p>The subject asks for the interviews to be held in a calm, structured setting.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — To ask questions that yield
+usable information. “What did you do in that job?” usually gets a vague answer; “what
+problem did you solve, with which tools, and what changed afterwards?” gets you a CV line. It
+is the same idea as the competency-based interviews many recruitment departments use
+(the STAR method: situation, task, action, result), although the subject does not name it.
+And from the other side, to tell your own story —including the years before 42— in a way
+that another person understands without being inside your head.</div>
+</div>
+
+<div class="card" id="redaccion">
+<h2>Writing your partner's CV</h2>
+<ul>
+  <li>With what you have gathered, you write your partner's CV: clear, well structured and
+  professional.</li>
+  <li>The subject advises following the customs of the <b>local job market</b> (with or
+  without a photo, anonymous or not, whether to include high school or not) and writing it in
+  the language that makes sense for that market and for the campus.</li>
+  <li>The source format is free, but the submission is a PDF.</li>
+</ul>
+<div class="trasfondo"><b>What it forces you to learn</b> — That there is no universal CV.
+The subject does not fix the language or the format because it depends on where you are going
+to look for work: in Barcelona it makes sense to consider Spanish, Catalan or English
+depending on the company you are targeting. Also to choose a tool: Markdown converted with
+Pandoc or a LaTeX template are plain text and can be versioned with Git like any code,
+something several students have taken advantage of; a DOCX is easier to tweak by hand. And
+to prioritize: not everything fits on one or two pages, so every line has to earn its
+place.</div>
+</div>
+
+<div class="card" id="revision">
+<h2>Review and defense</h2>
+<ul>
+  <li>You swap CVs for a first review and give each other <b>constructive
+  feedback</b>.</li>
+  <li>You apply the changes that come out of that review.</li>
+  <li>According to the subject, you will meet with the recruiter of the client the CVs were
+  sent to, so you need to prepare an <b>oral interview</b> and questions about the
+  document. The subject does not detail how this works in the peer evaluation
+  (not confirmed).</li>
+</ul>
+<div class="trasfondo"><b>What it forces you to learn</b> — To give and receive criticism
+about something personal. Your partner will read how you have told their life, and you how
+they have told yours: it is easy for something to be exaggerated, to fall short or to be
+plainly misunderstood. And the oral part is a reminder of what happens in a real interview:
+anything on the CV can come up in the conversation, so there must be nothing you cannot
+defend.</div>
+</div>
+
+<div class="card" id="entrega">
+<h2>Submission and privacy</h2>
+<ul>
+  <li>Both folders go at the root of the submission repository; only what is in the
+  repository is evaluated.</li>
+  <li>The professional profile linked in <code>media/</code> has to be <b>public</b>
+  during the evaluation; afterwards you can make it private again, although the subject
+  recommends keeping it public and up to date.</li>
+  <li>A warning repeated twice in the subject: <b>do not publish any CV that is not
+  yours</b>, and delete the CVs once the project has been validated.</li>
+  <li>About the LinkedIn link, the subject warns that any future automated use
+  of that URL will be described in the privacy policy of the learning
+  platform.</li>
+</ul>
+<div class="trasfondo"><b>What it forces you to learn</b> — That a CV is a document with
+another person's personal data, and to treat it as such: ask permission for every piece of
+data, leave out what they do not want to share and do not leave copies lying around. It is
+the same data minimization logic that inspires the European GDPR: collect only what is
+necessary and delete it when it is no longer needed.</div>
+</div>
+
+<div class="card" id="delicados">
+<h2>Pitfalls</h2>
+<ul>
+  <li><b>Do not push it to public GitHub.</b> Many students publish their projects to
+  show them off, but here the repository contains another person's CV. The submission goes to
+  the intra repository (vogsphere), not to a public projects repository.</li>
+  <li><b>The file names</b>: <code>resume_[login].pdf</code> and
+  <code>media_[login].txt</code> with the 42 login, exactly. The subject asks you to
+  double-check them.</li>
+  <li><b>Only one link per media file</b>, and it must work without being logged in: if the
+  profile is not public, the evaluator will not be able to see it.</li>
+  <li><b>Each CV is written by the other person.</b> Writing your own and signing it off as
+  your partner's goes against the goal of the project, and it shows during the defense.</li>
+  <li><b>Making things up or inflating them.</b> A CV written by someone else tends to
+  embellish; the candidate must be able to defend every line.</li>
+  <li><b>AI.</b> The subject includes the general chapter on AI: it can be used for
+  repetitive tasks, but only what you understand and can defend. A CV written by a
+  model from a handful of facts sounds generic and does not fulfil the interviewing
+  part.</li>
+  <li><b>Delete afterwards.</b> The documents outside the repository and the CVs, once
+  validated.</li>
+</ul>
+</div>
+
+<div class="card" id="fuente">
+<h2>Source</h2>
+<p>Official subject in English (<code>en.subject.pdf</code>, version 4.0), uploaded by a
+student to their submission repository. It has been cross-checked against other submission
+repositories from several campuses, which agree on the folder structure and the method.</p>
+<ul>
+  <li><a href="https://github.com/luismiguelcasadodiaz/colaborative_resume">github.com/luismiguelcasadodiaz/colaborative_resume</a>
+  — contains <code>docs/en.subject.pdf</code> (v4.0)</li>
+  <li><a href="https://github.com/cassiusbessa/collaborative_resume">github.com/cassiusbessa/collaborative_resume</a>
+  — README that cites version 4.0</li>
+  <li><a href="https://github.com/viceda-s/42-cursus-level-6">github.com/viceda-s/42-cursus-level-6</a>
+  — summary of milestone 6 (ft_resume and ft_transcendence)</li>
+  <li><a href="https://github.com/loreeue/42_collaborative_resume">github.com/loreeue/42_collaborative_resume</a>
+  — a 42 Madrid submission</li>
+  <li>Project page on the intra (login required):
+  <a href="https://projects.intra.42.fr/projects/42_collaborative_resume">projects.intra.42.fr/projects/42_collaborative_resume</a></li>
+</ul>
+</div>
+
+<footer>42.zenidx.com — ft_resume · <a href="../../index.html#cursus">← back to the cursus</a></footer>
+</div>
+<script src="../../../toc.js?v=20261226" defer></script>
+</body>
+</html>

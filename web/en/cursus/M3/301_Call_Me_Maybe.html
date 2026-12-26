@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Call Me Maybe — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../../index.html">Home</a>
+      <a href="../../index.html#piscine">Piscine</a>
+      <a href="../../index.html#cursus" class="active">Cursus</a>
+      <a href="../../outercore.html">Outer core</a>
+      <a href="../../galaxia.html">Galaxy</a>
+      <a href="../../zen.html">Zen system</a>
+      <a class="lang" href="../../../cursus/M3/301_Call_Me_Maybe.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>Cursus — Call Me Maybe <span class="tag pend">pending</span></h1>
+<p class="sub">An introduction to LLM <em>function calling</em>: turning a natural language
+request into a function call in valid JSON, steering a small model token by
+token. A Python project in 42next's rank 03.</p>
+
+<ul class="toc">
+  <li><a href="#pide">What it asks for</a></li>
+  <li><a href="#fc">What function calling is</a></li>
+  <li><a href="#entrada">Input, output and usage</a></li>
+  <li><a href="#pipeline">Tokens, logits and the SDK</a></li>
+  <li><a href="#constrained">Constrained decoding</a></li>
+  <li><a href="#rendimiento">Performance, README and bonus</a></li>
+  <li><a href="#delicado">Pitfalls</a></li>
+  <li><a href="#fuente">Source</a></li>
+</ul>
+
+<div class="trasfondo"><b>Where it comes from</b> — A language model only knows how to do one thing:
+given a text, assign a score to each possible next piece. That is fine for chatting, but
+a program doesn't understand “The sum of 40 and 2 is 42”; it understands
+<code>{"name": "fn_add_numbers", "parameters": {"a": 40.0, "b": 2.0}}</code>. Since 2023 the
+APIs of the big models have offered <em>function calling</em> (or <em>tool use</em>): the model
+doesn't answer, it says which function in your program has to be called and with what arguments. It is
+the piece on which assistants that query databases, agents and data extraction tools are
+built. The problem is that small models are unreliable at
+generating structure: the subject says that if you ask a 0.6B parameter model for JSON, it may
+get it right 30 % of the time. The industrial solution isn't to ask it more nicely, but to
+<strong>not let it get it wrong</strong>: <em>constrained decoding</em>, which at each step
+filters out the tokens that would break the structure. It is what
+libraries such as Outlines or llama.cpp grammars do internally — and precisely those
+libraries are forbidden here: you have to build it by hand. The subject was written in
+collaboration with students (ldevelle, pcamaren and crfernan).</div>
+
+<div class="card" id="pide">
+<h2>What it asks for</h2>
+<div class="meta">
+  <span>Rank: <b>03</b></span>
+  <span>Language: <b>Python ≥ 3.10</b></span>
+  <span>Model: <b>Qwen/Qwen3-0.6B</b></span>
+  <span>Package manager: <b>uv</b></span>
+  <span>Solo/group: <b>unconfirmed</b></span>
+</div>
+<p>A tool that reads a list of natural language requests and a catalogue of
+functions, and for each request writes which function to call and with what arguments, using the LLM
+to decide and <em>constrained decoding</em> to guarantee JSON that is 100 % valid and conforms
+to the schema.</p>
+<p>Common rules for 42next's Python projects (the same as for the Python Modules):
+flake8, type annotations everywhere with no mypy errors, PEP 257 docstrings, handled
+exceptions (if the program crashes during evaluation, it is considered non-functional), resources
+managed with <em>context managers</em>, and a <code>Makefile</code> with <code>install</code>,
+<code>run</code>, <code>debug</code>, <code>clean</code>, <code>lint</code> (and an optional
+<code>lint-strict</code>).</p>
+<p>Project-specific requirements:</p>
+<ul>
+  <li>all classes use <strong>pydantic</strong> for validation;</li>
+  <li><code>numpy</code> and <code>json</code> may be used;</li>
+  <li>dspy or similar is <strong>forbidden</strong>, including pytorch, the
+  huggingface packages, transformers, outlines, etc.;</li>
+  <li>default model <code>Qwen/Qwen3-0.6B</code>; others may be used as long as it
+  works with that one;</li>
+  <li>the function to call is chosen by <strong>the LLM</strong>, “no heuristics or any other kind
+  of medieval magic”;</li>
+  <li>using private methods or attributes of the <code>llm_sdk</code> package that comes
+  with the subject is forbidden;</li>
+  <li>virtual environment with <code>uv</code>; whoever evaluates (and the moulinette) will only run
+  <code>uv sync</code>;</li>
+  <li>the program must never crash: errors always come with clear messages.</li>
+</ul>
+</div>
+
+<div class="card" id="fc">
+<h2><span class="ex">01</span>What function calling is</h2>
+<p>The subject's own example:</p>
+<pre><code>User:             "What is the sum of 40 and 2?"
+Traditional LLM:  "The sum of 40 and 2 is 42."
+Function calling: {"function": "add_numbers", "arguments": {"a": 40.0, "b": 2.0}}</code></pre>
+<p>The system doesn't answer the question: it returns the tools to solve it, the name of
+the right function and its arguments with the right types. Running it is another program's
+job (and in this project, nobody's: only the call is requested).</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — The difference between <em>generating
+text</em> and <em>generating data</em>. The former tolerates typos; the latter doesn't tolerate even
+one extra comma, because it will be read by <code>json.loads</code>, not a person. It is the same idea
+as the strict parsing in A-Maze-ing or Fly-in, but the other way round: there you had to reject
+malformed input; here you have to guarantee the output never is.</div>
+</div>
+
+<div class="card" id="entrada">
+<h2><span class="ex">02</span>Input, output and usage</h2>
+<p>It is run like this (<code>src</code> is the folder with your code):</p>
+<pre><code>uv run python -m src [--functions_definition &lt;file&gt;] [--input &lt;file&gt;] [--output &lt;file&gt;]</code></pre>
+<p>By default it reads from <code>data/input/</code> and writes to <code>data/output/</code>. Two
+input files:</p>
+<ul>
+  <li><code>function_calling_tests.json</code>: an array of objects
+  <code>{"prompt": "..."}</code> (in the example: add two numbers, greet someone, reverse
+  a string…);</li>
+  <li><code>functions_definition.json</code>: the catalogue of functions, each with
+  <code>name</code>, <code>description</code>, <code>parameters</code> (name and type of each
+  argument) and <code>returns</code>.</li>
+</ul>
+<p>The output is a single file, <code>data/output/function_calls.json</code>, with one object
+per request that has <strong>exactly</strong> three keys:</p>
+<pre><code>[
+  {
+    "prompt": "What is the sum of 2 and 3?",
+    "name": "fn_add_numbers",
+    "parameters": {"a": 2.0, "b": 3.0}
+  }
+]</code></pre>
+<p>Validation rules: valid JSON (no trailing commas or comments), keys and types
+identical to the catalogue schema, no extra text or keys, all required
+arguments present and with their type (number, string, boolean…). The input files
+<strong>may change during evaluation</strong>, and they may contain invalid JSON or not
+exist: you have to handle it.</p>
+<p>The repository contains <code>src/</code>, <code>pyproject.toml</code> and
+<code>uv.lock</code>, a copy of <code>llm_sdk/</code>, <code>data/input/</code> with test
+files and the README. The output directory is <strong>not</strong> pushed.</p>
+</div>
+
+<div class="card" id="pipeline">
+<h2><span class="ex">03</span>Tokens, logits and the SDK</h2>
+<p>The subject explains an LLM's generation pipeline:</p>
+<pre><code>Prompt → Tokenization → Input IDs → LLM → Logits → Next token selection</code></pre>
+<p>Text is split into <em>tokens</em>, which are not words but subwords (using
+algorithms such as BPE or SentencePiece) and which often carry the leading space attached. Each
+token has a number. The model receives the list of numbers and returns a <em>logit</em>
+(a score) for each token in the vocabulary; one is chosen, appended to the input and the process
+repeats. The answer is built that way, token by token.</p>
+<p>The project comes with a <code>Small_LLM_Model</code> class in the
+<code>llm_sdk</code> package with these public methods:</p>
+<table>
+  <tr><th>Method</th><th>What it does</th></tr>
+  <tr><td><code>get_logits_from_input_ids(input_ids)</code></td><td>list of IDs → logits of the
+  next token</td></tr>
+  <tr><td><code>get_path_to_vocab_file()</code></td><td>path to the vocabulary file
+  (ID ↔ token mapping)</td></tr>
+  <tr><td><code>encode(text)</code></td><td>text → IDs with the model's tokenizer</td></tr>
+  <tr><td><code>decode(token_ids)</code></td><td>IDs → text (optional)</td></tr>
+</table>
+<div class="trasfondo"><b>What it forces you to learn</b> — To see the model for what it is: a
+function that goes from a list of integers to a list of real numbers. Everything else (picking the
+maximum, stopping, formatting) is decided by the code around it, and that code is yours. The
+vocabulary file is the key piece, and the subject stresses it: to know which tokens are
+valid at each step you need to know what text each one represents.</div>
+</div>
+
+<div class="card" id="constrained">
+<h2><span class="ex">04</span>Constrained decoding</h2>
+<p>At each step, before choosing the token, the subject describes four stages:</p>
+<ol>
+  <li>the model produces logits for all tokens;</li>
+  <li>you identify which tokens keep the JSON both valid <em>and</em> conforming to the
+  expected schema;</li>
+  <li>you set the logit of all the others to minus infinity;</li>
+  <li>you choose only among those left.</li>
+</ol>
+<p>Step 3, on its own, is one line of numpy; what can't be written in one line is
+step 2, which is the whole project:</p>
+<pre><code>logits[~permitidos] = -np.inf    # permitidos: bool array, one per token
+siguiente = int(np.argmax(logits))</code></pre>
+<p>It isn't enough for the JSON to be syntactically correct: if an argument is of type
+<code>number</code> in the catalogue, only tokens that form a
+number can go in that position. That way the result can always be parsed.</p>
+<p>The subject warns explicitly: the solution <strong>cannot depend</strong> on the
+model producing correct JSON on its own from a prompt with the definitions. That isn't
+reliable and it isn't what is being evaluated.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That structure beats size:
+with the right guidance, a model of about 500 million parameters gets close in reliability to
+much larger models. Underneath, it is automata theory: at each point of the output there is a
+set of legal continuations (as in an automaton or a grammar), and the difficulty is
+that tokens aren't single characters, but variable-length pieces that can cross
+boundaries (one token may close a quote and open something else). And a distinction appears that
+is worth keeping clear: the model decides <em>the content</em> (which function, which values) and your
+decoder decides <em>the form</em>.</div>
+</div>
+
+<div class="card" id="rendimiento">
+<h2><span class="ex">05</span>Performance, README and bonus</h2>
+<p>Targets set by the subject:</p>
+<ul>
+  <li>more than 90 % accuracy in function selection and argument extraction;</li>
+  <li>100 % valid, schema-conforming JSON;</li>
+  <li>process all the test requests in under 5 minutes on ordinary hardware;</li>
+  <li>robust handling of malformed input, missing files and edge cases.</li>
+</ul>
+<p>The README (in English) includes, besides the usual sections: an explanation of the
+constrained decoding algorithm, design decisions, performance analysis, challenges
+faced, testing strategy and usage examples.</p>
+<p>Bonus (only if the mandatory part is perfect): support more models, <strong>rewrite the
+tokenizer</strong> using only <code>get_logits_from_input_ids</code> and
+<code>get_path_to_vocab_file</code> instead of <code>encode</code>/<code>decode</code>,
+advanced error recovery, optimisations (caching, batching), a test suite,
+visualising the generation process and supporting complex nested arguments.</p>
+</div>
+
+<div class="card" id="delicado">
+<h2>Pitfalls</h2>
+<ul>
+  <li><b>Choose the function with the model</b>, not with keywords: if you look for “sum” in the
+  prompt to decide, you are doing exactly what is forbidden.</li>
+  <li><b>Tokens are not characters.</b> A token can be <code>{"</code>, another
+  <code>name</code>, another <code>":</code>; and many carry a leading space. Checking whether a
+  token “fits” requires looking at its whole text, not just the first character.</li>
+  <li><b>Numbers</b>: the output example uses <code>2.0</code> for a
+  <code>number</code> argument. You have to decide how they are represented and when a number ends (the
+  model might want to keep adding digits forever).</li>
+  <li><b>Strings</b>: quotes and special characters inside a text argument
+  (the subject suggests testing empty strings, special characters and large numbers).</li>
+  <li><b>Speed</b>: going through the whole vocabulary (tens of thousands of tokens) at every
+  step, for every request, can eat up the 5 minutes. Precomputing things from the
+  vocabulary is almost mandatory.</li>
+  <li><b>Nothing private from the SDK</b> and no transformers or torch directly, even though the SDK
+  uses them internally.</li>
+  <li><b>Broken input</b>: nonexistent file, invalid JSON, catalogue with odd types. The
+  program explains the error and exits cleanly; never an exception traceback.</li>
+  <li><b>No hardcoding</b>: the requests and the catalogue change during evaluation.</li>
+</ul>
+</div>
+
+<div class="card" id="fuente">
+<h2>Source</h2>
+<p>The subject isn't in the pack yet. These notes come from two public transcriptions of the
+English subject (one says version 1.7), which agree on requirements, format and
+goals:</p>
+<ul>
+  <li><a href="https://github.com/Irohs6/Call_Me_Maybe/blob/HEAD/docs/subject_en.md">github.com/Irohs6/Call_Me_Maybe — docs/subject_en.md</a> (v1.7)</li>
+  <li><a href="https://github.com/zer0rg/call_me_maybe/blob/HEAD/SUBJECT.md">github.com/zer0rg/call_me_maybe — SUBJECT.md</a></li>
+  <li><a href="https://github.com/MUGIWARA37/Call_Me_Maybe/blob/HEAD/Subject.md">github.com/MUGIWARA37/Call_Me_Maybe — Subject.md</a></li>
+</ul>
+<p>For the background: the model is <a href="https://huggingface.co/Qwen/Qwen3-0.6B">Qwen3-0.6B</a>
+on Hugging Face. Unconfirmed: whether it is done solo or in a group, and the estimated hours.</p>
+</div>
+
+<footer>42.zenidx.com — Call Me Maybe · <a href="../../index.html#cursus">← back to the cursus</a></footer>
+</div>
+<script src="../../../toc.js?v=20261226" defer></script>
+</body>
+</html>

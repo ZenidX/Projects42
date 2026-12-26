@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C 08 — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../index.html">Home</a>
+      <a href="../index.html#piscine" class="active">Piscine</a>
+      <a href="../index.html#cursus">Cursus</a>
+      <a href="../outercore.html">Outer core</a>
+      <a href="../galaxia.html">Galaxy</a>
+      <a href="../zen.html">Zen system</a>
+      <a class="lang" href="../../piscine/010_c08.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>C Piscine — C 08</h1>
+<p class="sub">The <strong>preprocessor</strong> module. You hardly write any functions here:
+you write <em>headers</em> (<code>.h</code>). You learn what <code>#include</code> is for,
+what a macro is, how to declare a <code>struct</code> and how data is grouped in memory.
+6 exercises (ex00–ex05).</p>
+
+<ul class="toc">
+  <li><a href="#glosario">G — Theory glossary</a></li>
+  <li><a href="#ex00">ex00 — ft.h</a></li>
+  <li><a href="#ex01">ex01 — ft_boolean.h</a></li>
+  <li><a href="#ex02">ex02 — ft_abs.h</a></li>
+  <li><a href="#ex03">ex03 — ft_point.h</a></li>
+  <li><a href="#ex04">ex04 — ft_strs_to_tab</a></li>
+  <li><a href="#ex05">ex05 — ft_show_tab</a></li>
+  <li><a href="#preguntas">? — Likely questions</a></li>
+</ul>
+
+<div class="trasfondo"><b>The preamble</b> — The subject opens with the Wikipedia entry on the
+<em>platypus</em>: an egg-laying mammal with a duck bill and a venomous spur, which European
+naturalists took for a hoax. It closes with the house classic: "this subject has
+nothing to do with the platypus". The nod fits the module: the header is that odd
+creature which is neither entirely executable code nor entirely documentation.</div>
+
+<div class="card" id="glosario">
+<h2><span class="ex">G</span>Theory glossary</h2>
+<p>C 08 has almost no functions: it has headers, macros and types, and each one brings its own vocabulary.
+Here every word is explained from scratch, with an example taken from the module itself. In the rest
+of the page, the first time one of these terms shows up in each card it carries a link to its
+entry.</p>
+
+<h3>From .c to executable</h3>
+<details id="g-compilacion">
+<summary>Separate compilation and the linker</summary>
+<p>The compiler works on <em>one</em> <code>.c</code> at a time and turns it into an object
+file (<code>.o</code>) with the machine code of its functions. While it compiles
+<code>ft_show_tab.c</code> it sees nothing of <code>ft_strs_to_tab.c</code>: as far as it is concerned, whatever is not in
+that file (or in what that file includes) does not exist. Afterwards, the <em>linker</em>
+gathers all the <code>.o</code> files and connects each call to the function that resolves it.</p>
+<p>That gives two different errors: if you use a function without declaring it, the compiler complains;
+if you declare it but nobody defines it, the linker complains (<code>undefined reference</code>); and if
+two <code>.o</code> files define it, the linker again (<code>multiple definition</code>). Headers
+exist so that each <code>.c</code> knows what is in the others without having their code.</p>
+</details>
+<details id="g-preprocesador">
+<summary>Preprocessor</summary>
+<p>A program that goes over the <code>.c</code> <em>before</em> the compiler and only does
+text work: it obeys the lines that start with <code>#</code> (<code>#include</code>,
+<code>#define</code>, <code>#ifndef</code>…), removes them and hands the resulting text to the compiler.
+It knows nothing about types or functions: it cuts, pastes and replaces.</p>
+<p>You can see what it produces with <code>cc -E archivo.c</code>. With the <code>main</code> from ex01,
+the line <code>if (ft_is_even(argc - 1) == TRUE)</code> reaches the compiler as
+<code>if (ft_is_even(argc - 1) == 1)</code>: the compiler never gets to see the word
+<code>TRUE</code>.</p>
+</details>
+<details id="g-include">
+<summary><code>#include</code>: quotes versus <code>&lt; &gt;</code></summary>
+<p><code>#include</code> pastes, at that point, the whole content of the given file. With quotes
+(<code>#include "ft_stock_str.h"</code>) the search starts in the folder of the <code>.c</code> itself (and
+in any added with <code>-I</code>); with angle brackets (<code>#include &lt;unistd.h&gt;</code>), only
+in the system folders. By convention, quotes are for your own headers and angle brackets for those of the
+standard library.</p>
+<p>ex01 shows what it is for: the <code>main</code> in the subject calls <code>write</code> without
+including <code>&lt;unistd.h&gt;</code>; since it includes <code>ft_boolean.h</code> and that one includes
+<code>&lt;unistd.h&gt;</code>, the prototype of <code>write</code> still ends up pasted before
+<code>main</code>.</p>
+</details>
+<details id="g-prototipo">
+<summary>Declaration, definition and prototype</summary>
+<p>A <em>definition</em> is the whole function, with its body between braces. A
+<em>declaration</em> only announces that it exists: name, return type and parameter types,
+ending in <code>;</code>. That full declaration is the <em>prototype</em>. With it, the compiler
+can already check that you call it correctly, even if the code is in another file.</p>
+<p>The whole of ex00 is five prototypes, such as <code>int	ft_strlen(char *str);</code>. A function can be
+declared as many times as you like, but defined only once: that is why a <code>.h</code> holds
+declarations and not definitions.</p>
+</details>
+<details id="g-cabecera">
+<summary>Header file (<code>.h</code>)</summary>
+<p>A file meant to be included, not compiled on its own. It gathers what several
+<code>.c</code> files need to share: prototypes, <code>typedef</code>s, structs and macros. The “h” stands
+for <em>header</em>, because it is included at the top.</p>
+<p>In C 08 every exercise except the last two is just a header: <code>ft.h</code>,
+<code>ft_boolean.h</code>, <code>ft_abs.h</code> and <code>ft_point.h</code>. And
+<code>ft_stock_str.h</code> is the one ex04 and ex05 share so they use the same struct.</p>
+</details>
+<details id="g-guard">
+<summary>Include guard</summary>
+<p>Three preprocessor lines that stop the contents of a header from being pasted twice into
+the same <code>.c</code>:</p>
+<pre><code>#ifndef FT_H     /* if FT_H does not exist yet… */
+# define FT_H    /* …create it… */
+…                /* …and let the contents through */
+#endif           /* the second time FT_H exists and everything is skipped */</code></pre>
+<p>It is needed because headers include one another and it is easy for one to arrive twice.
+A repeated prototype does no harm, but a struct does. With the repo's <code>ft_point.h</code>, which has no
+guard, including it twice gives:</p>
+<pre><code>ft_point.h:13:16: error: redefinition of ‘struct s_point’</code></pre>
+<p>The Norm requires the macro to be named after the file, in uppercase and with <code>_H</code>:
+<code>ft_boolean.h</code> → <code>FT_BOOLEAN_H</code>.</p>
+</details>
+
+<h3>Macros</h3>
+<details id="g-macro">
+<summary>Macro (<code>#define</code>)</summary>
+<p>A text replacement rule for the preprocessor. There are two kinds. The <em>constant</em>
+macro gives a name to a value: with <code># define TRUE 1</code>, every
+<code>TRUE</code> in the code becomes <code>1</code>. The macro <em>with parameters</em> looks like a
+function: with <code># define EVEN(x) ((x) % 2 == 0)</code>, <code>EVEN(nbr)</code> becomes
+<code>((nbr) % 2 == 0)</code>.</p>
+<p>But it is not a function: there is no call and no return, types are not checked and the argument is not
+computed first; it is copied as is wherever the parameter appears. It is fast because it does not
+exist at run time, and dangerous for the same reason (see the next two entries).</p>
+</details>
+<details id="g-precedencia">
+<summary>Operator precedence and the parentheses in macros</summary>
+<p><em>Precedence</em> decides which operator is applied first when there are no parentheses:
+<code>2 + 3 * 4</code> is 14 because <code>*</code> goes before <code>+</code>. The leading minus
+sign (<code>-x</code>) goes before subtraction.</p>
+<p>In a macro this bites because the argument is pasted as text. If <code>ABS</code> were
+<code>(x &lt; 0 ? -x : x)</code>, <code>ABS(a - b)</code> would become
+<code>(a - b &lt; 0 ? -a - b : a - b)</code>, and <code>-a - b</code> is not <code>-(a - b)</code>.
+That is why each parameter goes in parentheses, and so does the whole expression:
+<code>((x) &lt; 0 ? -(x) : (x))</code>. With that, <code>ABS(2 - 7)</code> gives 5.</p>
+</details>
+<details id="g-efecto-lateral">
+<summary>Side effects and double evaluation</summary>
+<p>An expression has a <em>side effect</em> when, besides producing a
+value, it changes something: <code>x++</code> evaluates to <code>x</code> and also adds 1 to <code>x</code>; a
+call to <code>write</code> prints.</p>
+<p>If a macro parameter appears twice, the argument is written twice and its effect
+happens twice. With the repo's <code>ABS</code> and <code>x = -1</code>,
+<code>ABS(x++)</code> expands to <code>((x++) &lt; 0 ? -(x++) : (x++))</code>: the first
+<code>x++</code> compares −1 and leaves <code>x</code> at 0, the second returns <code>-0</code> and leaves
+<code>x</code> at 1. Run it and it prints <code>0</code> and <code>x=1</code>: neither the absolute value of −1
+nor a single increment. A real function would have given 1 and <code>x = 0</code>.</p>
+</details>
+<details id="g-ternario">
+<summary>Ternary operator <code>? :</code></summary>
+<p><code>condition ? a : b</code> evaluates to <code>a</code> if the condition is true and to <code>b</code> otherwise.
+It is an <code>if</code>/<code>else</code> that yields a value instead of executing statements, which is why
+it fits inside an expression or a macro. It is called ternary because it is the only C operator with
+three operands.</p>
+<p>It is used by the <code>main</code> of ex01 (<code>(EVEN(nbr)) ? TRUE : FALSE</code>) and by
+<code>ABS</code>. The Norm forbids it in your code; it is allowed here because the subject puts it there and
+because these exercises are checked with <code>-R CheckDefine</code>.</p>
+</details>
+<details id="g-checkdefine">
+<summary>Norminette and <code>-R CheckDefine</code></summary>
+<p><code>norminette</code> checks that the code complies with the 42 Norm, and the Moulinette runs
+it before grading: if it reports an error, the exercise scores nothing. The Norm only accepts
+<code>#define</code> for constants. Run without the flag, the repo's <code>ft_abs.h</code> gives:</p>
+<pre><code>Error: MACRO_FUNC_FORBIDDEN (line:  13, col:  13):	Macro functions are forbidden
+Error: PREPROC_CONSTANT     (line:  13, col:  17):	Preprocessor statement must only contain constant defines
+Error: TERNARY_FBIDDEN      (line:  13, col:  26):	Ternaries are forbidden</code></pre>
+<p>That is why the subject says ex01 and ex02 are checked with <code>norminette -R CheckDefine</code>:
+with that flag those three disappear and the other rules remain, such as indentation (see the
+<a href="#q-norm-macro">questions section</a>).</p>
+</details>
+
+<h3>Types and memory</h3>
+<details id="g-typedef">
+<summary><code>typedef</code> (type alias)</summary>
+<p><code>typedef</code> gives another name to a type that already exists. It does not create a new type: the compiler
+treats both names as the same one. It lets the code say what the data means.</p>
+<p><code>typedef int t_bool;</code> makes <code>t_bool</code> an <code>int</code> that, because of the
+name, reads as “yes or no”. And <code>typedef struct s_point {…} t_point;</code> lets you write
+<code>t_point</code> instead of <code>struct s_point</code>. The Norm requires the prefix
+<code>t_</code> for typedefs and <code>s_</code> for structs.</p>
+</details>
+<details id="g-struct">
+<summary><code>struct</code> (structure)</summary>
+<p>A hand-made type that puts several variables, the <em>fields</em>, together under one name. They are stored
+one after another in memory, in the order they are declared (the compiler may leave padding gaps
+between them to align them).</p>
+<p><code>t_point</code> has two <code>int</code>s, <code>x</code> and <code>y</code>.
+<code>t_stock_str</code> has one <code>int</code> and two pointers: on a 64-bit machine it takes up
+16 bytes of data and 4 of padding after <code>size</code>, 24 in total. That is why the
+<code>malloc</code> in ex04 is written <code>sizeof(t_stock_str) * (ac + 1)</code> and not with
+hand-written numbers.</p>
+</details>
+<details id="g-flecha">
+<summary>The <code>.</code> and <code>-&gt;</code> operators</summary>
+<p>The dot accesses a field of a struct: <code>point.x</code>. The arrow does the same through
+a pointer to the struct: <code>point-&gt;x</code> is exactly <code>(*point).x</code>, first you go
+to the address and then you take the field. The parentheses in <code>(*point).x</code> are mandatory,
+because the dot goes before the asterisk.</p>
+<p>The <code>main</code> of ex03 uses the arrow because <code>set_point</code> receives a
+<code>t_point *</code>. ex05 uses the dot, <code>par[i].str</code>, because
+<code>par[i]</code> is already the struct, not a pointer.</p>
+</details>
+<details id="g-malloc">
+<summary>Dynamic memory: <code>malloc</code> and <code>free</code></summary>
+<p><code>malloc(n)</code> reserves n bytes on the <em>heap</em>, an area of memory that is not freed
+by itself when you leave the function, and returns their address, or <code>NULL</code> if there is no memory.
+<code>free</code> gives that memory back. It is used when the size is not known until the program
+runs, or when the data has to outlive the function that creates it.</p>
+<p>ex04 does both: the number of structs depends on <code>ac</code> and the array has to
+stay alive after <code>ft_strs_to_tab</code> ends, so that <code>ft_show_tab</code> can use it.
+A local variable would not do: it disappears with the function.</p>
+</details>
+<details id="g-centinela">
+<summary>Sentinel value</summary>
+<p>A special value that marks the end of a sequence, so you do not have to store its length
+separately. Whoever walks through it advances until finding it. The <code>'\0'</code> of strings and the
+<code>NULL</code> after the last <code>argv</code> are sentinels.</p>
+<p>ex04 allocates <code>ac + 1</code> structs and the last one holds <code>str = 0</code>. That way
+<code>ft_show_tab</code>, which only receives the pointer, knows where to stop. The sentinel has to be a
+value that cannot appear in the data: <code>str = 0</code> works because no argument is a
+null pointer; <code>size == 0</code> does not, because <code>""</code> is a valid argument of
+length 0.</p>
+</details>
+<details id="g-off-by-one">
+<summary>Off-by-one error and buffer overflow</summary>
+<p>An off-by-one error is a loop or a count that goes over or falls short by exactly one
+element: <code>&lt;=</code> where <code>&lt;</code> belonged, forgetting the <code>+ 1</code> for the
+<code>'\0'</code>… If it goes over while writing, it writes outside the reserved memory: a
+<em>buffer overflow</em>. Sometimes nothing visible happens, sometimes other data gets corrupted and
+the program fails much later, far from the error.</p>
+<p>Valgrind detects it even if the program seems to work. With the repo's <code>ft_strifcpy</code>
+it says <code>Invalid write of size 1</code> … <code>0 bytes after a block of size 4</code>: it reserves
+<code>len + 1</code> bytes, copies <code>len + 1</code> (the loop goes up to <code>&lt;=</code>) and then
+writes one more <code>'\0'</code>.</p>
+</details>
+<details id="g-fuga">
+<summary>Memory leak</summary>
+<p>Memory reserved with <code>malloc</code> that nobody frees and whose address has already been lost: it
+cannot be recovered until the program ends. In a short program you do not notice it; in one that runs
+for a long time it eats up memory. You hunt them with <code>valgrind --leak-check=full</code>.</p>
+<p>In ex04 there are <code>ac + 1</code> blocks: one for each <code>copy</code> and one for the array. Whoever
+calls <code>ft_strs_to_tab</code> is the one who has to free them: first each <code>copy</code> and
+then the array. Not the <code>str</code>s, because they point to <code>av</code>, which was not reserved with
+<code>malloc</code>.</p>
+</details>
+</div>
+
+<div class="card" id="ex00">
+<h2><span class="ex">ex00</span>ft.h</h2>
+<div class="meta"><span>Turn in: <b>ft.h</b></span><span>Allowed functions: <b>none</b></span></div>
+<p>Create a <a href="#g-cabecera">header file</a> with the <a href="#g-prototipo">prototypes</a> of five functions:</p>
+<pre><code>#ifndef FT_H
+# define FT_H
+
+void	ft_putchar(char c);
+void	ft_swap(int *a, int *b);
+void	ft_putstr(char *str);
+int	ft_strlen(char *str);
+int	ft_strcmp(char *s1, char *s2);
+
+#endif</code></pre>
+<div class="trasfondo"><b>Why <code>.h</code> files exist</b> — The C compiler processes each
+<code>.c</code> separately and knows nothing about the functions that live in another file. A
+<em>prototype</em> is a promise: "this function exists, it is called this and has these types".
+<a href="#g-include"><code>#include "ft.h"</code></a> is not magic — the <a href="#g-preprocesador"><strong>preprocessor</strong></a> literally pastes the
+contents of the <code>.h</code> where the <code>#include</code> is, before compiling. That is why a
+header should only declare, not define: if two <code>.c</code> files include the same <code>.h</code>
+with code inside, that code is duplicated and the <a href="#g-compilacion">linker</a> complains. The <code>#ifndef FT_H</code> /
+<code>#define FT_H</code> / <code>#endif</code> is the <a href="#g-guard"><em>include guard</em></a>: if the same file
+is included twice (common with headers that include each other), the second time the
+<code>FT_H</code> macro is already defined and the whole block is skipped. Without it, redefinitions and
+errors. The Norm requires the guard to use the file name in uppercase.</div>
+</div>
+
+<div class="card" id="ex01">
+<h2><span class="ex">ex01</span>ft_boolean.h</h2>
+<div class="meta"><span>Turn in: <b>ft_boolean.h</b></span><span>Norminette: <b>-R CheckDefine</b></span></div>
+<p>The subject gives an already written <code>main</code> and you have to create the header that makes it compile
+and work: it tells whether the number of arguments is even or odd.</p>
+<pre><code># include &lt;unistd.h&gt;
+
+# define EVEN_MSG "I have an even number of arguments.\n"
+# define ODD_MSG "I have an odd number of arguments.\n"
+# define SUCCESS 0
+# define TRUE 1
+# define FALSE 0
+# define EVEN(nbr) ((nbr) % 2 == 0)
+
+typedef int	t_bool;</code></pre>
+<p>The header provides everything <code>main</code> uses without defining: the <code>t_bool</code> type
+(a plain <code>int</code> with an intention-revealing name), the constants <code>TRUE</code>/<code>FALSE</code>/<code>SUCCESS</code>,
+the messages and the <a href="#g-macro">macro</a> <code>EVEN</code>. It includes <a href="#g-include"><code>&lt;unistd.h&gt;</code></a> because
+<code>main</code> calls <code>write</code> without including it itself.</p>
+<div class="trasfondo"><b>Macros and <code>typedef</code></b> — A <code>#define</code> macro is
+pure text replacement, before compiling: wherever it says <code>EVEN(x)</code> the <a href="#g-preprocesador">preprocessor</a>
+writes <code>((x) % 2 == 0)</code>. It is not a function: no call, no types, no
+run-time cost. <a href="#g-typedef"><code>typedef int t_bool</code></a> does not create a new type, only an
+<em>alias</em>: it makes the code read with intention (<code>t_bool</code> says "this is a
+yes/no", even though underneath it is an integer). The <a href="#g-checkdefine"><code>-R CheckDefine</code></a> flag makes
+norminette specifically watch the style of macros: constants in uppercase and well formed.</div>
+</div>
+
+<div class="card" id="ex02">
+<h2><span class="ex">ex02</span>ft_abs.h</h2>
+<div class="meta"><span>Turn in: <b>ft_abs.h</b></span><span>Norminette: <b>-R CheckDefine</b></span></div>
+<p>A single <a href="#g-macro">macro</a> that replaces its parameter with its absolute value:</p>
+<pre><code># define ABS(Value) (((Value) &lt; 0) ? -(Value) : (Value))</code></pre>
+<div class="trasfondo"><b>The parentheses are not decoration</b> — In a macro, every occurrence of the
+parameter <strong>has to be in parentheses</strong>, and so does the whole result. Since the
+macro is text replacement, <code>ABS(a - b)</code> without parentheses would expand to
+<code>-a - b</code> (which is not <code>-(a-b)</code>) and break <a href="#g-precedencia">precedence</a>. With
+<code>-(Value)</code> and the outer parentheses, the expansion respects the full operand. It is the
+classic danger of macros compared with functions: they do not evaluate arguments, they copy text. That is why
+<a href="#g-efecto-lateral"><code>ABS(x++)</code></a> would also increment <code>x</code> twice — a macro is not a function,
+even if it looks like one.</div>
+</div>
+
+<div class="card" id="ex03">
+<h2><span class="ex">ex03</span>ft_point.h</h2>
+<div class="meta"><span>Turn in: <b>ft_point.h</b></span></div>
+<p>A header that declares a <code>t_point</code> type with two integers, so that the
+<code>main</code> from the subject compiles (it does <code>point-&gt;x = 42; point-&gt;y = 21;</code>).</p>
+<pre><code>typedef struct s_point
+{
+	int	x;
+	int	y;
+}	t_point;</code></pre>
+<div class="trasfondo"><b>Structs: grouping data in memory</b> — A <a href="#g-struct"><code>struct</code></a> is a
+mould for putting several variables together under one name, contiguous in memory. Here a
+<code>t_point</code> takes up two <code>int</code>s in a row; <code>point.x</code> is the first and
+<code>point.y</code> the next. The 42 style detail: the structure is called
+<code>s_point</code> and the <a href="#g-typedef">alias</a> <code>t_point</code> (prefixes <code>s_</code> for <em>struct</em> and
+<code>t_</code> for <em>type</em>). The <a href="#g-flecha"><code>-&gt;</code></a> in <code>main</code> is sugar for
+"dereference the pointer and access the field": <code>point-&gt;x</code> is <code>(*point).x</code>.
+Understanding that a struct is just contiguous memory is the basis of everything that comes later: arrays of
+structs, linked lists, and manual memory management.</div>
+</div>
+
+<div class="card" id="ex04">
+<h2><span class="ex">ex04</span>ft_strs_to_tab</h2>
+<div class="meta"><span>Turn in: <b>ft_strs_to_tab.c</b></span><span>Functions: <b>malloc, free</b></span></div>
+<p>Turn an array of strings (the arguments) into an array of <a href="#g-struct">structures</a>
+of type <code>t_stock_str</code>, each with the size of the string, the original string and a copy:</p>
+<pre><code>typedef struct s_stock_str
+{
+	int		size;
+	char	*str;
+	char	*copy;
+}	t_stock_str;</code></pre>
+<p>Memory is allocated for <code>ac + 1</code> structures; the last one acts as a <a href="#g-centinela">sentinel</a> with
+<code>str = 0</code> to mark the end. The copy is made with your own <code>ft_strdup</code>
+(reserve <code>len + 1</code> and copy character by character). If any <a href="#g-malloc"><code>malloc</code></a> fails,
+<code>NULL</code> is returned.</p>
+<div class="trasfondo"><b>Array of structs and the sentinel</b> — Two ideas come together here: allocating
+dynamic memory (<code>malloc</code>) for a number of elements that is not known until run time,
+and using a <strong>sentinel value</strong> to mark the end instead of keeping the count separately
+(the same pattern as the <code>'\0'</code> at the end of strings, or the <code>NULL</code> at the end
+of <code>argv</code>). Allocating <code>ac + 1</code> and leaving the last one with <code>str = 0</code>
+lets you walk the array without knowing its length. The <em>copy</em> exists so that the next
+exercise can modify it without touching the original: the struct keeps the data and a working
+version.</div>
+</div>
+
+<div class="card" id="ex05">
+<h2><span class="ex">ex05</span>ft_show_tab</h2>
+<div class="meta"><span>Turn in: <b>ft_show_tab.c</b></span><span>Functions: <b>write</b></span></div>
+<p>Walk the array created by the previous exercise and show, for each <a href="#g-struct">structure</a>: the string, its
+size and the copy, each followed by a newline.</p>
+<pre><code>while (par[i].str)
+{
+	ft_putstr(par[i].str);
+	write(1, "\n", 1);
+	ft_putnbr(par[i].size);
+	write(1, "\n", 1);
+	ft_putstr(par[i].copy);
+	write(1, "\n", 1);
+	i++;
+}</code></pre>
+<div class="trasfondo"><b>Walking up to the <a href="#g-centinela">sentinel</a></b> — The loop does not need to know how many
+elements there are: it advances while <code>par[i].str</code> is not <code>NULL</code>, which is exactly the
+end mark that <code>ft_strs_to_tab</code> left. This pair of exercises (ex04 builds, ex05
+consumes) is your first contact with the producer/consumer pattern over a data structure of
+your own, and with the fact that all you have is <code>write</code>: there is no <code>printf</code>,
+so you have to write a <code>ft_putnbr</code> by hand to print the size digit by digit.</div>
+</div>
+
+<div class="card" id="preguntas">
+<h2><span class="ex">?</span>Likely evaluation questions</h2>
+<p>What your evaluator is likely to ask, with a short answer and a link to the section
+where it is explained in depth. They are grouped into: headers, macros, structs and memory, and weak
+points of the repo code. Before looking at the answer, try to answer yourself.</p>
+
+<h3>Headers</h3>
+<details id="q-guard">
+<summary>What are <code>#ifndef</code>, <code># define</code> and <code>#endif</code> for?</summary>
+<p>They are the include guard: the first time the header is included they define the macro
+(<code>FT_H</code>) and let the contents through; the second time the macro already exists and everything is skipped.
+Without it, a struct included twice does not compile: <code>redefinition of ‘struct s_point’</code>.
+→ <a href="#ex00">ex00</a>, <a href="#g-guard">include guard</a></p>
+</details>
+<details id="q-solo-declarar">
+<summary>Why does a <code>.h</code> hold prototypes and not the code of the functions?</summary>
+<p>Because <code>#include</code> pastes the whole file into every <code>.c</code> that includes it. If it
+had definitions, each <code>.o</code> would have its own copy of the function and the linker would fail with
+<code>multiple definition</code>. You can declare many times; define, once.
+→ <a href="#ex00">ex00</a>, <a href="#g-compilacion">separate compilation</a></p>
+</details>
+
+<h3>Macros</h3>
+<details id="q-macro-funcion">
+<summary>What is the difference between the <code>ABS</code> macro and an <code>ft_abs</code> function?</summary>
+<p>The macro is text that the preprocessor pastes before compiling: there is no call, types are not
+checked and the argument is copied every time the parameter appears, without being computed first. With
+<code>x = -1</code>, <code>ABS(x++)</code> gives 0 and leaves <code>x</code> at 1, because the
+<code>x++</code> is executed twice. → <a href="#ex02">ex02</a>,
+<a href="#g-efecto-lateral">double evaluation</a></p>
+</details>
+<details id="q-parentesis">
+<summary>Why does <code>ABS</code> have so many parentheses?</summary>
+<p>So that the argument and the result behave as a single value whatever expression
+is passed. Without them, <code>ABS(a - b)</code> would compute <code>-a - b</code>, and
+<code>2 * ABS(x)</code> would mix the <code>*</code> with the condition of the <a href="#g-ternario">ternary</a>.
+→ <a href="#ex02">ex02</a>, <a href="#g-precedencia">precedence</a></p>
+</details>
+<details id="q-norm-macro">
+<summary>Does a macro with parameters pass norminette?</summary>
+<p>Not with plain norminette: it gives <code>MACRO_FUNC_FORBIDDEN</code> and
+<code>PREPROC_CONSTANT</code>, and the ternary gives <code>TERNARY_FBIDDEN</code>. That is why the subject
+says to check ex01 and ex02 with <code>-R CheckDefine</code>, and the Moulinette does so too. With that
+flag the other rules remain: the repo's <code>ft_abs.h</code> still gives
+<code>TOO_MANY_WS</code> because of the space in <code># define</code> outside a guard, and
+<code>ft_boolean.h</code>, <code>TAB_REPLACE_SPACE</code> because of the tab in
+<code>typedef	int</code>. → <a href="#g-checkdefine">-R CheckDefine</a></p>
+</details>
+
+<h3>Structs and memory</h3>
+<details id="q-flecha">
+<summary>Why do you write <code>point-&gt;x</code> in ex03 and <code>par[i].str</code> in ex05?</summary>
+<p>Because in ex03 <code>point</code> is a pointer to <code>t_point</code>, and the arrow means
+“dereference and take the field”: <code>(*point).x</code>. In ex05 <code>par[i]</code> is already the
+struct (the brackets already dereference), so the dot is enough. → <a href="#ex03">ex03</a>,
+<a href="#g-flecha">. and -&gt;</a></p>
+</details>
+<details id="q-ac-mas-uno">
+<summary>Why do you allocate <code>ac + 1</code> structs and how does <code>ft_show_tab</code> know where to stop?</summary>
+<p>The extra one is the sentinel: the subject requires the last one to have <code>str</code> set to 0.
+<code>ft_show_tab</code> only receives the pointer, without the length, and advances until it finds it.
+→ <a href="#ex04">ex04</a>, <a href="#g-centinela">sentinel</a></p>
+</details>
+<details id="q-leaks">
+<summary>Who frees the memory from <code>ft_strs_to_tab</code>, and what has to be freed?</summary>
+<p>Whoever calls it, because the function returns the array. You need one <code>free</code> for each
+<code>copy</code> and another for the array, in that order (if you free the array first you lose the pointers to
+the copies). The <code>str</code>s are not freed: they point to <code>av</code>. And if a
+<code>malloc</code> fails halfway, the right thing is to free what was already reserved before returning
+<code>NULL</code>. → <a href="#g-fuga">memory leak</a></p>
+</details>
+
+<h3>Weak points of the repo code (better have the answer ready)</h3>
+<details id="q-null">
+<summary>What does your <code>ft_strs_to_tab</code> return if a <code>malloc</code> fails?</summary>
+<p>The subject asks for <code>NULL</code>, but the repo code does not check any
+<code>malloc</code>: if the one for the array fails, it writes to address 0 and the program dies; if the
+one for a copy fails, <code>ft_strifcpy</code> does the same. Each one must be checked. The version in the
+card describes it that way. → <a href="#ex04">ex04</a>, <a href="#g-malloc">malloc</a></p>
+</details>
+<details id="q-off-by-one">
+<summary>Does your <code>ft_strs_to_tab</code> pass valgrind?</summary>
+<p>Not without errors: <code>ft_strifcpy(av[i], 0, size)</code> reserves <code>size + 1</code> bytes,
+copies <code>size + 1</code> (the loop goes up to <code>i &lt;= fin - ini</code>) and then writes the
+<code>'\0'</code> at position <code>size + 1</code>, one byte out. Valgrind flags it as
+<code>Invalid write of size 1</code>. The screen output is correct, which is why you do not notice.
+→ <a href="#g-off-by-one">off-by-one error</a></p>
+</details>
+<details id="q-vacia">
+<summary>What happens if one of the arguments is the empty string <code>""</code>?</summary>
+<p>With the repo code, <code>ft_show_tab</code> stops there: its loop is
+<code>while (par[i].size)</code> and not <code>while (par[i].str)</code>. Run with
+<code>./t hola "" mundo</code>, it shows <code>./t</code> and <code>hola</code> and never reaches
+<code>mundo</code>. The sentinel set by the subject is <code>str == 0</code>.
+→ <a href="#ex05">ex05</a>, <a href="#g-centinela">sentinel</a></p>
+</details>
+<details id="q-odd">
+<summary>Do you also have an <code>ODD</code> macro?</summary>
+<p>The subject does not ask for it, but the test warns that it comes up in the defense. In the repo it is
+written as <code># define ODD(X) ((x) % 2 !=0)</code>: the parameter is <code>X</code> and the body uses
+<code>x</code>, so as soon as you use <code>ODD(3)</code> it does not compile
+(<code>‘x’ undeclared</code>). As long as nobody uses it you do not notice, because a macro is only checked
+when it is expanded. → <a href="#g-macro">macro</a></p>
+</details>
+</div>
+
+<footer>42.zenidx.com — C 08 · <a href="011_c09.html">continue with C 09 →</a></footer>
+</div>
+<script src="../../toc.js?v=20261226" defer></script>
+</body>
+</html>

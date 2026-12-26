@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Module 04 — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../../index.html">Home</a>
+      <a href="../../index.html#piscine">Piscine</a>
+      <a href="../../index.html#cursus" class="active">Cursus</a>
+      <a href="../../outercore.html">Outer core</a>
+      <a href="../../galaxia.html">Galaxy</a>
+      <a href="../../zen.html">Zen system</a>
+      <a class="lang" href="../../../cursus/M2/206_Python_Module_04.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>Cursus — Python Module 04 <span class="tag">rank 02</span></h1>
+<p class="sub">“Data Archivist”: files and data streams. Four exercises, from rank 02,
+set in digital archives of the year 2087, which go through <code>open</code>, reading and writing,
+standard input, output and error and, finally, the <code>with</code> statement. <strong>Module
+submitted</strong>: this page explains the subject and, in the glossary, how each
+thing the exercises ask you to use works; it does not include the code of the exercises yet.</p>
+
+<ul class="toc">
+  <li><a href="#glosario">G — Theory glossary</a></li>
+  <li><a href="#pide">What it asks for</a></li>
+  <li><a href="#ex0">ex0 — ft_ancient_text</a></li>
+  <li><a href="#ex1">ex1 — ft_archive_creation</a></li>
+  <li><a href="#ex2">ex2 — ft_stream_management</a></li>
+  <li><a href="#ex3">ex3 — ft_vault_security</a></li>
+  <li><a href="#delicados">Pitfalls</a></li>
+  <li><a href="#fuente">Source</a></li>
+  <li><a href="#preguntas">? — Likely questions</a></li>
+</ul>
+
+<div class="trasfondo"><b>From the descriptor to the file object</b> — In C, opening a file meant
+asking the system for a number: <code>open</code> returns a descriptor, an <code>int</code>,
+and with it <code>read</code> and <code>write</code> move bytes until <code>close</code> releases
+it. You did this in C 10 (<code>ft_cat</code>, <code>ft_tail</code>) and in
+<code>get_next_line</code>. Python wraps that descriptor in an <em>object</em> that decodes
+the text, keeps its own buffer and knows how to be read whole, line by line or in chunks. Underneath
+it is still the same: the Unix system calls and their three channels inherited from the
+seventies — standard input (0), standard output (1) and standard error (2) —, “older than
+the Internet”, as the subject says. And the old problem of closing what you open is still there,
+which Python solved in 2006 (Python 2.5) with the <code>with</code> statement and
+<em>context managers</em>: the last exercise.</div>
+
+<div class="card" id="glosario">
+<h2><span class="ex">G</span>Theory glossary</h2>
+<p>The notes for the module: every function, method and object the exercises authorize,
+explained from scratch and with examples on an ordinary notes file (none of them is the solution
+to an exercise). In the rest of the page, the first time one of these terms appears in
+each card it links to its entry.</p>
+
+<h3>Opening and closing</h3>
+<details id="g-open">
+<summary><code>open()</code> and the file object</summary>
+<p><code>open(nombre)</code> asks the operating system to open the file and returns a
+<strong>file object</strong>: not the contents, but an intermediary with methods to read,
+write and close. It is the answer to the subject's question: in C <code>open</code> returned
+an <code>int</code> (the descriptor); in Python, an object of the class
+<code>io.TextIOWrapper</code>, which carries that descriptor inside.</p>
+<pre><code>&gt;&gt;&gt; f = open("notas.txt")
+&gt;&gt;&gt; f
+&lt;_io.TextIOWrapper name='notas.txt' mode='r' encoding='UTF-8'&gt;
+&gt;&gt;&gt; type(f)
+&lt;class '_io.TextIOWrapper'&gt;</code></pre>
+<p>The three things it shows when printed are what <code>open</code> has decided: the name,
+the <a href="#g-modos">mode</a> (with no second argument, <code>'r'</code>: read only) and the
+encoding with which it translates the bytes on disk into <code>str</code>. Opening doesn't read anything
+yet: it only checks that the file exists and that you have permission, and if not, it raises an
+<a href="#g-oserror">exception</a>.</p>
+<p>The “Wrapper” in the name says what it is: a wrapper. Underneath there is a byte buffer and, underneath
+that, the same old descriptor (<code>f.fileno()</code> shows it).</p>
+</details>
+<details id="g-modos">
+<summary>The modes of <code>open</code>: <code>"r"</code>, <code>"w"</code>, <code>"a"</code>…</summary>
+<p>The second argument of <code>open</code> is a string that says what it is being opened for:</p>
+<table>
+<tr><th>Mode</th><th>Used for</th><th>If it doesn't exist</th><th>If it already exists</th><th>In C</th></tr>
+<tr><td><code>"r"</code></td><td>reading (default)</td><td>error</td><td>read from the start</td><td><code>O_RDONLY</code></td></tr>
+<tr><td><code>"w"</code></td><td>writing from scratch</td><td>creates it</td><td><strong>empties it</strong></td><td><code>O_WRONLY | O_CREAT | O_TRUNC</code></td></tr>
+<tr><td><code>"a"</code></td><td>appending at the end</td><td>creates it</td><td>keeps what is there</td><td><code>O_WRONLY | O_CREAT | O_APPEND</code></td></tr>
+<tr><td><code>"x"</code></td><td>exclusive creation</td><td>creates it</td><td>error (<code>FileExistsError</code>)</td><td><code>O_WRONLY | O_CREAT | O_EXCL</code></td></tr>
+</table>
+<p>With <code>"w"</code> the previous contents are lost <strong>at the moment of opening</strong>,
+before anything is written: it is ex1's “replace it if it already exists”. A file opened for reading
+cannot be written to, and vice versa (<code>io.UnsupportedOperation: not writable</code>); adding
+<code>+</code> (<code>"r+"</code>, <code>"w+"</code>) opens for both.</p>
+<p>A <code>b</code> at the end (<code>"rb"</code>, <code>"wb"</code>) opens in binary mode: <code>bytes</code>
+are read and written as they are, without decoding. Without it the mode is text
+(<code>t</code>), which is the one used throughout this module.</p>
+</details>
+<details id="g-close">
+<summary><code>close()</code>: closing what you open</summary>
+<p><code>f.close()</code> does two things: it sends to disk whatever was left in the
+<a href="#g-buffer">buffer</a> and gives the descriptor back to the system. Until it is closed, what
+you wrote may not be in the file yet, and the process has a descriptor in use (there is a
+per-process limit, <code>ulimit -n</code>).</p>
+<pre><code>&gt;&gt;&gt; f = open("notas.txt")
+&gt;&gt;&gt; f.closed
+False
+&gt;&gt;&gt; f.close()
+&gt;&gt;&gt; f.closed
+True
+&gt;&gt;&gt; f.read()
+ValueError: I/O operation on closed file.</code></pre>
+<p>The object still exists after closing it, but it can no longer be used to read or write.
+Closing twice is not an error. And you only close what actually got opened: if <code>open()</code>
+raises the exception, the variable hasn't even been assigned.</p>
+<p>Python closes forgotten files when the object is destroyed or the program ends, but
+it doesn't guarantee when; that's why closing is your job, by hand in ex0–ex2 and with
+<a href="#g-with"><code>with</code></a> in ex3.</p>
+</details>
+<details id="g-io">
+<summary><code>typing.IO</code>: annotating a file</summary>
+<p>Since all functions carry type annotations, you need a name for “an open
+file”. <code>typing.IO</code> is that name: a generic type that covers any file
+object, and between brackets goes what is read from it. A text file is
+<code>typing.IO[str]</code>; a binary one, <code>typing.IO[bytes]</code>.</p>
+<pre><code>import typing
+
+
+def contar_letras(f: typing.IO[str]) -&gt; int:
+    return len(f.read())</code></pre>
+<p>It works both for a file opened with <code>open</code> and for
+<a href="#g-flujos"><code>sys.stdout</code></a>: the function above would also accept
+<code>sys.stdin</code>. It only exists for mypy; at run time, Python checks nothing.</p>
+<p>When the subject authorizes <code>io.read()</code> or <code>io.close()</code>, that
+<code>io</code> is not the <code>io</code> module: it means “an object of type IO”, that is, the
+<code>read()</code> and <code>close()</code> methods of your file.</p>
+</details>
+
+<h3>Reading and writing</h3>
+<details id="g-read">
+<summary><code>read()</code> and the read position</summary>
+<p><code>f.read()</code> returns in a single string everything left in the file, line
+breaks included. With a number, <code>f.read(n)</code>, it returns at most <code>n</code>
+characters. The object remembers where it is: each read continues where the previous one ended, and
+when there is nothing left it returns the empty string, with no error. That empty string is the end-of-file
+signal, like the <code>0</code> that <code>read</code> returned in C.</p>
+<pre><code>&gt;&gt;&gt; f = open("notas.txt")       # contains "one\ntwo\n"
+&gt;&gt;&gt; f.read(3)
+'one'
+&gt;&gt;&gt; f.read()
+'\ntwo\n'
+&gt;&gt;&gt; f.read()
+''</code></pre>
+<p>The difference from C is that you don't have to allocate a buffer or glue chunks together: what took
+all of <code>get_next_line</code> is a single call here. The price is that a bare <code>read()</code>
+loads the whole file into memory.</p>
+</details>
+<details id="g-readline">
+<summary><code>readline()</code>: one line at a time</summary>
+<p><code>f.readline()</code> reads up to the next line break and returns the line
+<strong>with its <code>\n</code> at the end</strong>. It is <code>get_next_line</code> ready-made. At
+end of file it returns <code>''</code>; that's how it is told apart from a blank line, which is
+<code>'\n'</code>.</p>
+<pre><code>&gt;&gt;&gt; f = open("notas.txt")       # contains "one\ntwo\n"
+&gt;&gt;&gt; f.readline()
+'one\n'
+&gt;&gt;&gt; f.readline()
+'two\n'
+&gt;&gt;&gt; f.readline()
+''</code></pre>
+<p>The last line of a file may not end in <code>\n</code>, and then it arrives without it.
+To remove it when it is there, <code>linea.rstrip("\n")</code> (a <code>str</code> method,
+always allowed). On <a href="#g-flujos"><code>sys.stdin</code></a>,
+<code>readline()</code> waits for the user to press Enter, and returns <code>''</code> if they
+close the input with Ctrl+D.</p>
+</details>
+<details id="g-write">
+<summary><code>write()</code>: writing text</summary>
+<p><code>f.write(cadena)</code> writes the string to the file and returns how many characters it has
+written. Two differences from <code>print</code>: it only accepts <code>str</code> (a number has to be
+converted first) and <strong>it adds no line break</strong>; if you want one, it goes inside the
+string.</p>
+<pre><code>&gt;&gt;&gt; f = open("notas.txt", "w")
+&gt;&gt;&gt; f.write("one\n")
+4
+&gt;&gt;&gt; f.write("two")
+3
+&gt;&gt;&gt; f.close()</code></pre>
+<p>What you write doesn't go straight to disk: it stays in the <a href="#g-buffer">buffer</a> until
+it fills up, <code>flush()</code> is called or the file is closed.</p>
+</details>
+<details id="g-salto">
+<summary>The line break: <code>\n</code>, <code>print</code> and the lines of a text</summary>
+<p>A text file is a single string of characters; the “lines” are the pieces between one
+<code>\n</code> and the next. Normally the file ends in <code>\n</code>, so what
+<code>read()</code> returns ends in it too. Since <code>print</code> adds another one on its
+own, printing what you read leaves a blank line at the end:</p>
+<pre><code>&gt;&gt;&gt; texto = "one\ntwo\n"
+&gt;&gt;&gt; print(texto)
+one
+two
+
+&gt;&gt;&gt; print(texto, end="")
+one
+two</code></pre>
+<p><code>end</code> is what <code>print</code> writes when it finishes; by default
+<code>"\n"</code>. To work line by line with a text you have already read,
+<code>texto.split("\n")</code> gives the list of lines without the breaks (with an empty string at
+the end if the text ended in <code>\n</code>) and <code>"\n".join(lista)</code> goes the other way
+round. Also, <code>texto.replace(viejo, nuevo)</code> changes every occurrence of one
+substring into another. These are <code>str</code> methods, always allowed.</p>
+</details>
+
+<h3>When something fails</h3>
+<details id="g-oserror">
+<summary><code>OSError</code> and its family</summary>
+<p>In C a failing system call returned <code>-1</code> and left the reason in
+<code>errno</code>; if you didn't look at it, the program carried on as if nothing had happened. In Python the failure arrives
+as an exception of the <code>OSError</code> family, which cannot be overlooked. Each
+common <code>errno</code> has its own subclass:</p>
+<table>
+<tr><th>Exception</th><th>errno</th><th>When</th></tr>
+<tr><td><code>FileNotFoundError</code></td><td>2 (<code>ENOENT</code>)</td><td>the file doesn't exist</td></tr>
+<tr><td><code>PermissionError</code></td><td>13 (<code>EACCES</code>)</td><td>it exists, but you don't have permission</td></tr>
+<tr><td><code>FileExistsError</code></td><td>17 (<code>EEXIST</code>)</td><td>mode <code>"x"</code> on one that already exists</td></tr>
+<tr><td><code>IsADirectoryError</code></td><td>21 (<code>EISDIR</code>)</td><td>it is a directory</td></tr>
+</table>
+<p>All of them are <code>OSError</code>, so a single <code>except OSError</code> catches them all,
+and the caught object already comes with the message built:</p>
+<pre><code>&gt;&gt;&gt; try:
+...     open("nada.txt")
+... except OSError as e:
+...     print(e)
+...     print(e.errno, e.strerror, e.filename)
+...
+[Errno 2] No such file or directory: 'nada.txt'
+2 No such file or directory nada.txt</code></pre>
+<p>The text “No such file or directory” is the same one <code>strerror(errno)</code> gave in C:
+it comes from the system, not from Python. Opening isn't the only thing that can fail: <code>read()</code> and
+<code>write()</code> also raise <code>OSError</code> (disk full, a directory opened
+by mistake…).</p>
+</details>
+<details id="g-try">
+<summary><code>try</code> / <code>except</code> / <code>finally</code> with files</summary>
+<p>The review of Module 02 applied here. <code>try</code> wraps what may fail;
+<code>except</code> runs only if that exception is raised; <code>finally</code> always
+runs, error or not, even if there is a <code>return</code> inside. With files, the
+pattern without <code>with</code> has two distinct moments:</p>
+<pre><code>try:
+    f = open("notas.txt")
+except OSError as e:
+    print(f"could not open: {e}")
+    return
+try:
+    texto = f.read()
+finally:
+    f.close()</code></pre>
+<p>The first <code>try</code> protects the opening: if it fails, there is nothing to close. The second
+protects the use: whatever happens while reading, the <code>finally</code> closes. Putting the
+<code>close()</code> in a <code>finally</code> of the first <code>try</code> would be a mistake,
+because if <code>open</code> fails <code>f</code> doesn't exist.</p>
+</details>
+
+<h3>The three standard streams</h3>
+<details id="g-flujos">
+<summary><code>sys.stdin</code>, <code>sys.stdout</code> and <code>sys.stderr</code></summary>
+<p>Every Unix process is born with three files already open, inherited from whoever launches it:</p>
+<table>
+<tr><th>Descriptor</th><th>In Python</th><th>What it is</th><th>By default</th></tr>
+<tr><td>0</td><td><code>sys.stdin</code></td><td>standard input</td><td>the keyboard</td></tr>
+<tr><td>1</td><td><code>sys.stdout</code></td><td>standard output: the results</td><td>the terminal</td></tr>
+<tr><td>2</td><td><code>sys.stderr</code></td><td>standard error: warnings and diagnostics</td><td>the terminal</td></tr>
+</table>
+<p>In Python they are file objects like the ones returned by <a href="#g-open"><code>open</code></a>,
+with the same methods: <code>sys.stdout.write()</code>, <code>sys.stdin.readline()</code>… You don't
+open them and you don't close them. <code>print(x)</code> is, deep down,
+<code>sys.stdout.write(str(x) + "\n")</code>, and C's <code>write(2, …)</code> is
+<code>sys.stderr.write(…)</code>.</p>
+<p>The two output channels end up on the same terminal and can't be told apart at a glance. The
+difference shows up when redirecting, because the shell handles them separately:</p>
+<pre><code>$&gt; python3 programa.py &gt; salida.txt        # stdout to the file; errors stay on screen
+$&gt; python3 programa.py 2&gt; errores.log     # only stderr to the file
+$&gt; python3 programa.py 2&gt;/dev/null        # errors are discarded
+$&gt; python3 programa.py | wc -l            # the pipe only carries stdout
+$&gt; python3 programa.py &lt; respuestas.txt   # stdin comes from a file, not the keyboard</code></pre>
+<p>That's why errors go to <code>stderr</code>: if the program fails in the middle of a pipeline,
+the message reaches the screen and doesn't get mixed in with the data the next
+program receives.</p>
+</details>
+<details id="g-print-file">
+<summary>Writing to <code>stderr</code>: <code>print(file=…)</code> or <code>write()</code></summary>
+<p>There are two equivalent ways. <code>print</code> accepts a <code>file</code> parameter with the
+file object to write to (by default, <code>sys.stdout</code>); or you directly call
+the stream's <a href="#g-write"><code>write</code></a> method, which doesn't add the line break:</p>
+<pre><code>print("disk almost full", file=sys.stderr)
+sys.stderr.write("disk almost full\n")</code></pre>
+<p><code>file</code> works with any file open for writing, not just the
+standard ones: <code>print("hello", file=f)</code> writes to <code>f</code>.</p>
+</details>
+<details id="g-buffer">
+<summary>The output buffer and <code>flush()</code></summary>
+<p>Every system call is expensive, so the file object doesn't write as soon as you ask
+it to: it accumulates the text in memory (the <em>buffer</em>) and sends it all at once.
+<code>f.flush()</code> forces that send without closing the file. When it empties by itself depends on
+where it is going:</p>
+<ul>
+  <li><code>sys.stdout</code> to a terminal: when a <code>\n</code> arrives (line
+  buffering).</li>
+  <li><code>sys.stdout</code> redirected to a file or a pipe, and ordinary files:
+  when the buffer fills up or on closing.</li>
+  <li><code>sys.stderr</code>: always line by line, so that an error isn't left waiting.</li>
+</ul>
+<p>The practical consequence: a question written without a line break may not be visible while the
+program is already waiting for the answer.</p>
+<pre><code>sys.stdout.write("Name? ")
+sys.stdout.flush()
+nombre = sys.stdin.readline()</code></pre>
+<p>With <code>print</code> you get the same with <code>print("Name? ", end="",
+flush=True)</code>. It is also the reason why, when redirecting, messages from
+<code>stderr</code> may come out before <code>stdout</code> text that was written before
+them.</p>
+</details>
+<details id="g-input">
+<summary><code>input()</code> under the hood</summary>
+<p><code>input(pregunta)</code> does three things: it writes the question to standard output without a
+line break and flushes it so it can be seen, reads a line from standard input and strips the
+final <code>\n</code> before returning it. If the input ends with no data (Ctrl+D) it raises
+<code>EOFError</code>.</p>
+<p>Doing it by hand is those same three pieces: <a href="#g-write"><code>write</code></a>,
+<a href="#g-buffer"><code>flush</code></a> and <a href="#g-readline"><code>readline</code></a>,
+with two details that <code>input</code> took care of: the line arrives with its <code>\n</code>, and the
+end of input is not an exception but an empty string.</p>
+</details>
+
+<h3>The <code>with</code> statement</h3>
+<details id="g-with">
+<summary><code>with</code> and context managers</summary>
+<p><code>with</code> runs a block while guaranteeing a cleanup on exit. With a file, the
+cleanup is closing it:</p>
+<pre><code>with open("notas.txt") as f:
+    texto = f.read()
+print(f.closed)     # True</code></pre>
+<p>It is the same as writing by hand:</p>
+<pre><code>f = open("notas.txt")
+try:
+    texto = f.read()
+finally:
+    f.close()</code></pre>
+<p>The file is closed on leaving the block in any way: at the end, with a
+<code>return</code> or because an exception was raised. What <code>with</code>
+does <strong>not</strong> do is catch the exception: it closes and lets it carry on, so the
+<code>try</code>/<code>except</code> is still needed around it. Nor does it protect the
+opening: if <code>open()</code> fails, the block is never entered (and there is nothing to
+close).</p>
+<p>An object works with <code>with</code> if it is a <strong>context manager</strong>: it has an
+<code>__enter__</code> method, which is called on entry and whose result is what
+<code>as</code> receives, and an <code>__exit__</code> method, which is called on exit. For a file,
+<code>__enter__</code> returns the file itself and <code>__exit__</code> calls
+<code>close()</code>. Files aren't the only ones: locks, connections and temporary files
+work the same way.</p>
+<p>You can open several at once, separated by commas:
+<code>with open(a) as origen, open(b, "w") as destino:</code>.</p>
+</details>
+<details id="g-defecto">
+<summary>Optional parameters with a default value</summary>
+<p>A parameter with <code>= valor</code> in the signature can be omitted when calling, and then it takes
+that value. Optional ones always go after the required ones, and when calling they can be passed by
+position or by name:</p>
+<pre><code>def saludar(nombre: str, veces: int = 1, final: str = "!") -&gt; str:
+    return ("hello " + nombre + final) * veces
+
+
+saludar("Ada")                  # veces=1, final="!"
+saludar("Ada", 2)               # final="!"
+saludar("Ada", final="?")       # veces=1</code></pre>
+<p>When the default value means “I haven't been given anything”, <code>None</code> is used and the
+annotation says so: <code>contenido: str | None = None</code>. It is not a good idea to use a list or a
+dictionary as a default value: it is created only once, when the function is defined, and all
+calls share it.</p>
+</details>
+<details id="g-resultado">
+<summary>Returning <code>(bool, str)</code> instead of raising the exception</summary>
+<p>A function can report a failure in two ways: by letting the exception out, or
+by catching it inside and returning the result along with a flag saying whether it went well. The second
+is annotated <code>tuple[bool, str]</code> and the caller unpacks it:</p>
+<pre><code>def dividir(a: int, b: int) -&gt; tuple[bool, str]:
+    try:
+        return (True, str(a // b))
+    except ZeroDivisionError as e:
+        return (False, str(e))
+
+
+ok, valor = dividir(7, 0)       # (False, 'integer division or modulo by zero')</code></pre>
+<p>It is the C style (return <code>-1</code> and check <code>errno</code>) with the reason
+included in the answer. The advantage is that the function never breaks its caller; the
+drawback, that nothing forces anyone to look at the <code>bool</code>.</p>
+</details>
+
+<h3>The module's rules</h3>
+<details id="g-autorizado">
+<summary>What “Authorized” means in this module</summary>
+<p>Each exercise's list names the standalone functions and file methods that may be
+used. Apart from that, <code>str</code>, <code>int</code>, <code>float</code>, <code>list</code>,
+<code>dict</code>, <code>set</code> and <code>tuple</code> are always allowed, with all their
+methods: <code>split</code>, <code>rstrip</code>, <code>replace</code> or <code>join</code> don't
+need to appear in the list. What is <strong>not</strong> there is <code>range()</code>, or
+<code>readlines()</code>, or looping over the file with a <code>for</code>; and
+<code>with</code> only from ex3 on. The list grows from one exercise to the next: <code>write</code>
+and <code>input()</code> arrive in ex1; <code>readline</code>, <code>flush</code> and the three
+streams, in ex2, where <code>input()</code> disappears.</p>
+</details>
+</div>
+
+<div class="card" id="pide">
+<h2>What it asks for</h2>
+<div class="meta"><span>Rank: <b>02</b></span><span>Python: <b>3.10 or higher</b></span><span>Mandatory: <b>flake8</b>, <b>mypy</b></span><span>Exercises: <b>4</b> (ex0–ex3)</span></div>
+<ul>
+  <li>Code that passes <strong>flake8</strong> and type annotations on all functions
+  and methods, checked with <strong>mypy</strong>.</li>
+  <li>Functions must handle exceptions so they don't crash.</li>
+  <li><strong>The <code>with</code> statement is forbidden until ex3</strong>, which is where
+  it is introduced.</li>
+  <li>Allowed types, with their methods and constructors: <code>str</code>, <code>int</code>,
+  <code>float</code>, <code>list</code>, <code>dict</code>, <code>set</code> and
+  <code>tuple</code>. Each exercise adds its own list of
+  <a href="#g-autorizado">authorized functions</a>.</li>
+  <li>The terminal examples suggest the output format: you have to keep the structure,
+  but the messages can be customized as long as they keep the essential information.</li>
+</ul>
+<p>The examples use a test file, <code>ancient_fragment.txt</code>, with three lines
+like <code>[FRAGMENT 001] …</code>; you have to create it by hand to test.</p>
+</div>
+
+<div class="card" id="ex0">
+<h2><span class="ex">ex0</span>ft_ancient_text</h2>
+<div class="meta"><span>Submission: <b>ex0/ft_ancient_text.py</b></span><span>Authorized: <b>import sys, sys.argv, len(), open(), import typing, typing.IO, io.read(), io.close(), print()</b></span></div>
+<p>It takes a file name from the command line, reads it and displays its contents the way
+<code>cat</code> would, between a header and a footer like the ones in the example (which ends with
+“File '…' closed.”). With no argument, it shows the usage. You have to handle failures: nonexistent
+file (<code>[Errno 2] No such file or directory</code>), no permissions
+(<code>[Errno 13] Permission denied</code>), etc.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — The cycle of opening
+(<a href="#g-open"><code>open</code></a>), reading (<a href="#g-read"><code>read</code></a>) and
+closing (<a href="#g-close"><code>close</code></a>) in
+Python, and that system errors arrive as exceptions (the
+<a href="#g-oserror"><code>OSError</code></a> family from Module 02) with the same <code>errno</code> as
+in C; how to place the <a href="#g-try"><code>try</code></a> so as not to close what was never opened.
+The subject asks what data type <code>open()</code> returns: it isn't a number as in C
+but a file object, and to annotate it in signatures you are authorized to use
+<a href="#g-io"><code>typing.IO</code></a>. And a formatting detail: the
+<a href="#g-salto">line break</a> that what you read ends with and the one that
+<code>print</code> adds.</div>
+</div>
+
+<div class="card" id="ex1">
+<h2><span class="ex">ex1</span>ft_archive_creation</h2>
+<div class="meta"><span>Submission: <b>ex1/ft_archive_creation.py</b></span><span>Authorized: <b>import sys, sys.argv, len(), open(), import typing, typing.IO, io.read(), io.write(), io.close(), print(), input()</b></span></div>
+<p>You start from ex0 and, at the end, add: put a <code>#</code> character at the end of each
+line, display the transformed contents and ask the user for the name of the file in which to
+save it, or leave it empty to save nothing. If they give a name, it is saved (creating the file or
+<strong>replacing it if it already exists</strong>) and a final message is shown.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — Writing
+(<a href="#g-write"><code>write</code></a>): the <a href="#g-modos"><em>modes</em></a> of
+<code>open</code> (“r” to read, “w” to write from scratch, “a” to append at the end…), which
+are C's <code>O_RDONLY</code>, <code>O_WRONLY | O_CREAT | O_TRUNC</code> and company under
+another name. And transforming text line by line without losing the
+<a href="#g-salto">line breaks</a>: the <code>#</code> goes before the <code>\n</code>, not
+after. The question to the user is still asked with <a href="#g-input"><code>input()</code></a>.</div>
+</div>
+
+<div class="card" id="ex2">
+<h2><span class="ex">ex2</span>ft_stream_management</h2>
+<div class="meta"><span>Submission: <b>ex2/ft_stream_management.py</b></span><span>Authorized: <b>import sys, sys.argv, sys.stdin, sys.stdout, sys.stderr, len(), open(), import typing, typing.IO, io.read(), io.readline(), io.write(), io.flush(), io.close(), print()</b></span></div>
+<p>You start from ex1 with two changes: the error messages coming from exceptions are
+written to <strong>standard error</strong>, not standard output, with a clear prefix
+(<code>[STDERR]</code> in the example); and the user's answer is read <strong>without using
+<code>input()</code></strong>.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That
+<a href="#g-flujos"><code>sys.stdin</code>, <code>sys.stdout</code> and
+<code>sys.stderr</code></a> are file objects like the ones you open, already
+open at startup: C's <code>write(2, …)</code> is here
+<a href="#g-print-file">writing to <code>sys.stderr</code></a>. Separating the channels matters because it lets you redirect them separately
+(<code>2&gt; errores.log</code>) and keeps an error from ever slipping into the data passed through a
+pipe. Doing the job of <a href="#g-input"><code>input()</code></a> by hand shows you what it
+was doing for you: showing the question, making sure it is visible even though it doesn't end in a line break (the
+<a href="#g-buffer">output buffer and <code>flush</code></a>) and removing the final <code>\n</code>
+from what you read with <a href="#g-readline"><code>readline</code></a>.</div>
+</div>
+
+<div class="card" id="ex3">
+<h2><span class="ex">ex3</span>ft_vault_security</h2>
+<div class="meta"><span>Submission: <b>ex3/ft_vault_security.py</b></span><span>Authorized: <b>open(), read(), write(), print()</b></span></div>
+<p>A <code>secure_archive()</code> function that gives safe access to any file, for reading
+or for writing, using <strong><code>with</code></strong>. It takes a mandatory file
+name, an optional parameter (an <code>int</code> or a <code>str</code>, your choice) that
+indicates the action, and another optional string with the content to write. It returns a tuple
+<code>(True|False, str)</code>: whether the operation went well and the associated content (what was read or
+an error message). The example tries a nonexistent file, one without permissions, a normal one and
+writing what was read into a new file. The evaluation will check that the structure of the
+code meets these requirements.</p>
+<p>The general syntax of <code>with</code>:</p>
+<pre><code>with open("notas.txt") as f:
+    texto = f.read()
+# here f is already closed, error or no error</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> —
+<a href="#g-with">Context managers</a>: an object
+that knows how to set itself up on entering the block and clean up on leaving, however it leaves. It is
+Module 02's <code>try</code>/<code>finally</code> packaged and reusable, and the reason
+the subject forbids <code>with</code> earlier: so that in ex0–ex2 you close by hand and
+understand what <code>with</code> saves you. Also
+<a href="#g-defecto">optional parameters with a default value</a> and
+<a href="#g-resultado">returning a result as a tuple</a> instead of raising the
+exception.</div>
+</div>
+
+<div class="trasfondo" id="delicados"><b>Pitfalls</b>
+<ul>
+  <li><b>No <code>with</code> in ex0–ex2.</b> Which means closing the file is
+  your responsibility even when something fails halfway.</li>
+  <li><b>What wasn't opened isn't closed.</b> If <code>open()</code> fails there is no object to
+  close.</li>
+  <li><b>The file without permissions in the example.</b> <code>/etc/master.passwd</code> exists on
+  macOS, not on Linux, where it would give “No such file”. To test <code>Permission denied</code>
+  on Linux you can use, for example, <code>/etc/shadow</code>, or a file of your own after a
+  <code>chmod 000</code> (as root none of them would fail).</li>
+  <li><b>Empty answer in ex1.</b> Pressing Enter without typing anything means “don't save” and it must
+  say so.</li>
+  <li><b>What <code>readline()</code> returns.</b> The line includes its <code>\n</code>, and
+  at the end of input (Ctrl+D) it returns an empty string: you have to handle both cases.</li>
+  <li><b>The question has to be visible.</b> Without <code>input()</code>, text without a line break
+  may stay in the output buffer; that's why <code>flush()</code> is authorized.</li>
+  <li><b>Errors to stderr, the rest not.</b> Test it by redirecting:
+  <code>python3 ft_stream_management.py foo 2&gt;/dev/null</code> should not show the
+  error.</li>
+  <li><b>What the evaluation asks.</b> According to the subject, that you explain file
+  operations, demonstrate error handling or show how <code>with</code> works.</li>
+</ul>
+</div>
+
+<div class="card" id="fuente">
+<h2>Source</h2>
+<p>Official subject in English, <em>Data Archivist — Digital Preservation in the Cyber
+Archives</em>, version 3.0: <code>packs/cursus/M2/206_Python_Module_04/en.subject.pdf</code>,
+with the text extracted into <code>subject.txt</code> in the same folder.</p>
+</div>
+
+<div class="card" id="preguntas">
+<h2><span class="ex">?</span>Likely evaluation questions</h2>
+<p>What your evaluator is likely to ask, with a short answer and a link to the glossary
+entry where it is explained. They come from the questions and warnings in the subject itself. Before
+looking at the answer, try answering yourself.</p>
+
+<h3>Files</h3>
+<details id="q-open">
+<summary>What data type does <code>open()</code> return?</summary>
+<p>A file object: in text mode, an <code>io.TextIOWrapper</code>, which wraps the
+descriptor that in C was an <code>int</code> and offers <code>read</code>, <code>write</code> and
+<code>close</code>. In annotations it is written <code>typing.IO[str]</code>.
+→ <a href="#g-open">open()</a>, <a href="#g-io">typing.IO</a></p>
+</details>
+<details id="q-cerrar">
+<summary>Why do you have to close a file?</summary>
+<p>Because closing flushes the buffer to disk and frees the descriptor. Without closing, what you wrote may
+not have been saved yet and the process keeps piling up descriptors, which are limited.
+→ <a href="#g-close">close()</a>, <a href="#g-buffer">Buffer</a></p>
+</details>
+<details id="q-fallo-open">
+<summary>If <code>open()</code> fails, what do you close?</summary>
+<p>Nothing: no file object has been created and the variable never got assigned. That's why the
+opening goes in one <code>try</code> and the use of the file, with its closing, in another.
+→ <a href="#g-try">try / except / finally</a></p>
+</details>
+<details id="q-errores">
+<summary>How do you tell “doesn't exist” from “no permission”?</summary>
+<p>They are two subclasses of <code>OSError</code>: <code>FileNotFoundError</code> (errno 2) and
+<code>PermissionError</code> (errno 13). <code>except OSError as e</code> catches
+both, and printing <code>e</code> gives the system message with its number.
+→ <a href="#g-oserror">OSError</a></p>
+</details>
+<details id="q-modos">
+<summary>What is the difference between opening with <code>"w"</code> and with <code>"a"</code>?</summary>
+<p>Both create the file if it doesn't exist. <code>"w"</code> empties it on opening;
+<code>"a"</code> keeps what is there and writes after it.
+→ <a href="#g-modos">Modes</a></p>
+</details>
+<details id="q-linea-blanca">
+<summary>Where does the blank line before the final <code>---</code> in ex0 come from?</summary>
+<p>The contents read already end in <code>\n</code> and <code>print</code> adds another.
+→ <a href="#g-salto">The line break</a></p>
+</details>
+
+<h3>Standard streams</h3>
+<details id="q-stderr">
+<summary>What is <code>stderr</code> for if it comes out on the same screen?</summary>
+<p>To be able to separate results and diagnostics when redirecting: <code>&gt;</code> and pipes
+only take <code>stdout</code>, so an error is still visible and doesn't pollute the data.
+You demonstrate it with <code>2&gt;/dev/null</code>: the error messages disappear and the rest doesn't.
+→ <a href="#g-flujos">The three streams</a></p>
+</details>
+<details id="q-flush">
+<summary>Why do you call <code>flush()</code>?</summary>
+<p>The question to the user doesn't end in a line break, and standard output holds the text in
+its buffer until one arrives. <code>flush()</code> sends it right away, before starting to read.
+→ <a href="#g-buffer">Buffer and flush()</a></p>
+</details>
+<details id="q-input">
+<summary>What did <code>input()</code> do that you now do yourself?</summary>
+<p>Write the question, flush the buffer, read a line and strip its <code>\n</code>. And by hand
+the end of input (Ctrl+D) arrives as an empty string instead of as <code>EOFError</code>.
+→ <a href="#g-input">input() under the hood</a>, <a href="#g-readline">readline()</a></p>
+</details>
+
+<h3><code>with</code></h3>
+<details id="q-with">
+<summary>How does <code>with</code> work?</summary>
+<p>It calls the object's <code>__enter__</code> on entering the block and <code>__exit__</code> on
+leaving, however you leave; for a file, <code>__exit__</code> closes it. It is equivalent to a
+<code>try</code>/<code>finally</code> with <code>close()</code>.
+→ <a href="#g-with">with</a></p>
+</details>
+<details id="q-with-except">
+<summary>With <code>with</code>, do you still need <code>try</code>/<code>except</code>?</summary>
+<p>Yes. <code>with</code> guarantees the closing, but catches nothing: the exception carries on its way
+after closing, and a failure in <code>open()</code> happens before entering the block.
+→ <a href="#g-with">with</a></p>
+</details>
+<details id="q-prohibido">
+<summary>Why was <code>with</code> forbidden in the first three exercises?</summary>
+<p>So that you close by hand, even when something fails halfway, and see what it is that <code>with</code>
+automates. → <a href="#g-close">close()</a>, <a href="#g-try">try / except / finally</a></p>
+</details>
+<details id="q-tupla">
+<summary>Why does <code>secure_archive()</code> return a tuple instead of raising the
+exception?</summary>
+<p>Because the subject asks for it: the function absorbs the error and always answers with
+<code>(True|False, str)</code>, so the caller doesn't need its own
+<code>try</code>; in exchange, it has to look at the first value.
+→ <a href="#g-resultado">Returning (bool, str)</a></p>
+</details>
+</div>
+
+<footer>42.zenidx.com — Python Module 04 · <a href="../../index.html#cursus">← back to the cursus</a></footer>
+</div>
+<script src="../../../toc.js?v=20261226" defer></script>
+</body>
+</html>

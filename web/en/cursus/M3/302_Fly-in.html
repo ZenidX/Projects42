@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fly-in — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../../index.html">Home</a>
+      <a href="../../index.html#piscine">Piscine</a>
+      <a href="../../index.html#cursus" class="active">Cursus</a>
+      <a href="../../outercore.html">Outer core</a>
+      <a href="../../galaxia.html">Galaxy</a>
+      <a href="../../zen.html">Zen system</a>
+      <a class="lang" href="../../../cursus/M3/302_Fly-in.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>Cursus — Fly-in <span class="tag pend">pending</span></h1>
+<p class="sub">Get a fleet of drones from a base to a destination through a graph of zones with
+limited capacity, in as few turns as possible. A Python graph project from rank 03 of
+42next.</p>
+
+<ul class="toc">
+  <li><a href="#pide">What it asks for</a></li>
+  <li><a href="#mapa">The map format</a></li>
+  <li><a href="#parser">The parser</a></li>
+  <li><a href="#reglas">Turns, capacities and zones</a></li>
+  <li><a href="#ruta">The routing algorithm</a></li>
+  <li><a href="#salida">Output, visualisation and scoring</a></li>
+  <li><a href="#delicado">Pitfalls</a></li>
+  <li><a href="#fuente">Source</a></li>
+</ul>
+
+<div class="trasfondo"><b>Where it comes from</b> — Finding the shortest path in a graph has been
+a solved problem since 1959 (Dijkstra). The hard part starts when there isn't one traveller but
+many, and they can't all fit through the same place at once: that is called <em>multi-agent path
+finding</em>, and it is the problem of warehouse robots, air traffic or the trains on a railway
+network. The shortest path is no longer enough; you have to spread the agents over several
+paths, decide who waits and when, and stop them from blocking each other. Anyone who knows
+42's old curriculum will recognise the idea of <em>lem-in</em> (ants crossing an
+anthill in the minimum number of turns); Fly-in brings it to Python with drones and adds zone types
+with different costs and capacities on nodes and edges. The subject's prologue talks about <em>not
+reinventing the wheel</em>… and then forbids every graph library: here the wheel is
+reinvented on purpose, to understand how it turns.</div>
+
+<div class="card" id="pide">
+<h2>What it asks for</h2>
+<div class="meta">
+  <span>Rank: <b>03</b></span>
+  <span>Language: <b>Python ≥ 3.10</b></span>
+  <span>Style: <b>object-oriented, flake8 + mypy</b></span>
+  <span>Solo/group: <b>not confirmed</b></span>
+</div>
+<p>A complete simulation that reads a map of zones, works out how to move <em>all</em> the
+drones from the start zone to the destination zone while respecting the capacity and
+movement rules, prints the moves turn by turn in a fixed format and shows visually what
+is going on. It is scored on the <strong>total number of turns</strong>: the fewer, the better.</p>
+<p>Project restrictions:</p>
+<ul>
+  <li>any library that helps with graph logic is forbidden (<code>networkx</code>,
+  <code>graphlib</code>, etc.);</li>
+  <li>fully typed: flake8 and mypy are mandatory;</li>
+  <li><strong>completely object-oriented</strong>, and you have to prove it in the
+  evaluation.</li>
+</ul>
+<p>Plus the rules common to 42next's Python projects: PEP 257 docstrings,
+handled exceptions (if it crashes during the evaluation, it is non-functional), resources managed with
+<em>context managers</em>, <code>.gitignore</code> and a <code>Makefile</code> with
+<code>install</code>, <code>run</code>, <code>debug</code>, <code>clean</code> and
+<code>lint</code> (and optionally <code>lint-strict</code>). All files go at the root of the
+repository.</p>
+<p>What you have to submit, according to the subject: a parser for the input format, a simulation
+engine that respects the rules, one or more routing algorithms that minimise the turns,
+a visualisation system (terminal colours or a graphical interface) and output in the
+specified format.</p>
+</div>
+
+<div class="card" id="mapa">
+<h2><span class="ex">01</span>The map format</h2>
+<p>The example from the subject:</p>
+<pre><code>nb_drones: 5
+
+start_hub: hub 0 0 [color=green]
+end_hub: goal 10 10 [color=yellow]
+hub: roof1 3 4 [zone=restricted color=red]
+hub: roof2 6 2 [zone=normal color=blue]
+hub: corridorA 4 3 [zone=priority color=green max_drones=2]
+hub: tunnelB 7 4 [zone=normal color=red]
+hub: obstacleX 5 5 [zone=blocked color=gray]
+connection: hub-roof1
+connection: hub-corridorA
+connection: roof1-roof2
+connection: roof2-goal
+connection: corridorA-tunnelB [max_link_capacity=2]
+connection: tunnelB-goal</code></pre>
+<ul>
+  <li>First line: <code>nb_drones: &lt;number&gt;</code>.</li>
+  <li>Zones: <code>start_hub:</code>, <code>end_hub:</code> or <code>hub:</code>, followed by
+  a name, integer coordinates <code>x y</code> and optional metadata in square brackets.</li>
+  <li>Zone metadata (in any order): <code>zone=</code> (default
+  <code>normal</code>), <code>color=</code> (default none; any word will do) and
+  <code>max_drones=</code> (default 1).</li>
+  <li>Connections: <code>connection: a-b</code>, bidirectional, with an optional
+  <code>max_link_capacity=</code> (default 1). That is why zone names can't
+  contain hyphens.</li>
+  <li>Lines starting with <code>#</code> are comments.</li>
+</ul>
+<p>The coordinates are for drawing; the distance in the problem comes from the connections and the
+zone types, not from the geometry.</p>
+</div>
+
+<div class="card" id="parser">
+<h2><span class="ex">02</span>The parser</h2>
+<p>The subject lists what has to be validated:</p>
+<ul>
+  <li><code>nb_drones</code> on the first line and a positive integer (and the program has to
+  cope with any number of drones);</li>
+  <li>exactly one <code>start_hub</code> and one <code>end_hub</code>;</li>
+  <li>unique names, with no hyphens or spaces; integer coordinates;</li>
+  <li>connections only link zones already defined, and are not repeated (<code>a-b</code> and
+  <code>b-a</code> are the same one);</li>
+  <li>syntactically correct metadata blocks; zone type among the four
+  valid ones; positive integer capacities;</li>
+  <li><code>max_drones</code> on the start and end is ignored (they have no limit) and is not an error.</li>
+</ul>
+<p>Any other error stops the program with a clear message stating <strong>the line and
+the cause</strong>. The subject recommends writing your own maps to test edge cases.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — The defensive parsing that already
+showed up in A-Maze-ing: not trusting the input, telling “malformed” apart from “well formed but
+invalid” (a connection to a zone that doesn't exist) and giving useful errors. With pydantic or
+dataclasses, plus mypy's types, the data model is validated before the
+algorithm touches it.</div>
+</div>
+
+<div class="card" id="reglas">
+<h2><span class="ex">03</span>Turns, capacities and zone types</h2>
+<p>The simulation advances in discrete turns. On each turn, each drone can move to an
+adjacent zone (if there is capacity), start a move towards a restricted zone (which takes
+two turns) or stay put.</p>
+<table>
+  <tr><th>Type</th><th>Cost to enter</th><th>Notes</th></tr>
+  <tr><td><code>normal</code></td><td>1 turn</td><td>default</td></tr>
+  <tr><td><code>restricted</code></td><td>2 turns</td><td>the drone stays “on the connection” for one
+  turn and <em>has to</em> arrive on the next: it can't wait there</td></tr>
+  <tr><td><code>priority</code></td><td>1 turn</td><td>should be preferred when searching for routes</td></tr>
+  <tr><td><code>blocked</code></td><td>—</td><td>inaccessible; a route that uses it is not valid</td></tr>
+</table>
+<p>Occupancy rules:</p>
+<ul>
+  <li>by default, at most one drone per zone and turn; <code>max_drones=N</code> raises it to N;
+  start and end have no limit;</li>
+  <li>two drones can't enter the same zone on the same turn if the capacity doesn't
+  allow it;</li>
+  <li><code>max_link_capacity</code> limits how many drones cross the same connection
+  at once;</li>
+  <li>drones leaving a zone free up their slot <strong>on that same turn</strong>, and
+  capacity is checked after those departures.</li>
+</ul>
+<div class="trasfondo"><b>What it forces you to learn</b> — To model a system through states:
+the snapshot of turn <em>t</em> plus the rules gives the snapshot of turn <em>t+1</em>. The rule that
+“leaving frees a slot on the same turn” lets a line of drones advance together along a
+corridor of capacity 1; and the rule for restricted zones forces you to reserve the arrival before
+leaving, because once on the connection there is no going back. Together they make the order in
+which you process the drones within a turn matter.</div>
+</div>
+
+<div class="card" id="ruta">
+<h2><span class="ex">04</span>The routing algorithm</h2>
+<p>What the subject requires the algorithm to take into account:</p>
+<ul>
+  <li>spreading drones over several paths;</li>
+  <li>waiting strategically when it isn't possible to advance;</li>
+  <li>avoiding conflicts and <em>deadlocks</em>;</li>
+  <li>path length <em>including</em> the cost of each zone type;</li>
+  <li>turn-by-turn scheduling, so they don't collide or block each other;</li>
+  <li>the structure of the graph: which paths are disjoint and which overlap;</li>
+  <li>the capacities of zones and connections.</li>
+</ul>
+<p>And it should be adaptable: different maps may call for different strategies. The subject leaves
+questions for the defense: what its complexity is, whether it works with many drones, whether you recompute
+or store paths and how that affects memory.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — The classic graph toolbox,
+written by hand: representing a graph (adjacency lists), traversing it (BFS),
+weighted shortest paths (Dijkstra, with its priority queue) and, when there are capacities, the
+family of <em>flows</em> (how many units can fit through a network at once, the maximum flow
+problem of Ford and Fulkerson, 1956). A well-known trick from the literature for putting
+time into the graph is the <em>time-expanded network</em>: copy each zone once per
+turn, so that “waiting” is just one more edge. The underlying lesson is that a shortest path
+per drone is not the same as a shortest plan for the fleet: with 25 drones and corridors of capacity
+1, the shortest path can be the worst if everyone picks it.</div>
+</div>
+
+<div class="card" id="salida">
+<h2><span class="ex">05</span>Output, visualisation and scoring</h2>
+<p>One line per turn with that turn's moves separated by spaces, each written as
+<code>D&lt;ID&gt;-&lt;zone&gt;</code>, or <code>D&lt;ID&gt;-&lt;connection&gt;</code> for a
+drone that is in flight towards a restricted zone. Drones that don't move don't appear;
+those that reach the destination are no longer tracked. Example from the subject:</p>
+<pre><code>D1-roof1 D2-corridorA
+D1-roof2 D2-tunnelB
+D1-goal D2-goal</code></pre>
+<p>In addition, the simulation has to be visible: colours in the terminal showing the moves and the
+state of the zones, a graphical interface, or both. That is what the map colours are
+for.</p>
+<p>Performance targets with the subject's maps (checked during the evaluation):</p>
+<table>
+  <tr><th>Level</th><th>Map</th><th>Drones</th><th>Target</th></tr>
+  <tr><td rowspan="3">Easy (&lt; 10)</td><td>Linear path</td><td>2</td><td>≤ 6 turns</td></tr>
+  <tr><td>Simple fork</td><td>4</td><td>≤ 8</td></tr>
+  <tr><td>Basic capacity</td><td>4</td><td>≤ 6</td></tr>
+  <tr><td rowspan="3">Medium (10–30)</td><td>Dead end trap</td><td>5</td><td>≤ 12</td></tr>
+  <tr><td>Circular loop</td><td>6</td><td>≤ 15</td></tr>
+  <tr><td>Priority puzzle</td><td>5</td><td>≤ 12</td></tr>
+  <tr><td rowspan="3">Hard (&lt; 60)</td><td>Maze nightmare</td><td>8</td><td>≤ 30</td></tr>
+  <tr><td>Capacity hell</td><td>12</td><td>≤ 35</td></tr>
+  <tr><td>Ultimate challenge</td><td>15</td><td>≤ 45</td></tr>
+  <tr><td>Challenger (optional)</td><td>The Impossible Dream</td><td>25</td><td>record: 45</td></tr>
+</table>
+<p>Optional secondary metrics: drones moved per turn, average turns per drone, total
+cost of the paths and quality of the visualisation. The bonus is to meet <em>all</em> the
+targets in the table and beat the 45-turn record on the Challenger map. The maps used in the
+evaluation may be different.</p>
+<p>The README (in English) adds to the usual sections a detailed description of the
+algorithm and strategy, the documentation of the visualisation and an example of input and
+output.</p>
+</div>
+
+<div class="card" id="delicado">
+<h2>Pitfalls</h2>
+<ul>
+  <li><b>Cost by destination, not by edge</b>: what costs 2 turns is <em>entering</em>
+  a restricted zone.</li>
+  <li><b>The two-turn flight allows no waiting</b>: if there were no room on arrival, the plan
+  was already invalid at departure.</li>
+  <li><b>Free before you occupy</b>: within a turn, departures count first and then
+  arrivals. A naive processing order blocks lines that ought to advance.</li>
+  <li><b>Connection capacity</b>, not just zone capacity: <code>max_link_capacity</code> limits how many drones cross it at
+  once, and connections are bidirectional.</li>
+  <li><b><code>priority</code> is not cheaper</b>: it costs the same as
+  <code>normal</code>, you just have to prefer it on a tie.</li>
+  <li><b>Deadlocks</b>: drones waiting on each other in a circle or blocking each other's way in a
+  dead end (“Dead end trap”).</li>
+  <li><b>Errors with line and cause</b>, with no exception tracebacks; duplicates
+  <code>a-b</code>/<code>b-a</code>; unknown or unclosed metadata.</li>
+  <li><b>Real object orientation</b>: they ask you to prove it, so zones, connections,
+  drones, map and simulation as classes with clear responsibilities.</li>
+</ul>
+</div>
+
+<div class="card" id="fuente">
+<h2>Source</h2>
+<p>The subject is not in the pack yet. This page comes from a public transcription of the
+English subject (version 1.6), cross-checked against the README and maps of two other submissions
+(the map names and the rules match):</p>
+<ul>
+  <li>Transcribed subject (en, v1.6):
+  <a href="https://github.com/SophiaLM/Fly-in42/blob/HEAD/guide/subject.md">github.com/SophiaLM/Fly-in42 — guide/subject.md</a></li>
+  <li><a href="https://github.com/69Nesta/42-Fly-in">github.com/69Nesta/42-Fly-in</a> (README and maps of one submission)</li>
+  <li><a href="https://github.com/npedrovilas-del/42-fly-in">github.com/npedrovilas-del/42-fly-in</a> (maps of one submission)</li>
+</ul>
+<p>The official maps come attached to the subject on the intra. Not confirmed: whether it is done
+solo or in a group, and the estimated hours.</p>
+</div>
+
+<footer>42.zenidx.com — Fly-in · <a href="../../index.html#cursus">← back to cursus</a></footer>
+</div>
+<script src="../../../toc.js?v=20261226" defer></script>
+</body>
+</html>

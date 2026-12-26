@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rush 00 — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../index.html">Home</a>
+      <a href="../index.html#piscine" class="active">Piscine</a>
+      <a href="../index.html#cursus">Cursus</a>
+      <a href="../outercore.html">Outer core</a>
+      <a href="../galaxia.html">Galaxy</a>
+      <a href="../zen.html">Zen system</a>
+      <a class="lang" href="../../piscine/016_rush00.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>C Piscine — Rush 00</h1>
+<p class="sub">The first group project. One function, <code>rush(x, y)</code>, that draws a
+rectangle of <code>x</code> columns by <code>y</code> rows with letters on the corners and the
+edges. Only with <code>write</code>, and with one weekend to come to an agreement with people you
+didn't know on Friday.</p>
+
+<ul class="toc">
+  <li><a href="#glosario">G — Theory glossary</a></li>
+  <li><a href="#rush">rush — the double loop</a></li>
+  <li><a href="#print">print_character — which letter goes in each cell</a></li>
+  <li><a href="#main">main — the tests</a></li>
+  <li><a href="#ojo">Watch out: a single row or a single column</a></li>
+  <li><a href="#preguntas">? — Likely questions</a></li>
+</ul>
+
+<div class="trasfondo"><b>What a rush is</b> — Rushes are the piscine's weekend projects:
+the system assigns you a group of two or three people and you have to submit to the
+shared repository before Sunday night. There is no Moulinette: you defend it in a
+live evaluation where <em>any</em> member of the group has to be able to explain
+any line. In Rush 00 each group gets one of five variants of the same drawing (the
+characters for the corners and edges change). This group's one puts <code>A</code> in the top
+left and bottom right corners, <code>C</code> in the other two and <code>B</code> on
+the edges — the pattern of the variant the subject calls <em>rush04</em>, even though the file
+is called <code>rush00.c</code>. The pack doesn't include the subject PDF; what follows comes from the
+code.
+<pre><code>$&gt; ./a.out      (rush(5, 3))
+ABBBC
+B   B
+CBBBA</code></pre>
+The code is the group's (the 42 header of the files is signed by the teammate, and
+the last edit of <code>rush00.c</code> is by xalara).</div>
+
+<div class="card" id="glosario">
+<h2><span class="ex">G</span>Theory glossary</h2>
+<p>Rush 00 is short, but it touches almost all the C basics: how a character gets onto the screen,
+how you walk through a grid and how several files are put together into one program. Here each idea
+is explained from scratch and with an example taken from the rush itself. In the rest of the page, the first
+time one of these terms appears in each card it links to its entry.</p>
+
+<h3>Screen output</h3>
+<details id="g-write">
+<summary><code>write</code>: the only way to print</summary>
+<p><code>write(fd, address, n)</code> is a system call: it asks the operating system
+to copy <code>n</code> bytes, starting at <code>address</code>, to the destination <code>fd</code>.
+It knows nothing about numbers or formats; it only copies bytes. That's why the subject forbids
+<code>printf</code> and makes you build everything else on top.</p>
+<p>In the rush, everything goes through a three-line function: <code>ft_putchar(c)</code> does
+<code>write(1, &amp;c, 1)</code>, that is, “write to standard output 1 byte, the one at
+the address of <code>c</code>”. The <code>&amp;</code> is needed because <code>write</code> asks for
+an address, not a value.</p>
+</details>
+<details id="g-fd">
+<summary>File descriptor and standard output</summary>
+<p>A <em>file descriptor</em> (<em>fd</em> for short) is a small number the program uses to
+refer to something it can read from or write to: a file, the terminal, a
+pipe. Every program starts with three of them open: 0 is standard input (stdin), 1 is
+standard output (stdout) and 2 is the error output (stderr).</p>
+<p>The rush always writes to 1. If you run it with <code>./a.out | cat -e</code>, the output
+doesn't go to the screen but to <code>cat</code>, which marks each end of line with a <code>$</code>: it's
+the way to see whether there are extra or missing spaces at the end of the rows.</p>
+</details>
+<details id="g-ascii">
+<summary><code>char</code> and the ASCII table</summary>
+<p>A <code>char</code> is a one-byte integer. What turns it into a “letter” is the ASCII table,
+the agreement that says which number corresponds to each character: <code>'A'</code> is 65,
+<code>'B'</code> 66, <code>'C'</code> 67, the space <code>' '</code> is 32 and the newline
+<code>'\n'</code> is 10. Writing <code>'A'</code> between single quotes is just a
+readable way of writing 65.</p>
+<p>Each <code>ft_putchar('B')</code> in the rush sends byte 66 to the terminal, and it's the terminal
+that draws the B.</p>
+</details>
+<details id="g-salto">
+<summary>Newline: the output is one line of bytes</summary>
+<p>The screen looks like a grid, but what the program produces is a single sequence of
+bytes. The newline <code>'\n'</code> is just one more byte that tells the terminal “carry on on the
+line below”. Without it, the whole rectangle would come out on a single row.</p>
+<p><code>rush(5, 3)</code> writes 5 characters and a <code>'\n'</code> per row, three times: 18
+bytes in total, which the terminal shows as three lines of five.</p>
+</details>
+
+<h3>Walking the grid</h3>
+<details id="g-bucles">
+<summary>Nested loops</summary>
+<p>A loop inside another: for each iteration of the outer one, the inner one runs all of its own. It's the
+natural way of walking through something two-dimensional. The total number of iterations of the inner one is the
+product of the two: rows × columns.</p>
+<p>In <code>rush</code>, the outer loop walks the rows (<code>i</code>, from 1 to <code>y</code>) and
+the inner one the columns (<code>j</code>, from 1 to <code>x</code>). <code>rush(123, 42)</code>, the
+last case in <code>main</code>, calls <code>print_character</code> 123 × 42 = 5166 times. If
+the two loops were swapped, the drawing would come out transposed: <code>y</code> columns by
+<code>x</code> rows.</p>
+</details>
+<details id="g-base1">
+<summary>Counting from 0 or from 1</summary>
+<p>In C arrays start at 0, and by habit so do counters: <code>i = 0;
+while (i &lt; n)</code> runs n times with <code>i</code> from 0 to n−1. But a counter that doesn't index
+any array can start wherever is clearest: <code>i = 1; while (i &lt;= n)</code> runs the same
+n times, with <code>i</code> from 1 to n.</p>
+<p>The rush uses the second form: “first row” is <code>i == 1</code> and “last” is
+<code>i == y</code>. With counters from 0 the conditions would be <code>i == 0</code> and
+<code>i == y - 1</code>, just as correct but easier to get wrong by
+<code>-1</code>.</p>
+</details>
+<details id="g-else-if">
+<summary><code>if / else if</code> chain</summary>
+<p>A series of conditions that are evaluated in order, where only the branch of the
+<em>first</em> one that holds is executed; the ones after it aren't even looked at. If none holds, it goes to the
+final <code>else</code>. When two conditions can hold at once, the order decides which one
+wins.</p>
+<p>In <code>print_character</code> a corner also satisfies “it's on an edge”. Since the corners
+are asked first, you get <code>A</code> or <code>C</code>; if the edge question came
+first, the corners would come out as <code>B</code>.</p>
+</details>
+<details id="g-logicos">
+<summary>Logical operators and precedence</summary>
+<p><code>&amp;&amp;</code> (“and”) is true if both sides are; <code>||</code> (“or”) if
+at least one is. Both are evaluated from left to right and stop as soon as they know the result (in
+<code>A || B</code>, if A is true, B isn't evaluated). And <code>&amp;&amp;</code> has higher
+<em>precedence</em> than <code>||</code>: it groups first, just like multiplication before
+addition.</p>
+<p>That's why the parentheses in <code>(i == 1 &amp;&amp; j == 1) || (i == y &amp;&amp; j == x)</code>
+don't change the result: without them it would group the same way. Even so, they help you read it as “top
+left corner or bottom right corner”.</p>
+</details>
+<details id="g-caso-limite">
+<summary>Edge case (degenerate case)</summary>
+<p>An input at the far end of what's possible, where the problem gets deformed: zero, negatives, a single
+element, the largest value. In the general case the rules don't clash, and at the limit they do, which is why
+that's where bugs show up.</p>
+<p>In the rush: <code>rush(0, 6)</code> and <code>rush(-1, 6)</code> must draw nothing (the
+<code>if (x &lt;= 0 || y &lt;= 0)</code> handles it); <code>rush(1, 1)</code> is all
+four corners at once; and <code>rush(5, 1)</code> has a cell that is the “last column” of both the first
+row and the last one.</p>
+</details>
+
+<h3>Compiling and submitting</h3>
+<details id="g-prototipo">
+<summary>Prototype (function declaration)</summary>
+<p>The compiler reads each <code>.c</code> from top to bottom and separately. To be able to call a
+function that is in another file it needs to know beforehand what it looks like: its name, what it takes and what it
+returns. That is the <em>prototype</em>: the first line of the function ended with
+<code>;</code>, without a body.</p>
+<p><code>rush00.c</code> starts with <code>void ft_putchar(char c);</code> because the function lives
+in <code>ft_putchar.c</code>, and <code>main.c</code> with <code>void rush(int x, int y);</code> for
+the same reason. Without that prototype, <code>-Werror</code> turns the “implicit declaration” warning into
+an error and it doesn't compile.</p>
+</details>
+<details id="g-compilar">
+<summary>Separate compilation and linking</summary>
+<p>Compiling a program made of several files takes two steps: each <code>.c</code> is translated
+separately into machine code (an object file), and then the <em>linker</em> (or <em>link editor</em>)
+puts them together and connects each call with the matching function, whichever file it's in.
+There has to be exactly one <code>main</code> and no function defined twice.</p>
+<p>The rush is compiled with <code>cc -Wall -Wextra -Werror ft_putchar.c main.c rush00.c</code>: three
+translations and one link step that produces <code>a.out</code>. In the evaluation
+<code>main.c</code> is swapped for another one and the rest isn't touched.</p>
+</details>
+<details id="g-flags">
+<summary><code>-Wall -Wextra -Werror</code></summary>
+<p>Compiler options. <code>-Wall</code> and <code>-Wextra</code> turn on lots of warnings
+(unused variables, suspicious comparisons, undeclared functions…) and <code>-Werror</code>
+turns any warning into an error, so the program doesn't compile if there is even one. At 42 they are
+mandatory: if it doesn't compile with them, the grade is 0.</p>
+<p>The three files of the rush compile with all three without a single warning.</p>
+</details>
+<details id="g-norma">
+<summary>The Norm and norminette</summary>
+<p>The Norm is 42's style rulebook: at most 25 lines per function and 5 functions per
+file, tabs for indentation, declarations at the start of the function, no
+<code>for</code>, the 42 header in every file… <code>norminette</code> is the program that
+checks it, and a Norm error is a 0.</p>
+<p>The long conditions in <code>print_character</code> are split over two lines so they don't
+go past 80 columns. <code>norminette</code> on <code>ex00/</code> gives <code>OK!</code> on all
+three files.</p>
+</details>
+</div>
+
+<div class="card" id="rush">
+<h2><span class="ex">ex00</span>rush</h2>
+<div class="meta"><span>Submission: <b>ex00/rush00.c</b>, <b>ex00/ft_putchar.c</b>, <b>ex00/main.c</b></span><span>Allowed: <b>write</b></span></div>
+<p>It walks the rectangle row by row (<code>i</code>, from 1 to <code>y</code>) and, within each
+row, column by column (<code>j</code>, from 1 to <code>x</code>). Each cell is delegated to
+<code>print_character</code> and at the end of each row the <a href="#g-salto">newline</a> is written. <a href="#g-caso-limite">Zero or negative
+sizes</a> draw nothing.</p>
+<pre><code>void	rush(int x, int y)
+{
+	int	i;
+	int	j;
+
+	if (x &lt;= 0 || y &lt;= 0)
+		return ;
+	i = 1;
+	while (i &lt;= y)
+	{
+		j = 1;
+		while (j &lt;= x)
+		{
+			print_character(i, j, x, y);
+			j++;
+		}
+		ft_putchar('\n');
+		i++;
+	}
+}</code></pre>
+<p>A detail that makes it easier to read: the <a href="#g-base1">counters start at 1</a>, not at 0. That way “first
+row” is <code>i == 1</code> and “last row” is <code>i == y</code>, which is very close to how
+you'd describe the drawing in plain words.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — To think of a two-dimensional output
+as a sequence of bytes: the screen isn't a grid, it's a stream of characters where
+<code>'\n'</code> marks where the next row starts. The <a href="#g-bucles">outer loop</a> is the rows and the
+inner one the columns, and mixing them up (or the order of <code>x</code> and <code>y</code>) is the
+typical mistake the defense looks for.</div>
+</div>
+
+<div class="card" id="print">
+<h2><span class="ex">cell</span>print_character</h2>
+<div class="meta"><span>Submission: <b>ex00/rush00.c</b></span><span>Allowed: <b>write</b> (via ft_putchar)</span></div>
+<p>All the drawing logic is in one <a href="#g-else-if"><code>if / else if</code> chain</a> that picks the letter
+according to the position. The order of the conditions matters: first the <code>A</code>
+corners, then the <code>C</code> corners, then any edge, and if it's none of those,
+a space.</p>
+<pre><code>void	print_character(int i, int j, int x, int y)
+{
+	if ((i == 1 &amp;&amp; j == 1)
+		|| (i == y &amp;&amp; j == x))
+		ft_putchar('A');
+	else if ((i == 1 &amp;&amp; j == x)
+		|| (i == y &amp;&amp; j == 1))
+		ft_putchar('C');
+	else if (i == 1 || i == y
+		|| j == 1 || j == x)
+		ft_putchar('B');
+	else
+		ft_putchar(' ');
+}</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — That an
+<code>else if</code> chain is a priority table: the first condition that holds wins. The
+corners are also edges, so if the edge check came first you would never get an
+<code>A</code> or a <code>C</code>. Separating “which character goes here” from “walking the rectangle”
+into two functions is also what makes the code defensible by anyone in the group.</div>
+</div>
+
+<div class="card" id="main">
+<h2><span class="ex">main</span>main</h2>
+<div class="meta"><span>Submission: <b>ex00/main.c</b></span><span>Allowed: <b>write</b></span></div>
+<p>The Rush 00 subject lets the group submit its own <code>main</code>, and in the
+evaluation it's changed to use other values. This group's one tests normal cases and the <a href="#g-caso-limite">edges</a>:
+1×1, one row, one column, zeros, negatives and a big one.</p>
+<pre><code>	rush(6, 4);
+	rush(1, 1);
+	rush(1, 4);
+	rush(4, 1);
+	rush(2, 2);
+	rush(0, 6);
+	rush(6, 0);
+	rush(0, 0);
+	rush(-1, 6);
+	rush(6, -1);
+	rush(-3, -5);
+	rush(123, 42);</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — To test before you get tested. A
+main that only calls <code>rush(5, 3)</code> proves nothing; one with the degenerate cases
+(0, negatives, 1×N) is the list of what the evaluator is going to try to break.</div>
+</div>
+
+<div class="card" id="ojo">
+<h2><span class="ex">watch out</span>A single row or a single column</h2>
+<div class="meta"><span>Affects: <b>print_character</b></span></div>
+<p>With a single row (<code>y == 1</code>), the first and the last row are the same one. In the
+last cell both “last row and last column” (<code>A</code>) and “first row
+and last column” (<code>C</code>) hold at once, and since the <a href="#g-else-if"><code>A</code> check comes first</a>,
+<code>A</code> wins. The same happens with a single column. Compiled and run as is:</p>
+<pre><code>rush(5, 1)      rush(1, 5)
+ABBBA           A
+                B
+                B
+                B
+                A</code></pre>
+<p>Watch out: in this variant of the subject, the one-row and one-column examples end in
+<code>C</code> (<code>ABBBC</code> and <code>A B B B C</code> vertically). With rectangles of
+two or more rows and columns (<code>rush(5, 3)</code>, <code>rush(4, 4)</code>) the output is the
+expected one, and 1×1 gives <code>A</code>.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That <a href="#g-caso-limite">degenerate cases</a> are where
+two rules that never clash in the general case start to overlap. When a cell is both
+“first” and “last”, the order of the <code>if</code>s stops being a style detail and
+decides the result.</div>
+</div>
+
+<div class="card" id="preguntas">
+<h2><span class="ex">?</span>Likely evaluation questions</h2>
+<p>What your evaluator is likely to ask, with a short answer and a link to the section
+where it's explained in depth. In a rush the question can go to anyone in the group, about
+any line. Before looking at the answer, try answering yourself.</p>
+
+<h3>The code</h3>
+<details id="q-orden-if">
+<summary>Why are the corners checked before the edges?</summary>
+<p>Because a corner is also an edge, and in an <a href="#g-else-if"><code>else if</code>
+chain</a> the first condition that holds wins. With the edge first, all four
+corners would come out as <code>B</code>. → <a href="#print">print_character</a></p>
+</details>
+<details id="q-xy">
+<summary>Which one is <code>x</code> and which is <code>y</code>? What changes if I swap them?</summary>
+<p><code>x</code> is the columns (the width) and <code>y</code> the rows (the height). The outer
+loop walks the rows and the inner one the columns. <code>rush(6, 4)</code> gives 4 lines of 6
+characters; <code>rush(4, 6)</code>, 6 lines of 4. → <a href="#rush">rush</a></p>
+</details>
+<details id="q-desde-1">
+<summary>Why do the counters start at 1?</summary>
+<p>So that the conditions read like the drawing: the first row is <code>i == 1</code> and the last
+<code>i == y</code>. With counters from 0 they would be <code>i == 0</code> and <code>i == y - 1</code>;
+it works just the same, but it's easier to get a <code>-1</code> wrong. → <a href="#g-base1">counting
+from 0 or from 1</a></p>
+</details>
+<details id="q-otra-variante">
+<summary>If you're asked for another variant of the drawing, what do you touch?</summary>
+<p>Only <code>print_character</code>: the letters in each <code>ft_putchar</code> and, if the
+corners that pair up change, which corners go in each condition. <code>rush</code> isn't touched, because
+it only walks the grid. → <a href="#print">print_character</a></p>
+</details>
+
+<h3>Edge cases</h3>
+<details id="q-cero">
+<summary>What happens with <code>rush(0, 6)</code> or with negative numbers?</summary>
+<p>Nothing is drawn, not even a newline: the <code>if (x &lt;= 0 || y &lt;= 0) return ;</code>
+in <code>rush</code> exits before starting: with <a href="#g-logicos"><code>||</code></a> it's enough for one of the two sizes not to be positive. <code>main</code> tests 0 and negatives in each
+position. → <a href="#rush">rush</a>, <a href="#main">main</a></p>
+</details>
+<details id="q-una-fila">
+<summary>What comes out with <code>rush(5, 1)</code>?</summary>
+<p><code>ABBBA</code>, and <code>rush(1, 5)</code> gives A, B, B, B, A vertically. With a single row,
+the last cell satisfies the condition for <code>A</code> (last row and last column) and the one for
+<code>C</code> (first row and last column), and <code>A</code> wins because it comes first. The
+examples for this variant end in <code>C</code>: better to have it explained before the
+evaluator finds it. → <a href="#ojo">a single row or a single column</a></p>
+</details>
+<details id="q-grande">
+<summary>And with a very large rectangle?</summary>
+<p>It works the same: no memory is allocated, each cell is written on the spot. <code>rush(123, 42)</code>
+is in <code>main</code>. The only limit is that <code>x</code> and <code>y</code> are
+<code>int</code>; with huge sizes it would take a while, because it's <code>x · y</code> calls to
+<code>write</code> of one byte. → <a href="#g-bucles">nested loops</a></p>
+</details>
+
+<h3>Piscine rules</h3>
+<details id="q-write">
+<summary>Why <code>ft_putchar</code> and not <code>printf</code>?</summary>
+<p>Because the only allowed function is <code>write</code>. <code>ft_putchar</code> is
+<code>write(1, &amp;c, 1)</code>: one byte, the letter's <a href="#g-ascii">ASCII code</a>, to standard output. → <a href="#g-write">write</a>,
+<a href="#g-fd">file descriptor</a></p>
+</details>
+<details id="q-norma">
+<summary>Does it pass the Norm? Does it compile with the flags?</summary>
+<p>Yes: <code>norminette</code> gives <code>OK!</code> on all three files and <a href="#g-flags"><code>cc -Wall -Wextra
+-Werror</code></a> compiles without warnings. The prototypes at the top of <code>rush00.c</code> and
+<code>main.c</code> are what prevent the “implicit declaration” error.
+→ <a href="#g-norma">the Norm</a>, <a href="#g-prototipo">prototype</a></p>
+</details>
+<details id="q-main">
+<summary>Why do you submit a separate <code>main.c</code>?</summary>
+<p>Because in the evaluation they replace it with their own with other values, and this way it can be swapped without
+touching <code>rush00.c</code>. The three files are compiled separately and the linker puts them together.
+→ <a href="#main">main</a>, <a href="#g-compilar">separate compilation</a></p>
+</details>
+
+<h3>About the group work</h3>
+<details id="q-grupo">
+<summary>Who did what? How did you organize yourselves?</summary>
+<p>This one you have to prepare yourself. The header of <code>rush00.c</code> is signed by a teammate and
+the last edit is by xalara, but in the defense anyone in the group has to be able to explain
+any line. If they ask for a live change, the typical one is another variant of letters or the case of
+a single row. → <a href="#print">print_character</a>, <a href="#ojo">watch out</a></p>
+</details>
+</div>
+
+<footer>42.zenidx.com — Rush 00 · <a href="017_rush01.html">continue with Rush 01 →</a></footer>
+</div>
+<script src="../../toc.js?v=20261226" defer></script>
+</body>
+</html>

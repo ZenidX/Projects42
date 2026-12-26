@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Module 10 — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../../index.html">Home</a>
+      <a href="../../index.html#piscine">Piscine</a>
+      <a href="../../index.html#cursus" class="active">Cursus</a>
+      <a href="../../outercore.html">Outer core</a>
+      <a href="../../galaxia.html">Galaxy</a>
+      <a href="../../zen.html">Zen system</a>
+      <a class="lang" href="../../../cursus/M2/212_Python_Module_10.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>Cursus — Python Module 10 <span class="tag pend">pending</span></h1>
+<p class="sub">“FuncMage”: functional programming in Python. Five wizard-themed
+exercises covering lambdas, higher-order functions, closures,
+<code>functools</code> and decorators. Rank 02. <strong>Project not done yet</strong>:
+this page explains what it asks for and what it teaches, without a solution.</p>
+
+<ul class="toc">
+  <li><a href="#pide">What it asks for</a></li>
+  <li><a href="#ex0">ex0 — lambda_spells</a></li>
+  <li><a href="#ex1">ex1 — higher_magic</a></li>
+  <li><a href="#ex2">ex2 — scope_mysteries</a></li>
+  <li><a href="#ex3">ex3 — functools_artifacts</a></li>
+  <li><a href="#ex4">ex4 — decorator_mastery</a></li>
+  <li><a href="#delicados">Pitfalls</a></li>
+  <li><a href="#fuente">Source</a></li>
+</ul>
+
+<div class="trasfondo"><b>Functions as data</b> — In C a function is fixed code:
+at most you can pass a pointer to it, as Libft’s <code>ft_lstiter</code> or libc’s
+<code>qsort</code> did. In Python functions are <em>first-class
+citizens</em>: objects like any other, which can be stored in variables, put into lists or
+dictionaries, passed as arguments, returned from another function and even created
+at run time, remembering the environment where they were born. Functional programming
+rests on this. Its roots are old: Alonzo Church’s <em>lambda calculus</em>
+(1930s) is the mathematical model in which everything is a function, and it gives the
+<code>lambda</code> keyword its name; Lisp (1958) brought the idea to a real language, with
+<code>map</code>, <code>filter</code> and <code>reduce</code>. Python adopted part of that
+heritage while remaining an imperative, object-oriented language: in Python 3
+<code>reduce</code> moved from the built-ins to the
+<code>functools</code> module, closures gained <code>nonlocal</code> (PEP 3104) and
+decorators (PEP 318, Python 2.4) became one of the most widely used tools in
+the language, from <code>@staticmethod</code> to web frameworks. This module uses no
+external libraries: everything comes from the standard library.</div>
+
+<div class="card" id="pide">
+<h2>What it asks for</h2>
+<div class="meta"><span>Rank: <b>02</b></span><span>Python: <b>3.10 or later</b></span><span>Style: <b>flake8</b></span><span>Types: <b>type hints on every signature</b></span><span>No <b>pip install</b></span></div>
+<p>Five directories, <code>ex0/</code> to <code>ex4/</code>, with one file each.
+The common rules:</p>
+<ul>
+  <li>Type annotations on every signature and return value; the style,
+  <code>flake8</code>. When <code>Callable</code> is used as a type, it must be imported from
+  <code>collections.abc</code>.</li>
+  <li>Allowed: the <code>typing</code> module, <code>itertools</code>, all
+  built-in functions except <code>eval()</code> and <code>exec()</code>, the standard types
+  with their methods and whatever standard library modules are needed.
+  <code>functools</code> and <code>operator</code> only where the exercise authorizes them.</li>
+  <li>Forbidden: external libraries, file operations (everything in memory),
+  complex algorithms (the focus is on functional patterns), <code>eval()</code>,
+  <code>exec()</code> and global variables.</li>
+  <li>Exception handling must protect the data from corruption.</li>
+  <li>The example output is indicative: you have to keep the structure and the
+  essential information, but the messages can be customized.</li>
+</ul>
+<p>A <code>data_generator.py</code> is attached, which generates test data (mages,
+artifacts and spells) to use in your implementations and during the evaluation.</p>
+</div>
+
+<div class="card" id="ex0">
+<h2><span class="ex">ex0</span>lambda_spells</h2>
+<div class="meta"><span>Directory: <b>ex0/</b></span><span>Submission: <b>lambda_spells.py</b></span><span>Authorized: <b>map, filter, sorted, min, max, round, sum, len</b></span></div>
+<p>Four functions with a given signature, and all transformations done with
+<code>lambda</code> expressions; no <code>def</code> for simple or single-use
+operations:</p>
+<ul>
+  <li><code>artifact_sorter(artifacts)</code>: uses <code>sorted()</code> and a
+  lambda to sort a list of artifacts (<code>{'name', 'power', 'type'}</code>) by
+  <code>power</code>, from highest to lowest.</li>
+  <li><code>power_filter(mages, min_power)</code>: with <code>filter()</code> and a lambda,
+  returns a list of the mages whose <code>power</code> is greater than or equal to
+  <code>min_power</code>.</li>
+  <li><code>spell_transformer(spells)</code>: with <code>map()</code> and a lambda, surrounds
+  each spell name with <code>"* "</code> and <code>" *"</code>.</li>
+  <li><code>mage_stats(mages)</code>: with lambdas in <code>max()</code> and
+  <code>min()</code>, returns a dictionary with <code>max_power</code>,
+  <code>min_power</code> and <code>avg_power</code> (the mean, rounded to 2
+  decimal places).</li>
+</ul>
+<p>As a reminder of the general form, not the exercise’s: a lambda is an expression
+that produces an unnamed function, and it is passed as <code>key</code> to functions such as
+<code>sorted</code>:</p>
+<pre><code>&gt;&gt;&gt; sorted(["kiwi", "fig", "banana"], key=lambda s: len(s))
+['fig', 'kiwi', 'banana']</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — That a function can be a
+piece of data written right where it is used. A lambda only takes one
+expression (no statements, no <code>return</code>): it is for short things. The exercise
+also teaches how <code>sorted</code>, <code>min</code> and <code>max</code> work
+with the <code>key</code> parameter (they compare by what the function returns, but
+give back the original element) and that <code>map</code> and <code>filter</code> do not return
+lists but lazy iterators. The subject asks when to use a
+<code>lambda</code> and when a normal function.</div>
+</div>
+
+<div class="card" id="ex1">
+<h2><span class="ex">ex1</span>higher_magic</h2>
+<div class="meta"><span>Directory: <b>ex1/</b></span><span>Submission: <b>higher_magic.py</b></span><span>Authorized: <b>callable(), Callable</b></span></div>
+<p>All spells follow the same contract,
+<code>spell(target: str, power: int) -&gt; str</code>: they receive a target and a power
+and return a sentence describing what happened. You have to write four functions that receive
+spells and return new spells:</p>
+<ul>
+  <li><code>spell_combiner(spell1, spell2)</code>: a function that calls both with the
+  same arguments and returns a tuple with both results.</li>
+  <li><code>power_amplifier(base_spell, multiplier)</code>: a spell with the same signature
+  that multiplies the power before casting the original.</li>
+  <li><code>conditional_caster(condition, spell)</code>: a spell that is only cast if
+  the condition is true (condition and spell receive the same arguments); otherwise it
+  returns <code>"Spell fizzled"</code>.</li>
+  <li><code>spell_sequence(spells)</code>: a function that casts all the spells in
+  order with the same arguments and returns the list of results.</li>
+</ul>
+<p>The program must demonstrate the use of all these modifiers.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — Higher-order
+functions: those that receive functions, return functions or both. It is the idea of
+<em>composition</em>: small pieces that combine to form new behaviors
+without touching the originals. The subject’s questions are conceptual: what makes
+a function a “first-class citizen”, which package it recommends importing
+<code>Callable</code> from (<code>collections.abc</code>; the one in <code>typing</code> is a
+deprecated alias since Python 3.9) and what <code>callable()</code> is for, which checks
+at run time whether an object can be called.</div>
+</div>
+
+<div class="card" id="ex2">
+<h2><span class="ex">ex2</span>scope_mysteries</h2>
+<div class="meta"><span>Directory: <b>ex2/</b></span><span>Submission: <b>scope_mysteries.py</b></span><span>Authorized: <b>nonlocal</b></span></div>
+<p>Four function factories that keep state without global variables:</p>
+<ul>
+  <li><code>mage_counter()</code>: returns a function that counts how many times it has been
+  called and returns the count (starting at 1). Two different counters have
+  independent state.</li>
+  <li><code>spell_accumulator(initial_power)</code>: returns a function that adds the
+  amount received to a total that starts at <code>initial_power</code> and returns the new
+  total.</li>
+  <li><code>enchantment_factory(enchantment_type)</code>: returns a function that receives
+  an object and returns <code>"enchantment_type item_name"</code> (for example,
+  <code>"Flaming Sword"</code>).</li>
+  <li><code>memory_vault()</code>: returns a dictionary with two functions,
+  <code>'store'</code> (saves a key-value pair) and <code>'recall'</code> (returns the
+  value or <code>"Memory not found"</code>), which share a private memory.</li>
+</ul>
+<div class="trasfondo"><b>What it forces you to learn</b> — Lexical scoping and
+<em>closures</em>. A function defined inside another sees the outer one’s variables, and
+keeps seeing them after the outer one has finished: the inner function carries
+its environment with it. It is the equivalent of a C <code>static</code> variable, but one per
+function created and with no way for anyone outside to touch it. That gives you private
+state without classes or globals. The subject’s question is the good one: why
+<code>global</code> is forbidden and <code>nonlocal</code> allowed, and how they
+differ (one points to the module scope, shared by everyone; the other to the scope of
+the enclosing function, specific to each closure).</div>
+</div>
+
+<div class="card" id="ex3">
+<h2><span class="ex">ex3</span>functools_artifacts</h2>
+<div class="meta"><span>Directory: <b>ex3/</b></span><span>Submission: <b>functools_artifacts.py</b></span><span>Authorized: <b>functools, operator</b></span></div>
+<ul>
+  <li><code>spell_reducer(spells, operation)</code>: combines a list of powers with
+  <code>functools.reduce</code> and the functions from the <code>operator</code> module. It accepts
+  <code>"add"</code>, <code>"multiply"</code>, <code>"max"</code> and <code>"min"</code>;
+  with an empty list it returns 0, and an unknown operation must be treated as
+  an error.</li>
+  <li><code>partial_enchanter(base_enchantment)</code>: from a function
+  <code>(power: int, element: str, target: str) -&gt; str</code>, it uses
+  <code>functools.partial</code> to create three specialized versions, all with
+  <code>power=50</code> and each with its own element, and returns them in a
+  dictionary.</li>
+  <li><code>memoized_fibonacci(n)</code>: the n-th Fibonacci number with the
+  <code>functools.lru_cache</code> decorator; the cache must speed up repeated calls, which
+  you can check with <code>cache_info()</code>.</li>
+  <li><code>spell_dispatcher()</code>: returns a function built with
+  <code>functools.singledispatch</code> that behaves according to the argument’s type:
+  <code>int</code> (damage spell), <code>str</code> (enchantment) and
+  <code>list</code> (multi-cast); the base function takes <code>Any</code> and
+  handles unknown types.</li>
+</ul>
+<div class="trasfondo"><b>What it forces you to learn</b> — The classic functional
+programming tools that come with the standard library. <code>reduce</code> folds a
+sequence into a single value by applying an operation two at a time (it was removed from the
+built-ins in Python 3 because a loop usually reads better, but it lives on in
+<code>functools</code>). <code>operator</code> offers the operators as functions
+(<code>operator.add</code> is <code>+</code>). <code>partial</code> fixes some
+arguments and returns a new function with fewer parameters. <code>lru_cache</code> is
+<em>memoization</em>: saving results already computed, which turns an exponential
+recursive Fibonacci into a linear one. And <code>singledispatch</code> (PEP 443) is
+generic functions: a different implementation depending on the type of the first argument,
+registered separately, instead of a chain of <code>isinstance</code>.</div>
+</div>
+
+<div class="card" id="ex4">
+<h2><span class="ex">ex4</span>decorator_mastery</h2>
+<div class="meta"><span>Directory: <b>ex4/</b></span><span>Submission: <b>decorator_mastery.py</b></span><span>Authorized: <b>functools.wraps, staticmethod</b></span></div>
+<ul>
+  <li><code>spell_timer(func)</code>: a decorator that measures execution time. It prints
+  <code>Casting function_name...</code> before and
+  <code>Spell completed in X.XXX seconds</code> (3 decimal places) after, preserves the
+  metadata with <code>functools.wraps</code> and returns the original result.</li>
+  <li><code>power_validator(min_power)</code>: a parameterized decorator factory. If the
+  power is sufficient (<code>&gt;= min_power</code>) it runs the function; if not, it
+  returns <code>"Insufficient power for this spell"</code>. Also with
+  <code>wraps</code>.</li>
+  <li><code>retry_spell(max_attempts)</code>: if the function raises an exception, it
+  retries it up to <code>max_attempts</code> times, printing
+  <code>Spell failed, retrying... (attempt n/max_attempts)</code>; if all attempts
+  fail it returns <code>"Spell casting failed after max_attempts attempts"</code>, and if
+  any succeeds, its result.</li>
+  <li>Class <code>MageGuild</code>: a static method
+  <code>validate_mage_name(name)</code> (valid if it has at least 3 characters and only
+  letters and spaces) and an instance method <code>cast_spell(self, spell_name,
+  power)</code> decorated with <code>power_validator</code> with
+  <code>min_power=10</code>, which returns
+  <code>"Successfully cast spell_name with &lt;power&gt; power"</code> or the insufficient
+  power message.</li>
+</ul>
+<p>The subject suggests <code>time.sleep</code> to simulate slow spells.</p>
+<p>A syntax reminder: the at sign is just sugar for reassigning the name.</p>
+<pre><code>@decorador
+def f(): ...
+
+# is equivalent to
+def f(): ...
+f = decorador(f)</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — All of the above together. A
+decorator is a higher-order function that receives a function and returns another that
+wraps it (a closure), and the <code>@</code> syntax applies it at definition time. It serves to
+separate responsibilities: timing, validating or retrying without cluttering the
+spell’s code. A decorator with parameters, like <code>power_validator(10)</code>, adds one
+more level: it is a function that returns the decorator. <code>functools.wraps</code> copies
+the name, docstring and other metadata of the original onto the wrapper; without it, the
+decorated function ends up named after the inner one. And <code>@staticmethod</code>, which already
+appeared in Module 01, is now seen for what it is: just another decorator, which makes the
+method not receive <code>self</code>.</div>
+</div>
+
+<div class="trasfondo" id="delicados"><b>Pitfalls</b> — What you should have
+clear before the evaluation, where the subject warns you may have to explain
+concepts, show how a closure works or how a decorator transforms a function:
+<ul>
+  <li><b>Lazy iterators.</b> <code>map</code> and <code>filter</code> do not return
+  lists; if the signature promises a <code>list</code>, you have to convert. And an iterator is
+  exhausted after going through it once.</li>
+  <li><b>Empty lists.</b> The mean of zero mages divides by zero, and
+  <code>max()</code>/<code>min()</code> on an empty sequence raise
+  <code>ValueError</code>. In ex3 the subject fixes what to return for an empty list; in
+  ex0 you have to decide.</li>
+  <li><b>Sorting from highest to lowest.</b> <code>sorted</code> returns a new list and does not
+  touch the original, unlike <code>list.sort()</code>.</li>
+  <li><b>Assigning inside a closure.</b> Reading an outer variable just works;
+  reassigning it (a <code>+=</code> on an integer) makes it local and gives
+  <code>UnboundLocalError</code> unless it is declared <code>nonlocal</code>. Modifying a
+  mutable outer object, such as a dictionary, is not reassigning.</li>
+  <li><b>Lambdas created in a loop.</b> They capture the variable, not its value at that moment:
+  they all end up seeing the last one. It is the classic lexical scoping trap.</li>
+  <li><b><code>reduce</code> without an initial value.</b> On an empty sequence it raises
+  <code>TypeError</code>. And an unknown operation must not crash the program
+  uncontrollably.</li>
+  <li><b><code>lru_cache</code> on a recursive function.</b> The recursive calls
+  also go through the cache; <code>cache_info()</code> shows hits and misses.</li>
+  <li><b>Decorating a method.</b> <code>power_validator</code> is applied to a standalone function
+  and also to <code>cast_spell</code>, which receives <code>self</code> before the other
+  arguments: the wrapper has to work in both cases.</li>
+  <li><b><code>*args</code> and <code>**kwargs</code>.</b> A generic wrapper does not know
+  the signature of the function it decorates; and type annotations are still
+  mandatory on it too.</li>
+  <li><b><code>global</code> is forbidden.</b> All state lives in closures or objects,
+  and files, <code>eval</code> and <code>exec</code> are not allowed either.</li>
+</ul></div>
+
+<div class="card" id="fuente">
+<h2>Source</h2>
+<p>Subject “FuncMage — Master the Ancient Arts of Functional Programming”, version 3.2,
+in <code>packs/cursus/M2/212_Python_Module_10/</code> (<code>en.subject.pdf</code> and its
+text extraction <code>subject.txt</code>). The attached data generator is in
+<code>extra/generator.tar.gz</code>.</p>
+</div>
+
+<footer>42.zenidx.com — Python Module 10 · <a href="../../index.html#cursus">← back to the cursus</a></footer>
+</div>
+<script src="../../../toc.js?v=20261226" defer></script>
+</body>
+</html>

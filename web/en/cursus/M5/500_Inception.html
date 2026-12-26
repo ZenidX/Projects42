@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inception — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../../index.html">Home</a>
+      <a href="../../index.html#piscine">Piscine</a>
+      <a href="../../index.html#cursus" class="active">Cursus</a>
+      <a href="../../outercore.html">Outer core</a>
+      <a href="../../galaxia.html">Galaxy</a>
+      <a href="../../zen.html">Zen system</a>
+      <a class="lang" href="../../../cursus/M5/500_Inception.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>Cursus — Inception <span class="tag pend">pending</span></h1>
+<p class="sub">Build a small web infrastructure inside a virtual machine
+(NGINX with TLS, WordPress with php-fpm and MariaDB), each service in its own Docker
+container built by hand and orchestrated with docker compose. A rank 05 project.</p>
+
+<ul class="toc">
+  <li><a href="#pide">What it asks for</a></li>
+  <li><a href="#contenedores">Containers and your own images</a></li>
+  <li><a href="#servicios">The three services</a></li>
+  <li><a href="#datos">Volumes and network</a></li>
+  <li><a href="#secretos">Variables, .env and secrets</a></li>
+  <li><a href="#docs">README, USER_DOC and DEV_DOC</a></li>
+  <li><a href="#bonus">Bonus</a></li>
+  <li><a href="#delicados">Pitfalls</a></li>
+  <li><a href="#fuente">Source</a></li>
+</ul>
+
+<div class="trasfondo"><b>Where it comes from</b> — Born2beroot taught you to set up <em>one</em>
+virtual machine and administer it. Inception takes the next step in the history of system
+administration: instead of one machine per service, a single system that runs several
+services isolated from each other with <strong>containers</strong>. A container is not
+a virtual machine: it does not emulate hardware or boot another kernel; it is a normal
+process on the same kernel to which Linux gives its own view of the system (its own
+process, network and file <em>namespaces</em>) and some resource limits
+(<em>cgroups</em>). Docker (2013) popularized the idea by packaging those mechanisms with a
+layered image format and a reproducible recipe, the <code>Dockerfile</code>; docker
+compose added the description of several containers, their networks and volumes in a single
+YAML file. Inception has been in the common core for years; what is described here is
+version 5.3 of the subject, the one going around in 2026, which already includes the
+instructions about AI and the documentation files. It has not been possible to confirm
+whether 42next has its own, different version.</div>
+
+<div class="card" id="pide">
+<h2>What it asks for</h2>
+<div class="meta"><span>Rank: <b>05</b></span><span>Tools: <b>Docker, docker compose, Makefile</b></span><span>Mode: <b>solo</b> (not confirmed for 42next)</span><span>Version: <b>5.3</b></span></div>
+<ul>
+  <li>The whole project is done <b>in a virtual machine</b>.</li>
+  <li>The configuration files go in a <code>srcs</code> folder; at the root, a
+  <code>Makefile</code> that brings up the whole application, building the images through
+  <code>docker-compose.yml</code>.</li>
+  <li>One container per service, each with <b>its own Dockerfile written by you</b>, and
+  each image with the same name as its service.</li>
+  <li>Base image: the <b>penultimate stable version</b> of Alpine or Debian. It is forbidden to
+  pull ready-made images or use services such as DockerHub (except for those bases), and the
+  <code>latest</code> tag is forbidden.</li>
+  <li>The containers must restart if they crash.</li>
+  <li>A <code>login.42.fr</code> domain (with your login) pointing to your local IP.</li>
+  <li>A README with mandatory sections, plus <code>USER_DOC.md</code> and
+  <code>DEV_DOC.md</code> at the root as a validation requirement.</li>
+</ul>
+</div>
+
+<div class="card" id="contenedores">
+<h2><span class="ex">01</span>Containers and your own images</h2>
+<p>The central rule is that you build the images: you start from a minimal Alpine or
+Debian base and install and configure the service on top. No using the official
+WordPress or MariaDB image. The subject adds two prohibitions that say a lot about what it
+wants you to understand: <code>network: host</code>, <code>--link</code> and
+<code>links:</code> are not allowed, and no container may start with an infinite loop
+(<code>tail -f</code>, <code>bash</code>, <code>sleep infinity</code>, <code>while
+true</code>), either directly or inside an entrypoint script.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — What <em>PID 1</em> is. Inside
+a container, the process you launch is process 1 of its process space: the container
+lives as long as it does. If that process is a service that goes into the background (a
+classic <em>daemon</em>), the container is left without a main process and stops; hence the
+temptation to “prop it up” with a <code>tail -f</code>. The subject forbids it because it is
+a hack: the process that really matters is not the one Docker watches, it does not receive
+the stop signals, and if it dies nobody finds out. The idea is for the service to run in the
+foreground as the main process. Besides, PID 1 has special responsibilities in Unix (reaping
+orphaned children, handling signals), which is what the subject invites you to read about.</div>
+</div>
+
+<div class="card" id="servicios">
+<h2><span class="ex">02</span>The three services</h2>
+<ul>
+  <li><b>NGINX</b>, with <b>TLSv1.2 or TLSv1.3</b> only. It is the <b>only entry point</b> to
+  the infrastructure, through port <b>443</b> only.</li>
+  <li><b>WordPress + php-fpm</b>, installed and configured, without nginx inside.</li>
+  <li><b>MariaDB</b>, without nginx inside.</li>
+  <li>The WordPress database must have <b>two users</b>, one of them an
+  administrator, and the administrator's name cannot contain “admin” or
+  “administrator” in any variant.</li>
+</ul>
+<div class="trasfondo"><b>What it forces you to learn</b> — The classic architecture of a
+dynamic website split into pieces. NGINX is a web server and <em>reverse proxy</em>: it
+receives the HTTPS request, decrypts TLS and, for anything that is PHP, hands it to php-fpm
+over the <strong>FastCGI</strong> protocol. php-fpm (“FastCGI Process Manager”) keeps a pool
+of PHP processes ready to run the WordPress code, which in turn talks to MariaDB (a fork of
+MySQL born in 2009) over the internal network. Separating them into containers forces you to
+understand what talks to what, on which port and with which protocol, something that stays
+hidden in an “all-in-one” installation. TLS is the successor to SSL; limiting it to 1.2 and
+1.3 leaves out the old versions with known weaknesses.</div>
+</div>
+
+<div class="card" id="datos">
+<h2><span class="ex">03</span>Volumes and network</h2>
+<ul>
+  <li>One volume for the database and another for the website files.</li>
+  <li>They must be Docker <b>named volumes</b>, not <em>bind mounts</em>, and their data
+  has to end up in <code>/home/login/data</code> on the host machine.</li>
+  <li>A Docker network connecting the containers; the network line has to appear in
+  <code>docker-compose.yml</code>.</li>
+</ul>
+<div class="trasfondo"><b>What it forces you to learn</b> — That a container is ephemeral:
+whatever it writes to its own file system disappears when it is recreated. The data that
+must survive (the database, the uploaded files) lives outside, in volumes. The difference
+between a named volume (Docker manages it) and a bind mount (you mount a specific path
+from the host) is one of the comparisons the README has to explain. The same goes for the
+network: on a Docker network the containers find each other by service name, as if there
+were an internal DNS, and only what you publish to the outside (here, NGINX's 443) is
+reachable from the host.</div>
+</div>
+
+<div class="card" id="secretos">
+<h2><span class="ex">04</span>Variables, .env and secrets</h2>
+<ul>
+  <li>No passwords in the Dockerfiles.</li>
+  <li><b>Mandatory</b> use of environment variables and a <code>.env</code> file
+  (in the example, inside <code>srcs/</code>).</li>
+  <li>Using <b>Docker secrets</b> for confidential data is strongly recommended; the example
+  structure has a <code>secrets/</code> folder with credential files.</li>
+  <li>Any credential, key or password that shows up in the Git repository (outside
+  properly configured secrets) means failing the project.</li>
+</ul>
+<div class="trasfondo"><b>What it forces you to learn</b> — To separate configuration from
+code, one of the ideas of the <em>twelve-factor</em> methodology: the same image has to
+work with other passwords without rebuilding it. And the difference between an environment
+variable (visible to anyone who inspects the container or its processes) and a secret (a
+file mounted only where it is needed). The README has to compare the two.</div>
+</div>
+
+<div class="card" id="docs">
+<h2><span class="ex">05</span>README, USER_DOC and DEV_DOC</h2>
+<p>The README follows the common format of the new subjects (first line in italics with
+the logins, Description, Instructions and Resources sections including the use of AI) and
+must also explain the use of Docker, the design choices and four comparisons: <b>virtual
+machines vs Docker</b>, <b>secrets vs environment variables</b>, <b>Docker network
+vs host network</b> and <b>volumes vs bind mounts</b>.</p>
+<p>To validate you also need:</p>
+<ul>
+  <li><code>USER_DOC.md</code>: which services the stack offers, how to start and stop it,
+  how to access the website and the administration panel, where the credentials are and how
+  to check that everything works.</li>
+  <li><code>DEV_DOC.md</code>: how to set up the environment from scratch, build and launch
+  with the Makefile and compose, which commands to use for containers and volumes, and where
+  the data is stored and persists.</li>
+</ul>
+</div>
+
+<div class="card" id="bonus">
+<h2><span class="ex">bonus</span>Extra services</h2>
+<p>Each extra service with its own Dockerfile and container: a <b>Redis</b> cache for
+WordPress, an <b>FTP</b> server pointing to the website volume, a <b>static website</b> in
+any language except PHP, <b>Adminer</b> and a service of your choice that you have to
+justify. It is only evaluated if the mandatory part is perfect.</p>
+</div>
+
+<div class="card" id="delicados">
+<h2>Pitfalls</h2>
+<ul>
+  <li><b>Startup order.</b> WordPress needs MariaDB to be ready, not just
+  started; “the container exists” and “the service accepts connections” are different
+  things.</li>
+  <li><b>The first run vs the following ones.</b> With persistent volumes, the
+  initial setup (creating the database and the users, installing WordPress) cannot be
+  blindly repeated on every start.</li>
+  <li><b>“Penultimate stable version”</b> changes over time: you have to check it when you
+  do the project, not copy it from an old repo.</li>
+  <li><b>Secrets in Git.</b> A <code>.env</code> or a <code>secrets/</code> folder
+  pushed by mistake is an outright fail; the <code>.gitignore</code> goes in before the first
+  commit.</li>
+  <li><b>No hacks to keep the container alive</b> (see PID 1), and no host network or
+  links.</li>
+  <li><b>The domain</b> <code>login.42.fr</code> has to resolve to the local IP inside
+  the VM.</li>
+</ul>
+</div>
+
+<div class="card" id="fuente">
+<h2>Source</h2>
+<ul>
+  <li><b>Inception v5.3</b> subject (en.subject.pdf), public copy at
+  <a href="https://github.com/itsmeyeshua/1337_Inception">github.com/itsmeyeshua/1337_Inception</a>
+  (1337 campus). It is not the copy from the 42 Barcelona intra: if the 42next version
+  differs, this page will be corrected with the official subject.</li>
+  <li>Docker documentation:
+  <a href="https://docs.docker.com/">docs.docker.com</a>.</li>
+</ul>
+</div>
+
+<footer>42.zenidx.com — Inception · <a href="../../index.html#cursus">← back to the cursus</a></footer>
+</div>
+<script src="../../../toc.js?v=20261226" defer></script>
+</body>
+</html>

@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Module 02 — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../../index.html">Home</a>
+      <a href="../../index.html#piscine">Piscine</a>
+      <a href="../../index.html#cursus" class="active">Cursus</a>
+      <a href="../../outercore.html">Outer core</a>
+      <a href="../../galaxia.html">Galaxy</a>
+      <a href="../../zen.html">Zen system</a>
+      <a class="lang" href="../../../cursus/M2/204_Python_Module_02.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>Cursus — Python Module 02 <span class="tag">rank 02</span></h1>
+<p class="sub">“Garden Guardian”: the exceptions module. Five exercises, from rank 02,
+that stay in the garden of the previous modules — now full of sensors that fail — and
+teach <code>try</code>, <code>except</code>, <code>raise</code>, <code>finally</code> and
+custom exceptions. <strong>Module submitted</strong>: this page explains ex0 and ex4 with their code; for the rest
+it only explains what the subject asks for, because it was written halfway through the module and
+still has to be brought up to date.</p>
+
+<p><b>Status:</b> submitted to vogsphere. What follows is how things stood when the page
+was written: ex0 finished (output identical to the subject's example, mypy with no errors,
+flake8 with only <code>W191</code> because of the tabs) · ex1 half done (does not compile yet) ·
+ex2–ex3 pending · ex4 finished (output identical to the example, flake8 and mypy with no
+errors).</p>
+
+<ul class="toc">
+  <li><a href="#glosario">G — Theory glossary</a></li>
+  <li><a href="#pide">What it asks for</a></li>
+  <li><a href="#ex0">ex0 — ft_first_exception</a></li>
+  <li><a href="#ex1">ex1 — ft_raise_exception</a></li>
+  <li><a href="#ex2">ex2 — ft_different_errors</a></li>
+  <li><a href="#ex3">ex3 — ft_custom_errors</a></li>
+  <li><a href="#ex4">ex4 — ft_finally_block</a></li>
+  <li><a href="#delicados">Pitfalls</a></li>
+  <li><a href="#fuente">Source</a></li>
+  <li><a href="#preguntas">? — Likely questions</a></li>
+</ul>
+
+<div class="trasfondo"><b>From return codes to exceptions</b> — In C, an error is a
+value: <code>malloc</code> returns <code>NULL</code>, <code>open</code> returns
+<code>-1</code> and leaves the reason in <code>errno</code>, and every call demands its own
+<code>if</code>. If you forget to check it, the program carries on as if nothing happened until
+it blows up further on. Exceptions, which come from languages such as PL/I, CLU or Ada and were
+popularised by C++ and Java, change the division of labour: the code that detects the problem
+<em>raises</em> (<code>raise</code>) an object describing the error, and that object travels up the
+call stack until someone <em>catches</em> it (<code>except</code>). If nobody
+does, the interpreter stops the program and prints the famous <a href="#g-traceback"><em>traceback</em></a>. Python goes
+further than most and uses exceptions for almost everything — even the end of a
+<code>for</code> loop is, under the hood, a <code>StopIteration</code> —, and its community has a
+motto for it: <a href="#g-eafp"><em>EAFP</em></a>, “easier to ask for forgiveness than permission” (try and catch)
+as opposed to <em>LBYL</em>, “look before you leap” (check everything first), which is the C
+style. This module is the first one in which a general rule says that your programs
+<strong>must never crash</strong>.</div>
+
+<div class="card" id="glosario">
+<h2><span class="ex">G</span>Theory glossary</h2>
+<p>Exceptions bring their own vocabulary and a class tree that is worth keeping in your
+head. Here every term is explained from scratch, with examples from the module's sensor
+garden (none of them is the solution to an exercise). In the rest of the page, the first time
+one of these terms appears in each card it carries a link to its entry.</p>
+
+<h3>What an exception is</h3>
+<details id="g-excepcion">
+<summary>Exception</summary>
+<p>An object Python creates when something cannot be done, and which describes what went wrong. When
+it appears, normal execution is interrupted at that line: nothing else in the block runs until
+someone handles it. Every exception has a <em>type</em>, which is its class
+(<code>ValueError</code>, <code>KeyError</code>…), and a <em>message</em>. If a sensor sends
+<code>"abc"</code> as a temperature, <code>int("abc")</code> does not return any number: it raises a
+<code>ValueError</code> with the message “invalid literal for int() with base 10: 'abc'”.</p>
+</details>
+<details id="g-propagacion">
+<summary>Propagation up the call stack</summary>
+<p>An exception that is not caught inside a function leaves it and appears at the line that
+called it, and so on upwards: <code>main</code> calls
+<code>check_garden</code>, which calls <code>read_sensor</code>, which calls <code>int</code>;
+if <code>int</code> fails and nobody catches it on the way, the exception climbs through all four.
+At each level, the rest of the function is skipped. So the function that detects the problem does
+not need to know what to do about it: one of those higher up decides.</p>
+</details>
+<details id="g-traceback">
+<summary>Traceback</summary>
+<p>The report Python prints when an exception reaches the top without anyone catching
+it, just before stopping the program. It is read from bottom to top: the last line is the type and
+the message, and above it is the path of calls, from the outermost to the innermost:</p>
+<pre><code>$&gt; python3 sensor.py
+12
+Traceback (most recent call last):
+  File "sensor.py", line 11, in &lt;module&gt;
+    check_garden()
+  File "sensor.py", line 7, in check_garden
+    print(read_sensor("error"))
+  File "sensor.py", line 2, in read_sensor
+    return int(raw)
+ValueError: invalid literal for int() with base 10: 'error'</code></pre>
+<p>The first reading (“12”) went fine; with the second, the program died and never reached its
+following lines. In this module, seeing a traceback when you run an exercise is a failure: the
+general rule is that the program cannot crash.</p>
+</details>
+<details id="g-raise">
+<summary>Raising: <code>raise</code></summary>
+<p>The keyword that creates an exception on purpose, from your own code:
+<code>raise ErrorType("message")</code>. From there on it behaves just like the ones Python
+raises: it interrupts, propagates and, if nobody catches it, ends in a traceback. You use it when
+the code detects that something makes no sense even though Python does not complain, for example a
+negative plant height:</p>
+<pre><code>&gt;&gt;&gt; raise ValueError("height can't be negative")
+Traceback (most recent call last):
+  File "&lt;stdin&gt;", line 1, in &lt;module&gt;
+ValueError: height can't be negative</code></pre>
+<p>Choosing the type is part of the design: it has to describe the problem, because that is what
+whoever catches it will use.</p>
+</details>
+<details id="g-try-except">
+<summary>Catching: <code>try</code> / <code>except</code></summary>
+<p><code>try:</code> opens a “watched” block of code. If an exception is raised inside, Python
+abandons the rest of the block and looks below for an <code>except</code> branch whose type matches;
+if it finds one, it runs that branch and the program continues after the whole <code>try</code>, as
+if nothing had happened. If none matches, the exception keeps propagating upwards. If nothing is
+raised, the <code>except</code> branches do not run.</p>
+</details>
+<details id="g-as">
+<summary><code>except … as e</code>: the exception object</summary>
+<p><code>as e</code> gives a name to the caught exception so you can use it inside the branch.
+It is an ordinary object: <code>print(e)</code> or <code>f"{e}"</code> give its message,
+<code>type(e).__name__</code> the name of its class and <code>e.args</code> the tuple with what
+was passed to it when it was created. The name <code>e</code> only exists inside that
+<code>except</code> branch.</p>
+</details>
+<details id="g-else">
+<summary><code>else</code> in a <code>try</code></summary>
+<p>An optional branch, after the <code>except</code>s, that only runs if the <code>try</code>
+block finished without an exception. It lets you keep inside the <code>try</code> only the line
+that can fail and put what depends on its success outside the watched area: that way an error in
+the second part is not confused with the one you meant to catch.</p>
+</details>
+<details id="g-finally">
+<summary><code>finally</code></summary>
+<p>A branch that <em>always</em> runs on leaving the <code>try</code>: if everything went well, if
+a caught exception was raised, if one that nobody catches was raised (it runs and then the
+exception keeps going up) and even if there is a <code>return</code> inside the <code>try</code>.
+It is the place for cleanup that cannot depend on luck: shutting off the watering, closing a file,
+turning off a sensor. The general example in the “What it asks for” card shows the order of the
+four branches.</p>
+</details>
+
+<h3>The exception tree</h3>
+<details id="g-jerarquia">
+<summary>The hierarchy: <code>BaseException</code> → <code>Exception</code> → …</summary>
+<p>Exceptions are <a href="#g-clase-madre">classes</a>, and they form a tree through inheritance,
+like the plants in Module 01. A slice of the ones that show up in the module:</p>
+<pre><code>BaseException
+ ├── KeyboardInterrupt        (Ctrl+C)
+ ├── SystemExit               (sys.exit())
+ └── Exception                (all the “normal” errors)
+      ├── ValueError
+      ├── TypeError
+      ├── AttributeError
+      ├── ArithmeticError
+      │    └── ZeroDivisionError
+      ├── LookupError
+      │    ├── KeyError
+      │    └── IndexError
+      └── OSError
+           └── FileNotFoundError</code></pre>
+<p>Each class <em>is</em> also every class above it: a <code>ZeroDivisionError</code>
+is an <code>ArithmeticError</code>, an <code>Exception</code> and a <code>BaseException</code>.
+You can check it in the interpreter:</p>
+<pre><code>&gt;&gt;&gt; issubclass(ZeroDivisionError, ArithmeticError)
+True
+&gt;&gt;&gt; issubclass(KeyboardInterrupt, Exception)
+False</code></pre>
+</details>
+<details id="g-clase-madre">
+<summary>Parent and child class (Module 01 recap)</summary>
+<p><code>class Child(Parent):</code> creates a class that inherits everything from the parent and
+adds its own, and an object of the child also counts as an object of the parent: a
+<code>Flower</code> is a <code>Plant</code>. Exceptions use exactly the same mechanism, and that is
+why the tree above decides what each <code>except</code> catches.</p>
+</details>
+<details id="g-baseexception">
+<summary><code>BaseException</code> versus <code>Exception</code></summary>
+<p><code>BaseException</code> is the root of everything. Hanging directly below it, besides
+<code>Exception</code>, are a few that are not errors but signals: <code>KeyboardInterrupt</code>
+(the user presses Ctrl+C) and <code>SystemExit</code> (the program asks to terminate). That is why
+the usual thing is to catch, at most, <code>Exception</code>: if you catch
+<code>BaseException</code> or use an <code>except:</code> with no type, you also swallow Ctrl+C and
+the program refuses to be stopped.</p>
+</details>
+<details id="g-valueerror">
+<summary><code>ValueError</code></summary>
+<p>The value has the right type but a content that will not do. <code>int()</code> accepts
+strings, but the string <code>"abc"</code> is not a number. It is the typical exception for bad
+input data: a sensor sending garbage instead of a reading.</p>
+</details>
+<details id="g-typeerror">
+<summary><code>TypeError</code></summary>
+<p>The operation makes no sense with those <em>types</em>, whatever their value: for example,
+mixing in one operation a plant's name (string) with its height (number) when
+those types do not combine, or calling a function with too few arguments. It is exactly what
+<a href="#g-mypy">mypy</a> tries to detect before running.</p>
+</details>
+<details id="g-arithmetic">
+<summary><code>ArithmeticError</code> and <code>ZeroDivisionError</code></summary>
+<p><code>ArithmeticError</code> groups calculation failures. Its best-known child is
+<code>ZeroDivisionError</code>: sharing out the water in the tank among the plants of a bed that
+has zero plants. In C, dividing an integer by zero is undefined behaviour (on Linux,
+the program dies with <code>SIGFPE</code>); in Python it is an exception that can be caught.</p>
+</details>
+<details id="g-lookup">
+<summary><code>LookupError</code>: <code>KeyError</code> and <code>IndexError</code></summary>
+<p><code>LookupError</code> groups failures when looking something up inside a collection.
+<code>KeyError</code>: the key is not in the dictionary. <code>IndexError</code>: the position does
+not exist in the list (only the last line of each traceback is shown):</p>
+<pre><code>&gt;&gt;&gt; heights = {"Rose": 25.0, "Oak": 200.0}
+&gt;&gt;&gt; heights["Tulip"]
+KeyError: 'Tulip'
+&gt;&gt;&gt; ["Rose", "Oak"][5]
+IndexError: list index out of range</code></pre>
+</details>
+<details id="g-oserror">
+<summary><code>OSError</code> and <code>FileNotFoundError</code></summary>
+<p><code>OSError</code> is the error of a system call: deep down, C's
+<code>errno</code> turned into an object. Its children say which <code>errno</code> it was:
+<code>FileNotFoundError</code> is <code>ENOENT</code> (number 2, “No such file or
+directory”), <code>PermissionError</code> is <code>EACCES</code>… That is why its message starts
+with <code>[Errno 2]</code>: it is the same code you see in C with <code>perror</code>. It would
+happen to a program that tries to open yesterday's watering log after someone has deleted it.</p>
+</details>
+
+<h3>How you choose what to catch</h3>
+<details id="g-except-padre">
+<summary>An <code>except Parent</code> catches the children</summary>
+<p>An <code>except X</code> branch matches any exception that <em>is</em> an
+<code>X</code>, that is, of class <code>X</code> or any of its descendants in the
+tree. With a dictionary of heights:</p>
+<pre><code>heights = {"Rose": 25.0, "Oak": 200.0}
+try:
+    print(heights["Tulip"])
+except LookupError as e:
+    print(f"Not in the garden: {e}")</code></pre>
+<pre><code>Not in the garden: 'Tulip'</code></pre>
+<p>The <code>KeyError</code> is caught by <code>except LookupError</code> because
+<code>KeyError</code> is a child of <code>LookupError</code>; the same branch would catch an
+<code>IndexError</code>. The higher up the tree the class you write, the more things it
+catches: <code>except Exception</code> catches almost everything, which is convenient but hides
+errors you did not expect. The same goes for the exceptions you define yourself.</p>
+</details>
+<details id="g-tupla">
+<summary>Several types in one branch: the tuple</summary>
+<p><code>except (KeyError, ValueError) as e:</code> matches if the exception is of any of
+the types in the tuple, even if they have no close common parent. It is the other way of handling
+several errors with a single <code>try</code>, besides catching the common parent. You can then
+keep telling them apart with more <code>except</code> branches below.</p>
+</details>
+<details id="g-orden-except">
+<summary>The order of the <code>except</code> branches</summary>
+<p>Python tries the branches from top to bottom and runs only the <em>first</em> one that matches.
+If you put <code>except LookupError</code> before <code>except KeyError</code>, the second one will
+never run, because every <code>KeyError</code> will already have gone into the first. Rule of
+thumb: from the most specific (children) to the most general (parents).</p>
+</details>
+<details id="g-propia">
+<summary>Custom exception</summary>
+<p>A class you define yourself by inheriting from <code>Exception</code> (or another exception). It
+inherits everything needed to be raised, caught and printed, and lets you name the problems of your
+domain: a “garden” error says more than a generic <code>ValueError</code>, and whoever
+catches it can treat it separately without confusing it with Python's errors. Being classes, they
+can be organised into their own subtree, and the <a href="#g-except-padre">parent and children</a>
+rule applies all the same.</p>
+</details>
+
+<h3>Style and tools</h3>
+<details id="g-eafp">
+<summary>EAFP versus LBYL</summary>
+<p>Two styles of handling errors. <em>LBYL</em> (“look before you leap”): check
+everything before acting, as in C (<code>if (fd == -1)</code>…). <em>EAFP</em>
+(“easier to ask for forgiveness than permission”):
+try it and catch the failure. To know whether a string is a number, in LBYL you would have to
+go through it character by character; in EAFP you call <code>int()</code> inside a
+<code>try</code>. Python prefers EAFP, and this module is written in that style.</p>
+</details>
+<details id="g-mypy">
+<summary>mypy and the annotations of a function that raises</summary>
+<p>mypy reads the code without running it and checks that the types agree with the annotations. The
+return annotation (<code>-&gt; int</code>) describes what the function returns when it
+<em>finishes successfully</em>; raising an exception is not returning, so it does not change the
+return type. mypy does not check which exceptions each function raises either: that is not part of
+the type in Python (unlike Java). What it does detect is an operation that is impossible with the
+known types, such as mixing a string and a number, without needing to run it.</p>
+</details>
+</div>
+
+<div class="card" id="pide">
+<h2>What it asks for</h2>
+<div class="meta"><span>Rank: <b>02</b></span><span>Python: <b>3.10 or later</b></span><span>Mandatory: <b>flake8</b>, <b>mypy</b></span><span>Exercises: <b>5</b> (ex0–ex4)</span></div>
+<p>The general instructions in the subject:</p>
+<ul>
+  <li>Code that passes <strong>flake8</strong> and type annotations on all functions
+  and methods, checked with <a href="#g-mypy"><strong>mypy</strong></a>. Adjusting those annotations is up to you
+  (for example, what a function that can raise returns).</li>
+  <li>Each exercise in its own file, inside its <code>exN/</code> folder.</li>
+  <li>All exercises use <a href="#g-try-except"><code>try</code>/<code>except</code></a> blocks. The keywords
+  <code>try</code>, <code>except</code>, <a href="#g-finally"><code>finally</code></a> and <a href="#g-raise"><code>raise</code></a> do not
+  count as authorised functions: they can always be used.</li>
+  <li>Any <a href="#g-jerarquia">built-in exception</a> may be used (<a href="#g-valueerror"><code>ValueError</code></a>,
+  <a href="#g-typeerror"><code>TypeError</code></a>, <a href="#g-arithmetic"><code>ZeroDivisionError</code></a>, <a href="#g-oserror"><code>FileNotFoundError</code></a>,
+  <a href="#g-lookup"><code>KeyError</code></a>, <code>IndexError</code>, <code>AttributeError</code>, the base class
+  <a href="#g-baseexception"><code>Exception</code></a>…).</li>
+  <li>Show both normal operation and error cases, with simple solutions
+  focused on the concept.</li>
+  <li>The programs <strong>must never crash</strong>.</li>
+</ul>
+<p>The general syntax that runs through the module, with an example that has nothing to do with
+the garden:</p>
+<pre><code>try:
+    valor = 10 / divisor          # code that may fail
+except ZeroDivisionError as e:    # only if it fails with that type
+    print(f"Could not do it: {e}")
+<a href="#g-else">else</a>:                             # only if it did not fail
+    print(valor)
+finally:                          # always, whether it fails or not
+    print("end")</code></pre>
+</div>
+
+<div class="card" id="ex0">
+<h2><span class="ex">ex0</span>ft_first_exception</h2>
+<div class="meta"><span>Submission: <b>ex0/ft_first_exception.py</b></span><span>Authorised: <b>int(), print()</b></span></div>
+<p>A function <code>input_temperature(temp_str)</code> that receives a string, converts it to a
+number and returns the temperature as an integer. Then <code>test_temperature()</code> tests
+it with a valid input (<code>"25"</code>) and an invalid one (<code>"abc"</code>),
+catches the failure, prints an error message and shows that the program is still alive. The
+example output ends with “All tests completed - program didn't crash!”.</p>
+<pre><code>def input_temperature(temp_str: str) -&gt; int:
+	return int(temp_str)
+
+
+def test_temperature() -&gt; None:
+	print("=== Garden Temperature ===")
+	for data in ["25", "abc"]:
+		print()
+		print(f"Input data is '{data}'")
+		try:
+			temp = input_temperature(data)
+			print(f"Temperature is now {temp}°C")
+		except ValueError as error:
+			print(f"Caught input_temperature error: {error}")
+	print()
+	print("All tests completed - program didn't crash!")
+
+
+if __name__ == "__main__":
+	test_temperature()</code></pre>
+<pre><code>$&gt; python3 ft_first_exception.py
+=== Garden Temperature ===
+
+Input data is '25'
+Temperature is now 25°C
+
+Input data is 'abc'
+Caught input_temperature error: invalid literal for int() with base 10: 'abc'
+
+All tests completed - program didn't crash!</code></pre>
+<p>Two functions with separate roles. <code>input_temperature</code> has no
+<code>try</code> at all: it calls <code>int()</code> and, if the string is not a number, lets the
+<a href="#g-valueerror"><code>ValueError</code></a> leave the function and appear at the line
+that called it (<a href="#g-propagacion">propagation</a>). Its annotation is still
+<code>-&gt; int</code>: when it returns, it returns an integer; when it fails, it returns nothing,
+it raises.</p>
+<p>The catching is in <code>test_temperature</code>, which goes through the two inputs from the
+subject with a <code>for</code> over a list. For each one, the
+<a href="#g-try-except"><code>try</code></a> attempts to convert and print. With
+<code>"25"</code> everything goes well and the <code>except</code> branch does not run. With
+<code>"abc"</code>, the <a href="#g-excepcion">exception</a> is raised on the first line of the
+block: Python abandons the rest (the “Temperature is now” <code>print</code> never gets to
+run), jumps to <code>except ValueError as error</code> and, when the branch ends, continues with the
+next iteration of the loop. <a href="#g-as"><code>error</code></a> is the exception object, and
+putting it in an f-string gives its message: “invalid literal for int() with base 10: 'abc'”. The
+last <code>print</code> shows that the program has made it to the end alive.</p>
+<p>It catches <code>ValueError</code> and not <code>Exception</code>: of the two options the
+subject gives, the specific one. The empty <code>print()</code> calls reproduce the blank lines of
+the example, and the output matches it line by line. mypy reports no errors and flake8 only warns
+about <code>W191</code> (tabs, on purpose).</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — What in Module 00 was “the
+expected behaviour” (that <code>int("a")</code> stopped the program with a
+<code>ValueError</code>) now has to be controlled. It is the first time you see the exception
+as an object you can trap and print: the example's text, “invalid literal for
+int() with base 10: 'abc'”, is the message Python puts inside the error itself. The
+subject lets you choose between catching plain <a href="#g-baseexception"><code>Exception</code></a> or finding out which specific
+exception the conversion raises; the latter is the good habit.</div>
+</div>
+
+<div class="card" id="ex1">
+<h2><span class="ex">ex1</span>ft_raise_exception <span class="tag">half done</span></h2>
+<div class="meta"><span>Submission: <b>ex1/ft_raise_exception.py</b></span><span>Authorised: <b>int(), print()</b></span></div>
+<p>It starts from the previous exercise. Now <code>input_temperature</code> also checks that
+the temperature is reasonable for the plants, <strong>from 0 to 40 °C, limits included</strong>:
+if it is, it returns it and, if not, it <a href="#g-raise"><em>raises</em></a> an <a href="#g-excepcion">exception</a>. The tests add two extreme
+values, <code>"100"</code> and <code>"-50"</code>, with messages saying whether it is too
+hot or too cold and what the limit is. The main part of the file calls
+<code>test_temperature()</code>.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That it is not only Python that raises
+exceptions: you do too. <code>raise</code> creates the error at the point where the problem is
+detected and lets <a href="#g-propagacion">the caller</a> handle it, since it is the one that knows what to do with it. Notice that
+<code>"100"</code> is a perfectly valid number for <code>int()</code>: the error is no longer one
+of format but of <em>business rule</em>, and even so it is caught in the same place and in the
+same way.</div>
+</div>
+
+<div class="card" id="ex2">
+<h2><span class="ex">ex2</span>ft_different_errors <span class="tag pend">pending</span></h2>
+<div class="meta"><span>Submission: <b>ex2/ft_different_errors.py</b></span><span>Authorised: <b>print(), open(), int()</b></span></div>
+<p>A function <code>garden_operations(operation_number)</code> containing deliberately
+faulty code: for each value from 0 to 3 it causes a different <a href="#g-excepcion">exception</a> —
+<a href="#g-valueerror"><code>ValueError</code></a> (bad data for <code>int()</code>), <a href="#g-arithmetic"><code>ZeroDivisionError</code></a>,
+<a href="#g-oserror"><code>FileNotFoundError</code></a> (opening a file that does not exist) and <a href="#g-typeerror"><code>TypeError</code></a>
+(mixing incompatible types, such as adding a string and a number). With any other value it does
+nothing odd and simply returns. Then <code>test_error_types()</code> triggers each error, catches
+it, explains what happened, carries on and shows how to catch <strong>several types with
+a single <a href="#g-try-except"><code>try</code></a></strong>.</p>
+<p>The syntax for catching several types in the same branch is a <a href="#g-tupla">tuple</a>:</p>
+<pre><code>except (KeyError, IndexError) as e:
+    ...</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — That exceptions form a
+class <a href="#g-jerarquia"><em>hierarchy</em></a>: all the ones in the exercise inherit from <code>Exception</code>, and
+<code>FileNotFoundError</code> is in turn a particular case of <code>OSError</code>, which is C's
+<code>errno</code> turned into an object (hence the “[Errno 2]” in the message). Catching by
+type lets you react differently to each problem. The subject forbids using
+<code>type()</code> to tell them apart: you have to let <code>except</code> do the work.
+And it warns of something curious: <a href="#g-mypy">mypy</a> will flag as an error the line that causes the
+<code>TypeError</code>. That is exactly its job — detecting before running that you are adding
+a string and a number —, and here that error is kept on purpose.</div>
+</div>
+
+<div class="card" id="ex3">
+<h2><span class="ex">ex3</span>ft_custom_errors <span class="tag pend">pending</span></h2>
+<div class="meta"><span>Submission: <b>ex3/ft_custom_errors.py</b></span><span>Authorised: <b>print()</b></span></div>
+<p>Three <a href="#g-propia">custom exceptions</a>: <code>GardenError</code>, a generic garden error that <a href="#g-clase-madre">inherits</a>
+from <code>Exception</code>, and <code>PlantError</code> and <code>WaterError</code>, which inherit from
+<code>GardenError</code>. Each has its own <strong>default message</strong> (for
+example “Unknown plant error”) for when none is passed. Then, functions that
+raise them in different situations, that show how to catch each specific type and that
+demonstrate that catching <code>GardenError</code> catches all the garden errors.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — The inheritance of Module 01 applied to
+something useful. A custom exception is a class like any other, and its place in the tree
+decides who catches it: <a href="#g-except-padre"><code>except GardenError</code></a> also catches the
+<code>PlantError</code>s and <code>WaterError</code>s, because a subclass <em>is</em> its parent
+class. So a module can offer a family of errors and whoever uses it chooses the level of
+detail. The subject's two questions go in that direction: when a custom error is worth it
+instead of a built-in one, and how inheritance helps organise them.</div>
+</div>
+
+<div class="card" id="ex4">
+<h2><span class="ex">ex4</span>ft_finally_block</h2>
+<div class="meta"><span>Submission: <b>ex4/ft_finally_block.py</b></span><span>Authorised: <b>print(), str.capitalize()</b></span></div>
+<p>A function <code>water_plant(plant_name)</code> that “waters” the plant if its name is
+capitalised and prints a success message; if not, it <a href="#g-raise">raises</a> the <code>PlantError</code> from the
+previous exercise. And a function <code>test_watering_system()</code> that opens the watering
+system (a message is enough), waters several plants with a
+<a href="#g-try-except"><code>try</code>/<code>except</code></a>/<a href="#g-finally"><code>finally</code></a> structure and, if a name is not valid,
+<strong>stops the test and returns to main immediately</strong>. The watering system is always
+closed in the <code>finally</code> block: the example shows “Closing watering system” both
+in the valid run and in the one that fails halfway.</p>
+<pre><code>def water_plant(plant_name: str) -&gt; None:
+    if plant_name == plant_name.capitalize():
+        print(f"Watering {plant_name}: [OK]")
+    else:
+        raise PlantError(f"Invalid plant name to water: '{plant_name}'")
+
+
+def test_watering_system(plants: list[str]) -&gt; None:
+    print("Opening watering system")
+    try:
+        for plant in plants:
+            water_plant(plant)
+    except PlantError as error:
+        print(f"Caught PlantError: {error}")
+        print(".. ending tests and returning to main")
+        return
+    finally:
+        print("Closing watering system")
+
+
+def main() -&gt; None:
+    print("=== Garden Watering System ===")
+    print()
+    print("Testing valid plants...")
+    test_watering_system(["Tomato", "Lettuce", "Carrots"])
+    print()
+    print("Testing invalid plants...")
+    test_watering_system(["Tomato", "lettuce", "Carrots"])
+    print()
+    print("Cleanup always happens, even with errors!")</code></pre>
+<pre><code>$&gt; python3 ft_finally_block.py
+=== Garden Watering System ===
+
+Testing valid plants...
+Opening watering system
+Watering Tomato: [OK]
+Watering Lettuce: [OK]
+Watering Carrots: [OK]
+Closing watering system
+
+Testing invalid plants...
+Opening watering system
+Watering Tomato: [OK]
+Caught PlantError: Invalid plant name to water: 'lettuce'
+.. ending tests and returning to main
+Closing watering system
+
+Cleanup always happens, even with errors!</code></pre>
+<p>On top go the same <code>GardenError</code> and <code>PlantError</code> classes from
+<a href="#ex3">ex3</a>. <code>water_plant</code> catches nothing: it compares the name with its
+<code>capitalize()</code> version and, if they do not match, <a href="#g-raise">raises</a>
+<code>PlantError</code> with the name inside the message. The one who decides what to do with the
+error is the caller (<a href="#g-propagacion">propagation</a>).</p>
+<p><b>The <code>try</code> wraps the whole loop, not each iteration.</b> It is the decision that
+changes the result the most. With the <code>try</code> inside the <code>for</code>, the
+“lettuce” error would be caught and the loop would go on with “Carrots”: the program would say it
+is ending the test and then keep watering. With the loop inside the <code>try</code>, the exception
+jumps out of the <code>for</code> at once and no <code>break</code> is needed: “Carrots” never gets
+watered, which is what the subject asks for with “stop the test”.</p>
+<p><b>The <code>return</code> in the <code>except</code> does not skip the
+<a href="#g-finally"><code>finally</code></a>.</b> On reaching the <code>return</code>, Python
+sets aside the return to <code>main</code>, first runs the <code>finally</code> block and only
+then leaves the function. That is why “Closing watering system” appears after
+“.. ending tests and returning to main” and not before. In the valid run there is no exception, the
+<code>except</code> does not run, and the <code>finally</code> runs all the same when the loop
+ends. Both runs close with the same line of code: that is what the exercise demonstrates.</p>
+<p><b>Why a <code>print</code> after the loop will not do.</b> It would give the same output in
+these two cases, but only by chance: a <code>return</code>, or an exception that the
+<code>except</code> does not catch (a <code>TypeError</code>, for example), would leave the function
+without going through it. The <code>finally</code> runs on all those paths.</p>
+<p>“Opening watering system” goes before the <code>try</code>: first you open the resource and
+then you protect what you do with it. The plants go in a <b>list</b> and not in a
+set (<code>{...}</code>), because a set does not keep order and the output would change from
+one run to another. The titles of each run are printed by <code>main</code>, which calls the
+same function twice with different lists.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That releasing resources cannot
+depend on everything going well. In C, every early exit from a function forced you to repeat
+the <code>free</code> or the <code>close</code> (or to <code>goto</code> the end);
+<code>finally</code> runs no matter what: if the block ends normally, if an
+exception is raised and even if there is a <code>return</code> inside the <code>try</code>. It is
+the basis of what the <code>with</code> statement will do for you in Module 04.</div>
+</div>
+
+<div class="trasfondo" id="delicados"><b>Pitfalls</b>
+<ul>
+  <li><b>“Must never crash”.</b> A single uncaught error in any exercise is a
+  breach of the general rule, including the cases the subject does not show.</li>
+  <li><b>The limits in ex1 are included.</b> 0 and 40 are valid temperatures (“limits
+  included”): the old dilemma of <code>&gt;</code> versus <code>&gt;=</code>.</li>
+  <li><b>Type annotations.</b> The subject warns that adjusting them is up to you, and that
+  note applies to all the following exercises and projects.</li>
+  <li><b>A file that does not exist does not get closed.</b> In ex2, if <code>open()</code> fails
+  there is nothing to close; the subject itself reminds you.</li>
+  <li><b>The <a href="#g-mypy">mypy</a> warning in ex2 is intentional.</b> Be ready to explain in the evaluation
+  why it is there and why it is not “fixed”.</li>
+  <li><b><a href="#g-orden-except">The order of the <code>except</code>s</a>.</b> Python tries the branches from top to bottom and uses
+  the first one that matches: if <code>except GardenError</code> comes before
+  <code>except PlantError</code>, the second one never runs.</li>
+  <li><b>What “capitalised” means in ex4.</b> The only authorised tool is
+  <code>str.capitalize()</code>, so the criterion is that method's: first letter in
+  uppercase and the rest in lowercase.</li>
+  <li><b>Return to main and still clean up.</b> In ex4 the test is cut short at the first invalid
+  name, but the closing message has to appear all the same: that is exactly what the exercise
+  demonstrates.</li>
+  <li><b>What the evaluation asks.</b> The subject warns that you may be asked to
+  explain error handling concepts and how your program responds to each type of
+  problem. Its guiding questions: why there are different error types, how to catch several with
+  a single <code>try</code>, when to create your own errors and why to clean up even when there
+  are failures.</li>
+</ul>
+</div>
+
+<div class="card" id="fuente">
+<h2>Source</h2>
+<p>Official subject in English, <em>Garden Guardian — Data Engineering for Smart
+Agriculture</em>, version 3.0: <code>packs/cursus/M2/204_Python_Module_02/en.subject.pdf</code>,
+with the extracted text in <code>subject.txt</code> in the same folder.</p>
+</div>
+
+<div class="card" id="preguntas">
+<h2><span class="ex">?</span>Likely evaluation questions</h2>
+<p>What your evaluator is likely to ask, with a short answer and the link to the section
+where it is explained. They come from the subject's own guiding questions. Those about exercises
+not yet done are answered with the general theory, not with code. Before looking at the answer,
+try answering yourself.</p>
+
+<h3>The basics</h3>
+<details id="q-ex0">
+<summary>In ex0, what exactly happens when the input is <code>"abc"</code>?</summary>
+<p><code>int("abc")</code> raises a <code>ValueError</code> inside
+<code>input_temperature</code>, which does not catch it, so it leaves the function and appears in
+the <code>try</code> of <code>test_temperature</code>. The temperature <code>print</code> is
+skipped, execution enters <code>except ValueError as error</code>, prints the message and the loop
+goes on. → <a href="#ex0">ex0</a>, <a href="#g-propagacion">Propagation</a></p>
+</details>
+<details id="q-sin-try">
+<summary>And if you remove the <code>try</code>?</summary>
+<p>The <code>ValueError</code> would travel all the way up without anyone catching it: Python would
+print the traceback and stop the program, and “All tests completed” would never appear. That is
+exactly what the module's general rule forbids. → <a href="#g-traceback">Traceback</a></p>
+</details>
+<details id="q-exception">
+<summary>Why do you catch <code>ValueError</code> and not <code>Exception</code>, or a
+bare <code>except:</code>?</summary>
+<p>Because it is the only one <code>int()</code> can raise with a string, and catching only what you
+expect lets you see the errors you do not expect. <code>Exception</code> catches almost everything
+(including a typo in your code), and an <code>except:</code> with no type even catches Ctrl+C.
+→ <a href="#g-baseexception">BaseException</a>, <a href="#g-except-padre">except Parent</a></p>
+</details>
+
+<h3>Error types</h3>
+<details id="q-tipos">
+<summary>Why does Python have different error types?</summary>
+<p>So that whoever catches them can react differently to each problem: bad data
+(<code>ValueError</code>) can be requested again; a missing file
+(<code>FileNotFoundError</code>) can be created or reported. The type is the information, and the
+tree lets you choose the level of detail. → <a href="#g-jerarquia">Hierarchy</a>, <a href="#ex2">ex2</a></p>
+</details>
+<details id="q-varios">
+<summary>How do you catch several types with a single <code>try</code>?</summary>
+<p>In three ways: several <code>except</code> branches in a row, one per type; a tuple of types
+in a single branch; or a branch with a common parent class, which catches all its children. In
+any case, the branches are tried in order and only the first one that matches runs.
+→ <a href="#g-tupla">Tuple</a>, <a href="#g-orden-except">Order</a>, <a href="#ex2">ex2</a></p>
+</details>
+<details id="q-mypy">
+<summary>Why does mypy flag an error in ex2 and you don't fix it?</summary>
+<p>Because the exercise asks you to cause a <code>TypeError</code> on purpose, and mypy detects
+without running that the operation mixes incompatible types: it is doing its job. The subject
+warns that this warning stays. → <a href="#g-mypy">mypy</a>, <a href="#delicados">Pitfalls</a></p>
+</details>
+
+<h3>Raising, custom errors and cleanup</h3>
+<details id="q-raise">
+<summary>Why raise an exception instead of returning an error code, as in C?</summary>
+<p>Because an error code can be ignored by accident and the program carries on with a bad value;
+an exception cannot: either someone catches it or the program stops. It also separates the one who
+detects the problem from the one who knows what to do, and leaves the return value free for the
+good result. → <a href="#g-raise">raise</a>, <a href="#ex1">ex1</a></p>
+</details>
+<details id="q-propios">
+<summary>When is it worth creating your own errors?</summary>
+<p>When the problem belongs to your domain and does not fit a built-in one, or when whoever uses
+your code needs to handle your errors separately from Python's. Organised through inheritance, you
+can catch a specific one or the whole family with the parent class. → <a href="#g-propia">Custom exception</a>,
+<a href="#ex3">ex3</a></p>
+</details>
+<details id="q-finally">
+<summary>Why clean up in <code>finally</code> and not at the end of the <code>try</code>?</summary>
+<p>Because if an exception is raised halfway through the <code>try</code>, the rest of the block
+does not run and the cleanup would be lost. <code>finally</code> always runs: on success, with a
+caught error, with an uncaught error and even with <code>return</code>. → <a href="#g-finally">finally</a>,
+<a href="#ex4">ex4</a></p>
+</details>
+<details id="q-eafp">
+<summary>What does EAFP mean and why is it called “the Python style”?</summary>
+<p>“Easier to ask for forgiveness than permission”: try the operation and catch the failure,
+instead of checking everything first (LBYL, the C style). In Python it is natural because
+exceptions are cheap and the language itself uses them for everything. → <a href="#g-eafp">EAFP</a></p>
+</details>
+</div>
+
+<footer>42.zenidx.com — Python Module 02 · <a href="../../index.html#cursus">← back to the cursus</a></footer>
+</div>
+<script src="../../../toc.js?v=20261226" defer></script>
+</body>
+</html>

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Smith — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../../index.html">Home</a>
+      <a href="../../index.html#piscine">Piscine</a>
+      <a href="../../index.html#cursus" class="active">Cursus</a>
+      <a href="../../outercore.html">Outer core</a>
+      <a href="../../galaxia.html">Galaxy</a>
+      <a href="../../zen.html">Zen system</a>
+      <a class="lang" href="../../../cursus/M5/501_Agent_Smith.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>Cursus — Agent Smith <span class="tag pend">pending</span></h1>
+<p class="sub">“Autonomous reasoning, code generation, and execution”: build from scratch an
+agent that uses a language model to solve programming problems by writing and
+running Python in an isolated environment. A new 42next project, rank 05.</p>
+
+<ul class="toc">
+  <li><a href="#pide">What it asks for</a></li>
+  <li><a href="#bucle">The Thought → Code → Observation loop</a></li>
+  <li><a href="#sandbox">The sandbox</a></li>
+  <li><a href="#mcp">Tools over MCP</a></li>
+  <li><a href="#benchmarks">MBPP and SWE-bench</a></li>
+  <li><a href="#metricas">Metrics and model comparison</a></li>
+  <li><a href="#delicados">Pitfalls</a></li>
+  <li><a href="#fuente">Source</a></li>
+</ul>
+
+<div class="trasfondo"><b>A note on the sources</b> — I haven't found the published
+subject. This page is based on the READMEs of five independent repositories by 42
+students that claim to be this project (links at the end). What all of them agree on
+is given as a likely requirement; what appears in only one or two is marked as
+<em>unconfirmed</em>. It will be revised once the subject is in the pack.</div>
+
+<div class="trasfondo"><b>Where it comes from</b> — A language model, on its own, only
+produces text. An <em>agent</em> is the program around it: it hands it a task, interprets
+what it answers, performs actions in the real world (reading a file, running tests) and
+gives it back the result so it can decide the next step. The idea was formalised in the
+<strong>ReAct</strong> paper (Yao et al., 2022), which alternates reasoning (“Thought”) and
+actions with their observation. A later variant, that of agents that act by writing
+<em>code</em> instead of JSON tool calls (popularised by the CodeAct paper
+of 2024 and by libraries such as Hugging Face's <code>smolagents</code>), is the one this
+project follows: the model writes Python that calls the tools as functions, which lets it
+use variables, loops and conditions between steps. The name comes from Agent Smith in
+<em>The Matrix</em>, the program that replicates itself and acts on its own.</div>
+
+<div class="card" id="pide">
+<h2>What it asks for</h2>
+<div class="meta"><span>Rank: <b>05</b></span><span>Language: <b>Python 3.10</b> (with <b>uv</b>)</span><span>Mode: <b>1–2 people</b> in the repos I've seen (unconfirmed)</span><span>Requires: <b>Docker</b> (for SWE-bench)</span></div>
+<p>According to the repositories consulted, they all agree on these pieces:</p>
+<ul>
+  <li>Your own <b>agent loop</b>: the model reasons, writes Python code, the code is
+  executed and its output is returned to it, until it calls <code>final_answer(...)</code> or a
+  limit is reached.</li>
+  <li>A configurable <b>sandbox</b> where the model-generated code is executed.</li>
+  <li>The tools are offered through <b>MCP</b> (Model Context Protocol) servers,
+  one per benchmark (<code>mcp_tools_mbpp.py</code> and <code>mcp_tools_swebench.py</code>).</li>
+  <li>Two command-line programs, <code>agent_mbpp</code> and
+  <code>agent_swebench</code>, which take a task file, the model and the provider's URL
+  (any OpenAI-compatible API) and write a JSON with the solution
+  and the metrics of each step.</li>
+  <li>A <b>moulinette</b> that comes with the project and only generates tasks
+  (<code>dump</code>) and validates solutions (<code>validate</code>); it doesn't run the
+  student's code.</li>
+</ul>
+<p>One repo says that <b>agent frameworks are forbidden</b> (smolagents,
+LangGraph, CrewAI, AutoGen…) and that the loop must be written by hand; the motto “built from
+scratch” appears in several, but the exact list of prohibitions is unconfirmed.</p>
+</div>
+
+<div class="card" id="bucle">
+<h2><span class="ex">01</span>The Thought → Code → Observation loop</h2>
+<p>Each iteration: the system prompt, the task and what has been observed so far are sent to
+the model; the code block is extracted from its reply; it is executed in the sandbox; and the
+output (stdout, errors, whether there was a timeout) is appended to the conversation as an
+observation. The interpreter's namespace is kept between steps, so a variable defined in
+one step is still available in the next.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That the hard part of an agent isn't
+“the AI” but everything around it: getting reliable code out of free text (the model doesn't
+always respect the format), deciding when to stop, controlling how much context is resent on
+each round (every iteration sends the whole history again and tokens pile up) and
+handling provider failures (rate limits, 429 errors, timeouts). It's a systems engineering
+problem with a non-deterministic component in the middle.</div>
+</div>
+
+<div class="card" id="sandbox">
+<h2><span class="ex">02</span>The sandbox</h2>
+<p>The code is written by a model, so it is treated as <b>untrusted</b> code. The repos
+describe sandboxes with: a separate child process (or a Docker container), a whitelist of
+importable modules, <code>open</code> restricted to certain paths, trimmed-down builtins, a
+time limit and a memory limit with <code>resource.setrlimit</code>, and a configuration
+loadable from JSON (validated with Pydantic in several of the repos I've seen). According to
+one README, the moulinette includes a specific script that puts the sandbox to the test.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — Process isolation and defense in
+depth. In C you already saw that a child process has its own memory; here that is used so that
+an infinite loop or an <code>import os; os.system(...)</code> from the model doesn't touch the
+machine. And you find out why “removing dangerous functions” inside Python isn't enough on its
+own: the language has too many back doors, which is why it is combined with operating system
+limits and process separation.</div>
+</div>
+
+<div class="card" id="mcp">
+<h2><span class="ex">03</span>Tools over MCP</h2>
+<p>The tools aren't programmed inside the agent but in separate MCP servers, and the
+sandbox exposes them as Python functions the model can call. For MBPP, the repos
+show tools such as <code>describe_task</code>, <code>public_tests</code> and
+<code>run_tests</code>. For SWE-bench there is a set of <b>nine mandatory
+tools</b> that matches across repos: read, edit and list files, search code,
+find definitions and references, run tests, get the patch and run a
+command.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — What MCP is: an open protocol that
+Anthropic published in November 2024 so that any application with a model can
+discover and call external tools in a standard way, over stdio or HTTP, with
+JSON-RPC messages. Separating “who decides” (the agent) from “who acts” (the tool
+server) is the same client-server idea from the networking projects, applied to
+AI.</div>
+</div>
+
+<div class="card" id="benchmarks">
+<h2><span class="ex">04</span>MBPP and SWE-bench</h2>
+<ul>
+  <li><b>MBPP</b> (“Mostly Basic Python Problems”, Google, 2021): about a thousand short problems
+  where you have to write a function that passes some tests. The final answer is the code
+  of the function.</li>
+  <li><b>SWE-bench</b> (Princeton, 2023; the <em>Verified</em> variant is used): real bugs
+  from real projects (sympy, django, scikit-learn…) taken from GitHub issues. The agent
+  works inside a Docker container with the repository, explores, edits and delivers a
+  <code>git diff</code> that is then validated with the project's tests.</li>
+</ul>
+<p>Limits cited by two different repos (not confirmed in the subject): MBPP, 10
+iterations and 120 s; SWE-bench, 30 iterations and 900 s, with caps on accumulated input and
+output tokens.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — To measure. A benchmark turns
+“it seems to work” into a reproducible percentage, and forces you to think about what is
+really being measured: MBPP checks that an isolated function passes tests; SWE-bench, that the
+agent can find its way around someone else's codebase of thousands of files, which is what a
+programmer does day to day.</div>
+</div>
+
+<div class="card" id="metricas">
+<h2><span class="ex">05</span>Metrics and model comparison</h2>
+<p>All the repos store, for each step, the model's raw output, the code sent to the
+sandbox, its output, input and output tokens, latency, retries, the model and
+the provider's URL. Several include a <code>BENCHMARK_REPORT.md</code>; one describes it
+as mandatory: compare <b>at least five models</b> on <b>the same three or more
+tasks</b> from SWE-bench, with intermediate exploration metrics and an ablation study
+(unconfirmed). The repos use providers with a free tier and rotate several API keys
+when one runs out of quota.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That with language models it isn't
+enough for something to work once: the same agent with another model, another provider or
+another prompt gives different results. An <em>ablation</em> consists of removing one piece
+(for example, part of the prompt) and measuring how much the result changes, to know what each
+decision contributes.</div>
+</div>
+
+<div class="card" id="delicados">
+<h2>Pitfalls</h2>
+<ul>
+  <li><b>API keys</b> go in a <code>.env</code> ignored by Git; never in the
+  repo, in the logs or in the result JSONs.</li>
+  <li><b>Providers' free limits</b>: several repos report that many
+  free models fail on SWE-bench because of rate limits (HTTP 429) or going over
+  the token budget.</li>
+  <li><b>The context grows with each iteration</b>: without trimming long observations, the
+  token budget runs out before you finish.</li>
+  <li><b>Docker</b> is needed for SWE-bench; one README warns of problems with Docker in
+  rootless mode, which is how it usually is on 42 workstations.</li>
+  <li><b>Extracting the code from the reply</b>: models mix formats (code
+  blocks, XML, JSON), and you have to tolerate that without executing text that isn't code.</li>
+</ul>
+</div>
+
+<div class="card" id="fuente">
+<h2>Source</h2>
+<p>Official subject: <b>not found</b>. Student repositories consulted (README):</p>
+<ul>
+  <li><a href="https://github.com/JulesMattioni/agent_smith">github.com/JulesMattioni/agent_smith</a></li>
+  <li><a href="https://github.com/mdourdoi/agent_smith">github.com/mdourdoi/agent_smith</a></li>
+  <li><a href="https://github.com/Sabofxx/agent-smith-42">github.com/Sabofxx/agent-smith-42</a></li>
+  <li><a href="https://github.com/kylianmthr/AgentSmith">github.com/kylianmthr/AgentSmith</a></li>
+  <li><a href="https://github.com/adiaz-uf/agentSmith">github.com/adiaz-uf/agentSmith</a></li>
+  <li>README of the project's moulinette, at
+  <a href="https://github.com/AstarophTY/agent_smith">github.com/AstarophTY/agent_smith</a>
+  (<code>moulinette/README.md</code>).</li>
+  <li>Context: <a href="https://arxiv.org/abs/2210.03629">ReAct (arXiv 2210.03629)</a>,
+  <a href="https://modelcontextprotocol.io/">modelcontextprotocol.io</a>,
+  <a href="https://www.swebench.com/">swebench.com</a>,
+  <a href="https://github.com/google-research/google-research/tree/master/mbpp">MBPP</a>.</li>
+</ul>
+</div>
+
+<footer>42.zenidx.com — Agent Smith · <a href="../../index.html#cursus">← back to the cursus</a></footer>
+</div>
+<script src="../../../toc.js?v=20261226" defer></script>
+</body>
+</html>

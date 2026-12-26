@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C-piscine-reloaded — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../../index.html">Home</a>
+      <a href="../../index.html#piscine">Piscine</a>
+      <a href="../../index.html#cursus" class="active">Cursus</a>
+      <a href="../../outercore.html">Outer core</a>
+      <a href="../../galaxia.html">Galaxy</a>
+      <a href="../../zen.html">Zen system</a>
+      <a class="lang" href="../../../cursus/M0/000_C-piscine-reloaded.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>Cursus — C-piscine-reloaded</h1>
+<p class="sub">The bridge between the piscine and the cursus: 28 exercises that cover in one day what
+the piscine told in a month — shell, loops, pointers, strings, <code>malloc</code>, macros,
+structs, function pointers, a <code>Makefile</code> and a program that reads files. Almost all of it
+already came up in the piscine, so here we move fast over what is repeated and stop at what matters
+for what comes next: compiling a library and talking to the file system.</p>
+
+<ul class="toc">
+  <li><a href="#glosario">G — Theory glossary</a></li>
+  <li><a href="#ex00">ex00 — exo.tar (permissions and links)</a></li>
+  <li><a href="#ex01">ex01–ex05 — z, clean, find_sh, MAC, MaRViN</a></li>
+  <li><a href="#ex06">ex06–ex08 — alphabet, numbers, is_negative</a></li>
+  <li><a href="#ex09">ex09–ex11 — ft_ft, ft_swap, ft_div_mod</a></li>
+  <li><a href="#ex12">ex12–ex14 — factorials and ft_sqrt</a></li>
+  <li><a href="#ex15">ex15–ex17 — putstr, strlen, strcmp</a></li>
+  <li><a href="#ex18">ex18–ex19 — print_params and sort_params</a></li>
+  <li><a href="#ex20">ex20–ex21 — ft_strdup and ft_range</a></li>
+  <li><a href="#ex22">ex22–ex23 — ft_abs.h and ft_point.h</a></li>
+  <li><a href="#ex24">ex24 — Makefile</a></li>
+  <li><a href="#ex25">ex25–ex26 — ft_foreach and ft_count_if</a></li>
+  <li><a href="#ex27">ex27 — display_file</a></li>
+  <li><a href="#preguntas">? — Likely questions</a></li>
+</ul>
+
+<div class="trasfondo"><b>What the Piscine Reloaded is</b> — It is the project that opens the
+cursus: a "compilation of the best exercises" of the C Piscine (that is what the subject calls it,
+with the not very solemne subtitle <em>"Eeey, tamo' de vueltaaa..."</em>, roughly "Heey, we're
+baaack..."). It adds no new topics; its purpose is to make you write the basics again from memory
+before Libft, and the subject explicitly asks you not to dig up your old piscine code. It is graded
+by the Moulinette alone, with <code>cc -Wall -Wextra -Werror</code> and the norminette, and the
+exercises are ordered: a hard one does not count if an earlier one fails. One rule detail that shows
+all over the code: when the authorised function is <code>ft_putchar</code>, <em>the Moulinette
+compiles with its own ft_putchar.c</em>. That is why the files only declare the prototype
+(<code>void ft_putchar(char a);</code>) and do not define it: if they did, there would be two
+definitions and the linker would fail. (The preamble is a biography of Edward Snowden, and it
+recommends the documentary <em>Citizenfour</em>; it has nothing to do with the exercises.)</div>
+
+<div class="card" id="glosario">
+<h2><span class="ex">G</span>Theory glossary</h2>
+<p>The Piscine Reloaded reviews almost all the Unix and C basics in 28 exercises, so this page uses
+many technical words. Each one is explained here from scratch, with an example taken from the project
+itself. In the rest of the page, the first time one of these terms appears in each card it links to
+its entry.</p>
+
+<h3>Files and shell</h3>
+<details id="g-permisos">
+<summary>Permissions (<code>rwx</code>)</summary>
+<p>Every file has three groups of three permissions: for the owner, for its group and for everyone
+else. <code>r</code> is read, <code>w</code> write and <code>x</code> execute (on a directory,
+<code>x</code> means being able to enter it). Each group can also be written as an octal digit by
+adding r = 4, w = 2 and x = 1.</p>
+<p>In ex00, <code>test1</code> is <code>-rwx--xr--</code>: the owner gets everything (7), the group
+only execute (1), others only read (4), that is, <code>chmod 714 test1</code>. And the scripts of
+ex03 and ex04 are <code>644</code> (<code>rw-r--r--</code>), without <code>x</code>.</p>
+</details>
+<details id="g-inodo">
+<summary>Inode</summary>
+<p>The structure the file system uses to actually store a file: where its data is, its size,
+permissions, owner and dates. What it does <em>not</em> store is the name: names live in
+directories, as entries that point to an inode. <code>ls -i</code> shows the inode number of each
+name.</p>
+<p>That is why in ex00 <code>test3</code> and <code>test5</code> share permissions, size and date:
+they are two names for the same inode, and the 2 in their link column is how many names it has.</p>
+</details>
+<details id="g-enlace-duro">
+<summary>Hard link</summary>
+<p>Another name for an inode that already exists, created with <code>ln source new</code>. There is
+no “original” and “copy”: both names are worth the same, and the file only disappears when the last
+one is deleted.</p>
+<p><code>test5</code> is a hard link to <code>test3</code>. <code>tar</code> knows this and does not
+store the data twice: in <code>tar -tvf exo.tar</code> it shows up with type <code>h</code> and “link
+to test3”.</p>
+</details>
+<details id="g-enlace-simbolico">
+<summary>Symbolic link</summary>
+<p>A separate file, with its own inode, whose content is a path to another one. It is created with
+<code>ln -s target name</code>. If the target is deleted or moved, the link is left broken.</p>
+<p><code>test6 -&gt; test0</code> is symbolic (type <code>l</code>). Its size in the subject's
+<code>ls -l</code> is 5 because that is what the stored path takes up: the five characters of
+<code>test0</code>.</p>
+</details>
+<details id="g-tar">
+<summary>tar</summary>
+<p>An archiver: it bundles several files and directories into a single archive, keeping their names,
+permissions, dates and links. It does not compress by itself. <code>tar -cf x.tar ...</code> creates,
+<code>-tvf</code> lists and <code>-xf</code> extracts.</p>
+<p>ex00 is submitted as <code>exo.tar</code>, made with <code>tar -cf exo.tar *</code>, and it is the
+tar that preserves the permissions and dates the Moulinette checks.</p>
+</details>
+<details id="g-quoting">
+<summary>Shell quotes and special characters</summary>
+<p>The shell interprets many characters before running anything: <code>$</code> expands variables,
+<code>*</code> and <code>?</code> are wildcards, <code>\</code> escapes the next character and
+quotes group things together. Inside single quotes nothing is interpreted; inside double quotes,
+<code>$</code> and <code>\</code> are still expanded.</p>
+<p>The name of ex05, <code>"\?$*'MaRViN'*$?\"</code>, is designed to collide with all of that at
+once: the difficulty of the exercise is writing it so that the shell does not touch any
+character.</p>
+</details>
+
+<h3>Compiling and linking</h3>
+<details id="g-prototipo">
+<summary>Declaration (prototype) and definition</summary>
+<p>A <em>declaration</em> says what a function is called, what it takes and what it returns, with no
+body: <code>void ft_putchar(char a);</code>. A <em>definition</em> includes the body. With the
+declaration the compiler can already generate the call; the body can live in another file.</p>
+<p>The exercises that use <code>ft_putchar</code> only declare it, because the Moulinette compiles
+with its own ft_putchar.c. If they also defined it, there would be two definitions of the same
+name.</p>
+</details>
+<details id="g-enlazador">
+<summary>Linker</summary>
+<p>Compiling in C has two stages: the compiler turns each <code>.c</code> into a
+<code>.o</code> (machine code with gaps where the calls to other functions go), and the
+<em>linker</em> joins the <code>.o</code> files and libraries, fills in those gaps and produces the
+executable. If a function is not defined anywhere, or is defined twice, it fails here.</p>
+<p>It is what joins your <code>ft_is_negative.o</code> with the Moulinette's <code>ft_putchar</code>,
+and what <code>cc $(OBJS) -o $(NAME)</code> does in the ex27 Makefile.</p>
+</details>
+<details id="g-libreria-estatica">
+<summary>Static library (<code>.a</code>)</summary>
+<p>An archive containing several <code>.o</code> files and an index of the symbols they define. It is
+created with <code>ar</code>. When you link a program against it, the linker copies into the
+executable only the objects it needs.</p>
+<p>ex24 builds <code>libft.a</code> with <code>ar rcs</code> from five functions. It is the same
+mechanism as the Libft submission.</p>
+</details>
+<details id="g-makefile">
+<summary>Makefile and relinking</summary>
+<p><code>make</code> reads rules of the form <em>target: dependencies</em> followed by the commands
+that build it, and only rebuilds a target if some dependency is newer than it. <em>Relinking</em> is
+linking (or archiving) again when nothing has changed; at 42 it is an error.</p>
+<p>With the ex24 Makefile and five test sources, the second <code>make</code> replies
+<code>make: Nothing to be done for 'all'.</code>: no relink.</p>
+</details>
+<details id="g-macro">
+<summary>Preprocessor macro</summary>
+<p>Before compiling, the preprocessor substitutes text: <code>#define</code> creates a name that is
+replaced by whatever follows it. A macro with parameters does the same, copying the arguments as
+they are, without evaluating them, and it knows nothing about types or C.</p>
+<p>ex22's <code>ABS(Value)</code> expands to <code>((Value) &lt; 0 ? -(Value) : (Value))</code>.
+Hence the parentheses, and hence <code>ABS(i++)</code> would increment <code>i</code> twice.</p>
+</details>
+<details id="g-include-guard">
+<summary>Include guard</summary>
+<p>The trio <code>#ifndef NOMBRE_H</code> / <code>#define NOMBRE_H</code> / <code>#endif</code> that
+wraps a header. The first time it is included the name is not defined and the content goes in; the
+following times it already is and it is skipped. Without this, including it twice would define the
+same things twice.</p>
+<p><code>ft_abs.h</code> and <code>ft_point.h</code> have one, with <code>FT_ABS_H</code> and
+<code>FT_POINT_H</code>.</p>
+</details>
+
+<h3>Data, pointers and memory</h3>
+<details id="g-puntero">
+<summary>Pointer and passing by address</summary>
+<p>A pointer is a variable that holds the address of another one. In C arguments are passed by copy,
+so a function can only change one of its caller's variables if it receives its address:
+<code>*p = 42</code> writes to the variable <code>p</code> points to.</p>
+<p><code>ft_ft</code>, <code>ft_swap</code> and <code>ft_div_mod</code> work like this; the last one
+returns two results by writing them into <code>*div</code> and <code>*mod</code>.</p>
+</details>
+<details id="g-terminador">
+<summary>Null terminator</summary>
+<p>In C a string is a row of <code>char</code> ending in the byte <code>'\0'</code>. The length is
+not stored: you know where the end is because the zero is there. A string of n characters takes up
+n + 1 bytes.</p>
+<p><code>ft_strlen</code> counts up to the zero without including it, and <code>ft_strcmp</code>
+stops at it. <code>ft_strdup</code> forgets it when allocating: it asks for <code>n</code> bytes and
+copies <code>n + 1</code>.</p>
+</details>
+<details id="g-signo-char">
+<summary>Signed <code>char</code> and <code>unsigned char</code></summary>
+<p>A <code>char</code> is a byte, but the standard lets each system decide whether it ranges from
+−128 to 127 or from 0 to 255. On x86 it is signed, so bytes 128 to 255 (those of UTF-8 outside
+ASCII) have negative values.</p>
+<p><code>ft_strcmp</code> subtracts as <code>unsigned char</code>: with <code>"é"</code> (bytes
+<code>0xC3 0xA9</code>) against <code>"a"</code> it returns 98 (195 − 97), positive, just like
+libc. Subtracting signed <code>char</code> would give a negative result.</p>
+</details>
+<details id="g-argv">
+<summary><code>argc</code> and <code>argv</code></summary>
+<p>The parameters of <code>main</code>: <code>argc</code> is how many arguments there are and
+<code>argv</code> an array of pointers to strings (<code>char **</code>) with each one.
+<code>argv[0]</code> is the program name and <code>argv[argc]</code> is <code>NULL</code>.</p>
+<p>In ex18 and ex19 the first one is called <code>argn</code>, and both start at
+<code>i = 1</code> to skip <code>argv[0]</code>.</p>
+</details>
+<details id="g-malloc">
+<summary>Dynamic memory: <code>malloc</code></summary>
+<p><code>malloc(n)</code> allocates a block of <code>n</code> bytes on the <em>heap</em>, which lives
+until it is released with <code>free</code>. If there is no memory it returns <code>NULL</code>, and
+using it without checking is a failure waiting to happen.</p>
+<p><code>ft_strdup</code> and <code>ft_range</code> return new memory that the caller will have to
+free. Neither of them checks for <code>NULL</code>.</p>
+</details>
+<details id="g-heap-overflow">
+<summary>Heap overflow</summary>
+<p>Writing past the end of a block allocated with <code>malloc</code>. It may go unnoticed (malloc
+usually rounds the size up), corrupt data in another block or crash the program later, far from the
+bug. Valgrind and <code>-fsanitize=address</code> detect it.</p>
+<p>With <code>ft_strdup("hola")</code> 4 bytes are allocated and 5 are written. Valgrind reports it:
+an <code>Invalid write of size 1</code> when copying and an <code>Invalid read of size 1</code> when
+printing.</p>
+</details>
+<details id="g-struct">
+<summary>Struct and typedef</summary>
+<p>A <code>struct</code> groups several variables under one name, and <code>typedef</code> gives it
+an alias. With a pointer, fields are read with <code>-&gt;</code>: <code>p-&gt;x</code> is
+<code>(*p).x</code>. The Norm requires <code>s_</code> for the tag and <code>t_</code> for the
+type.</p>
+<p><code>ft_point.h</code> defines <code>t_point</code>, with <code>x</code> and <code>y</code>; the
+subject's <code>main</code> does <code>point-&gt;x = 42</code>.</p>
+</details>
+<details id="g-puntero-funcion">
+<summary>Function pointer</summary>
+<p>Functions have addresses too, and you can store one in a variable or pass it as an argument.
+<code>void (*f)(int)</code> reads as “f is a pointer to a function that takes an
+<code>int</code> and returns nothing”. To call it, both <code>(*f)(x)</code> and
+<code>f(x)</code> work.</p>
+<p><code>ft_foreach</code> applies <code>f</code> to each number without knowing what it does, and
+<code>ft_count_if</code> counts how many strings make <code>f</code> return 1.</p>
+</details>
+
+<h3>Algorithms and arithmetic</h3>
+<details id="g-recursion">
+<summary>Recursion</summary>
+<p>A recursive function calls itself with a smaller problem, until it reaches a
+<em>base case</em> that is solved without calling itself again. Each pending call takes up space on
+the call stack, and with too many of them it runs out.</p>
+<p><code>ft_recursive_factorial(nb)</code> returns <code>nb * ft_recursive_factorial(nb - 1)</code>
+with base case <code>nb == 0</code>, which gives 1. Since it stops at 12, it never goes beyond 13
+calls.</p>
+</details>
+<details id="g-desbordamiento">
+<summary>Integer overflow</summary>
+<p>A 32-bit <code>int</code> ranges from −2 147 483 648 to 2 147 483 647. If a signed operation goes
+outside that range, the result is undefined: in practice it usually wraps around and gives a
+meaningless number.</p>
+<p><code>ft_iterative_factorial(13)</code> returns 1932053504 instead of 6 227 020 800, while the
+recursive one returns 0. In <code>ft_sqrt</code>, <code>i * i</code> overflows from
+<code>i = 46341</code> on.</p>
+</details>
+<details id="g-indefinido">
+<summary>Undefined behaviour</summary>
+<p>What the C standard does not define: the compiler may do anything, and what it does may change
+with the compilation flags. Overflowing a signed integer, dividing by zero or writing outside a
+block are the classic examples.</p>
+<p><code>ft_div_mod</code> with <code>b == 0</code> is undefined; in practice the program dies with
+<code>SIGFPE</code>.</p>
+</details>
+<details id="g-busqueda-lineal">
+<summary>Linear search</summary>
+<p>Trying the candidates one by one, in order, until you find the right one or run out. The cost
+grows in proportion to the number of candidates.</p>
+<p><code>ft_sqrt</code> tries <code>i = 1, 2, 3...</code> until <code>i * i</code> is
+<code>nb</code> or until it reaches <code>nb</code>. With <code>nb</code> close to 2 147 483 647 and
+no exact root that is about two billion iterations; stopping when <code>i * i &gt; nb</code> would
+bring it down to about 46 000.</p>
+</details>
+<details id="g-ordenacion">
+<summary>Exchange sort</summary>
+<p>For each position, it is compared with all the following ones and they are swapped when they are
+in the wrong order; when you finish with a position, it holds the smallest of what was left. These
+are two nested loops, so the cost grows with the square of the number of elements.</p>
+<p><code>ft_sort_params</code> does this over <code>argv</code> with <code>ft_strcmp</code>,
+swapping pointers rather than letters.</p>
+</details>
+
+<h3>System and 42 rules</h3>
+<details id="g-fd">
+<summary>File descriptor</summary>
+<p>The number the system uses to identify an open file. <code>open</code> returns one (or -1 if it
+fails), and <code>read</code>, <code>write</code> and <code>close</code> work with it. Every process
+is born with three: 0 standard input, 1 standard output and 2 standard error.</p>
+<p><code>ft_display_file</code> opens the file, dumps its descriptor into 1 and writes the error
+messages to 2.</p>
+</details>
+<details id="g-syscall">
+<summary>System call</summary>
+<p>A function that asks the operating system kernel to do the work instead of doing it itself:
+<code>open</code>, <code>read</code>, <code>write</code> and <code>close</code> are system calls.
+Each call has a fixed cost, so it pays to move data in blocks.</p>
+<p>That is why <code>ft_cat_fd</code> reads and writes 4096 bytes at a time instead of byte by
+byte.</p>
+</details>
+<details id="g-norma">
+<summary>The Norm and norminette</summary>
+<p>The Norm is 42's mandatory style (functions of at most 25 lines, no <code>for</code>, no
+ternaries or macros with parameters, the 42 header…) and <code>norminette</code> is the program that
+checks it.</p>
+<p>All the <code>.c</code> files in the project pass it. <code>ft_abs.h</code> does not:
+norminette gives <code>MACRO_FUNC_FORBIDDEN</code>, <code>PREPROC_CONSTANT</code> and
+<code>TERNARY_FBIDDEN</code>, because ex22 asks for exactly that and the subject authorises it only
+that once.</p>
+</details>
+<details id="g-moulinette">
+<summary>Moulinette</summary>
+<p>42's automatic grader: it compiles with <code>cc -Wall -Wextra -Werror</code>, runs the
+norminette and executes its own tests. There is no arguing with it.</p>
+<p>The Piscine Reloaded is graded by the Moulinette alone, in order: an exercise does not count if an
+earlier one fails.</p>
+</details>
+</div>
+
+<div class="card" id="ex00">
+<h2><span class="ex">ex00</span>Give me more... — exo.tar</h2>
+<div class="meta"><span>Submission: <b>exo.tar</b></span><span>Authorised: <b>none</b></span></div>
+<p>Reproduce an exact <code>ls -l</code> of seven entries (<a href="#g-permisos">permissions</a>, sizes, dates and a
+<a href="#g-enlace-simbolico">symbolic link</a>) and <a href="#g-tar">archive it</a> with <code>tar -cf exo.tar *</code>. It is the
+piscine's <a href="../../piscine/000_shell00.html#ex01">testShell00</a>, but with seven files instead
+of one. What is actually inside the submitted tar:</p>
+<pre><code>$ tar -tvf exo.tar
+drwx--xr-x xavilara/xavilara 0 2026-06-01 20:47 test0/
+-rwx--xr-- xavilara/xavilara 4 2026-06-01 21:46 test1
+dr-x---r-- xavilara/xavilara 0 2026-06-01 22:45 test2/
+-r-----r-- xavilara/xavilara 1 2026-06-01 23:44 test3
+-rw-r----x xavilara/xavilara 2 2026-06-01 23:43 test4
+hr-----r-- xavilara/xavilara 0 2026-06-01 23:44 test5 link to test3
+lrwxrwxrwx xavilara/xavilara 0 2026-06-01 22:20 test6 -&gt; test0</code></pre>
+<p>The part that is new compared with the piscine is in <code>test3</code> and <code>test5</code>. In
+the subject's <code>ls -l</code> both have a <b>2</b> in the link column, the same permissions, the
+same size and the same date: they are not two files, they are <em>two names for the same
+file</em>, a <a href="#g-enlace-duro"><strong>hard link</strong></a> (<code>ln test3 test5</code>). tar knows this and does
+not store two copies: <code>test5</code> shows up with type <code>h</code> and "link to test3".
+<code>test6</code>, on the other hand, is a <em>symbolic</em> link (<code>l</code>): a separate file
+whose content is the path <code>test0</code> (5 bytes, hence its size in <code>ls -l</code>).</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — The difference between a name and a
+file. In Unix the real file is the <a href="#g-inodo"><em>inode</em></a> (data + permissions + dates); the names in
+directories are just entries pointing to an inode, and the link count says how many there are. A
+hard link is another entry to the same inode (that is why it shares permissions and date: they are
+literally the same ones); a symbolic one is a different inode that contains a path and breaks if the
+path disappears. The 2 on the directories <code>test0</code> and <code>test2</code> comes from the
+same thing: their own name plus the <code>.</code> entry they carry inside.</div>
+</div>
+
+<div class="card" id="ex01">
+<h2><span class="ex">ex01–ex05</span>z, clean, find_sh, MAC and MaRViN</h2>
+<div class="meta"><span>Submission: <b>z</b>, <b>clean</b>, <b>find_sh.sh</b>, <b>MAC.sh</b>, <b>"\?$*'MaRViN'*$?\"</b></span><span>Authorised: <b>none</b></span></div>
+<p>All five are Shell 00 and Shell 01 exercises repeated almost word for word, so the code and a link
+to their full explanation are enough:</p>
+<pre><code># ex01/z  — <a href="../../piscine/000_shell00.html#ex00">Shell 00 · Z</a>
+Z
+
+# ex02/clean  — <a href="../../piscine/000_shell00.html#ex08">Shell 00 · clean</a>
+find . -type f \( -name "*~" -o -name "#*#" \) -print -delete
+
+# ex03/find_sh.sh  — <a href="../../piscine/001_shell01.html#ex02">Shell 01 · find_sh</a>
+find . -type f -name '*.sh' | sed 's|.*/||; s|\.sh$||'
+
+# ex04/MAC.sh  — <a href="../../piscine/001_shell01.html#ex04">Shell 01 · MAC</a>
+ifconfig | awk '/ether/ {print $2}'</code></pre>
+<ul>
+<li><strong>z</strong>: two bytes, <code>Z</code> and the newline; <code>cat</code> adds
+nothing, so the newline has to be in the file.</li>
+<li><strong>clean</strong>: the escaped parentheses group the <code>-o</code> (OR) so that
+<code>-type f</code> applies to both patterns, and <code>-print -delete</code> shows and deletes
+in the same command, which is exactly what the "no <code>;</code> and no
+<code>&amp;&amp;</code>" rule asks for.</li>
+<li><strong>find_sh.sh</strong>: the first sed <code>s</code> strips everything up to the last
+<code>/</code> (the path) and the second one strips the trailing <code>.sh</code>.</li>
+<li><strong>MAC.sh</strong>: in Linux <code>ifconfig</code> the MAC is on the
+<code>ether xx:xx:...</code> line; awk filters those lines and prints the second field.</li>
+<li><strong>"\?$*'MaRViN'*$?\"</strong> (ex05, <a href="../../piscine/001_shell01.html#ex05">Shell 01 ·
+Can you create it?</a>): the file contains <code>42</code> with no newline (2 bytes). The only
+difficulty was creating a name full of <a href="#g-quoting">shell special characters</a>.</li>
+</ul>
+<p>Watch out: in the repository the three scripts have <a href="#g-permisos">permissions</a> <code>644</code> (git stores them
+as <code>100644</code>), with no execute bit. The subject's example runs them as
+<code>./find_sh.sh</code>, which would give "Permission denied" like this; with
+<code>sh find_sh.sh</code> they work just the same.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That you don't get to forget the shell
+after the piscine: <code>find</code> with its expressions, pipes into filters such as
+<code>sed</code> and <code>awk</code>, and quoting. These are the tools you will later use to find
+files, clean projects or automate tests, and the cursus takes it for granted that you can handle
+them.</div>
+</div>
+
+<div class="card" id="ex06">
+<h2><span class="ex">ex06–ex08</span>ft_print_alphabet, ft_print_numbers, ft_is_negative</h2>
+<div class="meta"><span>Submission: <b>ft_print_alphabet.c</b>, <b>ft_print_numbers.c</b>, <b>ft_is_negative.c</b></span><span>Authorised: <b>ft_putchar</b></span></div>
+<p>The same ones as in <a href="../../piscine/002_c00.html#ex01">C 00 · ex01</a>,
+<a href="../../piscine/002_c00.html#ex03">ex03</a> and <a href="../../piscine/002_c00.html#ex04">ex04</a>,
+with one change: you no longer use <code>write</code> directly but <code>ft_putchar</code>, which is
+only declared.</p>
+<pre><code>void	ft_putchar(char a);
+
+void	ft_is_negative(int n)
+{
+	char	a;
+
+	if (n &lt; 0)
+		a = 'N';
+	else
+		a = 'P';
+	ft_putchar(a);
+}</code></pre>
+<p>The alphabet and the numbers are the same <code>while (a &lt;= 'z')</code> /
+<code>while (a &lt;= '9')</code> loop over a <code>char</code>. In <code>ft_is_negative</code> the
+<code>if</code> only picks the letter and there is a single output call at the end.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — The separation between
+<a href="#g-prototipo"><em>declaration</em></a> and <em>definition</em>. The prototype tells the compiler what the function
+is called and what it takes, enough to generate the call; the body will be supplied by <a href="#g-enlazador">the linker</a> when
+it joins your <code>.o</code> with the <a href="#g-moulinette">Moulinette</a>'s ft_putchar.c. It is the same mechanism by which,
+in a few days, your programs will use the functions in <a href="#g-libreria-estatica"><code>libft.a</code></a> through
+<code>libft.h</code>.</div>
+</div>
+
+<div class="card" id="ex09">
+<h2><span class="ex">ex09–ex11</span>ft_ft, ft_swap, ft_div_mod</h2>
+<div class="meta"><span>Submission: <b>ft_ft.c</b>, <b>ft_swap.c</b>, <b>ft_div_mod.c</b></span><span>Authorised: <b>none</b></span></div>
+<p><a href="#g-puntero">Pointers</a> as output parameters, exactly as in
+<a href="../../piscine/003_c01.html#ex00">C 01 · ft_ft</a>,
+<a href="../../piscine/003_c01.html#ex02">ft_swap</a> and
+<a href="../../piscine/003_c01.html#ex03">ft_div_mod</a>:</p>
+<pre><code>*nbr = 42;                 /* ft_ft */
+
+t = *a;                    /* ft_swap */
+*a = *b;
+*b = t;
+
+*div = a / b;              /* ft_div_mod */
+*mod = a % b;</code></pre>
+<p>Watch out: <code>ft_div_mod</code> does not check <code>b == 0</code>; dividing by zero is
+<a href="#g-indefinido">undefined behaviour</a> (in practice, the program dies with SIGFPE). The subject does not say what to
+do in that case, so it is an acceptable decision, but it is worth knowing.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That in C everything is passed by copy
+and that the only way for a function to change one of the caller's variables is to receive its
+address. It is also the way to "return two values" (quotient and remainder) when <code>return</code>
+only allows one.</div>
+</div>
+
+<div class="card" id="ex12">
+<h2><span class="ex">ex12–ex14</span>ft_iterative_factorial, ft_recursive_factorial, ft_sqrt</h2>
+<div class="meta"><span>Submission: <b>ft_iterative_factorial.c</b>, <b>ft_recursive_factorial.c</b>, <b>ft_sqrt.c</b></span><span>Authorised: <b>none</b></span></div>
+<p>The <a href="../../piscine/007_c05.html#ex00">C 05</a> exercises (factorial
+<a href="../../piscine/007_c05.html#ex00">iterative</a>, <a href="../../piscine/007_c05.html#ex01">recursive</a>
+and <a href="../../piscine/007_c05.html#ex05">sqrt</a>). The two versions of the factorial:</p>
+<pre><code>/* ex12: iterative */
+if (nb &lt; 0)
+	return (0);
+i = 1;
+j = 1;
+while (nb &gt;= j)
+{
+	i = i * j;
+	j++;
+}
+return (i);
+
+/* ex13: recursive */
+if (nb &lt; 0)
+	return (0);
+else if (nb == 0)
+	return (1);
+else if (nb &gt; 12)
+	return (0);
+else
+	return (nb * ft_recursive_factorial(nb - 1));</code></pre>
+<p>The recursive one has an interesting detail: <code>nb &gt; 12</code> returns 0, because 13! no
+longer fits in a 32-bit <code>int</code> (12! = 479 001 600, 13! ≈ 6,200 million). Watch out: the
+iterative one has no such limit, so with <code>nb &gt;= 13</code> the product <a href="#g-desbordamiento">overflows</a> (<a href="#g-indefinido">undefined
+behaviour</a> with signed integers) and returns a meaningless value. Two functions in the same
+project behave differently for the same input.</p>
+<pre><code>int	ft_sqrt(int nb)
+{
+	int	i;
+
+	i = 1;
+	while (i * i != nb &amp;&amp; i &lt; nb)
+		i++;
+	if (nb == 1)
+		return (1);
+	if (i &gt;= nb)
+		return (0);
+	else
+		return (i);
+}</code></pre>
+<p><a href="#g-busqueda-lineal">Linear search</a>: <code>i</code> goes up until its square matches or until it reaches
+<code>nb</code>. The <code>nb == 1</code> case is handled separately because there <code>i</code>
+ends up equal to <code>nb</code> and the next check would mistake it for "no root". Watch out: for
+large numbers that are not perfect squares, the loop carries on up to <code>i = nb</code>; from
+<code>i = 46341</code> the product <code>i * i</code> goes outside <code>int</code> (overflow,
+undefined behaviour) and for <code>nb</code> close to 2 147 483 647 that is about two billion
+iterations, right at the limit of the two seconds the subject demands.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — <a href="#g-recursion">Recursion</a> versus iteration on the same
+problem, and above all that machine integers have a ceiling. The factorial grows so fast that the
+useful range of an <code>int</code> ends at 12; the root can no longer be computed with
+<code>i * i</code> at 46 340. Knowing where that ceiling is is part of the exercise.</div>
+</div>
+
+<div class="card" id="ex15">
+<h2><span class="ex">ex15–ex17</span>ft_putstr, ft_strlen, ft_strcmp</h2>
+<div class="meta"><span>Submission: <b>ft_putstr.c</b>, <b>ft_strlen.c</b>, <b>ft_strcmp.c</b></span><span>Authorised: <b>ft_putchar</b> (ex15 only)</span></div>
+<p>The three basic string functions, seen in
+<a href="../../piscine/003_c01.html#ex05">C 01 · ft_putstr</a>,
+<a href="../../piscine/003_c01.html#ex06">C 01 · ft_strlen</a> and
+<a href="../../piscine/005_c03.html#ex00">C 03 · ft_strcmp</a>. <code>ft_putstr</code> and
+<code>ft_strlen</code> are the same <code>while (str[i])</code> walk: one prints each character,
+the other just counts. The one with substance is strcmp:</p>
+<pre><code>int	ft_strcmp(char *s1, char *s2)
+{
+	int	i;
+
+	i = 0;
+	while (s1[i] &amp;&amp; s2[i] &amp;&amp; s1[i] == s2[i])
+		i++;
+	return ((unsigned char) s1[i] - (unsigned char) s2[i]);
+}</code></pre>
+<p>It advances while both strings continue and match, and returns the difference of the first
+differing character (or of the <a href="#g-terminador"><code>'\0'</code></a> of the shorter one). The cast to <a href="#g-signo-char"><code>unsigned char</code></a> is what
+the real libc does: that way a character such as <code>'é'</code> in UTF-8 (bytes ≥ 128) sorts
+<em>after</em> the ASCII ones and not before, as would happen subtracting signed <code>char</code>, which is the usual case on x86.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That a string in C is not a type but a
+convention: consecutive bytes ending in <code>'\0'</code>. All three functions boil down to walking
+up to that zero. They are also three of the five that the ex24 Makefile will compile.</div>
+</div>
+
+<div class="card" id="ex18">
+<h2><span class="ex">ex18–ex19</span>ft_print_params and ft_sort_params</h2>
+<div class="meta"><span>Submission: <b>ft_print_params.c</b>, <b>ft_sort_params.c</b></span><span>Authorised: <b>ft_putchar</b></span></div>
+<p>The first two <em>programs</em> (with <code>main</code>) of the project, as in
+<a href="../../piscine/008_c06.html#ex01">C 06 · ft_print_params</a> and
+<a href="../../piscine/008_c06.html#ex03">C 06 · ft_sort_params</a>. The code calls
+<a href="#g-argv"><code>argn</code></a> what is usually called <code>argc</code>; the name doesn't matter, what counts is the
+position of the parameter. The ex19 sort:</p>
+<pre><code>i = 1;
+while (i &lt; (argn))
+{
+	j = i + 1;
+	while (j &lt; argn)
+	{
+		if (ft_strcmp(argv[i], argv[j]) &gt; 0)
+		{
+			temp = argv[i];
+			argv[i] = argv[j];
+			argv[j] = temp;
+		}
+		j++;
+	}
+	i++;
+}
+ft_putarraystr(argn, argv);</code></pre>
+<p>It is an <a href="#g-ordenacion">exchange sort</a>: for each position <code>i</code>, it compares with all the following
+ones and keeps the smallest. It starts at 1 so as not to touch <code>argv[0]</code> (the program
+name). What gets swapped are the <em>pointers</em> in <code>argv</code>, not the letters: moving an
+address costs the same whether the string is long or short. <code>ft_strcmp</code> is copied inside
+the file because this exercise only submits one <code>.c</code>.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That <code>argv</code> is an array of
+pointers to strings (<code>char **</code>) and that you can reorder it like any array. It is your
+first contact with sorting data "by reference", something that in push_swap or in any large data
+structure is always done this way.</div>
+</div>
+
+<div class="card" id="ex20">
+<h2><span class="ex">ex20–ex21</span>ft_strdup and ft_range</h2>
+<div class="meta"><span>Submission: <b>ft_strdup.c</b>, <b>ft_range.c</b></span><span>Authorised: <b>malloc</b></span></div>
+<p><a href="#g-malloc">Dynamic memory</a>, as in <a href="../../piscine/009_c07.html#ex00">C 07 · ft_strdup</a> and
+<a href="../../piscine/009_c07.html#ex01">C 07 · ft_range</a>.</p>
+<pre><code>char	*ft_strdup(char *src)
+{
+	char	*dest;
+	int		n;
+
+	n = ft_strlen(src);
+	dest = (char *) malloc(sizeof(char) * n);
+	return (ft_strcopy(dest, src));
+}</code></pre>
+<p>Watch out, there is a real bug here: <code>ft_strlen</code> counts the characters <em>without</em>
+the <a href="#g-terminador"><code>'\0'</code></a>, but <code>ft_strcopy</code> copies the terminator too
+(<code>dest[i] = src[i]</code> after the loop). <code>n</code> bytes are allocated and
+<code>n + 1</code> are written: one byte outside the block (<a href="#g-heap-overflow">heap overflow</a>). Often it goes unnoticed
+because <code>malloc</code> rounds the size up, but <code>valgrind</code> or
+<code>-fsanitize=address</code> will flag it, and a Moulinette that checks it counts it as an error.
+Nor is it checked whether <code>malloc</code> returns <code>NULL</code> before copying.</p>
+<pre><code>if (max - min &lt; 1)
+	return (NULL);
+r = (int *) malloc(sizeof(int) * (max - min));
+i = 0;
+while (i &lt; max - min)
+{
+	r[i] = min + i;
+	i++;
+}
+return (r);</code></pre>
+<p><code>ft_range</code> computes the size as <code>max - min</code> and fills with
+<code>min + i</code>, which gives the interval [min, max) the subject asks for. Like strdup, it does
+not check malloc's <code>NULL</code>; and with endpoints very far apart (for example
+<code>INT_MIN</code> and <code>INT_MAX</code>) the subtraction <code>max - min</code> <a href="#g-desbordamiento">overflows</a> the
+<code>int</code>.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — To count bytes. Every memory allocation
+is a contract about size, and with strings there is always one more byte than the visible
+characters: the <code>'\0'</code>. The "plus one" missing here is probably the most repeated mistake
+in all of C, and the one in Libft (<code>ft_strdup</code>, <code>ft_substr</code>,
+<code>ft_strjoin</code>...) depends on having it internalised.</div>
+</div>
+
+<div class="card" id="ex22">
+<h2><span class="ex">ex22–ex23</span>ft_abs.h and ft_point.h</h2>
+<div class="meta"><span>Submission: <b>ft_abs.h</b>, <b>ft_point.h</b></span><span>Authorised: <b>none</b></span></div>
+<p>Two headers, as in <a href="../../piscine/010_c08.html#ex02">C 08 · ft_abs.h</a> and
+<a href="../../piscine/010_c08.html#ex03">C 08 · ft_point.h</a>. Neither contains code that gets
+executed: one defines <a href="#g-macro">a macro</a> and the other a type.</p>
+<pre><code>#ifndef FT_ABS_H
+# define FT_ABS_H
+
+# define ABS(Value) ((Value) &lt; 0 ? -(Value) : (Value))
+
+#endif</code></pre>
+<p>The macro uses the ternary operator and a macro with parameters, two things the <a href="#g-norma">Norm</a> forbids; the
+subject itself warns that it is the only time it will be authorised. The parentheses around each
+<code>(Value)</code> are not decoration: without them, <code>ABS(a - b)</code> would expand to
+<code>-a - b</code> instead of <code>-(a - b)</code>. What they cannot prevent is
+<code>Value</code> appearing twice: <code>ABS(i++)</code> would increment <code>i</code> twice.
+And <code>ABS(INT_MIN)</code> overflows, just like in the piscine's putnbr.</p>
+<pre><code>#ifndef FT_POINT_H
+# define FT_POINT_H
+
+typedef struct s_point
+{
+	int	x;
+	int	y;
+}	t_point;
+
+#endif</code></pre>
+<p>This is all it takes for the subject's <code>main</code> to compile
+(<code>point-&gt;x = 42; point-&gt;y = 21;</code>). The <a href="#g-struct"><code>struct s_point</code></a> groups two integers
+under one name, and the <code>typedef</code> gives it the alias <code>t_point</code> so you don't
+have to write <code>struct s_point</code> every time. The <code>s_</code> and <code>t_</code>
+prefixes are a Norm convention: <code>s_</code> for the struct tag, <code>t_</code> for the
+type.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — Two things about the preprocessor and
+the type system. The macro teaches that <code>#define</code> is <em>text substitution</em> before
+compiling, knowing nothing about C: that is why arguments must be protected with parentheses and why
+they are evaluated as many times as they appear. The struct is the other half: creating your own
+types that group data. With <code>-&gt;</code> you access a field through a pointer
+(<code>p-&gt;x</code> is <code>(*p).x</code>). And <a href="#g-include-guard"><em>include guards</em></a> (<code>#ifndef ... #endif</code>) prevent
+the type from being defined twice, and compilation failing, if the header is included twice. It is
+exactly the skeleton <code>libft.h</code> will have with its <code>t_list</code>.</div>
+</div>
+
+<div class="card" id="ex24">
+<h2><span class="ex">ex24</span>Makefile</h2>
+<div class="meta"><span>Submission: <b>Makefile</b></span><span>Rules: <b>all, clean, fclean, re</b></span></div>
+<p>A <a href="#g-makefile"><code>Makefile</code></a> that compiles <code>libft.a</code> with five functions from the earlier
+exercises (<code>ft_putchar</code>, <code>ft_putstr</code>, <code>ft_strcmp</code>,
+<code>ft_strlen</code>, <code>ft_swap</code>), with the sources in <code>srcs/</code>, the headers
+in <code>includes/</code> and the library at the root. Only the Makefile is submitted; the
+Moulinette supplies its own files. It is the same exercise as <a href="../../piscine/011_c09.html#ex01">C 09 ·
+Makefile</a>, and in the cursus it becomes central because it is the basis of the Libft submission:</p>
+<pre><code>NAME = libft.a
+SRCS = srcs/ft_putchar.c \
+	   srcs/ft_putstr.c \
+	   srcs/ft_strcmp.c \
+	   srcs/ft_strlen.c \
+	   srcs/ft_swap.c
+OBJS = $(SRCS:.c=.o)
+CFLAGS = -Wall -Wextra -Werror -Iincludes
+
+all: $(NAME)
+
+$(NAME): $(OBJS)
+	ar rcs $(NAME) $(OBJS)
+
+%.o: %.c
+	cc $(CFLAGS) -c $&lt; -o $@
+
+clean:
+	rm -f $(OBJS)
+
+fclean: clean
+	rm -f $(NAME)
+
+re: fclean all
+
+.PHONY: all clean fclean re</code></pre>
+<p>Piece by piece:</p>
+<ul>
+<li><strong>Variables</strong>: <code>SRCS</code> lists the sources by hand, one per line with
+<code>\</code>. The subject warns you to beware of wildcards: no
+<code>$(wildcard srcs/*.c)</code>, because it would compile any file that turned up in the folder
+(and the 42 Norm forbids it in Makefiles).</li>
+<li><strong><code>OBJS = $(SRCS:.c=.o)</code></strong>: suffix substitution. It turns the list
+of <code>.c</code> files into the list of <code>.o</code> files without writing it twice. The
+objects end up next to their sources, in <code>srcs/</code>.</li>
+<li><strong><code>-Iincludes</code></strong>: adds <code>includes/</code> to the directories where
+the compiler looks for <code>#include "..."</code>. It goes inside <code>CFLAGS</code>, so it is
+used in every compilation.</li>
+<li><strong><code>all: $(NAME)</code></strong>: the first rule is the one that runs with a bare
+<code>make</code>; here it just says "what I want is <code>libft.a</code>".</li>
+<li><strong><code>$(NAME): $(OBJS)</code></strong>: the library depends on the objects, and is
+built with <code>ar rcs</code>: <code>r</code> inserts (or replaces) the <code>.o</code> files in
+the archive, <code>c</code> creates it without a warning if it does not exist, <code>s</code> writes
+the symbol index that <a href="#g-enlazador">the linker</a> uses to find each function.</li>
+<li><strong><code>%.o: %.c</code></strong>: pattern rule. Any <code>X.o</code> is made from
+its <code>X.c</code>. <code>$&lt;</code> is the first prerequisite (the <code>.c</code>) and
+<code>$@</code> the target (the <code>.o</code>).</li>
+<li><strong>clean / fclean / re</strong>: <code>clean</code> removes objects; <code>fclean</code>
+depends on <code>clean</code> and also removes the library; <code>re</code> chains
+<code>fclean</code> and <code>all</code>.</li>
+<li><strong><code>.PHONY</code></strong>: declares that those rules are not files. Without it, if
+someone creates a file called <code>clean</code>, <code>make clean</code> would say it is already
+done and would delete nothing.</li>
+</ul>
+<p>One limitation (which the subject does not ask you to solve): the <code>.o</code> files depend
+only on their <code>.c</code>, not on the headers in <code>includes/</code>. If a <code>.h</code>
+changes, <code>make</code> recompiles nothing until a <code>make re</code>.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — What a <a href="#g-libreria-estatica"><strong>static
+library</strong></a> is and how it is built. <code>libft.a</code> is nothing more than an archive
+(<code>ar</code> = archiver, the ancestor of <code>tar</code>) with several <code>.o</code> files
+inside and an index. When you link a program with <code>cc main.c libft.a</code>, the linker takes
+out only the objects it needs and copies them into the executable. And <code>make</code> decides
+what to redo by comparing dates: if a <code>.c</code> is newer than its <code>.o</code>, it
+recompiles it; otherwise it leaves it. The whole C cursus (Libft, ft_printf, get_next_line,
+push_swap) is submitted with a Makefile with these same rules, and the evaluation checks that it
+does not recompile more than needed.</div>
+</div>
+
+<div class="card" id="ex25">
+<h2><span class="ex">ex25–ex26</span>ft_foreach and ft_count_if</h2>
+<div class="meta"><span>Submission: <b>ft_foreach.c</b>, <b>ft_count_if.c</b></span><span>Authorised: <b>none</b></span></div>
+<p><a href="#g-puntero-funcion">Function pointers</a>, as in <a href="../../piscine/013_c11.html#ex00">C 11 · ft_foreach</a> and
+<a href="../../piscine/013_c11.html#ex03">C 11 · ft_count_if</a>:</p>
+<pre><code>void	ft_foreach(int *tab, int length, void (*f)(int))
+{
+	int	i;
+
+	i = 0;
+	while (i &lt; length)
+	{
+		(*f)(tab[i]);
+		i++;
+	}
+}
+
+int	ft_count_if(char **tab, int (*f)(char *))
+{
+	...
+	while (tab[i] != 0)
+	{
+		if ((*f)(tab[i]) == 1)
+			j++;
+		i++;
+	}
+	return (j);
+}</code></pre>
+<p><code>void (*f)(int)</code> reads as "f is a pointer to a function that takes an
+<code>int</code> and returns nothing". <code>(*f)(x)</code> and <code>f(x)</code> are equivalent in
+C; the explicit form is used here. <code>ft_count_if</code> walks up to the null pointer that marks
+the end of the array (what the subject calls being delimited by 0) and counts the times
+<code>f</code> returns exactly 1, which is what the letter of the subject asks for. In
+<code>ft_foreach.c</code> the <code>#include &lt;stdio.h&gt;</code> is superfluous, though it does
+no harm.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That functions have addresses too and
+can be passed around as data. <code>ft_foreach</code> does not know what it will do with each
+number: the caller decides. It is the idea that reappears in Libft's <code>ft_lstiter</code> and
+<code>ft_lstmap</code>, in libc's <code>qsort</code> or in the callbacks of any library.</div>
+</div>
+
+<div class="card" id="ex27">
+<h2><span class="ex">ex27</span>display_file</h2>
+<div class="meta"><span>Submission: <b>Makefile</b>, <b>ft_display_file.c</b></span><span>Authorised: <b>open, read, write, close</b></span></div>
+<p>A program <code>ft_display_file</code> that shows the contents of the file it receives as an
+argument, without <code>malloc</code> (just a fixed-size array) and with three specific error
+messages on <a href="#g-fd">standard error</a>. It is <a href="../../piscine/012_c10.html#ex00">C 10's
+display_file</a>, the last exercise of the project and the only one that reads from disk.</p>
+<pre><code>void	ft_cat_fd(int fd)
+{
+	char	buf[4096];
+	int		n;
+
+	n = read(fd, buf, sizeof(buf));
+	while (n &gt; 0)
+	{
+		write(1, buf, n);
+		n = read(fd, buf, sizeof(buf));
+	}
+}
+
+int	main(int argc, char **argv)
+{
+	int	fd;
+
+	if (argc &lt; 2)
+	{
+		ft_putstr_fd("File name missing.", 2);
+		return (0);
+	}
+	if (argc &gt; 2)
+	{
+		ft_putstr_fd("Too many arguments.", 2);
+		return (0);
+	}
+	fd = open(argv[1], O_RDONLY);
+	if (fd &lt; 0)
+	{
+		ft_putstr_fd("Cannot read file.", 2);
+		return (1);
+	}
+	ft_cat_fd(fd);
+	close(fd);
+	return (0);
+}</code></pre>
+<p>The order is: validate the number of arguments, open, dump and close. The dump is the classic
+read loop: <code>read</code> fills at most 4096 bytes and returns how many it read;
+<code>write(1, buf, n)</code> writes <em>those</em> <code>n</code>, not 4096, because the last chunk
+almost never fills the buffer. When <code>read</code> returns 0 it is the end of the file, and -1 an
+error; both end the loop. That way a file of any size is shown with only 4 KB of memory. The
+messages go out through descriptor <code>2</code> and the newline is added by this file's own
+<code>ft_putstr_fd</code> (it is not the Libft one: it writes the string and then a
+<code>"\n"</code>).</p>
+<p>Watch out for two details. If <code>open</code> works but <code>read</code> fails (for example,
+when you pass it a directory: <code>open</code> with <code>O_RDONLY</code> opens it, but
+<code>read</code> returns -1), the loop is simply never entered and the program ends without writing
+anything and without the "Cannot read file.". The subject says the files will be valid, so it should
+not happen during grading. And the exit codes are not uniform: argument errors return 0 and the read
+one 1; the subject does not require any in particular.</p>
+<pre><code>NAME = ft_display_file
+SRCS = ft_display_file.c
+OBJS = $(SRCS:.c=.o)
+CFLAGS = -Wall -Wextra -Werror
+
+all: $(NAME)
+
+$(NAME): $(OBJS)
+	cc $(CFLAGS) $(OBJS) -o $(NAME)
+...
+.PHONY: all clean fclean</code></pre>
+<p>The Makefile is the ex24 one with a change in the final rule: instead of archiving with
+<code>ar</code>, it <em>links</em> the objects into an executable with <code>cc ... -o</code>. There
+is no <code>re</code> rule here because the subject only asks for <code>all</code>,
+<code>clean</code> and <code>fclean</code>.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — To talk to the operating system with no
+intermediaries. <code>open</code>, <code>read</code>, <code>write</code> and <code>close</code> are
+<a href="#g-syscall">system calls</a>: an open file is just a number (the descriptor) and reading is asking the kernel
+"give me up to N bytes". The <code>read</code> + <code>write</code> loop with a fixed buffer is,
+literally, the heart of <code>cat</code>. And it leads straight into get_next_line, where that same
+<code>read</code> in chunks will have to be cut into lines and remember what was left over from one
+call to the next. Keeping normal output (fd 1) apart from errors (fd 2) is what allows
+<code>./ft_display_file f &gt; copy</code> without the error messages ending up inside the
+copy.</div>
+</div>
+
+<div class="card" id="preguntas">
+<h2><span class="ex">?</span>Likely evaluation questions</h2>
+<p>The Piscine Reloaded is graded by the Moulinette alone, but these are questions that come up as
+soon as someone reviews this code, and in the defenses of Libft and the projects that follow. Each
+has a short answer and a link to the section where it is explained in depth. They are grouped into:
+shell, C, Makefile and submission, and weak points. Before looking at the answer, try to answer it
+yourself.</p>
+
+<h3>Shell</h3>
+<details id="q-enlaces">
+<summary>What is the difference between <code>test5</code> and <code>test6</code> in ex00?</summary>
+<p><code>test5</code> is a hard link to <code>test3</code>: another name for the same inode, with
+its same permissions, size and date, and a 2 in the link column. <code>test6</code> is a symbolic
+link to <code>test0</code>: a separate file that stores the path, hence its 5 bytes. If
+<code>test0</code> is deleted, <code>test6</code> is left broken. → <a href="#ex00">ex00</a></p>
+</details>
+<details id="q-ejecutar">
+<summary>Why does <code>./find_sh.sh</code> give “Permission denied”?</summary>
+<p>Because in the repository the scripts have permissions <code>644</code>, without the execute bit.
+It is fixed with <code>chmod +x find_sh.sh</code>, or you run it with <code>sh find_sh.sh</code>,
+which only needs to read it. → <a href="#ex01">ex01–ex05</a></p>
+</details>
+
+<h3>C</h3>
+<details id="q-putchar">
+<summary>Where is <code>ft_putchar</code> defined? Why do you only declare it?</summary>
+<p>The Moulinette provides it, compiling with its own ft_putchar.c. The file only carries the
+prototype, enough for the compiler to generate the call; the linker then joins the two objects. If
+it defined it too, there would be two definitions and linking would fail. → <a href="#ex06">ex06–ex08</a></p>
+</details>
+<details id="q-factorial">
+<summary>What do your factorials return for 13?</summary>
+<p>The recursive one, 0, because it cuts off at <code>nb &gt; 12</code>: 13! does not fit in an
+<code>int</code>. The iterative one does not cut off and the product overflows: it returns
+1932053504. The two functions behave differently with the same input. → <a href="#ex12">ex12–ex14</a></p>
+</details>
+<details id="q-strcmp">
+<summary>Why do you cast to <code>unsigned char</code> in <code>ft_strcmp</code>?</summary>
+<p>To compare the way libc does. On x86 <code>char</code> is signed and bytes from 128 upwards would
+be negative; this way <code>"é"</code> against <code>"a"</code> gives 98, positive, and
+<code>é</code> sorts after the ASCII characters. → <a href="#ex15">ex15–ex17</a></p>
+</details>
+<details id="q-sort">
+<summary>In <code>ft_sort_params</code>, what exactly do you swap?</summary>
+<p>The pointers in <code>argv</code>, not the letters: it costs the same whether the string is long
+or short. It is an exchange sort that starts at <code>i = 1</code> so as not to move the program
+name. → <a href="#ex18">ex18–ex19</a></p>
+</details>
+<details id="q-abs">
+<summary>Why does <code>ft_abs.h</code> not pass the norminette? Why so many parentheses?</summary>
+<p>Because the exercise asks for precisely a macro with parameters and a ternary, which the Norm
+forbids; the subject authorises it only that once. The parentheses stop <code>ABS(a - b)</code> from
+expanding to <code>-a - b</code>. What they do not stop is <code>ABS(i++)</code> incrementing twice.
+→ <a href="#ex22">ex22–ex23</a></p>
+</details>
+<details id="q-foreach">
+<summary>What is <code>void (*f)(int)</code>?</summary>
+<p>A parameter that is a pointer to a function that takes an <code>int</code> and returns nothing.
+<code>ft_foreach</code> calls it with each element without knowing what it does; the caller decides.
+It is the idea behind <code>ft_lstiter</code> and <code>ft_lstmap</code> in Libft. → <a href="#ex25">ex25–ex26</a></p>
+</details>
+
+<h3>Makefile and submission</h3>
+<details id="q-relink">
+<summary>Does the ex24 Makefile relink? What does <code>ar rcs</code> do?</summary>
+<p>No: a second <code>make</code> replies <code>Nothing to be done for 'all'</code>, because
+<code>libft.a</code> is newer than its objects. <code>ar rcs</code> adds or replaces the
+<code>.o</code> files in the archive (<code>r</code>), creates it if it does not exist
+(<code>c</code>) and writes the symbol index (<code>s</code>). Watch out: if a header changes it
+recompiles nothing. → <a href="#ex24">ex24</a></p>
+</details>
+<details id="q-display">
+<summary>What does <code>ft_display_file</code> do with no arguments, with two, or with a file that does not exist?</summary>
+<p>It writes <code>File name missing.</code>, <code>Too many arguments.</code> or
+<code>Cannot read file.</code> to standard error, each with its newline. The first two exit with
+code 0 and the third with 1. → <a href="#ex27">ex27</a></p>
+</details>
+
+<h3>Weak points (better have the answer ready)</h3>
+<details id="q-strdup">
+<summary>Do you see any bug in <code>ft_strdup</code>?</summary>
+<p>Yes: it allocates <code>ft_strlen(src)</code> bytes and also copies the <code>'\0'</code>, so it
+writes one too many. Valgrind marks it as <code>Invalid write of size 1</code>. The
+<code>+ 1</code> is missing in the <code>malloc</code>, as is checking whether it returns
+<code>NULL</code>. → <a href="#ex20">ex20–ex21</a></p>
+</details>
+<details id="q-div">
+<summary>What happens with <code>ft_div_mod</code> if <code>b</code> is 0? And <code>ft_sqrt</code> with huge numbers?</summary>
+<p><code>ft_div_mod</code> divides by zero: undefined behaviour, and in practice the program dies
+with <code>SIGFPE</code>. <code>ft_sqrt</code> keeps raising <code>i</code> up to
+<code>nb</code> even though <code>i * i</code> has already gone past it, so it overflows and does
+billions of iterations; stopping when <code>i * i &gt; nb</code> would fix it. → <a href="#ex09">ex09–ex11</a>,
+<a href="#ex12">ex12–ex14</a></p>
+</details>
+<details id="q-directorio">
+<summary>And what if you pass <code>ft_display_file</code> a directory?</summary>
+<p><code>open</code> opens it, but <code>read</code> returns -1: the loop is not entered and the
+program ends without writing anything, with code 0 and without <code>Cannot read file.</code>. The
+subject guarantees valid files, so it should not come up during grading. → <a href="#ex27">ex27</a></p>
+</details>
+</div>
+
+<footer>42.zenidx.com — C-piscine-reloaded · <a href="../M0/001_Libft.html">continue with Libft →</a></footer>
+</div>
+<script src="../../../toc.js?v=20261226" defer></script>
+</body>
+</html>

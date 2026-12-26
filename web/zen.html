@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sistema zen — 42.zenidx.com</title>
-<link rel="stylesheet" href="style.css?v=20261127">
+<link rel="stylesheet" href="style.css?v=20261226">
 </head>
 <body>
 <header class="site">
@@ -17,6 +17,7 @@
       <a href="outercore.html">Outer core</a>
       <a href="galaxia.html">Galaxia</a>
       <a href="zen.html" class="active">Sistema zen</a>
+      <a class="lang" href="en/zen.html" lang="en" hreflang="en" title="Read this page in English">EN</a>
     </nav>
   </div>
 </header>
@@ -109,7 +110,7 @@ y <code>zenpack 005</code> llevan al mismo sitio.</p>
 <tr><td><code>zenin</code></td><td>Ejecuta un comando dentro del pack activo: la pieza básica de los paneles.</td></tr>
 <tr><td><code>zenwatch</code></td><td>Envuelve <code>zenin</code> en <code>watch -n</code>; con Ctrl+C deja una shell viva en vez de cerrar el panel.</td></tr>
 <tr><td><code>zentest</code></td><td><code>cd &lt;pack&gt;/test &amp;&amp; make &amp;&amp; ./runner ../repo</code>; con <code>--compact</code>, resumen para el panel.</td></tr>
-<tr><td><code>zennorm</code></td><td>norminette, o flake8 si el repo es de Python; los flags especiales de un pack van en su <code>.zennorm</code>.</td></tr>
+<tr><td><code>zennorm</code></td><td>norminette, o flake8 y mypy si el repo es de Python; los flags especiales de un pack van en su <code>.zennorm</code>.</td></tr>
 <tr><td><code>zenshell</code> / <code>zcd</code></td><td>Una shell dentro del pack, o saltar a él desde la shell en la que estás.</td></tr>
 <tr><td><code>zenlibft</code></td><td>Copia la libft maestra a un proyecto y trae de vuelta lo nuevo.</td></tr>
 <tr><td><code>zengit</code></td><td>git para los repos de vogsphere, con el <code>.git</code> fuera del pack.</td></tr>
@@ -165,7 +166,7 @@ semanas, repartidos por ranks. El sistema creció en cuatro direcciones:</p>
   que hayas escrito allí. Antes de tocar la maestra comprueba que lo nuevo compila, pasa la norma
   y está en el Makefile.</li>
   <li><b>Python</b>. Desde el rank 02 hay proyectos en Python, y <code>zennorm</code> decide en cada
-  pasada qué norma toca: si en el repo solo hay <code>.py</code>, flake8; si no, norminette.</li>
+  pasada qué norma toca: si en el repo solo hay <code>.py</code>, flake8 y después <code>mypy --strict</code>; si no, norminette.</li>
 </ul>
 </div>
 
@@ -229,6 +230,6 @@ nuevo y volver a lanzarlo.</p>
 
 <footer>42.zenidx.com — el sistema zen · <a href="index.html">volver al inicio →</a></footer>
 </div>
-<script src="toc.js?v=20261127" defer></script>
+<script src="toc.js?v=20261226" defer></script>
 </body>
 </html>

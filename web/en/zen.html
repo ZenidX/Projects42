@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zen system — 42.zenidx.com</title>
+<link rel="stylesheet" href="../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="index.html#piscine">Piscine</a>
+      <a href="index.html#cursus">Cursus</a>
+      <a href="outercore.html">Outer core</a>
+      <a href="galaxia.html">Galaxy</a>
+      <a href="zen.html" class="active">Zen system</a>
+      <a class="lang" href="../zen.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>The zen system</h1>
+<p class="sub">How the work behind this site is set up: the exercises live in
+<em>packs</em>, a handful of terminal tools choose, test and submit them, and the site
+mirrors the same structure. It started in the piscine, covers the whole cursus and already has the
+outer core ready.</p>
+
+<ul class="toc">
+  <li><a href="#idea">01 — The idea</a></li>
+  <li><a href="#pack">02 — What a pack is</a></li>
+  <li><a href="#etapas">03 — Stages, milestones and numbers</a></li>
+  <li><a href="#herramientas">04 — The tools</a></li>
+  <li><a href="#piscine">05 — How it worked in the piscine</a></li>
+  <li><a href="#cursus">06 — What the cursus added</a></li>
+  <li><a href="#entregas">07 — Submitting: zengit and vogsphere</a></li>
+  <li><a href="#web">08 — The site follows the packs</a></li>
+  <li><a href="#outer">09 — The outer core</a></li>
+</ul>
+
+<div class="card" id="idea">
+<h2><span class="ex">01</span>The idea</h2>
+<p>At 42 you spend all day doing the same four things: editing, checking the Norm, compiling and
+testing. The zen system makes the last three happen on their own. You pick an exercise once and a
+terminal window split into panes starts watching it: one shows the file tree, another
+runs the Norm check and another re-runs the tests every few seconds. You just write; if something turns
+red, you see it right away.</p>
+<pre><code>+---------------+-------------+---------------+
+|               | watch tree  |               |
+| zenpack       +-------------+ assistant     |
+|   + shell     | norminette  |               |
+|               +-------------+---------------+
+|               | watch tests | pack shell    |
++---------------+-------------+---------------+</code></pre>
+<p>Everything rests on a very simple trick: a single state file,
+<code>~/.local/state/zenidx/current-pack</code>, which stores the path of the active pack. Only
+<code>zenpack</code> writes it; all the others read it <em>on every iteration</em>. So when you switch
+exercise, the six panes retarget without restarting anything.</p>
+<div class="trasfondo"><b>Why separate scripts</b> — Each tool is a small shell
+script that does one thing and carries its help in its header. They communicate through that file and not
+through a central program, so they can be used by hand, in a pane or from another script, and
+<code>zenhelp</code> builds the map by reading those headers instead of duplicating them.</div>
+</div>
+
+<div class="card" id="pack">
+<h2><span class="ex">02</span>What a pack is</h2>
+<p>A pack is one folder per project with everything needed to work on it:</p>
+<pre><code>~/zenidx/packs/STAGE/[MN/]NNN_name/
+├── repo/          what gets submitted (ex00, ex01, ... or the whole project)
+├── test/          Makefile + test.c  →  builds a `runner` binary
+├── subject.pdf    the subject (and subject.txt, its text)
+└── extra/         what is not submitted: experiments, scripts, notes</code></pre>
+<p>The separation matters: <code>repo/</code> is exactly what the Moulinette will see, and nothing from
+<code>test/</code> or <code>extra/</code> can sneak into the submission. The
+<code>ZenidX/Projects42</code> repository versions the whole packs; vogsphere only receives each
+<code>repo/</code>.</p>
+</div>
+
+<div class="card" id="etapas">
+<h2><span class="ex">03</span>Stages, milestones and numbers</h2>
+<p>The <b>stage</b> is the leg of 42: <code>piscine</code>, <code>cursus</code> and <code>outercore</code>. Inside each, the packs
+are numbered from <code>000</code> to <code>999</code> in the order you do them, which is hardly ever
+alphabetical order:</p>
+<pre><code>packs/piscine/000_shell00 … 015_c13, 016_rush00 … 019_bsq
+packs/cursus/M0/000_C-piscine-reloaded, M0/001_Libft
+packs/cursus/M1/100_ft_printf, 101_get_next_line, 102_push_swap, 103_Exam_atonement
+packs/cursus/M2/200_Born2beroot … 213_Exam_Rank_02
+…
+packs/cursus/M6/600_ft_transcendence … 602_Exam_Rank_06
+packs/outercore/M0 … M8              (one specialisation branch per milestone)</code></pre>
+<p>The piscine is 20 packs and fits in one list. The cursus has more than thirty, so it is split into
+<b>milestones</b>: one <code>MN/</code> directory per intra rank, with the hundreds digit of the number
+following the milestone (<code>M1/100</code>, <code>M2/200</code>…). The titles come from
+<code>packs/cursus/.milestones</code>, and with that file the <code>zenpack</code> menu asks
+for the rank first and then the project. The split of projects by rank was read from the
+intra holy graph, following the 42next path. This site's <a href="galaxia.html">galaxy</a>
+draws it the same way.</p>
+<p>To choose one you don't need to type it all: <code>zenpack 005_c03</code>, <code>zenpack c03</code>
+and <code>zenpack 005</code> all lead to the same place.</p>
+</div>
+
+<div class="card" id="herramientas">
+<h2><span class="ex">04</span>The tools</h2>
+<table>
+<tr><th>Command</th><th>What it does</th></tr>
+<tr><td><code>zenpack</code></td><td>Picks or creates (<code>-n</code>) the active pack and leaves you in its <code>repo/</code>. It is the only one that writes the state.</td></tr>
+<tr><td><code>zenin</code></td><td>Runs a command inside the active pack: the basic building block of the panes.</td></tr>
+<tr><td><code>zenwatch</code></td><td>Wraps <code>zenin</code> in <code>watch -n</code>; Ctrl+C leaves you a live shell instead of closing the pane.</td></tr>
+<tr><td><code>zentest</code></td><td><code>cd &lt;pack&gt;/test &amp;&amp; make &amp;&amp; ./runner ../repo</code>; with <code>--compact</code>, a summary for the pane.</td></tr>
+<tr><td><code>zennorm</code></td><td>norminette, or flake8 and mypy if the repo is Python; a pack's special flags go in its <code>.zennorm</code>.</td></tr>
+<tr><td><code>zenshell</code> / <code>zcd</code></td><td>A shell inside the pack, or jump to it from the shell you are in.</td></tr>
+<tr><td><code>zenlibft</code></td><td>Copies the master libft into a project and brings back whatever is new.</td></tr>
+<tr><td><code>zengit</code></td><td>git for the vogsphere repos, with the <code>.git</code> outside the pack.</td></tr>
+<tr><td><code>zen</code> / <code>zenlayout</code></td><td>Settings menu (layout, refresh rate of each pane) and opening the layout in Terminator.</td></tr>
+<tr><td><code>zenhelp</code></td><td>The map of everything; <code>zenhelp zengit</code> shows the help for one tool.</td></tr>
+</table>
+<p>Everything lives in <code>tools/zen/</code> and is installed by copying the scripts to <code>~/.local/bin</code>
+with <code>./install.sh</code>, which can be re-run as many times as needed and keeps a
+<code>.bak</code> copy of whatever it overwrites. The <code>PATH</code> goes in <code>~/.zshenv</code> and not in
+<code>~/.zshrc</code> because the panes start the shell in non-interactive mode, which does not read
+<code>.zshrc</code>.</p>
+</div>
+
+<div class="card" id="piscine">
+<h2><span class="ex">05</span>How it worked in the piscine</h2>
+<p>In the piscine each module was a pack with its <code>test/</code>. The daily routine was:</p>
+<ol>
+  <li><code>zenpack c03</code>: the layout starts watching C 03.</li>
+  <li>Write <code>ex00/ft_strcmp.c</code>. Within seconds, the norminette pane says whether
+  it follows the Norm and the test pane compiles and tests it.</li>
+  <li>When everything is green, submit <code>repo/</code> to vogsphere.</li>
+</ol>
+<p>The runners for C 00 to C 08 come from a common template: a header, the cases for each
+module and a footer. The runner is recompiled once per exercise, <code>#include</code>s the
+student's source and overrides its <code>main</code> with <code>-Dmain=</code> so it can call its
+functions. Each case runs in a child process with a time limit, so a segfault or an infinite
+loop marks that case as <code>CRASH</code> or <code>TIMEOUT</code> and the rest carry on.</p>
+<div class="trasfondo"><b>The C 08 exception</b> — In C 08 almost everything you submit is
+headers, so the runner doesn't just execute code. It also generates minimal files and
+compiles them with <code>-fsyntax-only</code> to tell “it is not declared” apart from “it is declared with
+a different type”. That module also forces you to write macros with parameters, which norminette forbids:
+that is why <code>zennorm</code> accepts flags specific to each pack, so the pane doesn't stay red over
+errors you can't fix.</div>
+<p>The <a href="index.html#piscine">piscine</a> pages document those solutions exercise by
+exercise.</p>
+</div>
+
+<div class="card" id="cursus">
+<h2><span class="ex">06</span>What the cursus added</h2>
+<p>Moving to the cursus changed the scale: it went from 20 one-day modules to dozens of
+weeks-long projects spread across ranks. The system grew in four directions:</p>
+<ul>
+  <li><b>Milestones</b>: <code>cursus/M0</code>…<code>M6</code>, with a two-step menu.</li>
+  <li><b>Home-made testers per project</b>. The Libft one compiles each <code>ft_*.c</code>
+  separately, watches <code>malloc</code>/<code>free</code> to catch leaks, makes malloc number
+  k fail and places buffers right up against a protected page so that reading one byte too many gives
+  <code>CRASH</code>. The get_next_line one is recompiled with several <code>BUFFER_SIZE</code> values (1, 42,
+  10000000). The ft_printf one compares each case with glibc's <code>snprintf</code> and prints one
+  OK/KO line per call.</li>
+  <li><b>A master libft</b> in <code>lib/libft</code>. Almost the whole cursus reuses it, but
+  vogsphere needs the files inside each <code>repo/</code>, and a symbolic link doesn't get
+  submitted. <code>zenlibft</code> copies it into each project and, with <code>-b</code>, brings back whatever new code
+  you wrote there. Before touching the master it checks that the new code compiles, passes the Norm
+  and is in the Makefile.</li>
+  <li><b>Python</b>. From rank 02 on there are Python projects, and <code>zennorm</code> decides on each
+  run which standard applies: if the repo only contains <code>.py</code>, flake8 and then <code>mypy --strict</code>; otherwise, norminette.</li>
+</ul>
+</div>
+
+<div class="card" id="entregas">
+<h2><span class="ex">07</span>Submitting: zengit and vogsphere</h2>
+<p>Each submission is its own git repo on vogsphere, but the files are also versioned
+in <code>ZenidX/Projects42</code>. If each <code>repo/</code> had its <code>.git</code> inside, the
+big repo would only see an empty pointer (a <em>gitlink</em>) instead of the files. The
+<code>zengit</code> solution is to keep each submission's <code>.git</code> outside, in
+<code>~/.local/share/zenidx-vogsphere/&lt;slug&gt;.git</code>, with <code>core.worktree</code>
+pointing back to the pack:</p>
+<pre><code>cd ~/zenidx/packs/cursus/M1/100_ft_printf
+zengit init
+zengit remote add origin vogsphere@…:vogsphere/&lt;id&gt;
+zengit add . &amp;&amp; zengit commit -m "submission" &amp;&amp; zengit push</code></pre>
+<p>The working tree is always the one registered at setup, so <code>zengit add .</code>
+from the pack root only adds what is in <code>repo/</code>, never the subject or the
+tests.</p>
+</div>
+
+<div class="card" id="web">
+<h2><span class="ex">08</span>The site follows the packs</h2>
+<p>This site is <code>web/</code> inside the same repository and mirrors its structure:</p>
+<pre><code>packs/piscine/004_c02/          →  web/piscine/004_c02.html
+packs/cursus/M1/102_push_swap/  →  web/cursus/M1/102_push_swap.html</code></pre>
+<p>Every finished project has a page with its code explained, a theory glossary and the
+likely evaluation questions. The missing ones have a “pending” page that explains the
+subject without giving away the solution. On every push to <code>main</code> that touches <code>web/</code>, a
+GitHub Action publishes it to GitHub Pages.</p>
+</div>
+
+<div class="card" id="outer">
+<h2><span class="ex">09</span>The outer core</h2>
+<p>After the common core (ranks 00 to 06) comes the <b>outer core</b>, the
+specialisation part. It is no longer a ladder: once you validate the common core, nine branches open at once,
+and each one has its own project chains. In zen it is the third stage,
+<code>packs/outercore/</code>, and its milestones are the branches of the intra holy graph:</p>
+<pre><code># packs/outercore/.milestones
+0 = Algo, IA y datos          5 = Gráficos y videojuegos
+1 = Seguridad                 6 = Criptografía y matemáticas
+2 = DevOps y redes            7 = Desarrollo
+3 = Web y móvil               8 = Experiencia profesional
+4 = Sistema y kernel</code></pre>
+<p>No tool had to be touched, because none of them has a hard-coded list
+of projects. That file is enough for <code>zenpack -n</code> to offer the stage, ask for the
+branch and number from its hundred:</p>
+<pre><code>$ zenpack -n
+  Categorias existentes:  1) cursus  2) outercore  3) piscine
+  Categoria: outercore
+  Milestone (numero): 4                 ← System and kernel
+  Nombre del pack: malloc
+  creado outercore/M4/400_malloc  (repo/ test/ extra/)</code></pre>
+<p>A project that belongs to several branches (zappy shows up in four) goes in the first one. The full
+split comes from the holy graph JSON: <code>ref/project_data_21_46.json</code> holds every
+project with its duration and requirements, and <code>ref/holygraph_layers.json</code> says which
+projects each branch has. From there, <code>ref/gen_outercore.py</code> generates
+<code>ref/outercore.md</code>, the <a href="outercore.html">outer core</a> page and the outer
+ring of the <a href="galaxia.html">galaxy</a>. When the intra changes, you just download the JSON
+again and re-run it.</p>
+</div>
+
+<footer>42.zenidx.com — the zen system · <a href="index.html">back to home →</a></footer>
+</div>
+<script src="../toc.js?v=20261226" defer></script>
+</body>
+</html>

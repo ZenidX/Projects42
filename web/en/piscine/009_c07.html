@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C 07 — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../index.html">Home</a>
+      <a href="../index.html#piscine" class="active">Piscine</a>
+      <a href="../index.html#cursus">Cursus</a>
+      <a href="../outercore.html">Outer core</a>
+      <a href="../galaxia.html">Galaxy</a>
+      <a href="../zen.html">Zen system</a>
+      <a class="lang" href="../../piscine/009_c07.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>C Piscine — C 07</h1>
+<p class="sub">The dynamic memory module: for the first time your functions allocate memory with
+<code>malloc</code> and return arrays and strings whose size is unknown at compile time.
+Duplicating strings, generating ranges, joining, converting bases and splitting on separators.</p>
+
+<ul class="toc">
+  <li><a href="#glosario">G — Theory glossary</a></li>
+  <li><a href="#ex00">ex00 — ft_strdup</a></li>
+  <li><a href="#ex01">ex01 — ft_range</a></li>
+  <li><a href="#ex02">ex02 — ft_ultimate_range</a></li>
+  <li><a href="#ex03">ex03 — ft_strjoin</a></li>
+  <li><a href="#ex04">ex04 — ft_convert_base</a></li>
+  <li><a href="#ex05">ex05 — ft_split</a></li>
+  <li><a href="#preguntas">? — Likely questions</a></li>
+</ul>
+
+<div class="trasfondo"><b>The concept that holds the module together: the heap, <a href="#g-malloc"><code>malloc</code></a> and
+<a href="#g-ownership"><em>ownership</em></a></b> — Until now all your memory was <em>automatic</em>: local variables and
+fixed-size arrays that live on the <a href="#g-stack-heap"><em>stack</em></a> (the <em>call stack</em>) and vanish on their own when you leave the
+function. The problem: a function cannot return a local array, because once it ends that array no longer
+exists — you would be returning the address of garbage memory. When the size is decided <em>at run time</em>
+(how many integers are there between <code>min</code> and <code>max</code>? how many words does this string have?)
+you need another region: the <em>heap</em>. <code>malloc(n)</code> reserves <code>n</code> bytes
+on the heap for you and returns their address; that memory lives until <em>you</em> release it with
+<a href="#g-free"><code>free</code></a>. Out of that come the two rules this module drills into you. First: you allocate
+the exact size, which is why you write <code>malloc(sizeof(int) * n)</code> or
+<code>sizeof(char) * (len + 1)</code> — the <code>+1</code> is for the <code>'\0'</code> that closes
+every string, and <a href="#g-sizeof"><code>sizeof</code></a> asks the compiler how big each element is on <em>this</em>
+machine instead of assuming 4 or 8. Second: <em>ownership</em>. When a function returns
+heap memory, the caller <em>inherits</em> the duty to free it; if nobody does, that
+memory stays reserved forever and you have a <a href="#g-leak"><em>leak</em></a> (<em>memory leak</em>). The tests for
+this module check both the contents and that everything you allocate can be <code>free</code>d.
+(The foreword lists the creatures from the <em>Donjon de Naheulbeuk</em> — zombies, giant spiders, toilet
+paper, ravioli; French role-playing humour, unrelated to the exercise.)</div>
+
+<div class="card" id="glosario">
+<h2><span class="ex">G</span>Theory glossary</h2>
+<p>C 07 is the module where memory stops being automatic: you have to request it, size it, fill it
+and know who gives it back. Here is each term explained from scratch, with an example taken from the
+module itself. In the rest of the page, the first time one of these terms appears in each
+card it carries a link to its entry.</p>
+
+<h3>Dynamic memory</h3>
+<details id="g-stack-heap">
+<summary>Stack and heap</summary>
+<p>A running program keeps its data in two main areas. The <em>stack</em> (the <em>call stack</em>)
+is where local variables live: they are reserved automatically on entering a function and disappear automatically
+on leaving it. The <em>heap</em> is memory you request by hand, of whatever size you need at that
+moment, and it lasts until you give it back by hand.</p>
+<p>That is why <code>ft_range</code> cannot return a local <code>int r[5]</code>: once it returns, that
+stack memory is no longer its own. It has to request it from the heap with <code>malloc</code>, and that memory does still
+exist when the caller receives it.</p>
+</details>
+<details id="g-malloc">
+<summary>malloc</summary>
+<p><code>malloc(n)</code> reserves <code>n</code> bytes on the heap and returns the address of the
+first one, as a <code>void *</code> (a pointer “to anything” that can be assigned to a
+<code>char *</code> or an <code>int *</code>). The reserved bytes are not zeroed: they contain whatever
+was there before. If it cannot allocate, it returns <code>NULL</code>.</p>
+<p>In C 07 it is the only authorized function in almost every exercise. ex04 also allows
+<code>free</code>.</p>
+</details>
+<details id="g-null">
+<summary>NULL and checking what malloc returns</summary>
+<p><code>NULL</code> is a pointer that points to nothing; it is used to say “there is no result”. If
+<code>malloc</code> fails and you do not check it, the code that follows writes to <code>NULL</code> and the
+program dies with a segfault.</p>
+<p>In the repo, <code>ft_strdup</code>, <code>ft_ultimate_range</code> and <code>ft_strjoin</code>
+check the <code>malloc</code>; <code>ft_range</code> does not, and <code>ft_split</code> only checks the one
+for the array, not the one for each word. <code>NULL</code> is also part of the ex01 contract: with
+<code>min &gt;= max</code> you return <code>NULL</code> on purpose.</p>
+</details>
+<details id="g-sizeof">
+<summary>sizeof</summary>
+<p><code>sizeof(type)</code> tells you how many bytes a type takes on the machine you compile on. The
+compiler works it out, so it costs nothing at run time. Here: <code>sizeof(char)</code> is always 1,
+<code>sizeof(int)</code> is 4 and <code>sizeof(char *)</code> is 8.</p>
+<p>Since <code>malloc</code> counts in bytes, for 5 integers you have to ask for <code>sizeof(int) * 5</code>,
+20 bytes, not 5. The <code>ft_split</code> array is requested with <code>sizeof(char *)</code>.</p>
+</details>
+<details id="g-terminador">
+<summary>The +1 for the '\0' terminator</summary>
+<p>A C string ends with the <code>'\0'</code> byte, which does not count towards its length but takes up space.
+That is why a copy of a string of length <code>len</code> needs <code>len + 1</code> bytes.
+<code>"hello"</code> has length 5 and takes 6.</p>
+<p>It shows up in ex00 (<code>malloc(sizeof(char) * (i + 1))</code>), in ex03, in every word of ex05
+(<code>i[0] - i[2] + 1</code>) and in ex04 along with the sign: <code>d + 2 + neg</code> counts the digits,
+the <code>'\0'</code> and the <code>-</code> if needed.</p>
+</details>
+<details id="g-free">
+<summary>free</summary>
+<p><code>free(p)</code> gives back to the system the memory that <code>malloc</code> reserved. It can only be
+called with a pointer that came from <code>malloc</code> (or with <code>NULL</code>, which does nothing) and
+only once: freeing the same thing twice is a <em>double free</em>, and using the memory after
+freeing it is another bug.</p>
+<p>The C 07 functions do not free what they return: the caller does. For the result
+of <code>ft_split</code> you have to <code>free</code> each word and then the array.</p>
+</details>
+<details id="g-leak">
+<summary>Memory leak</summary>
+<p>Memory reserved with <code>malloc</code> that nobody frees and that no pointer points to any more:
+it stays occupied but can neither be used nor given back. In a program that ends right away you do not notice; in
+one that runs for hours or allocates in a loop, it eats up memory.</p>
+<p>A case that needs attention in ex05: if the <code>malloc</code> for one word failed halfway through, the
+right thing would be to free the words already created and the array before returning <code>NULL</code>; otherwise
+they are lost.</p>
+</details>
+<details id="g-ownership">
+<summary>Memory ownership</summary>
+<p>Who has the duty to free a block. It is not something C enforces: it is an agreement you have
+to honour. The C 07 rule: a function that allocates and <em>returns</em> memory passes ownership
+to its caller, who is the one that has to <code>free</code> it.</p>
+<p>That is why the ex03 subject insists that, with <code>size == 0</code>, you return an empty
+string “that can be freed with free()”: the caller is going to <code>free</code> it without looking, and
+it has to be <code>malloc</code> memory, not a literal <code>""</code>.</p>
+</details>
+<details id="g-valgrind">
+<summary>Valgrind</summary>
+<p>A tool that runs your program while watching every memory access. It reports reads or
+writes outside what was allocated, memory used without being initialized and, at the end, the blocks that
+were not freed. You use it like this: <code>valgrind --leak-check=full ./a.out</code>.</p>
+<p>With a <code>main</code> that calls the six functions in the repo and frees everything it receives,
+<code>valgrind -q --leak-check=full</code> reports no errors or leaks.</p>
+</details>
+
+<h3>Pointers</h3>
+<details id="g-copia-puntero">
+<summary>Copying the pointer versus copying the contents</summary>
+<p>A pointer is an address. <code>dst = src</code> copies the address: both names point to
+the same bytes, and if you change one, “the other” changes. Duplicating a string means allocating new memory and
+copying the bytes into it one by one.</p>
+<p>That is the difference between ex00 and an assignment. With the repo, <code>ft_strdup("hello")</code> returns
+a new block containing <code>hello</code> that can be modified or freed without touching the original.</p>
+</details>
+<details id="g-doble-puntero">
+<summary>Output parameter and double pointer (int **)</summary>
+<p>A C function returns only one value with <code>return</code>. To “return” something else, the
+caller passes it the <em>address</em> of one of its own variables and the function writes there. If that variable
+is itself a pointer, what gets passed is a pointer to a pointer: <code>int **</code>.</p>
+<p>In ex02 you call it like this: <code>int *u; n = ft_ultimate_range(&amp;u, 5, 8);</code>. Afterwards
+<code>n</code> is 3 and <code>u</code> points to <code>5 6 7</code>. With <code>(8, 5)</code>,
+<code>n</code> is 0 and <code>u</code> is left as <code>NULL</code>.</p>
+</details>
+<details id="g-precedencia">
+<summary>Precedence: (*range)[i] versus *range[i]</summary>
+<p>In C the square brackets apply before the <code>*</code>. <code>*range[i]</code> means
+<code>*(range[i])</code>: take element <code>i</code> of <code>range</code> as if it were an array
+of pointers and then follow it. <code>(*range)[i]</code> is what you want in ex02: follow
+<code>range</code> to the caller's pointer and take element <code>i</code> of its array.</p>
+<p>With <code>i = 0</code> the two coincide; with <code>i = 1</code>, <code>*range[1]</code> reads
+memory that is not yours.</p>
+</details>
+<details id="g-centinela">
+<summary>Array of pointers with NULL at the end (sentinel)</summary>
+<p>A <code>char **</code> like the one <code>ft_split</code> returns is an array whose elements are
+pointers to strings. So that whoever receives it knows where it ends without being told the size, the last
+element is <code>NULL</code>: a <em>sentinel</em>. That is why one extra element is allocated.</p>
+<p>With the repo, <code>ft_split("  hello,,world ;end ", ", ;")</code> gives
+<code>["hello", "world", "end", NULL]</code>, and <code>ft_split("", ",")</code> an array containing only the
+<code>NULL</code>.</p>
+</details>
+
+<h3>Bases and strings</h3>
+<details id="g-base">
+<summary>Number base</summary>
+<p>The way of writing a number with a set of symbols. In base 10 ten digits are used and each
+position is worth ten times more than the one to its right; in base 2, two digits and each position is worth
+double; in base 16, sixteen (<code>0123456789abcdef</code>). The number is the same, what changes is how it is
+written: 255 in decimal is <code>ff</code> in hexadecimal and <code>11111111</code> in binary.</p>
+<p>In ex04 the base is a string: its length is how many symbols there are and the position of each symbol
+is its value. With <code>"01"</code>, <code>'1'</code> is worth 1.</p>
+</details>
+<details id="g-base-valida">
+<summary>Valid base</summary>
+<p>The rules come from <code>ft_putnbr_base</code> and <code>ft_atoi_base</code>: at least two
+symbols, none repeated and none of them <code>+</code>, <code>-</code> or a whitespace character.
+With a single symbol you cannot write anything, with repeated symbols a digit would have two values, and
+signs and spaces would be confused with the number.</p>
+<p>The repo's <code>ft_base_ok</code> returns 0 if the base is invalid and its length if it is valid. With
+<code>"0"</code>, <code>"0+1"</code> and <code>"011"</code> as the target base,
+<code>ft_convert_base</code> returns <code>NULL</code>.</p>
+</details>
+<details id="g-atoi-base">
+<summary>Reading a number in a base (atoi_base)</summary>
+<p>Turning text into a number: leading spaces are skipped, signs are counted (each
+<code>-</code> flips the sign) and digits are read as long as they belong to the base, doing for each one
+<code>result = result · base + digit</code>. It stops at the first character that is not in the base.</p>
+<p>With <code>"--42"</code> in decimal, the two minus signs cancel out and you get 42, which in octal is
+<code>52</code>. With <code>" \t-+-2a"</code> in hexadecimal you get 42, and in binary
+<code>101010</code>. With <code>"12x9"</code>, reading stops at the <code>x</code> and you are left with 12.</p>
+</details>
+<details id="g-itoa-base">
+<summary>Writing a number in a base (itoa_base)</summary>
+<p>The reverse path: the last digit is the remainder of dividing by the base, and the rest of the number
+is the quotient. Repeat until the quotient is 0. The digits come out from right to left, so
+you have to place them starting from the end or use recursion, which leaves them in order on the way back.</p>
+<p>The repo's <code>ft_itoa_base</code> is recursive: it goes down to the highest digit, allocates the
+string there (it already knows how many digits there are, because it has counted the depth <code>d</code>) and each level
+writes its digit on the way back. With negatives it uses <code>-(n % b)</code>, because in C the remainder of a
+negative number is negative. <code>"-2147483648"</code> to hexadecimal gives <code>-80000000</code>.</p>
+</details>
+<details id="g-overflow">
+<summary>Overflow when reading the number</summary>
+<p>An <code>int</code> ranges from −2147483648 to 2147483647. If the text represents a larger number,
+the accumulator overflows, which is undefined behaviour in C, and you get a meaningless value.</p>
+<p>The ex04 subject settles this by contract: “the number represented by nbr must fit in
+an int”. The repo accumulates in an <code>int</code>, and with <code>"2147483648"</code> it returns
+<code>-2147483648</code>; that is an input the subject leaves out.</p>
+</details>
+<details id="g-multiarchivo">
+<summary>Several .c files, prototypes and multiple definition</summary>
+<p>To use in one file a function written in another, you just declare its prototype
+(<code>int ft_strlen(char *s);</code>) and compile the two together. What you cannot have is the
+same public function defined in two files that are linked together: the linker reports
+<code>multiple definition</code>.</p>
+<p>ex04 forces you to split the code into two files: <code>ft_strlen</code> and
+<code>ft_char_init</code> live in <code>ft_convert_base2.c</code> and <code>ft_convert_base.c</code>
+declares them at the top. And you can trigger the error: linking the repo's ex00 and ex03 together gives
+<code>multiple definition of `ft_strlen'</code>, because both define it.</p>
+</details>
+<details id="g-separador">
+<summary>Separator and charset</summary>
+<p>A <em>separator</em> is a character that marks where one word ends and another begins. In ex05
+<code>charset</code> is not a string that has to be found as a whole: it is a set, and <em>each</em>
+one of its characters separates on its own. Several separators in a row make a single cut, so no
+empty words come out.</p>
+<p>With <code>", ;"</code>, in <code>"  hello,,world ;end "</code> the spaces, the commas and the
+semicolon all separate. With an empty <code>charset</code> nothing separates (the repo only cuts at the
+<code>'\0'</code>) and <code>"a b"</code> comes out as a single word.</p>
+</details>
+</div>
+
+<div class="card" id="ex00">
+<h2><span class="ex">ex00</span>ft_strdup</h2>
+<div class="meta"><span>Submission: <b>ft_strdup.c</b></span><span>Authorized: <b>malloc</b></span></div>
+<p>Reproduce <code>strdup</code>: allocate a new string and copy <code>src</code> into it,
+returning the copy.</p>
+<pre><code>char	*ft_strdup(char *src)
+{
+	char	*dst;
+	int		i;
+
+	dst = (char *)malloc(sizeof(char) * (ft_strlen(src) + 1));
+	if (!dst)
+		return (NULL);
+	i = 0;
+	while (src[i])
+	{
+		dst[i] = src[i];
+		i++;
+	}
+	dst[i] = '\0';
+	return (dst);
+}</code></pre>
+<p>Three steps that will repeat throughout the module: measure (<code>ft_strlen</code>), allocate exactly the right
+size (<code>+1</code> for the <a href="#g-terminador">terminator</a>), copy and close with <code>'\0'</code>. And always
+check that <a href="#g-malloc"><code>malloc</code></a> did not return <a href="#g-null"><code>NULL</code></a> before writing.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — The life cycle of a string on the heap and
+why <a href="#g-copia-puntero"><code>dst = src</code></a> is not enough: that would copy the <em>pointer</em> (two names for the
+same bytes), not the contents. Duplicating means requesting memory of your own and copying byte by byte. It is the
+"hello world" of memory management: if you have this clear, the rest of the module is variations on it.</div>
+</div>
+
+<div class="card" id="ex01">
+<h2><span class="ex">ex01</span>ft_range</h2>
+<div class="meta"><span>Submission: <b>ft_range.c</b></span><span>Authorized: <b>malloc</b></span></div>
+<p>Return an array with all the integers from <code>min</code> to <code>max</code>, including
+<code>min</code> and excluding <code>max</code>. If <code>min &gt;= max</code>, return <a href="#g-null"><code>NULL</code></a>.</p>
+<pre><code>int	*ft_range(int min, int max)
+{
+	int	*arr;
+	int	i;
+	int	size;
+
+	if (min &gt;= max)
+		return (NULL);
+	size = max - min;
+	arr = (int *)malloc(sizeof(int) * size);
+	if (!arr)
+		return (NULL);
+	i = 0;
+	while (i &lt; size)
+	{
+		arr[i] = min + i;
+		i++;
+	}
+	return (arr);
+}</code></pre>
+<p>The size is computed: <code>max - min</code> elements. Since it is an array of integers, you allocate
+<a href="#g-sizeof"><code>sizeof(int) * size</code></a> — not just <code>size</code>: each <code>int</code> takes several
+bytes.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That returning an array from a function
+<em>requires</em> the <a href="#g-stack-heap">heap</a>: a local <code>int arr[size]</code> would die on return. And that the size of the
+allocation is counted in bytes, hence <code>sizeof(int)</code>. Also the error contract: given
+invalid input (<code>min &gt;= max</code>) you return <code>NULL</code>, and your caller will have to
+check it before using the result — the same pattern <code>malloc</code> uses with you.</div>
+</div>
+
+<div class="card" id="ex02">
+<h2><span class="ex">ex02</span>ft_ultimate_range</h2>
+<div class="meta"><span>Submission: <b>ft_ultimate_range.c</b></span><span>Authorized: <b>malloc</b></span></div>
+<p>Same as ex01 but the array is returned <em>through a parameter</em> (<code>int **range</code>) and the
+function returns the <em>size</em>, or <code>-1</code> if the <a href="#g-malloc"><code>malloc</code></a> fails. If
+<code>min &gt;= max</code>, it sets <code>*range</code> to <code>NULL</code> and returns <code>0</code>.</p>
+<pre><code>int	ft_ultimate_range(int **range, int min, int max)
+{
+	int	i;
+	int	size;
+
+	if (min &gt;= max)
+	{
+		*range = NULL;
+		return (0);
+	}
+	size = max - min;
+	*range = (int *)malloc(sizeof(int) * size);
+	if (!*range)
+		return (-1);
+	i = 0;
+	while (i &lt; size)
+	{
+		(*range)[i] = min + i;
+		i++;
+	}
+	return (size);
+}</code></pre>
+<p>The <a href="#g-doble-puntero">double pointer</a> <code>int **range</code> is the key: the caller passes the address of its own
+pointer, and the function writes into it with <code>*range = …</code>. That way the function returns <em>two</em>
+things: the array (through the parameter) and the size (through <code>return</code>). Watch the parentheses in
+<a href="#g-precedencia"><code>(*range)[i]</code></a>: first one level of indirection is undone, then you index.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — The classic C idiom for "returning several
+things": one through <code>return</code> and the others through output pointers — here taken to a double
+pointer because what gets filled in is itself a pointer. It is exactly the pattern of
+<code>ft_div_mod</code> from C01, but with dynamic memory involved. Understanding <code>(*range)[i]</code>
+versus <code>*range[i]</code> (which would mean something else because of precedence) is the kind of pointer
+detail that separates "it compiles by luck" from "I know what I am writing".</div>
+</div>
+
+<div class="card" id="ex03">
+<h2><span class="ex">ex03</span>ft_strjoin</h2>
+<div class="meta"><span>Submission: <b>ft_strjoin.c</b></span><span>Authorized: <b>malloc</b></span></div>
+<p>Concatenate the <code>size</code> strings in <code>strs</code>, putting <code>sep</code> between them.
+If <code>size == 0</code>, return an empty string that can be <a href="#g-free"><code>free</code></a>d.</p>
+<pre><code>char	*ft_strjoin(int size, char **strs, char *sep)
+{
+	char	*res;
+	char	*p;
+	int		i;
+
+	res = (char *)malloc(sizeof(char) * (total_len(size, strs, sep) + 1));
+	if (!res)
+		return (NULL);
+	p = res;
+	i = 0;
+	while (i &lt; size)
+	{
+		p = ft_append(p, strs[i]);
+		if (i &lt; size - 1)
+			p = ft_append(p, sep);
+		i++;
+	}
+	*p = '\0';
+	return (res);
+}</code></pre>
+<p>First the total size is computed (the sum of the lengths plus that of the separator
+<code>size - 1</code> times), it is allocated in one go, and then the copying happens. The helper
+<code>ft_append</code> copies a string and returns the pointer <em>just past</em> what was written,
+so that the next copy carries on where the previous one ended. The separator goes between elements,
+never after the last one (hence <code>if (i &lt; size - 1)</code>).</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — The strategy "measure first, allocate
+once, fill afterwards", which avoids allocating and reallocating at every step. And the required detail: with
+<code>size == 0</code> you do not return <a href="#g-null"><code>NULL</code></a> but <code>""</code> — a one-byte string
+(<code>'\0'</code>) allocated on the heap. That distinction between "there is no result" (<code>NULL</code>) and
+"the result is empty but it exists and has to be freed" is subtle and very real: half the standard library
+depends on handling it properly.</div>
+</div>
+
+<div class="card" id="ex04">
+<h2><span class="ex">ex04</span>ft_convert_base</h2>
+<div class="meta"><span>Submission: <b>ft_convert_base.c</b>, <b>ft_convert_base2.c</b></span><span>Authorized: <b>malloc, free</b></span></div>
+<p>Convert the string <code>nbr</code>, written in <a href="#g-base"><code>base_from</code></a>, to its representation in
+<code>base_to</code>. Any <a href="#g-base-valida">invalid base</a> ⇒ <code>NULL</code>. The rules of
+<code>atoi_base</code> are respected: leading spaces, several <code>+</code>/<code>-</code> signs, and only one
+<code>-</code> as a prefix of the result.</p>
+<pre><code>/* base validation: length &gt;= 2, no repeats,
+   no '+', '-' or spaces */
+int	ft_is_valid_base(char *base);
+
+/* core of the pipeline */
+char	*ft_convert_base(char *nbr, char *base_from, char *base_to)
+{
+	long	value;
+
+	if (!ft_is_valid_base(base_from) || !ft_is_valid_base(base_to))
+		return (NULL);
+	value = ft_atoi_base(nbr, base_from);
+	return (fill_result(value, base_to, ft_baselen(base_to)));
+}</code></pre>
+<p>The problem splits into two clean halves: <strong>reading</strong> and <strong>writing</strong>.
+<a href="#g-atoi-base"><code>ft_atoi_base</code></a> reads the string in <code>base_from</code> and produces a <code>long</code>
+(skipping spaces, applying all the signs, accumulating <code>value · base + digit</code>).
+<a href="#g-itoa-base"><code>fill_result</code></a> does the opposite: it takes the number and generates the string in <code>base_to</code>
+by dividing repeatedly by the size of the base, and prefixes a single <code>-</code> if it is
+negative. The module requires two files because it does not all fit into five functions per file: the
+validation and reading helpers live in <code>ft_convert_base2.c</code> and are declared as <a href="#g-multiarchivo">prototypes</a>
+in the main one.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That "converting between bases" is not one operation:
+it is two, with an integer as the bridge. A number is not "in base 10"; it is in the machine as bits, and
+bases are only ways of <em>writing</em> it. Separating the <em>parser</em> (text→integer) from the
+<em>formatter</em> (integer→text) is the same design that lies behind <code>printf</code>,
+<code>scanf</code> and any serializer. It also gathers the robustness traps of the whole
+piscine: bases with repeated or forbidden characters, multiple signs, the prefix with a single
+<code>-</code>, and using <code>long</code> so that the accumulator does not <a href="#g-overflow">overflow</a> while reading. And it is your first
+multi-file project: learning to declare prototypes to share functions between <code>.c</code> files
+without a <code>.h</code>.</div>
+</div>
+
+<div class="card" id="ex05">
+<h2><span class="ex">ex05</span>ft_split</h2>
+<div class="meta"><span>Submission: <b>ft_split.c</b></span><span>Authorized: <b>malloc</b></span></div>
+<p>Split <code>str</code> into words, treating <em>each</em> character of <a href="#g-separador"><code>charset</code></a> as a
+separator. Return an array of strings terminated by <a href="#g-centinela"><code>NULL</code></a>, with no empty strings and without
+modifying <code>str</code>.</p>
+<pre><code>char	**ft_split(char *str, char *charset)
+{
+	char	**result;
+
+	result = (char **)malloc(sizeof(char *) * (count_words(str, charset) + 1));
+	if (!result)
+		return (NULL);
+	return (fill_words(result, str, charset));
+}</code></pre>
+<p>Two passes. The first, <code>count_words</code>, counts how many words there are so as to allocate the
+array of pointers exactly (plus <code>1</code> for the final <code>NULL</code>). The second,
+<code>fill_words</code>, locates each word between separators and duplicates it with
+<code>word_dup</code> (a <code>strdup</code> bounded to <code>[start, end)</code>). The "no
+empty strings" rule follows naturally from treating any run of consecutive separators as a single cut:
+a word is only created when there is at least one non-separator character.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — The peak exercise of the module: <em>two-level</em>
+dynamic memory. You allocate an array of pointers (<code>char **</code>) and, for each
+element, you allocate another string (<code>char *</code>) — memory pointing to memory. And with it, full
+<a href="#g-ownership"><em>ownership</em></a>: whoever receives the result must free each word first and then the
+array. The <code>NULL</code> sentinel at the end is what lets you walk it without knowing its size
+(<code>while (result[i])</code>), the same convention as the <code>'\0'</code> of strings but one
+level up. Counting before allocating, handling consecutive separators, leaving the input string
+intact: this is the exercise where all of C07 (measure, allocate the exact size, copy, do not leak) comes together.</div>
+</div>
+
+<div class="card" id="preguntas">
+<h2><span class="ex">?</span>Likely evaluation questions</h2>
+<p>What your evaluator is likely to ask, with a short answer and a link to the section
+where it is explained. They are grouped into: memory, edge cases, ft_convert_base and weak spots.
+The answers are about the code you submitted (<code>repo/</code>), which is not always the same as the one
+shown in the cards. Before looking at the answer, try answering yourself.</p>
+
+<h3>Memory</h3>
+<details id="q-dup">
+<summary>Why can't <code>ft_strdup</code> simply do <code>return (src);</code>?</summary>
+<p>Because that returns the same address, not a copy: the caller might try to
+<code>free</code> a string that did not come from <code>malloc</code>, or change it believing it is their own.
+<code>strdup</code> allocates <code>length + 1</code> new bytes and copies the contents along with its
+<code>'\0'</code>. → <a href="#ex00">ex00</a>, <a href="#g-copia-puntero">copying pointer or contents</a></p>
+</details>
+<details id="q-heap">
+<summary>Why doesn't <code>ft_range</code> return a local array?</summary>
+<p>Because local variables live on the stack and cease to exist when the function returns: you would
+be returning an address to memory that is no longer yours. <code>malloc</code> memory is on the
+heap and lasts until someone calls <code>free</code>. → <a href="#ex01">ex01</a>,
+<a href="#g-stack-heap">stack and heap</a></p>
+</details>
+<details id="q-free">
+<summary>Who frees the memory your functions return? Are there leaks?</summary>
+<p>The caller: ownership passes along with the returned pointer. For <code>ft_split</code>, first
+each word and then the array. With a <code>main</code> that frees everything, valgrind reports
+no leaks or errors in any of the six functions. → <a href="#g-ownership">ownership</a>,
+<a href="#g-valgrind">valgrind</a></p>
+</details>
+<details id="q-ultimate">
+<summary>Why does <code>ft_ultimate_range</code> take an <code>int **</code>?</summary>
+<p>Because it has to return two things: the size, through <code>return</code>, and the array, by writing it
+into the caller's pointer. To change another function's <code>int *</code> you need its
+address, an <code>int **</code>. Inside you write <code>(*range)[i]</code>, with parentheses because of
+precedence. → <a href="#ex02">ex02</a>, <a href="#g-doble-puntero">double pointer</a></p>
+</details>
+
+<h3>Edge cases</h3>
+<details id="q-strjoin0">
+<summary>What does <code>ft_strjoin</code> return with <code>size == 0</code>?</summary>
+<p>An empty string allocated with <code>malloc(1)</code>, which can be freed: the subject requires
+it that way. With <code>size</code> 0 the total length stays at 0, 1 byte is allocated and only the
+<code>'\0'</code> is written. With <code>{"one", "two", "three"}</code> and <code>", "</code> you get
+<code>one, two, three</code>, with no separator at the end. → <a href="#ex03">ex03</a>,
+<a href="#g-ownership">ownership</a></p>
+</details>
+<details id="q-split-vacias">
+<summary>How do you avoid empty strings in <code>ft_split</code>? And with an empty <code>str</code>?</summary>
+<p>A word starts when you go from separator to non-separator and ends when you get back to a separator (or to the
+<code>'\0'</code>), so several separators in a row create nothing. <code>"  hello,,world ;end "</code>
+with <code>", ;"</code> gives <code>hello</code>, <code>world</code>, <code>end</code>. With
+<code>""</code> you get an array containing only the <code>NULL</code>. → <a href="#ex05">ex05</a>,
+<a href="#g-separador">separator</a>, <a href="#g-centinela">sentinel</a></p>
+</details>
+
+<h3>ft_convert_base</h3>
+<details id="q-convert">
+<summary>Explain to me how <code>ft_convert_base</code> converts.</summary>
+<p>In two steps with an <code>int</code> in between. <code>ft_atoi_base</code> reads the text in
+<code>base_from</code> (spaces, signs, digits as long as they belong to the base) and
+<code>ft_itoa_base</code> writes it in <code>base_to</code> recursively, with a single
+<code>-</code> in front if it is negative. Before that, if either base is invalid, <code>NULL</code> is returned.
+<code>"255"</code> from decimal to hexadecimal gives <code>ff</code>. → <a href="#ex04">ex04</a>,
+<a href="#g-atoi-base">atoi_base</a>, <a href="#g-itoa-base">itoa_base</a></p>
+</details>
+<details id="q-base">
+<summary>When is a base invalid? And what happens with <code>" \t-+-2a"</code>?</summary>
+<p>If it has fewer than two symbols, a repeated one, or a <code>+</code>, a <code>-</code> or a
+whitespace character: <code>"0"</code>, <code>"011"</code> and <code>"0+1"</code> give <code>NULL</code>.
+<code>" \t-+-2a"</code> in hexadecimal: the spaces are skipped, the two <code>-</code> cancel out and
+you are left with 42, which in binary is <code>101010</code>. → <a href="#g-base-valida">valid base</a>,
+<a href="#g-atoi-base">atoi_base</a></p>
+</details>
+<details id="q-dos-archivos">
+<summary>Why two files in ex04, and how do they see each other?</summary>
+<p>Because the subject asks for it and because the Norm limits you to five functions per file: the main one
+has five, and <code>ft_strlen</code> and <code>ft_char_init</code> go in
+<code>ft_convert_base2.c</code>. The main one declares them with their prototypes at the top and they are compiled
+together. What must not happen is defining the same function in both. → <a href="#ex04">ex04</a>,
+<a href="#g-multiarchivo">several files</a></p>
+</details>
+
+<h3>Weak spots (better have the answer ready)</h3>
+<details id="q-malloc-null">
+<summary>Do you always check that <code>malloc</code> doesn't return <code>NULL</code>?</summary>
+<p>Not in all of them. <code>ft_strdup</code>, <code>ft_ultimate_range</code> (returns −1),
+<code>ft_strjoin</code> and <code>ft_itoa_base</code> do. <code>ft_range</code> does not check it and
+would write to <code>NULL</code>. <code>ft_split</code> checks the array but not each word, and if
+one failed it does not free the earlier ones. Also, <code>ft_range</code> allocates one <code>int</code> too
+many (<code>max - min + 1</code>), which is harmless. → <a href="#g-null">NULL and malloc</a>,
+<a href="#g-leak">leak</a></p>
+</details>
+<details id="q-int">
+<summary>What happens if <code>nbr</code> doesn't fit in an <code>int</code>?</summary>
+<p>The accumulator overflows: <code>"2147483648"</code> comes out as <code>-2147483648</code>. The subject
+says the number must fit in an int, so that input is outside the contract; if you want to
+armour it, accumulate in a <code>long</code>. <code>"-2147483648"</code> does work: it gives
+<code>-80000000</code> in hexadecimal. → <a href="#g-overflow">overflow</a></p>
+</details>
+</div>
+
+<footer>42.zenidx.com — C 07 · <a href="008_c06.html">← C 06</a> · <a href="010_c08.html">C 08 →</a></footer>
+</div>
+<script src="../../toc.js?v=20261226" defer></script>
+</body>
+</html>

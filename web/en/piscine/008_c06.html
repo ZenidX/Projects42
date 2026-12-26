@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C 06 — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../index.html">Home</a>
+      <a href="../index.html#piscine" class="active">Piscine</a>
+      <a href="../index.html#cursus">Cursus</a>
+      <a href="../outercore.html">Outer core</a>
+      <a href="../galaxia.html">Galaxy</a>
+      <a href="../zen.html">Zen system</a>
+      <a class="lang" href="../../piscine/008_c06.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>C Piscine — C 06</h1>
+<p class="sub">The shortest module: four exercises, and all of them are <em>programs</em> with their own
+<code>main</code> function. There is a single topic — command-line arguments: what
+<code>argc</code> and <code>argv</code> are, where they come from and what you can do with them.</p>
+
+<ul class="toc">
+  <li><a href="#glosario">G — Theory glossary</a></li>
+  <li><a href="#ex00">ex00 — ft_print_program_name</a></li>
+  <li><a href="#ex01">ex01 — ft_print_params</a></li>
+  <li><a href="#ex02">ex02 — ft_rev_params</a></li>
+  <li><a href="#ex03">ex03 — ft_sort_params</a></li>
+  <li><a href="#preguntas">? — Likely questions</a></li>
+</ul>
+
+<div class="trasfondo"><b>The concept that holds the module together: who calls your <code>main</code></b> —
+Until now you wrote <em>functions</em> that a tester evaluated. Here you write <a href="#g-programa"><em>programs</em></a>, and a
+C program starts at <code>main</code>… but <code>main</code> does not run by itself: the
+operating system calls it when you type <code>./a.out one two three</code>. And it passes it two arguments just as
+you pass them to any function: <a href="#g-main"><code>int main(int argc, char **argv)</code></a>. <a href="#g-argc"><code>argc</code></a>
+(<em>argument count</em>) is how many words there were on the line, counting the program name itself.
+<a href="#g-argv"><code>argv</code></a> (<em>argument vector</em>) is an array of strings holding those words: <code>argv[0]</code>
+is always the name the program was invoked with, <code>argv[1]</code> the first real argument, and
+so on up to <code>argv[argc-1]</code>; by convention <code>argv[argc]</code> is <code>NULL</code>. There is no
+magic: it is the very <a href="#g-shell">shell</a> you worked with in Shell 00/01 that splits your line on spaces and hands
+it to you. Every <code>ls -la</code>, <code>grep pattern file</code> or <code>cc -Wall main.c</code>
+you have ever typed reaches its <code>main</code> exactly like this. This module is where you finally see the other side
+of the counter. (The prologue recreates the bowling scene from <em>The Big Lebowski</em>, with Walter
+yelling "mark it zero!"; pure house-brand filler.)</div>
+
+<div class="card" id="glosario">
+<h2><span class="ex">G</span>Theory glossary</h2>
+<p>C 06 is the first module where you submit programs rather than standalone functions, and almost everything revolves
+around how the words you type in the terminal reach <code>main</code>. Here is
+each term explained from scratch with an example taken from the module itself. In the rest of the
+page, the first time one of these terms appears in each card it carries a link to its
+entry.</p>
+
+<h3>Programs and the command line</h3>
+<details id="g-programa">
+<summary>Program versus function</summary>
+<p>A <em>function</em> is a piece of code that someone calls from other code: up to C 05, it was
+called by the Moulinette's test <code>main</code>. A <em>program</em> is a complete executable
+that is launched from the terminal, and for that it needs its own <code>main</code> function,
+which is where execution starts.</p>
+<p>The subject says so in every C 06 exercise: “your .c file must contain a main function”.
+It is the opposite of the earlier modules, where leaving a <code>main</code> uncommented made the
+submission fail.</p>
+</details>
+<details id="g-main">
+<summary>main and its prototype with arguments</summary>
+<p><code>main</code> is the function the system calls when the program starts. It has two
+valid forms: <code>int main(void)</code>, if you don't care about the arguments, and
+<code>int main(int argc, char **argv)</code>, if you do. The names <code>argc</code> and
+<code>argv</code> are a custom, not a requirement, but everybody uses them.</p>
+<p>All four exercises use the second form, because all four read the command line.</p>
+</details>
+<details id="g-argc">
+<summary>argc (argument count)</summary>
+<p>An <code>int</code> with how many words the command line had, <em>counting the program
+name</em>. That is why it is never less than 1 in normal use: <code>./ft_print_params</code> on its
+own has <code>argc == 1</code>, and <code>./ft_print_params a b</code> has
+<code>argc == 3</code>.</p>
+<p>It is what sets the loop bounds: ex01 goes from 1 to <code>argc - 1</code>, ex02 the other way round.</p>
+</details>
+<details id="g-argv">
+<summary>argv (argument vector) and char **</summary>
+<p>An array of strings holding those words. Its type, <code>char **</code>, reads “pointer to pointer
+to <code>char</code>”: <code>argv</code> points to the first slot of an array, and each slot is
+a <code>char *</code> that points to a string. So <code>argv[1]</code> is a whole string and
+<code>argv[1][0]</code> is its first character.</p>
+<pre><code>./ft_print_params one two
+
+argv[0] → "./ft_print_params"
+argv[1] → "one"
+argv[2] → "two"
+argv[3] → NULL          (argc == 3)</code></pre>
+<p>The C standard guarantees that <code>argv[argc]</code> is <code>NULL</code>: it is a sentinel,
+like the <code>'\0'</code> of strings but one level up.</p>
+</details>
+<details id="g-argv0">
+<summary>argv[0]: the program name</summary>
+<p>The first slot of <code>argv</code> is not one of your arguments but the name the program was
+launched with, <em>exactly as it was typed</em>. It is not “the file name”: if you call it with
+the full path, you get the full path, and if you call it through a symbolic link, you get the
+name of the link.</p>
+<p>With the repo's ex00: <code>./ft_print_program_name</code> prints
+<code>./ft_print_program_name</code>; launched with its absolute path, it prints the absolute path; and with
+a link <code>hello</code> pointing to it, <code>./hello</code> prints <code>./hello</code>.</p>
+</details>
+<details id="g-shell">
+<summary>How the shell splits the line</summary>
+<p>Your program is not the one that separates the words: the shell (bash, zsh) does it before launching it. It cuts
+on spaces, except for whatever is inside quotes, which stays as a single word; the quotes themselves
+never reach the program. An empty quoted string, <code>''</code>, is an argument of
+length 0.</p>
+<pre><code>$ ./ft_print_params one "two three" '' four | cat -e
+one$
+two three$
+$
+four$</code></pre>
+<p>Four arguments, <code>argc == 5</code>. The third one is an empty line, and that is correct: it exists,
+it just has no characters.</p>
+</details>
+<details id="g-retorno">
+<summary>main's return value and the exit status</summary>
+<p>What <code>main</code> returns is the program's <em>exit status</em>, which the shell
+stores in <code>$?</code>. By convention, 0 means “all good” and any other value, an error.
+Since C99, if <code>main</code> reaches its closing brace without a <code>return</code>, it returns 0
+anyway.</p>
+<p>ex01, ex02 and ex03 in the repo have no <code>return</code> in <code>main</code>, and
+<code>echo $?</code> after <code>./ft_print_params</code> gives 0. ex00 does have it.</p>
+</details>
+
+<h3>Strings and pointers</h3>
+<details id="g-cadena">
+<summary>C strings and the '\0' terminator</summary>
+<p>In C a string is a row of consecutive <code>char</code>s in memory that ends with the character
+<code>'\0'</code> (the 0 byte). It does not store its length: to know where it ends you have to walk it until
+you find that byte. <code>"uno"</code> takes 4 bytes: <code>'u' 'n' 'o' '\0'</code>.</p>
+<p>That is what <code>ft_putstr</code> does in the repo's four files: <code>while (str[i])</code>
+writes one character after another until it hits the 0.</p>
+</details>
+<details id="g-write">
+<summary>write and standard output</summary>
+<p><code>write(fd, address, n)</code> writes <code>n</code> bytes starting at an address to the
+<em>file descriptor</em> <code>fd</code>. 1 is standard output (the terminal, or whatever
+comes after a <code>|</code>). It knows nothing about strings: it writes exactly the bytes you
+tell it to.</p>
+<p>It is the only function allowed in C 06. <code>write(1, &amp;str[i], 1)</code> writes one character;
+<code>write(1, "\n", 1)</code>, the newline.</p>
+</details>
+<details id="g-void">
+<summary>(void)argc and the -Wextra -Werror flags</summary>
+<p>With <code>-Wextra</code> the compiler warns about unused parameters, and with
+<code>-Werror</code> every warning turns into an error that stops compilation. Writing
+<code>(void)argc;</code> “uses” the parameter without doing anything with it: it converts it to <code>void</code>
+and discards the result.</p>
+<p>It is only needed in ex00, which never looks at <code>argc</code>. The other three use it in their loops.</p>
+</details>
+<details id="g-strcmp">
+<summary>Comparing strings: strcmp</summary>
+<p><code>strcmp(a, b)</code> compares two strings character by character until it finds the first
+difference (or the end of both) and returns a negative number if <code>a</code> comes first, 0 if
+they are equal and a positive one if it comes after. You cannot compare them with <code>a == b</code>: that compares
+memory addresses, and two strings with the same text in different places would come out as “different”.</p>
+<p>In ex03 you have to write it by hand, because only <code>write</code> is allowed.</p>
+</details>
+<details id="g-ascii">
+<summary>ASCII order</summary>
+<p>ASCII is the table that assigns a number to each character: <code>'0'</code> is 48, <code>'A'</code>
+65, <code>'a'</code> 97. Sorting “in ASCII order”, as the subject asks, means comparing those
+numbers, so digits come before uppercase letters and uppercase before lowercase.
+And the comparison is character by character, not by numeric value: <code>"10"</code> comes before
+<code>"9"</code> because <code>'1'</code> &lt; <code>'9'</code>.</p>
+<pre><code>$ printf '%s\n' b B a 10 9 | LC_ALL=C sort | tr '\n' ' '
+10 9 B a b</code></pre>
+<p>That is the output <code>./ft_sort_params b B a 10 9</code> should give.</p>
+</details>
+<details id="g-unsigned">
+<summary>signed and unsigned char</summary>
+<p>A <code>char</code> is one byte. On Linux x86 it is <em>signed</em> (<code>signed</code>): it ranges from
+−128 to 127, and bytes 128 to 255 are read as negative. An <code>unsigned char</code> ranges from 0 to
+255. Non-ASCII characters, such as accented letters in UTF-8, use those high bytes.</p>
+<p>That is why ex03 casts to <code>unsigned char</code> before subtracting, just like the
+real <code>strcmp</code>. With <code>"é"</code> (bytes 0xC3 0xA9) against <code>"a"</code>: signed,
+the subtraction gives −158 and <code>"é"</code> would come first; unsigned it gives 98, like <code>strcmp</code>.</p>
+</details>
+<details id="g-paso-valor">
+<summary>Pass by value and swapping pointers</summary>
+<p>In C, arguments are passed <em>by value</em>: the function receives a copy. If it changes
+the copy inside, the original never finds out. For a function to change a variable of its caller you
+have to pass it its <em>address</em>.</p>
+<p>To swap two slots of <code>argv</code>, which are <code>char *</code>, you have to pass
+pointers to them (<code>char **</code>) or do the swap in the loop itself, like the ex03
+card does with <code>tmp</code>. The repo's <code>ft_swap(char *a, char *b)</code> swaps its
+local copies <code>a</code> and <code>b</code> and changes nothing outside.</p>
+</details>
+<details id="g-gnome">
+<summary>Gnome sort</summary>
+<p>A very short sorting algorithm: you walk the list comparing each pair of neighbours; if it
+is in order, you move forward; if not, you swap them and go back (or to the start). It ends when
+you reach the end without finding any pair out of order. It is O(n²): slow on large lists,
+irrelevant with command-line arguments.</p>
+<p>The <code>sort</code> in the ex03 card goes back to <code>i = 1</code> after each swap, and the
+repo's <code>ft_sort</code> to <code>i = 0</code>: the same idea.</p>
+</details>
+<details id="g-segfault">
+<summary>Segmentation fault and dereferencing NULL</summary>
+<p><code>NULL</code> is a pointer that points to nothing. <em>Dereferencing it</em>, reading what is
+“at” that address (<code>a[0]</code> with <code>a == NULL</code>), is a forbidden memory access, and
+the system kills the program with <code>Segmentation fault</code> (exit status 139). According to the
+piscine instructions, a segfault during evaluation is a 0.</p>
+<p>It happens to the repo's ex03 with two or more arguments: <code>main</code> sets
+<code>argv[0] = NULL</code> and then <code>ft_sort</code> starts by comparing <code>tab[0]</code> with
+<code>tab[1]</code>. <code>./ft_sort_params b a</code> ends with status 139.</p>
+</details>
+</div>
+
+<div class="card" id="ex00">
+<h2><span class="ex">ex00</span>ft_print_program_name</h2>
+<div class="meta"><span>Turn in: <b>ft_print_program_name.c</b></span><span>Allowed: <b>write</b></span></div>
+<p>Print the program name (the <code>./a.out</code> itself) followed by a newline.</p>
+<pre><code>int	main(int argc, char **argv)
+{
+	int	i;
+
+	(void)argc;
+	i = 0;
+	while (argv[0][i])
+	{
+		write(1, &amp;argv[0][i], 1);
+		i++;
+	}
+	write(1, "\n", 1);
+	return (0);
+}</code></pre>
+<p>The name is in <a href="#g-argv0"><code>argv[0]</code></a>, which is a <a href="#g-cadena">string</a> like any other: you walk it character
+by character up to the <code>'\0'</code>. The <a href="#g-void"><code>(void)argc;</code></a> is needed because we compile with
+<code>-Wextra -Werror</code> and not using a parameter is a warning that here becomes an error;
+"touching" it with the <em>cast</em> to <code>void</code> tells the compiler "I know it exists and I am ignoring it
+on purpose".</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That <code>argv[0]</code> is not an extra: it is the
+first element and it is always there. That is where the Unix idiom comes from of a single binary behaving differently
+depending on the name you call it by (a symbolic link with another name and an <code>if</code> on
+<code>argv[0]</code>). And you learn to deal with <code>-Werror</code> without cheating: the cast to <code>void</code>
+is the clean, standard way to silence an unused parameter.</div>
+</div>
+
+<div class="card" id="ex01">
+<h2><span class="ex">ex01</span>ft_print_params</h2>
+<div class="meta"><span>Turn in: <b>ft_print_params.c</b></span><span>Allowed: <b>write</b></span></div>
+<p>Print each argument on its own line, in order, skipping <a href="#g-argv0"><code>argv[0]</code></a>.</p>
+<pre><code>int	main(int argc, char **argv)
+{
+	int	i;
+
+	i = 1;
+	while (i &lt; argc)
+	{
+		print_str(argv[i]);
+		i++;
+	}
+	return (0);
+}</code></pre>
+<p>The loop starts at <code>i = 1</code> to skip the program name and goes up to
+<a href="#g-argc"><code>argc - 1</code></a>. <code>print_str</code> is a small <em>helper</em>, declared <code>static</code>, that
+writes a <a href="#g-cadena">string</a> and its newline (same pattern of walking up to the <code>'\0'</code>).</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — The real structure of <code>argv</code>: a
+<a href="#g-argv"><code>char **</code></a>, that is, an array of pointers to strings. <code>argv[i]</code> is a whole
+string; <code>argv[i][j]</code> is a single character. Walking <code>argv</code> with an index
+bounded by <code>argc</code> is the mental model you will need for any command-line program,
+including those that parse options and flags.</div>
+</div>
+
+<div class="card" id="ex02">
+<h2><span class="ex">ex02</span>ft_rev_params</h2>
+<div class="meta"><span>Turn in: <b>ft_rev_params.c</b></span><span>Allowed: <b>write</b></span></div>
+<p>The same as ex01 but in <em>reverse</em> order: from the last argument to the first (without
+<a href="#g-argv0"><code>argv[0]</code></a>).</p>
+<pre><code>int	main(int argc, char **argv)
+{
+	int	i;
+
+	i = argc - 1;
+	while (i &gt;= 1)
+	{
+		print_str(argv[i]);
+		i--;
+	}
+	return (0);
+}</code></pre>
+<p>The only change from ex01 is the direction of the traversal: you start at <a href="#g-argc"><code>argc - 1</code></a>
+(the last one) and go down to <code>1</code>.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That walking a collection from back to
+front is just a matter of reversing the index and the condition, not of touching the data. There is no need to
+move or copy anything in <code>argv</code>: we change <em>how we read it</em>. It is the same idea you will
+see when reversing a string or a list, but without writing to memory.</div>
+</div>
+
+<div class="card" id="ex03">
+<h2><span class="ex">ex03</span>ft_sort_params</h2>
+<div class="meta"><span>Turn in: <b>ft_sort_params.c</b></span><span>Allowed: <b>write</b></span></div>
+<p>Print the arguments (without <a href="#g-argv0"><code>argv[0]</code></a>) sorted in <a href="#g-ascii">ASCII order</a>, one per line.</p>
+<pre><code>static int	ft_strcmp(char *a, char *b)
+{
+	int	i;
+
+	i = 0;
+	while (a[i] &amp;&amp; a[i] == b[i])
+		i++;
+	return ((unsigned char)a[i] - (unsigned char)b[i]);
+}
+
+static void	sort(char **tab, int size)
+{
+	char	*tmp;
+	int		i;
+
+	i = 1;
+	while (i &lt; size)
+	{
+		if (ft_strcmp(tab[i - 1], tab[i]) &gt; 0)
+		{
+			tmp = tab[i - 1];
+			tab[i - 1] = tab[i];
+			tab[i] = tmp;
+			i = 1;
+		}
+		else
+			i++;
+	}
+}</code></pre>
+<p>Sorting strings requires knowing which one goes "first": that is decided by <a href="#g-strcmp"><code>ft_strcmp</code></a>, which compares
+character by character and returns the difference at the first point where they differ. And sorting requires
+<em>moving</em>: but what gets swapped is not the strings but the <em>pointers</em> in the array
+<code>tab</code> (that is why <code>tmp</code> is a <code>char *</code>). The algorithm is a <a href="#g-gnome">gnome sort</a>,
+the same one as in C01: if the pair is out of order it swaps it and restarts; otherwise it moves on.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — Two big ideas. (1) Comparing strings is not
+comparing with <code>==</code> (that would compare addresses, not contents): you have to walk them, and the
+<em>cast</em> to <a href="#g-unsigned"><code>unsigned char</code></a> ensures high bytes are ordered correctly — that is how
+the real <code>strcmp</code> behaves. (2) Sorting an array of pointers moves the <em>references</em>,
+not the data: cheap and without touching the original strings, which you must not modify anyway. Here
+everything from the module (walking <code>argv</code>) comes together with C01 (pointers, <a href="#g-paso-valor">swap</a>, sort) — which is why it is the
+natural finale of C06.</div>
+</div>
+
+<div class="card" id="preguntas">
+<h2><span class="ex">?</span>Likely evaluation questions</h2>
+<p>What your evaluator is likely to ask, with a short answer and a link to the section
+where it is explained. They are grouped into: arguments, comparing and sorting, and weak spots. The
+answers are about the code in your submission (<code>repo/</code>), which is not always the same as the one
+shown in the cards. Before looking at the answer, try answering it yourself.</p>
+
+<h3>Arguments</h3>
+<details id="q-argc-argv">
+<summary>What are <code>argc</code> and <code>argv</code> and who fills them in?</summary>
+<p><code>argc</code> is how many words there are on the line, counting the program name;
+<code>argv</code>, an array of strings with those words, terminated by <code>NULL</code>
+(<code>argv[argc] == NULL</code>). The shell splits them before launching the program, and the system
+passes them to <code>main</code>. → <a href="#g-argc">argc</a>, <a href="#g-argv">argv</a>,
+<a href="#g-shell">how the shell splits</a></p>
+</details>
+<details id="q-argv0">
+<summary>What does ex00 print if you launch it with the full path?</summary>
+<p>The full path: <code>argv[0]</code> is the name <em>exactly as it was typed</em>, not the name
+of the file. With <code>./ft_print_program_name</code> you get just that, and with a symbolic link
+you get the name of the link. → <a href="#ex00">ex00</a>, <a href="#g-argv0">argv[0]</a></p>
+</details>
+<details id="q-void">
+<summary>What is <code>(void)argc;</code> for?</summary>
+<p>So that it compiles with <code>-Wall -Wextra -Werror</code>. ex00 does not use <code>argc</code>, the
+compiler would warn about an unused parameter and <code>-Werror</code> turns the warning into an error. The
+cast to <code>void</code> “uses” it without doing anything. → <a href="#ex00">ex00</a>,
+<a href="#g-void">(void)argc</a></p>
+</details>
+<details id="q-comillas">
+<summary>How many lines does <code>./ft_print_params one "two three" ''</code> print?</summary>
+<p>Three: <code>one</code>, <code>two three</code> and an empty line. Quotes join words into a
+single argument and never reach the program; <code>''</code> is an empty argument but it exists. With no
+arguments, ex01 and ex02 print nothing and <a href="#g-retorno">exit with 0</a>. → <a href="#ex01">ex01</a>,
+<a href="#g-shell">how the shell splits</a></p>
+</details>
+
+<h3>Comparing and sorting</h3>
+<details id="q-igual">
+<summary>Why don't you compare the arguments with <code>==</code> or <code>&lt;</code>?</summary>
+<p>Because <code>argv[i]</code> is a pointer: <code>==</code> would compare memory addresses, not
+the text. You have to walk both strings up to the first difference and subtract those characters,
+which is what <code>ft_strcmp</code> does. → <a href="#ex03">ex03</a>,
+<a href="#g-strcmp">strcmp</a></p>
+</details>
+<details id="q-orden">
+<summary>In what order should <code>b B a 10 9</code> come out?</summary>
+<p><code>10</code>, <code>9</code>, <code>B</code>, <code>a</code>, <code>b</code>. In ASCII digits
+come before uppercase letters and those before lowercase, and the comparison is character by character:
+<code>"10"</code> comes before <code>"9"</code> because <code>'1'</code> &lt; <code>'9'</code>.
+→ <a href="#g-ascii">ASCII order</a></p>
+</details>
+<details id="q-unsigned">
+<summary>Why the cast to <code>unsigned char</code> in <code>ft_strcmp</code>?</summary>
+<p>Because <code>char</code> is signed on this machine, and bytes 128 to 255 (accented letters
+in UTF-8) would come out negative and sort before <code>'a'</code>. The real <code>strcmp</code>
+compares as <code>unsigned char</code>: <code>"é"</code> against <code>"a"</code> gives 98, not −158.
+→ <a href="#g-unsigned">signed and unsigned char</a></p>
+</details>
+
+<h3>Weak spots (better have the answer ready)</h3>
+<details id="q-sort-crash">
+<summary>Does your <code>ft_sort_params</code> work with two arguments?</summary>
+<p>No: <code>./ft_sort_params b a</code> gives <code>Segmentation fault</code> (status 139).
+<code>main</code> sets <code>argv[0] = NULL</code> and <code>ft_sort</code> starts at
+<code>i = 0</code>, so the first thing it does is <code>ft_strcmp(NULL, argv[1])</code>. With zero or
+one argument it does work, because the loop never gets to compare. You have to sort from
+<code>argv + 1</code> or start at <code>i = 1</code>. → <a href="#ex03">ex03</a>,
+<a href="#g-segfault">segfault</a></p>
+</details>
+<details id="q-swap">
+<summary>Even if it didn't crash, would it sort correctly?</summary>
+<p>No again. <code>ft_swap(char *a, char *b)</code> receives copies of the pointers and swaps them
+with each other, without touching <code>argv</code>: the swap is lost on return. And the
+<code>if (ft_strcmp(...) &lt; 0)</code> is backwards: it swaps the pairs that are already in order.
+With both things together, the first pair in order would set <code>i = 0</code> without changing anything,
+forever. The right way: swap if it is <code>&gt; 0</code>, and pass <code>&amp;tab[i]</code> and
+<code>&amp;tab[i + 1]</code> to a <code>char **</code> swap. → <a href="#g-paso-valor">pass by
+value</a>, <a href="#g-gnome">gnome sort</a></p>
+</details>
+<details id="q-norma">
+<summary>Does it pass the Norm? Do you use any forbidden function?</summary>
+<p>norminette 3.3.59 gives <code>OK!</code> on all four files, and the only call is to
+<code>write</code>, the only one allowed. <code>ft_putstr</code> is repeated in every file because
+each exercise is a separate program that compiles on its own. → <a href="#g-write">write</a>,
+<a href="#g-programa">program versus function</a></p>
+</details>
+</div>
+
+<footer>42.zenidx.com — C 06 · <a href="007_c05.html">← C 05</a> · <a href="009_c07.html">C 07 →</a></footer>
+</div>
+<script src="../../toc.js?v=20261226" defer></script>
+</body>
+</html>

@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C 12 — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../index.html">Home</a>
+      <a href="../index.html#piscine" class="active">Piscine</a>
+      <a href="../index.html#cursus">Cursus</a>
+      <a href="../outercore.html">Outer core</a>
+      <a href="../galaxia.html">Galaxy</a>
+      <a href="../zen.html">Zen system</a>
+      <a class="lang" href="../../piscine/014_c12.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>C Piscine — C 12</h1>
+<p class="sub">Linked lists: the first data structure you build by hand, node by node,
+with <code>malloc</code>. Eighteen exercises that go from a lone element to sorted lists that are
+merged without duplicating memory — and that introduce the pointer to pointer (<code>t_list **</code>) in order
+to be able to change the head from inside.</p>
+
+<ul class="toc">
+  <li><a href="#glosario">G — Theory glossary</a></li>
+  <li><a href="#ex00">ex00 — ft_create_elem</a></li>
+  <li><a href="#ex01">ex01 — push_front</a></li>
+  <li><a href="#ex02">ex02 — list_size</a></li>
+  <li><a href="#ex03">ex03 — list_last</a></li>
+  <li><a href="#ex04">ex04 — push_back</a></li>
+  <li><a href="#ex05">ex05 — push_strs</a></li>
+  <li><a href="#ex06">ex06 — list_clear</a></li>
+  <li><a href="#ex07">ex07 — list_at</a></li>
+  <li><a href="#ex08">ex08 — list_reverse</a></li>
+  <li><a href="#ex09">ex09 — list_foreach</a></li>
+  <li><a href="#ex10">ex10 — foreach_if</a></li>
+  <li><a href="#ex11">ex11 — list_find</a></li>
+  <li><a href="#ex12">ex12 — remove_if</a></li>
+  <li><a href="#ex13">ex13 — list_merge</a></li>
+  <li><a href="#ex14">ex14 — list_sort</a></li>
+  <li><a href="#ex15">ex15 — reverse_fun</a></li>
+  <li><a href="#ex16">ex16 — sorted_list_insert</a></li>
+  <li><a href="#ex17">ex17 — sorted_list_merge</a></li>
+  <li><a href="#preguntas">? — Likely questions</a></li>
+</ul>
+
+<div class="trasfondo"><b>The structure that repeats throughout the module</b> — All the exercises use
+the same node, given in <code>ft_list.h</code>:
+<pre><code>typedef struct s_list
+{
+	struct s_list	*next;
+	void			*data;
+}	t_list;</code></pre>
+Two key ideas. <strong>The node points to itself</strong> (<a href="#g-autorreferente"><code>struct s_list *next</code></a>): that
+recursion in the type is what chains the list together. And <strong><a href="#g-void-ptr"><code>void *data</code></a></strong>: a
+pointer “to anything”, which lets the same list hold integers, strings or structs. The list
+is generic because it does not know what it holds.</div>
+
+<div class="card" id="glosario">
+<h2><span class="ex">G</span>Theory glossary</h2>
+<p>C 12 is the linked list module, and with lists come words from data structures and
+memory management. Here each one is explained from scratch with an example taken from the module itself.
+In the rest of the page, the first time one of these terms appears in each card it carries a
+link to its entry.</p>
+
+<h3>The structure</h3>
+<details id="g-lista">
+<summary>Linked list</summary>
+<p>A sequence of elements in which each one knows where the next one is. Unlike an
+array, the elements are not contiguous in memory: each one can be anywhere, and what
+joins them is a pointer from one to the next. It is called <em>singly linked</em> when each element
+only points to the next one (not the previous one), like the one in C 12.</p>
+<p>A list with <code>"one"</code>, <code>"two"</code> and <code>"three"</code> is drawn like this:</p>
+<pre><code>begin_list → [ "one" | •]→[ "two" | •]→[ "three" | NULL]</code></pre>
+</details>
+<details id="g-nodo">
+<summary>Node (element)</summary>
+<p>Each box of the list. In C 12 it is a <code>t_list</code> with two fields: <code>data</code>, what
+it holds, and <code>next</code>, the address of the next node. The subject calls it an “element”. Each
+node is created with <code>ft_create_elem</code>, which is the only function in the module that calls
+<code>malloc</code> (the others that create nodes have to use it).</p>
+</details>
+<details id="g-autorreferente">
+<summary>Self-referential struct</summary>
+<p>A <code>struct</code> that has a field pointing to another <code>struct</code> of its own type:
+<code>struct s_list *next</code> inside <code>struct s_list</code>. It is what makes chaining possible.</p>
+<p>That is why inside the <code>struct</code> you write <code>struct s_list</code> and not <code>t_list</code>:
+the short name of the <code>typedef</code> does not exist yet on that line, because the
+<code>typedef</code> does not end until the final <code>t_list;</code>. And the field has to be a
+<em>pointer</em>: a <code>struct s_list next</code> (without <code>*</code>) would contain a whole other struct
+inside, which would contain another, and it would not have a finite size.</p>
+</details>
+<details id="g-void-ptr">
+<summary><code>void *</code>: generic pointer</summary>
+<p>A pointer that holds an address without saying what type of thing is there. It can be assigned to and
+from any other data pointer without a cast, but it cannot be dereferenced directly:
+to read what it points to you have to convert it first, for example <code>(char *)elem-&gt;data</code>.</p>
+<p>It is what makes the list generic: <code>data</code> can point to a string, to an
+<code>int</code> or to a struct. The trade-off is that the list does not know what it holds, and so it needs
+to be passed <code>cmp</code> to compare and <code>free_fct</code> to free.</p>
+</details>
+<details id="g-flecha">
+<summary>The <code>-&gt;</code> operator</summary>
+<p>Access to a field through a pointer. <code>elem-&gt;next</code> is a short way of writing
+<code>(*elem).next</code>: first you follow the pointer to the struct and then you take the field. With
+a struct that is not a pointer you use the dot (<code>elem.next</code>).</p>
+<p>With a double pointer you need parentheses: <code>(*begin_list)-&gt;data</code> in ex12 and
+ex16. Without them, <code>*begin_list-&gt;data</code> would be read as <code>*(begin_list-&gt;data)</code>,
+because <code>-&gt;</code> comes before <code>*</code>.</p>
+</details>
+<details id="g-cabeza">
+<summary>Head of the list and empty list</summary>
+<p>The <em>head</em> is the first node, and the variable that points to it (<code>begin_list</code>) is the
+only way into the list: from there you reach all the others by following
+<code>next</code>. The end is marked with <code>next == NULL</code>.</p>
+<p>An empty list is not a special node: it is <code>begin_list == NULL</code>. Almost all the
+exercises have to work with it: <code>ft_list_size</code> returns 0, <code>ft_list_at</code>
+returns <code>NULL</code> and <code>ft_list_push_back</code> has to turn the new node into the
+head.</p>
+</details>
+
+<h3>Memory</h3>
+<details id="g-heap">
+<summary>Heap and call stack</summary>
+<p>A function's local variables live on the <em>call stack</em> (the <em>stack</em>) and disappear when
+you leave it. What is allocated with <code>malloc</code> lives on the <em>heap</em>, which does not empty itself:
+it stays there until <code>free</code> is called.</p>
+<p>That is why <code>ft_create_elem</code> has to use <code>malloc</code>: if it declared a local
+<code>t_list elem;</code> and returned <code>&amp;elem</code>, the caller would receive the address
+of something that no longer exists.</p>
+</details>
+<details id="g-malloc-free">
+<summary><code>malloc</code>, <code>free</code> and <code>sizeof</code></summary>
+<p><code>malloc(n)</code> allocates n bytes and returns their address, or <code>NULL</code> if it cannot.
+<code>free(p)</code> gives back to the system what was allocated at <code>p</code>; afterwards,
+<code>p</code> still has the same address but can no longer be used. <code>sizeof(t_list)</code>
+is the size of a node: two pointers, 16 bytes on 42's 64-bit Linux machines.</p>
+<p>Each <code>malloc</code> needs exactly one <code>free</code>: none is a leak and two are a
+<em>double free</em>, which can break the program. The C 12 subject warns that a segfault, a
+bus error or a double free is a 0.</p>
+</details>
+<details id="g-doble-puntero">
+<summary>Double pointer (<code>t_list **</code>)</summary>
+<p>In C arguments are always passed by copy. If a function receives <code>t_list *begin_list</code>
+and does <code>begin_list = elem</code>, it changes its copy and the caller never finds out. For it to be able to
+change the caller's variable, you have to pass it the <em>address</em> of that variable: a
+<code>t_list **</code>, and write through it with <code>*begin_list = elem</code>.</p>
+<pre><code>t_list	*list = NULL;
+
+ft_list_push_front(&amp;list, "hello");   /* now list points to the new node */</code></pre>
+<p>The rule for reading the module's signatures: the function that may have to
+change the head receives <code>t_list **</code> (<code>push_front</code>, <code>push_back</code>, <code>reverse</code>,
+<code>remove_if</code>, <code>merge</code>, <code>sort</code>, the <code>sorted_</code> ones), and
+the one that only looks at or changes the <code>data</code> receives <code>t_list *</code> (<code>size</code>,
+<code>last</code>, <code>at</code>, <code>foreach</code>, <code>find</code>,
+<code>clear</code>, <code>reverse_fun</code>).</p>
+</details>
+<details id="g-use-after-free">
+<summary>Use-after-free</summary>
+<p>Using memory after having freed it. It is a serious bug because it often <em>seems</em> to
+work: freed memory usually still holds the old contents for a while, until another
+<code>malloc</code> reuses it and nonsense data or a segfault shows up far from the fault.</p>
+<p>In lists it appears when freeing: <code>free(p); p = p-&gt;next;</code> reads the <code>next</code> field of an
+already freed node. The solution in ex06 and ex12 is to save the next one in <code>tmp</code> before the
+<code>free</code>.</p>
+</details>
+<details id="g-leak">
+<summary>Memory leak and valgrind</summary>
+<p>Allocated memory that nobody can free any more because its address has been lost. In a short program
+it goes unnoticed, but in one that runs for a long time it keeps eating up memory. <code>valgrind</code>
+runs the program watching every <code>malloc</code> and <code>free</code> and at the end says how many bytes
+were left unfreed and where they were allocated.</p>
+<p>In C 12 a typical leak is unhooking a node in <code>ft_list_remove_if</code> without calling
+<code>free</code> on the node, or calling <code>free</code> on the node but not calling <code>free_fct</code> on
+its <code>data</code>.</p>
+</details>
+<details id="g-propiedad">
+<summary>Memory ownership: who frees what</summary>
+<p>For each allocated block it must be clear who its <em>owner</em> is, the one responsible for
+freeing it. In C 12 there are two different owners: the node was created by the list (with <code>ft_create_elem</code>)
+and is freed by the list with <code>free</code>; the <code>data</code> was brought by the caller, and only they know whether
+it is allocated memory, a string literal or a struct with more pointers inside. That is why it is freed with
+the function they pass, <code>free_fct</code>.</p>
+<p>Example: in a list made with <code>ft_list_push_strs</code> from <code>argv</code>, the
+<code>data</code> were not allocated with <code>malloc</code>; a <code>free_fct</code> that does nothing is
+the right one, and one that calls <code>free</code> would break the program.</p>
+</details>
+
+<h3>Cost and traversals</h3>
+<details id="g-recorrido">
+<summary>Traversing a list</summary>
+<p>Visiting the nodes one by one from the head, following <code>next</code> until reaching
+<code>NULL</code>. It is the loop of almost the whole module:</p>
+<pre><code>while (p)
+{
+	/* do something with p-&gt;data */
+	p = p-&gt;next;
+}</code></pre>
+<p>If the loop is <code>while (p-&gt;next)</code>, it stops <em>at</em> the last node instead of after it
+(which is what <code>ft_list_last</code> wants), but then you have to check first that <code>p</code> is not
+<code>NULL</code>.</p>
+</details>
+<details id="g-coste">
+<summary>O(1) and O(n) cost</summary>
+<p>O(1) is constant cost: the same with 3 nodes as with a million. O(n) is linear cost: it grows in
+proportion to the number of nodes, because you have to walk through them.</p>
+<p><code>ft_list_push_front</code> is O(1): it creates a node and touches two pointers. <code>ft_list_push_back</code>
+is O(n), because before hooking on it has to go to the last one; the same goes for <code>ft_list_size</code>,
+<code>ft_list_last</code>, <code>ft_list_merge</code> and <code>ft_list_at</code>.</p>
+</details>
+<details id="g-acceso">
+<summary>Direct access versus sequential access</summary>
+<p>In an array, <code>tab[5]</code> is computed: the start address plus 5 times the size of an
+element, and you get there in one step. In a list there is no formula: the nodes are scattered and you only reach
+the fifth by going through the previous four. The array has <em>direct</em> access; the list,
+<em>sequential</em>.</p>
+<p>In exchange, the list wins when inserting or removing in the middle: you just change a <code>next</code>, without
+shifting the rest as in an array. <code>ft_list_reverse_fun</code> pays that price: it looks up the node
+on the right with a <code>node_at</code> on each pass, so in total it walks on the order of n²
+nodes.</p>
+</details>
+<details id="g-lifo">
+<summary>Stack (LIFO) and reverse order</summary>
+<p>A <em>stack</em> is a structure in which the last one in is the first one out
+(<em>Last In, First Out</em>), like a stack of plates. A list where you always insert and
+remove at the head works like this.</p>
+<p>That is why <code>ft_list_push_strs</code> reverses the order: with <code>{"one", "two", "three"}</code>
+it puts <code>"one"</code> in first and it ends up at the bottom. Compiled and traversed, it prints
+<code>three two one</code>, which is exactly what the subject asks for (“the first element of the array will
+be at the end of the list”).</p>
+</details>
+<details id="g-invariante">
+<summary>Invariant</summary>
+<p>A property that the code commits to keeping true at all times, before and after each
+operation. It is useful for reasoning: if the list is sorted on entry and the function preserves the order, it is
+still sorted on exit, without having to check all of it.</p>
+<p>In C 12 there are two: “a new node has <code>next</code> set to <code>NULL</code>” (ex00) and “the list is
+sorted in ascending order according to <code>cmp</code>” (ex16 and ex17, which receive it sorted and have to
+leave it that way).</p>
+</details>
+
+<h3>Algorithms</h3>
+<details id="g-burbuja">
+<summary>Bubble sort</summary>
+<p>Two neighbours are compared and, if they are the wrong way round, they are swapped; this repeats until there is no
+pair left the wrong way round. It does on the order of n² comparisons, so it is slow on large lists, but it
+suits a linked list well because it only looks at neighbours, which is the only cheap thing in a list.</p>
+<p><code>ft_list_sort</code> uses it by swapping the <code>data</code> and not the nodes, and after each
+swap it goes back to the head (<code>cur = *begin_list</code>), so it makes more passes than classic
+bubble sort.</p>
+</details>
+<details id="g-insercion">
+<summary>Sorted insertion</summary>
+<p>Putting an element into an already sorted sequence in the only place where it stays sorted: before the
+first one greater than it. Repeated with each element, it is <em>insertion sort</em>.</p>
+<p>It is <code>ft_sorted_list_insert</code>: it advances while the next one is less than or equal
+(<code>cmp(cur-&gt;next-&gt;data, data) &lt;= 0</code>) and splices in there. With that <code>&lt;= 0</code>, an
+element equal to others goes in <em>after</em> them.</p>
+</details>
+<details id="g-fusion">
+<summary>Merging sorted lists</summary>
+<p>Joining two sorted sequences into a single sorted one. The classic way goes with a finger on each list:
+compare the two first ones, take the smaller, advance that finger and repeat. That way each element is looked at once and
+the cost is linear, n + m. It is the central step of <em>merge sort</em>.</p>
+<p><code>ft_sorted_list_merge</code> reaches the same result another way: it inserts the nodes of
+<code>begin2</code> one by one with the ex16 logic, looking for the slot from the head each time. It is
+correct and creates no nodes, but it does not take advantage of <code>begin2</code> already being sorted: it costs on the order
+of n·m comparisons instead of n + m.</p>
+</details>
+
+<h3>Functions that are passed in</h3>
+<details id="g-callback">
+<summary>Callbacks: <code>f</code>, <code>cmp</code> and <code>free_fct</code></summary>
+<p>Functions that the list receives as arguments so that it can call them (the function pointers from C 11).
+In C 12 there are three roles: <code>f</code> <em>acts</em> on a <code>data</code>, <code>cmp</code>
+<em>compares</em> two (0 if they “match”, with the <code>strcmp</code> sign convention) and
+<code>free_fct</code> <em>destroys</em> a <code>data</code>.</p>
+<p>The subject says how they are called: <code>(*cmp)(list_ptr-&gt;data, data_ref)</code>, with the list's
+data first and the reference second. Respecting that order matters when the comparator is not
+symmetric. For why some prototypes have <code>int (*cmp)()</code> with empty parentheses, see
+<a href="#g-cmp-sin-prototipo">the next entry</a>.</p>
+</details>
+<details id="g-cmp-sin-prototipo">
+<summary><code>int (*cmp)()</code> with empty parentheses</summary>
+<p>In ex11, ex12, ex14, ex16 and ex17 the subject declares <code>int (*cmp)()</code>, with no types inside.
+In piscine C that means “pointer to a function that returns <code>int</code>, with
+<em>unspecified</em> arguments”: the compiler does not check what you pass it. It is not the same as
+<code>(void)</code>, which means “no arguments”.</p>
+<p>That is why you can pass it <code>ft_strcmp</code>, which takes <code>char *</code>, even though the list
+gives it <code>void *</code>. You have to copy the prototype exactly as the subject gives it, because that is what
+the Moulinette compiles with.</p>
+</details>
+</div>
+
+<div class="card" id="ex00">
+<h2><span class="ex">ex00</span>ft_create_elem</h2>
+<div class="meta"><span>Submit: <b>ft_create_elem.c</b>, <b>ft_list.h</b></span><span>Authorized: <b>malloc</b></span></div>
+<p>Create a <a href="#g-nodo">node</a>: allocate memory, set its <code>data</code> and leave <code>next</code> as <code>NULL</code>.</p>
+<pre><code>elem = malloc(sizeof(t_list));
+if (!elem)
+	return (NULL);
+elem-&gt;data = data;
+elem-&gt;next = NULL;
+return (elem);</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — The brick for everything else. A node lives on the
+<em><a href="#g-heap">heap</a></em> (hence <a href="#g-malloc-free"><code>malloc</code></a>): it outlives the function that creates it, unlike a
+local variable. Leaving <code>next</code> as <code>NULL</code> is not a minor detail: it is the <em><a href="#g-invariante">invariant</a></em>
+that a newborn node does not point to garbage. The whole set of list exercises rests on this
+function being flawless.</div>
+</div>
+
+<div class="card" id="ex01">
+<h2><span class="ex">ex01</span>ft_list_push_front</h2>
+<div class="meta"><span>Submit: <b>ft_list_push_front.c</b>, <b>ft_list.h</b></span><span>Authorized: <b>ft_create_elem</b></span></div>
+<p>Add an element at the beginning and update the <a href="#g-cabeza">head</a>.</p>
+<pre><code>void	ft_list_push_front(t_list **begin_list, void *data)
+{
+	t_list	*elem;
+
+	elem = ft_create_elem(data);
+	if (!elem)
+		return ;
+	elem-&gt;next = *begin_list;
+	*begin_list = elem;
+}</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — Here <a href="#g-doble-puntero"><code>t_list **</code></a> appears, and it is the
+hardest concept in the module. To <em>change</em> where the caller's head points, it is not enough
+to receive the head: you have to receive <em>the address of the head variable</em>. With a single
+<code>*</code> you would change a copy and the caller would never know. The double pointer is “tell me where
+your pointer lives so that I can rewrite it”.</div>
+</div>
+
+<div class="card" id="ex02">
+<h2><span class="ex">ex02</span>ft_list_size</h2>
+<div class="meta"><span>Submit: <b>ft_list_size.c</b>, <b>ft_list.h</b></span><span>Authorized: <b>none</b></span></div>
+<p>Count the elements.</p>
+<pre><code>size = 0;
+while (begin_list)
+{
+	size++;
+	begin_list = begin_list-&gt;next;
+}
+return (size);</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — The canonical <a href="#g-recorrido">traversal</a> of a list: advance
+<a href="#g-flecha"><code>p = p-&gt;next</code></a> until you hit <code>NULL</code>. Since <code>begin_list</code> is a local
+copy of the pointer, you can overwrite it without damaging the list: you move the <em>view</em>, not the <a href="#g-nodo">nodes</a>. That
+<code>while (p)</code> loop is the <code>for</code> of lists.</div>
+</div>
+
+<div class="card" id="ex03">
+<h2><span class="ex">ex03</span>ft_list_last</h2>
+<div class="meta"><span>Submit: <b>ft_list_last.c</b>, <b>ft_list.h</b></span><span>Authorized: <b>none</b></span></div>
+<p>Return the last <a href="#g-nodo">node</a>.</p>
+<pre><code>while (begin_list-&gt;next)
+	begin_list = begin_list-&gt;next;
+return (begin_list);</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — The difference between stopping at <code>next == NULL</code>
+(the last node) and stopping when the node itself <code>== NULL</code> (you have gone past). Here you stop at
+<a href="#g-flecha"><code>begin_list-&gt;next</code></a>. And the edge case: an <a href="#g-cabeza">empty list</a> has no last node, you have to return
+<code>NULL</code> without dereferencing. This “find the end” is what makes the naive
+<code>push_back</code> slow.</div>
+</div>
+
+<div class="card" id="ex04">
+<h2><span class="ex">ex04</span>ft_list_push_back</h2>
+<div class="meta"><span>Submit: <b>ft_list_push_back.c</b>, <b>ft_list.h</b></span><span>Authorized: <b>ft_create_elem</b></span></div>
+<p>Add at the end. If the <a href="#g-cabeza">list is empty</a>, the new <a href="#g-nodo">node</a> becomes the head.</p>
+<pre><code>if (!*begin_list)
+{
+	*begin_list = elem;
+	return ;
+}
+last = *begin_list;
+while (last-&gt;next)
+	last = last-&gt;next;
+last-&gt;next = elem;</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — That the <a href="#g-lista">singly linked list</a> is <em>asymmetric</em>:
+inserting at the front is <a href="#g-coste">O(1)</a>, inserting at the back is O(n) because you have to <a href="#g-recorrido">traverse</a> all of it. And once again the
+<a href="#g-doble-puntero">double pointer</a>, though it is only really used in the empty list case (when the head has to be created);
+if there are already nodes, the hook goes on <a href="#g-flecha"><code>last-&gt;next</code></a>. Telling those two cases apart is the
+exercise.</div>
+</div>
+
+<div class="card" id="ex05">
+<h2><span class="ex">ex05</span>ft_list_push_strs</h2>
+<div class="meta"><span>Submit: <b>ft_list_push_strs.c</b>, <b>ft_list.h</b></span><span>Authorized: <b>ft_create_elem</b></span></div>
+<p>Build a list from the strings in <code>strs</code>. The first element of the array ends up at the
+<em>end</em> of the list; the <a href="#g-cabeza">head</a> is returned.</p>
+<pre><code>i = 0;
+while (i &lt; size)
+{
+	elem = ft_create_elem(strs[i]);
+	elem-&gt;next = list;   /* manual push_front */
+	list = elem;
+	i++;
+}
+return (list);</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — That inserting at the front <em>reverses</em> the order:
+you put <code>strs[0]</code> in first and it ends up at the bottom; <code>strs[size-1]</code> goes in last and ends up
+at the head. Understanding that reversal is the exercise, and it is the same reason why a <a href="#g-lifo">stack (LIFO)</a>
+gives things back the other way round.</div>
+</div>
+
+<div class="card" id="ex06">
+<h2><span class="ex">ex06</span>ft_list_clear</h2>
+<div class="meta"><span>Submit: <b>ft_list_clear.c</b>, <b>ft_list.h</b></span><span>Authorized: <b>free</b></span></div>
+<p>Free all the <a href="#g-nodo">nodes</a> and, with <a href="#g-propiedad"><code>free_fct</code></a>, their <code>data</code> too.</p>
+<pre><code>while (begin_list)
+{
+	tmp = begin_list-&gt;next;
+	free_fct(begin_list-&gt;data);
+	free(begin_list);
+	begin_list = tmp;
+}</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — The classic C mistake: <code>free(p); p = p-&gt;next;</code>
+reads already freed memory (<em><a href="#g-use-after-free">use-after-free</a></em>). That is why you have to save <code>next</code> in
+<code>tmp</code> <strong>before</strong> freeing. And the double ownership: you free the node yourself with
+<a href="#g-malloc-free"><code>free</code></a>, but the <code>data</code> is freed by <code>free_fct</code> — because whoever created the
+data knows how to destroy it, and the list does not.</div>
+</div>
+
+<div class="card" id="ex07">
+<h2><span class="ex">ex07</span>ft_list_at</h2>
+<div class="meta"><span>Submit: <b>ft_list_at.c</b>, <b>ft_list.h</b></span><span>Authorized: <b>none</b></span></div>
+<p>Return the nth <a href="#g-nodo">node</a> (the first one is 0), or <code>NULL</code> if it does not exist.</p>
+<pre><code>i = 0;
+while (begin_list)
+{
+	if (i == nbr)
+		return (begin_list);
+	i++;
+	begin_list = begin_list-&gt;next;
+}
+return (NULL);</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — That in a list <em>there is no <a href="#g-acceso">direct access</a></em>:
+getting to element 5 costs five hops, not an address calculation as in an array
+(<code>tab[5]</code>). That is the big <em>trade-off</em> of lists versus arrays: cheap
+for inserting/deleting at any point, expensive for access by index.</div>
+</div>
+
+<div class="card" id="ex08">
+<h2><span class="ex">ex08</span>ft_list_reverse</h2>
+<div class="meta"><span>Submit: <b>ft_list_reverse.c</b></span><span>Authorized: <b>none</b></span></div>
+<p>Reverse the order of the <a href="#g-nodo">nodes</a>. <em>Careful</em>: this exercise submits only the <code>.c</code> (it uses the
+grader's <code>ft_list.h</code>).</p>
+<pre><code>prev = NULL;
+cur = *begin_list;
+while (cur)
+{
+	next = cur-&gt;next;
+	cur-&gt;next = prev;
+	prev = cur;
+	cur = next;
+}
+*begin_list = prev;</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — The three-pointer dance
+(<code>prev</code>, <code>cur</code>, <code>next</code>) that turns the links around without losing the
+rest of the list. If you turn <a href="#g-flecha"><code>cur-&gt;next</code></a> around without first saving
+<code>next</code>, you lose the tail. It is one of those pieces you draw on paper once and never
+forget. It is done in one pass, <a href="#g-coste">O(n)</a>, with no extra memory.</div>
+</div>
+
+<div class="card" id="ex09">
+<h2><span class="ex">ex09</span>ft_list_foreach</h2>
+<div class="meta"><span>Submit: <b>ft_list_foreach.c</b>, <b>ft_list.h</b></span><span>Authorized: <b>none</b></span></div>
+<p>Apply <code>f</code> to the <code>data</code> of each <a href="#g-nodo">node</a>, in order.</p>
+<pre><code>while (begin_list)
+{
+	f(begin_list-&gt;data);
+	begin_list = begin_list-&gt;next;
+}</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — C 11's <code>ft_foreach</code>, but over a
+list instead of an array. It brings together the two ideas of the C block: <em>function pointer</em> (the what) and
+<em>list <a href="#g-recorrido">traversal</a></em> (the how). From here on, almost everything that remains is this loop with a
+different condition or action.</div>
+</div>
+
+<div class="card" id="ex10">
+<h2><span class="ex">ex10</span>ft_list_foreach_if</h2>
+<div class="meta"><span>Submit: <b>ft_list_foreach_if.c</b>, <b>ft_list.h</b></span><span>Authorized: <b>none</b></span></div>
+<p>Like <code>foreach</code>, but it only applies <code>f</code> where <code>cmp(data, data_ref)</code>
+returns 0.</p>
+<pre><code>while (begin_list)
+{
+	if (cmp(begin_list-&gt;data, data_ref) == 0)
+		f(begin_list-&gt;data);
+	begin_list = begin_list-&gt;next;
+}</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — <a href="#g-callback">Two injected functions</a> at once:
+<code>cmp</code> decides, <code>f</code> acts. And a function with four parameters, exactly the maximum
+the Norm allows. It is <em>filter</em> + <em>map</em> combined: it traverses, filters by comparison with a
+reference and transforms only what passes the filter.</div>
+</div>
+
+<div class="card" id="ex11">
+<h2><span class="ex">ex11</span>ft_list_find</h2>
+<div class="meta"><span>Submit: <b>ft_list_find.c</b>, <b>ft_list.h</b></span><span>Authorized: <b>none</b></span></div>
+<p>Return the first <a href="#g-nodo">node</a> whose <code>data</code>, compared with <code>data_ref</code>, makes
+<a href="#g-callback"><code>cmp</code></a> return 0.</p>
+<pre><code>while (begin_list)
+{
+	if (cmp(begin_list-&gt;data, data_ref) == 0)
+		return (begin_list);
+	begin_list = begin_list-&gt;next;
+}
+return (NULL);</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — Linear search with a generic criterion and
+short-circuit: as soon as it finds it, it returns. The comparison is decided by the caller, so the same
+<code>find</code> locates by exact equality, by prefix or by whatever you like. It is the
+<code>find</code> of any library, on your own structure.</div>
+</div>
+
+<div class="card" id="ex12">
+<h2><span class="ex">ex12</span>ft_list_remove_if</h2>
+<div class="meta"><span>Submit: <b>ft_list_remove_if.c</b>, <b>ft_list.h</b></span><span>Authorized: <b>free</b></span></div>
+<p>Delete all the <a href="#g-nodo">nodes</a> that match <code>data_ref</code> according to <a href="#g-callback"><code>cmp</code></a>, freeing their
+<code>data</code> with <a href="#g-propiedad"><code>free_fct</code></a>.</p>
+<pre><code>/* 1) remove the matching ones while they are at the head */
+while (*begin_list &amp;&amp; cmp((*begin_list)-&gt;data, data_ref) == 0)
+{ ... free ... *begin_list = tmp; }
+/* 2) traverse the rest looking at cur-&gt;next */
+while (cur &amp;&amp; cur-&gt;next)
+{
+	if (cmp(cur-&gt;next-&gt;data, data_ref) == 0)
+		{ tmp = cur-&gt;next; cur-&gt;next = tmp-&gt;next; free_fct(tmp-&gt;data); free(tmp); }
+	else
+		cur = cur-&gt;next;
+}</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — The trickiest case with lists: deleting
+while you traverse. You have to handle separately the deletions <em>at the <a href="#g-cabeza">head</a></em> (they move <code>*begin_list</code>,
+hence the <a href="#g-doble-puntero">double pointer</a>) and the ones in the <em>interior</em> (looked at from the previous node, with
+<a href="#g-flecha"><code>cur-&gt;next</code></a>). And not advancing when you delete, or you skip the next one. Coordinating the
+unhooking with <a href="#g-malloc-free"><code>free</code></a> without leaving loose ends is the test.</div>
+</div>
+
+<div class="card" id="ex13">
+<h2><span class="ex">ex13</span>ft_list_merge</h2>
+<div class="meta"><span>Submit: <b>ft_list_merge.c</b>, <b>ft_list.h</b></span><span>Authorized: <b>none</b></span></div>
+<p>Attach <code>begin2</code> to the end of <code>begin1</code>. Without creating <a href="#g-nodo">nodes</a>.</p>
+<pre><code>if (!*begin_list1)
+{
+	*begin_list1 = begin_list2;
+	return ;
+}
+last = *begin_list1;
+while (last-&gt;next)
+	last = last-&gt;next;
+last-&gt;next = begin_list2;</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — That joining two lists is <em>reconnecting a pointer</em>,
+not copying anything. “Without creating elements” is the key: the nodes of <code>begin2</code> are reused as they
+are, hooking them to the <code>next</code> of the last one in <code>begin1</code>. <a href="#g-coste">O(n)</a> cost for finding the
+tail, but zero new memory.</div>
+</div>
+
+<div class="card" id="ex14">
+<h2><span class="ex">ex14</span>ft_list_sort</h2>
+<div class="meta"><span>Submit: <b>ft_list_sort.c</b>, <b>ft_list.h</b></span><span>Authorized: <b>none</b></span></div>
+<p>Sort the list in ascending order, comparing with <a href="#g-callback"><code>cmp</code></a>.</p>
+<pre><code>if (cmp(cur-&gt;data, cur-&gt;next-&gt;data) &gt; 0)
+{
+	tmp = cur-&gt;data;
+	cur-&gt;data = cur-&gt;next-&gt;data;
+	cur-&gt;next-&gt;data = tmp;
+	cur = *begin_list;   /* go back to the start after each change */
+}</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — A trick that simplifies things a lot: instead of
+relinking <a href="#g-nodo">nodes</a> (moving <code>next</code>), you swap the <code>data</code>. The physical list does not
+change; what changes is what each node holds. It is a <a href="#g-burbuja">bubble sort</a>: correct and easy to reason about,
+though O(n²). The generic comparator sorts integers, strings or whatever.</div>
+</div>
+
+<div class="card" id="ex15">
+<h2><span class="ex">ex15</span>ft_list_reverse_fun</h2>
+<div class="meta"><span>Submit: <b>ft_list_reverse_fun.c</b>, <b>ft_list.h</b></span><span>Authorized: <b>none</b></span></div>
+<p>Reverse the list, but receiving <code>t_list *</code> (a single pointer, not a double one).</p>
+<pre><code>while (i &lt; n / 2)
+{
+	right = node_at(begin_list, n - 1 - i);
+	tmp = left-&gt;data;         /* swap the ends towards the middle */
+	left-&gt;data = right-&gt;data;
+	right-&gt;data = tmp;
+	left = left-&gt;next;
+	i++;
+}</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — A detail of the signature with big consequences:
+since it receives <code>t_list *</code> (not <code>**</code>), <em>it cannot change the caller's <a href="#g-cabeza">head</a></em>.
+So relinking <a href="#g-nodo">nodes</a> will not do (the first would become the last and the caller would be left
+pointing at the wrong place); you have to reverse the <code>data</code> by swapping the ends towards the
+middle. The shape of a function tells you which solution is legal.</div>
+</div>
+
+<div class="card" id="ex16">
+<h2><span class="ex">ex16</span>ft_sorted_list_insert</h2>
+<div class="meta"><span>Submit: <b>ft_sorted_list_insert.c</b>, <b>ft_list.h</b></span><span>Authorized: <b>ft_create_elem</b></span></div>
+<p>Insert a new element in its place in an already sorted list, so that it stays ascending.</p>
+<pre><code>if (!*begin_list || cmp((*begin_list)-&gt;data, data) &gt; 0)
+{ elem-&gt;next = *begin_list; *begin_list = elem; return ; }
+cur = *begin_list;
+while (cur-&gt;next &amp;&amp; cmp(cur-&gt;next-&gt;data, data) &lt;= 0)
+	cur = cur-&gt;next;
+elem-&gt;next = cur-&gt;next;
+cur-&gt;next = elem;</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — Maintaining an <em><a href="#g-invariante">invariant</a></em>: the list is
+sorted and must stay that way after inserting. You look for the slot (the first greater <a href="#g-nodo">node</a>) and splice in
+there. The case of inserting at the <a href="#g-cabeza">head</a> once again calls for the <a href="#g-doble-puntero">double pointer</a>. Inserting like this, one at a time, is the
+basis of <em>insertion sort</em>.</div>
+</div>
+
+<div class="card" id="ex17">
+<h2><span class="ex">ex17</span>ft_sorted_list_merge</h2>
+<div class="meta"><span>Submit: <b>ft_sorted_list_merge.c</b>, <b>ft_list.h</b></span><span>Authorized: <b>none</b></span></div>
+<p><a href="#g-fusion">Merge</a> <code>begin2</code> (sorted) into <code>begin1</code> (sorted) keeping the ascending
+order.</p>
+<pre><code>while (begin_list2)
+{
+	next2 = begin_list2-&gt;next;          /* save before moving the node */
+	ins_sorted(begin_list1, begin_list2, cmp);
+	begin_list2 = next2;
+}</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — The close of the module: it reuses the logic of
+<a href="#g-insercion">sorted insertion</a> (ex16) but <em>without creating <a href="#g-nodo">nodes</a></em>, splicing the ones from <code>begin2</code> one by
+one into their place. You have to save <code>next2</code> before relinking it, because inserting it overwrites its
+<code>next</code>. This merge of two sorted lists is, in essence, the heart of
+<em>merge sort</em>.</div>
+</div>
+
+<div class="card" id="preguntas">
+<h2><span class="ex">?</span>Likely evaluation questions</h2>
+<p>What your evaluator is likely to ask, with a short answer and the link to the section
+where it is explained. They are grouped into: pointers, memory, edge cases and submission. Before looking at the
+answer, try to answer it yourself. Ask for paper: with lists almost everything is explained better by drawing boxes and
+arrows.</p>
+
+<h3>Pointers</h3>
+<details id="q-doble">
+<summary>Why does <code>ft_list_push_front</code> receive <code>t_list **</code> and <code>ft_list_size</code> not?</summary>
+<p>Because <code>push_front</code> changes the caller's head, and to write to someone else's variable
+you need its address. <code>size</code> only reads, and can advance its copy of the pointer without damaging
+anything. → <a href="#g-doble-puntero">double pointer</a>, <a href="#ex01">ex01</a></p>
+</details>
+<details id="q-reverse-fun">
+<summary>Why does <code>ft_list_reverse_fun</code> swap the <code>data</code> instead of turning the links around?</summary>
+<p>Because it receives <code>t_list *</code>: if the nodes were relinked, the head would become the
+last one and the caller would still be pointing at the old node, with a list of a single element. By moving the
+<code>data</code>, the nodes do not move and the head stays the same. → <a href="#ex15">ex15</a></p>
+</details>
+<details id="q-reverse">
+<summary>Explain <code>ft_list_reverse</code> with a list of three.</summary>
+<p>With <code>one → two → three</code>: on each pass <code>next</code> is saved, the current node is made to
+point to <code>prev</code> and both advance. After three passes, <code>prev</code> is
+<code>three</code> and it is written into <code>*begin_list</code>; traversed, it gives <code>three two one</code>
+(checked by compiling the snippet). → <a href="#ex08">ex08</a></p>
+</details>
+
+<h3>Memory</h3>
+<details id="q-clear">
+<summary>In <code>ft_list_clear</code>, why the <code>tmp</code>?</summary>
+<p>Because after <code>free(begin_list)</code> you can no longer read <code>begin_list-&gt;next</code>:
+it would be a use-after-free. You save the next one first and advance with it. → <a href="#g-use-after-free">use-after-free</a>,
+<a href="#ex06">ex06</a></p>
+</details>
+<details id="q-free-fct">
+<summary>Why does <code>free_fct</code> exist? Wouldn't <code>free(data)</code> be enough?</summary>
+<p>No, because the list does not know what <code>data</code> is: it may not come from <code>malloc</code> (a
+string from <code>argv</code>) or it may be a struct with more memory inside. It is freed by whoever knows how, and the
+list only frees its nodes. If <code>free_fct</code> were not called, every allocated <code>data</code>
+would be a <a href="#g-leak">leak</a>. → <a href="#g-propiedad">memory ownership</a></p>
+</details>
+<details id="q-malloc-falla">
+<summary>What if <code>malloc</code> fails?</summary>
+<p><code>ft_create_elem</code> returns <code>NULL</code> and <code>push_front</code> checks it and does not
+touch the list. Weak spot: the <code>ft_list_push_strs</code> snippet does
+<code>elem-&gt;next = list</code> without checking whether <code>elem</code> is <code>NULL</code>, and that would be a
+segfault. → <a href="#ex05">ex05</a>, <a href="#g-malloc-free">malloc and free</a></p>
+</details>
+<details id="q-merge-crear">
+<summary>In <code>ft_list_merge</code>, how many <code>malloc</code> calls do you make?</summary>
+<p>None: the subject forbids creating elements. The whole second list is hooked onto the
+<code>next</code> of the last node of the first. And if the first is empty, the second becomes the
+head. → <a href="#ex13">ex13</a></p>
+</details>
+
+<h3>Edge cases</h3>
+<details id="q-vacia">
+<summary>What do your functions do with an empty list?</summary>
+<p><code>size</code> returns 0, <code>at</code> and <code>find</code> return <code>NULL</code>,
+<code>push_back</code> and <code>merge</code> set the node or the list as the head. <code>ft_list_last</code>
+has to return <code>NULL</code> before the loop: the snippet on this page starts directly
+with <code>while (begin_list-&gt;next)</code>, which with <code>NULL</code> is a segfault, so that
+check has to be in your version. → <a href="#g-cabeza">empty list</a>, <a href="#ex03">ex03</a></p>
+</details>
+<details id="q-remove-if">
+<summary>In <code>ft_list_remove_if</code>, why two loops and why don't you advance when deleting?</summary>
+<p>The first removes the matching nodes while they are at the head, because that changes
+<code>*begin_list</code>. The second always looks at <code>cur-&gt;next</code>, so that it can hook the
+previous one to the next one; if it advanced after deleting, it would skip the node that has just moved up. With
+<code>x a x x b x</code> and reference <code>"x"</code> you are left with <code>a b</code> (checked).
+→ <a href="#ex12">ex12</a></p>
+</details>
+
+<h3>Submission, Norm and Moulinette</h3>
+<details id="q-header">
+<summary>What goes in <code>ft_list.h</code> and why does ex08 not submit it?</summary>
+<p>The <code>t_list</code> exactly as the subject gives it and the prototypes you use, such as that of
+<code>ft_create_elem</code>, which from ex01 on is provided by the Moulinette (you do not submit it). In ex08 the
+subject says its own <code>ft_list.h</code> is used, so only the <code>.c</code> is submitted.
+→ <a href="#ex08">ex08</a>, <a href="#g-autorreferente">self-referential struct</a></p>
+</details>
+<details id="q-prohibidas">
+<summary>Can you use <code>malloc</code> in <code>push_back</code> or <code>push_strs</code>?</summary>
+<p>No: there the only authorized function is <code>ft_create_elem</code>. Using another one is cheating and is a
+−42. <code>malloc</code> only appears in ex00, and <code>free</code> in ex06 and ex12. → <a href="#ex04">ex04</a></p>
+</details>
+</div>
+
+<footer>42.zenidx.com — C 12 · <a href="015_c13.html">continue with C 13 →</a></footer>
+</div>
+<script src="../../toc.js?v=20261226" defer></script>
+</body>
+</html>

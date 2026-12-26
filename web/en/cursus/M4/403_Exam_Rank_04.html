@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exam Rank 04 — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../../index.html">Home</a>
+      <a href="../../index.html#piscine">Piscine</a>
+      <a href="../../index.html#cursus" class="active">Cursus</a>
+      <a href="../../outercore.html">Outer core</a>
+      <a href="../../galaxia.html">Galaxy</a>
+      <a href="../../zen.html">Zen system</a>
+      <a class="lang" href="../../../cursus/M4/403_Exam_Rank_04.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>Cursus — Exam Rank 04 <span class="tag pend">pending</span></h1>
+<p class="sub">The exam that closes <strong>rank 04</strong> on the 42next path. Provisional
+page: the official format is not confirmed and the page will be completed when there is
+first-hand information.</p>
+
+<ul class="toc">
+  <li><a href="#pide">What is known</a></li>
+  <li><a href="#formato">What 42 exams are like</a></li>
+  <li><a href="#temas">What kind of exercises</a></li>
+  <li><a href="#delicados">Pitfalls</a></li>
+  <li><a href="#fuente">Source</a></li>
+</ul>
+
+<div class="trasfondo"><b>Watch out for the name</b> — Two “Exam Rank 04”s coexist on the intra. The one from
+the old common core path is in C and very well known (the famous <em>microshell</em>: a mini
+interpreter with pipes, <code>;</code> and <code>cd</code>); almost everything that comes up when searching “exam rank
+04” on GitHub is about that one. The one for this account is the one with the slug <code>42next-exam-rank-04</code>, which is
+a different exam. Just as with push_swap and Born2beroot, the one that counts is the one with the
+<code>42next-</code> slug.</div>
+
+<div class="card" id="pide">
+<h2><span class="ex">00</span>What is known</h2>
+<div class="meta"><span>Rank: <b>04</b></span><span>Slug: <b>42next-exam-rank-04</b></span><span>Language: <b>Python</b> (not confirmed)</span><span>Individual</span></div>
+<p>The only thing confirmed is that the exam exists, belongs to rank 04 together with NetPractice, Pac-Man and
+RAG against the machine, and that you have to pass it to validate the milestone.</p>
+<p>What follows is <strong>not officially confirmed</strong>: it comes from two public, independent student
+repositories that agree on the same set of exercises. According to them, the
+exam is <strong>in Python</strong> (consistent with the rest of 42next from rank 02 onwards), with
+exercises spread over <strong>levels</strong> of increasing difficulty, each one a function with a
+typed signature that receives data and returns a result, with input and output examples in the
+subject. No reliable information has been found about the duration, the number of levels you
+get in each attempt, or the allowed functions or modules.</p>
+</div>
+
+<div class="card" id="formato">
+<h2><span class="ex">01</span>What 42 exams are like</h2>
+<p>The general points, which apply to the cursus exams already known (piscine and earlier
+ranks):</p>
+<ul>
+  <li>They are taken on campus, in a session at a set time and on a workstation in exam mode: no
+  internet, none of your files and no help.</li>
+  <li>A tool (the <em>examshell</em>) gives you a random exercise from the level you are
+  on; you submit it through git and a moulinette corrects it automatically with its own
+  tests.</li>
+  <li>If it passes, you go up a level and receive another exercise; if it fails, there are no points for trying.
+  The grade depends on the level you reach.</li>
+  <li>The subject is short and strict: file name, function name and signature, what is
+  allowed and a few examples. What is not in the examples gets tested too.</li>
+</ul>
+<div class="trasfondo"><b>What it forces you to learn</b> — Projects are done with time, with
+peers, with documentation and (on 42next) with AI; the exam checks what is left when there is
+none of that. That is why the project subjects insist on using AI only for what you
+understand: the exam is where it shows.</div>
+</div>
+
+<div class="card" id="temas">
+<h2><span class="ex">02</span>What kind of exercises <span class="tag">not confirmed</span></h2>
+<p>According to the two repositories cited below, the exercises are classic algorithm problems
+on lists, strings and graphs. Judging by the names and subjects they show, the topics include:</p>
+<ul>
+  <li>traversing and comparing lists (detecting whether one is a rotation of another, intersection of several
+  sorted lists, merging sorted lists);</li>
+  <li>converting coordinates into a 2D grid;</li>
+  <li>dependencies between items (a valid package installation order: topological
+  sorting of a graph);</li>
+  <li>string problems that require thinking in subproblems (palindrome partitioning);</li>
+  <li>sliding windows over a list.</li>
+</ul>
+<p>No solutions are given here. What is useful for preparation is the usual: the complexity of each
+operation on Python lists, dictionaries and sets, edge cases (empty lists,
+duplicates, negatives) and being able to write a correct function without trying it in an interpreter with
+internet.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — Basic algorithms and their cost: many of
+these problems have an obvious quadratic solution and another linear or nearly linear one, and the subjects
+ask for “efficiency” for large volumes. It is the same muscle as push_swap (counting operations)
+taken to Python.</div>
+</div>
+
+<div class="card" id="delicados">
+<h2><span class="ex">!</span>Pitfalls</h2>
+<ul>
+  <li>Preparing with material for the old Exam Rank 04 (microshell, in C): it is a different exam.</li>
+  <li>Taking the exercises from student repos at face value: they may be recreations from memory or
+  be incomplete.</li>
+  <li>The common 42next Python rules (flake8, types) might also apply here; this is
+  not confirmed.</li>
+</ul>
+</div>
+
+<div class="card" id="fuente">
+<h2><span class="ex">src</span>Source</h2>
+<p>Neither the official subject nor a public description from 42 of this exam has been found.
+Sources used:</p>
+<ul>
+  <li><code>ref/42cursus.md</code> in this repo (milestones and slugs read from the intra).</li>
+  <li>Student repos with the set of exercises (they include solutions; if you use them to
+  practise, better to read only the subject of each exercise):
+  <a href="https://github.com/Spartak8/Exam_Rank_04_Python_42_School">Spartak8/Exam_Rank_04_Python_42_School</a> ·
+  <a href="https://github.com/cedrichenrotel/Exam_rank04_Python">cedrichenrotel/Exam_rank04_Python</a></li>
+</ul>
+<p>It will be completed later, with whatever the intra says or the experience of the exam itself.</p>
+</div>
+
+<footer>42.zenidx.com — Exam Rank 04 · <a href="../../index.html#cursus">← back to the cursus</a></footer>
+</div>
+<script src="../../../toc.js?v=20261226" defer></script>
+</body>
+</html>

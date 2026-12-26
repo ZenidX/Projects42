@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C 11 — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../index.html">Home</a>
+      <a href="../index.html#piscine" class="active">Piscine</a>
+      <a href="../index.html#cursus">Cursus</a>
+      <a href="../outercore.html">Outer core</a>
+      <a href="../galaxia.html">Galaxy</a>
+      <a href="../zen.html">Zen system</a>
+      <a class="lang" href="../../piscine/013_c11.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>C Piscine — C 11</h1>
+<p class="sub">Function pointers: passing <em>behaviour</em> as an argument. Eight exercises that
+build, by hand, the pieces that any modern language calls <code>map</code>,
+<code>filter</code>, <code>any</code> and <code>sort</code> — plus a mini operator interpreter
+solved with a table of functions.</p>
+
+<ul class="toc">
+  <li><a href="#glosario">G — Theory glossary</a></li>
+  <li><a href="#ex00">ex00 — ft_foreach</a></li>
+  <li><a href="#ex01">ex01 — ft_map</a></li>
+  <li><a href="#ex02">ex02 — ft_any</a></li>
+  <li><a href="#ex03">ex03 — ft_count_if</a></li>
+  <li><a href="#ex04">ex04 — ft_is_sort</a></li>
+  <li><a href="#ex05">ex05 — do-op</a></li>
+  <li><a href="#ex06">ex06 — ft_sort_string_tab</a></li>
+  <li><a href="#ex07">ex07 — ft_advanced_sort_string_tab</a></li>
+  <li><a href="#preguntas">? — Likely questions</a></li>
+</ul>
+
+<div class="trasfondo"><b>The idea running through the module</b> — Until now a function was something you
+<em>called</em>. In C 11 a function becomes a <em>value</em>: you store it in a variable, you
+put it in an array, you pass it as an argument. The syntax <code>void (*f)(int)</code> reads “pointer to
+a function that takes an <code>int</code> and returns nothing”. Once you have that, you can write
+code that decides <em>what</em> to do without knowing <em>how</em> it is done: that is genericity, and it is the
+basis of <em>callbacks</em>, of <code>qsort</code> and of any <em>event loop</em>.</div>
+
+<div class="card" id="glosario">
+<h2><span class="ex">G</span>Theory glossary</h2>
+<p>C 11 brings new vocabulary: functions passed as data, predicates, comparators and tables
+of functions. Here every term is explained from scratch, with an example taken from the module itself.
+In the rest of the page, the first time one of these terms shows up in each card it carries a
+link to its entry.</p>
+
+<h3>Functions as values</h3>
+<details id="g-puntero-funcion">
+<summary>Function pointer</summary>
+<p>The code of a compiled function lives in memory just like data, so it has an
+address. A <em>function pointer</em> is a variable that stores that address. With it you can
+call the function without writing its name: you decide which one at run time, not when writing the
+code.</p>
+<p>In C the name of a function, used without parentheses, already is its address. That is why the subject of
+ex00 writes <code>ft_foreach(tab, 1337, &amp;ft_putnbr)</code>, but
+<code>ft_foreach(tab, 1337, ft_putnbr)</code> is exactly the same. And inside,
+<code>f(tab[i])</code> and <code>(*f)(tab[i])</code> are equivalent too: the compiler accepts
+both forms.</p>
+</details>
+<details id="g-leer-declaracion">
+<summary>How to read <code>int (*f)(int, int)</code></summary>
+<p>You read it from the name outwards: <code>f</code> is… <code>(*f)</code> a pointer… to a
+function that receives <code>(int, int)</code>… and returns <code>int</code>. The parentheses around
+<code>*f</code> are mandatory: without them, <code>int *f(int, int)</code> declares a
+<em>function</em> called <code>f</code> that returns an <code>int *</code>, which is something else.</p>
+<p>Four forms appear in the module: <code>void (*f)(int)</code> (ex00, returns nothing),
+<code>int (*f)(int)</code> (ex01, returns the transformed value), <code>int (*f)(char *)</code>
+(ex02 and ex03, answers yes or no about a string) and <code>int (*cmp)(char *, char *)</code> (ex07,
+compares two strings). The type of the pointer has to match that of the function you pass: you
+cannot give <code>ft_foreach</code> a function that receives a <code>char *</code>.</p>
+</details>
+<details id="g-callback">
+<summary>Callback</summary>
+<p>A function you give to another one so that <em>it</em> calls it when the time comes. You do not decide
+when it runs or with what argument: that is decided by the function that receives it. The name comes from
+<em>call back</em>, “returning the call”.</p>
+<p>In C 11 every <code>f</code> and <code>cmp</code> is a callback. <code>ft_foreach</code> does not know
+what <code>f</code> does; it just calls it once per element, in order. With an <code>f</code> that
+prints, it prints the table; with one that adds into a global variable, it sums it.</p>
+</details>
+<details id="g-orden-superior">
+<summary>Higher-order function: map, filter, any</summary>
+<p>A function that receives another function as an argument (or returns one). Modern languages come with
+several ready-made, and C 11 has you write their equivalents:</p>
+<table>
+<tr><th>Exercise</th><th>What it does</th><th>In Python</th></tr>
+<tr><td><code>ft_foreach</code></td><td>applies <code>f</code> to each element</td><td><code>for x in tab: f(x)</code></td></tr>
+<tr><td><code>ft_map</code></td><td>new table with <code>f(x)</code> of each one</td><td><code>map(f, tab)</code></td></tr>
+<tr><td><code>ft_any</code></td><td>does any satisfy <code>f</code>?</td><td><code>any(map(f, tab))</code></td></tr>
+<tr><td><code>ft_count_if</code></td><td>how many satisfy <code>f</code></td><td><code>sum(1 for x in tab if f(x))</code></td></tr>
+<tr><td><code>ft_advanced_sort_string_tab</code></td><td>sorts according to <code>cmp</code></td><td><code>sorted(tab, key=…)</code></td></tr>
+</table>
+</details>
+<details id="g-predicado">
+<summary>Predicate</summary>
+<p>A function that answers yes or no about an element. In C there is no boolean type in the piscine, so
+the convention is: 0 is “no” and any other value is “yes”. Notice that the subject of ex02 does not
+say “returns 1”, it says “returns something other than 0”.</p>
+<p>It is the <code>f</code> of <code>ft_any</code> and <code>ft_count_if</code>. A possible predicate:
+“the string starts with an uppercase letter”. With <code>{"hello", "Goodbye", "Yes", NULL}</code>,
+<code>ft_any</code> returns 1 on reaching <code>"Goodbye"</code> and <code>ft_count_if</code> with
+<code>length</code> 3 returns 2.</p>
+</details>
+<details id="g-comparador">
+<summary>Comparator and the sign convention</summary>
+<p>A function that receives two elements and says how they relate to each other with the <em>sign</em> of what it
+returns: negative if the first goes before, 0 if they are equal and positive if the first goes after. The exact
+value does not matter, only the sign: <code>strcmp</code> may return −1 or −32 and it means the
+same.</p>
+<p>It is the <code>f</code> of <code>ft_is_sort</code> and the <code>cmp</code> of ex07. For integers, the
+shortest comparator is <code>return (a - b);</code>, which works for small numbers but can
+overflow with extreme values (<code>INT_MIN - 1</code>); the safe one is
+<code>return ((a &gt; b) - (a &lt; b));</code>.</p>
+</details>
+<details id="g-dispatch">
+<summary>Table of function pointers (dispatcher)</summary>
+<p>An array whose elements are function pointers, often paired with a key. Instead of
+writing one <code>if</code> per case, you look the key up in the table and call the function that goes
+with it. Splitting the work this way according to a key is called <em>dispatch</em>.</p>
+<p>It is what do-op asks for: the <code>ops[]</code> table has five rows like
+<code>{"+", &amp;ft_add}</code>, and the loop compares the operator with each <code>sym</code> until it finds
+the right one. If none matches, 0 is returned, which is exactly what the subject asks for with an
+unknown operator.</p>
+</details>
+<details id="g-typedef-struct">
+<summary><code>struct</code> and <code>typedef</code></summary>
+<p>A <code>struct</code> groups several variables of different types under one name:
+<code>t_op</code> puts together a <code>char *sym</code> and an <code>int (*f)(int, int)</code>. Each
+field is accessed with a dot: <code>ops[i].sym</code>, <code>ops[i].f</code>. A <code>typedef</code> gives
+the type a short name, so you can write <code>t_op</code> instead of <code>struct s_op</code>.</p>
+<p>The Norm sets the names: <code>struct</code>s start with <code>s_</code> and
+<code>typedef</code>s with <code>t_</code>. You will see the same in C 12 with <code>t_list</code>.</p>
+</details>
+
+<h3>Tables and memory</h3>
+<details id="g-tabla-cadenas">
+<summary><code>char **</code>: a table of strings</summary>
+<p>A string in C is a <code>char *</code>: the address of its first character. A table of
+strings is then an array of <code>char *</code>, and its address is a <code>char **</code>.
+<code>tab[i]</code> is string i (a <code>char *</code>) and <code>tab[i][0]</code> its first
+character.</p>
+<p>The important thing for ex06 and ex07: the table only stores <em>addresses</em>. The letters are
+somewhere else. That is why swapping <code>tab[i]</code> and <code>tab[i + 1]</code> changes the order of the
+strings without moving a single letter.</p>
+</details>
+<details id="g-centinela">
+<summary><code>NULL</code>-terminated table versus table with <code>length</code></summary>
+<p>A function that receives a table has to know where it ends. There are two ways: being passed the
+size (<code>length</code>), or having the last element be a special value that marks the end, a
+<em>sentinel</em>. For tables of pointers the sentinel is <code>NULL</code>, just as
+<code>'\0'</code> is for strings.</p>
+<p>The module uses both: <code>ft_count_if</code> receives <code>length</code> and loops with
+<code>i &lt; length</code>; <code>ft_any</code>, <code>ft_sort_string_tab</code> and
+<code>ft_advanced_sort_string_tab</code> do not receive it and stop at <code>while (tab[i])</code>. If
+someone passes you a table without the final <code>NULL</code>, the loop keeps reading memory that is not
+its own.</p>
+</details>
+<details id="g-malloc">
+<summary><code>malloc</code>, the heap and who frees</summary>
+<p><code>malloc(n)</code> asks the system for n bytes on the <em>heap</em>, an area of memory that does not
+disappear when you leave the function, and returns their address, or <code>NULL</code> if there is no memory.
+What is reserved with <code>malloc</code> stays reserved until someone calls
+<code>free</code> with that address; if nobody does, it is a memory <em>leak</em>.</p>
+<p><code>ft_map</code> has to use <code>malloc</code> because it returns a new table: a local
+array (<code>int res[length]</code>) would die on <code>return</code>. It reserves
+<code>sizeof(int) * length</code> bytes, checks for <code>NULL</code> and returns the table. The
+<code>free</code> is not its job: whoever receives it will do it when done with it.</p>
+</details>
+
+<h3>Algorithms and behaviour</h3>
+<details id="g-cortocircuito">
+<summary>Short-circuiting (leaving as soon as you know)</summary>
+<p>Stopping work as soon as the result is already decided. C's <code>&amp;&amp;</code>
+and <code>||</code> operators do it on their own: in <code>a || b</code>, if <code>a</code> is true,
+<code>b</code> is not even evaluated.</p>
+<p><code>ft_any</code> does it by hand with the <code>return (1)</code> inside the loop: if the first
+element satisfies <code>f</code>, the rest are not looked at. <code>ft_count_if</code> cannot do it, because
+to count you have to see them all. In the worst case both walk the whole table.</p>
+</details>
+<details id="g-burbuja">
+<summary>Sorting by swapping neighbours (bubble sort)</summary>
+<p>Two neighbours are compared and, if they are the wrong way round, swapped. Repeating that until no
+pair is left the wrong way round, the table ends up sorted. This is bubble sort: easy to write and to
+reason about, but slow with large tables, because it does on the order of n² comparisons.</p>
+<p>The ex06 snippet is a variant: after each swap it goes back to <code>i = 0</code> and starts
+again. It is correct (it only ends when it walks the table without finding any pair the wrong way round),
+although slower than classic bubble sort, which keeps going after swapping.</p>
+</details>
+<details id="g-ascii">
+<summary>ASCII order and <code>strcmp</code></summary>
+<p>Each character is a number (its ASCII code): <code>'A'</code> is 65, <code>'Z'</code> 90,
+<code>'a'</code> 97. Sorting “by ASCII code” means comparing the strings character by character using those
+numbers, which is what <code>strcmp</code> does: it advances while they are equal and returns the difference
+of the first differing character.</p>
+<p>Consequences that surprise people: all uppercase letters go before all lowercase ones
+(<code>"Zebra"</code> before <code>"apple"</code>), digits before letters, and a string goes
+before the ones that extend it (<code>"ab"</code> before <code>"abc"</code>, because its
+<code>'\0'</code> is 0).</p>
+</details>
+<details id="g-qsort">
+<summary><code>qsort</code></summary>
+<p>The sorting function of the C standard library (<code>&lt;stdlib.h&gt;</code>). It sorts
+any array because it does not know what is inside: it receives the address, how many elements there are, how big
+each one is and a comparator with the usual sign convention. It cannot be used in the piscine,
+but its design is that of ex07: the algorithm is fixed and the criterion comes from outside.</p>
+</details>
+
+<h3>The do-op program</h3>
+<details id="g-argv">
+<summary><code>argc</code> and <code>argv</code></summary>
+<p>The arguments of <code>main(int argc, char **argv)</code>. <code>argc</code> counts the words on
+the command line, including the program name, and <code>argv</code> is the table of those
+words as strings, terminated by <code>NULL</code>. With <code>./do-op 42 "+" 21</code>,
+<code>argc</code> is 4 and <code>argv[2]</code> is <code>"+"</code>.</p>
+<p>That is why the first check in do-op is <code>argc != 4</code>: in that case nothing is shown.
+And since everything arrives as text, <code>"42"</code> has to be converted to a number by hand.</p>
+</details>
+<details id="g-atoi">
+<summary>Tolerant <code>atoi</code></summary>
+<p>The <code>ft_atoi</code> from C 04 converts text into an <code>int</code> with fixed rules: it skips
+leading spaces, reads any number of <code>+</code> and <code>-</code> (each
+<code>-</code> flips the sign), reads digits and stops at the first character that is not one, without
+raising an error.</p>
+<p>Those rules give the examples in the subject: <code>42amis</code> is 42,
+<code>--+-20toto12</code> is −20 (three <code>-</code>, odd, negative), and <code>toto3</code> is 0
+because it does not start with a digit. That is why <code>./do-op 1 + toto3</code> gives <code>1</code>.</p>
+</details>
+<details id="g-sigfpe">
+<summary>Division by zero and <code>SIGFPE</code></summary>
+<p>Dividing an integer by 0 in C is <em>undefined behaviour</em>: the language does not say what happens.
+On the 42 Linux machines (x86 processors) the processor detects it and the system kills the program with the
+<code>SIGFPE</code> signal (<em>floating point exception</em>, even though there is no float at all). Same
+with <code>%</code>.</p>
+<p>There is no way to “catch” the error afterwards with an <code>if</code>: once the division runs
+it is already too late. That is why do-op checks <code>b == 0</code> <em>before</em> calling the function and writes
+<code>Stop : division by zero</code> or <code>Stop : modulo by zero</code>. There is a second case that
+also raises <code>SIGFPE</code>: <code>-2147483648 / -1</code>, because the result does not fit in an
+<code>int</code>. Compiled with <code>cc</code>, that program ends with code 136 (128 + 8, the
+number of <code>SIGFPE</code>).</p>
+</details>
+<details id="g-makefile">
+<summary>Makefile</summary>
+<p>A file of rules for <code>make</code>: what gets built, from which files and with which
+command. <code>make</code> only recompiles what has changed. The usual rules at 42 are
+<code>all</code>, <code>clean</code> (removes the <code>.o</code> files), <code>fclean</code> (also removes the
+executable) and <code>re</code>.</p>
+<p>In ex05 the subject gives no list of files (“all the necessary ones”) and its test example
+starts with <code>make clean</code> and <code>make</code>: the Moulinette compiles do-op with your Makefile,
+so it has to exist and produce an executable named exactly <code>do-op</code>.</p>
+</details>
+</div>
+
+<div class="card" id="ex00">
+<h2><span class="ex">ex00</span>ft_foreach</h2>
+<div class="meta"><span>Turn in: <b>ft_foreach.c</b></span><span>Allowed: <b>none</b></span></div>
+<p>Apply a function to each integer in the table, in order.</p>
+<pre><code>void	ft_foreach(int *tab, int length, void (*f)(int))
+{
+	int	i;
+
+	i = 0;
+	while (i &lt; length)
+	{
+		f(tab[i]);
+		i++;
+	}
+}</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — That the loop and the action are separable things.
+<code>ft_foreach</code> is the loop; <code>f</code> is the action, and it comes from outside. The same traversal
+serves to print, to add up or for anything else, without touching <code>ft_foreach</code>. It is the
+<em>iterator + <a href="#g-callback">callback</a></em> pattern in its purest form.</div>
+</div>
+
+<div class="card" id="ex01">
+<h2><span class="ex">ex01</span>ft_map</h2>
+<div class="meta"><span>Turn in: <b>ft_map.c</b></span><span>Allowed: <b>malloc</b></span></div>
+<p>Like <code>foreach</code>, but <code>f</code> returns a value and everything is collected into a new
+table that is returned.</p>
+<pre><code>int	*ft_map(int *tab, int length, int (*f)(int))
+{
+	int	*res;
+	int	i;
+
+	res = malloc(sizeof(int) * length);
+	if (!res)
+		return (NULL);
+	i = 0;
+	while (i &lt; length)
+	{
+		res[i] = f(tab[i]);
+		i++;
+	}
+	return (res);
+}</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — The difference between <em>transforming in place</em>
+and <em>producing something new</em>. <a href="#g-orden-superior"><code>map</code></a> does not touch the original table: it reserves memory and returns
+another one. Here the responsibility of <a href="#g-malloc"><code>malloc</code></a> appears (checking for <code>NULL</code>) along with the
+implicit rule: whoever allocates says so; the <code>free</code> will be done by whoever receives the table.</div>
+</div>
+
+<div class="card" id="ex02">
+<h2><span class="ex">ex02</span>ft_any</h2>
+<div class="meta"><span>Turn in: <b>ft_any.c</b></span><span>Allowed: <b>none</b></span></div>
+<p>Returns 1 if <em>any</em> element makes <code>f</code> return something other than 0. The table
+<a href="#g-centinela">ends in</a> <code>NULL</code>.</p>
+<pre><code>int	ft_any(char **tab, int (*f)(char *))
+{
+	int	i;
+
+	i = 0;
+	while (tab[i])
+	{
+		if (f(tab[i]))
+			return (1);
+		i++;
+	}
+	return (0);
+}</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — <code>f</code> here is a <em><a href="#g-predicado">predicate</a></em>: a
+function that answers yes/no about an element. And the <code>return (1)</code> as soon as it finds one is
+<em><a href="#g-cortocircuito">short-circuit</a> evaluation</em>: there is no need to look at the rest. It is exactly
+Python's <a href="#g-orden-superior"><code>any()</code></a> or JavaScript's <code>some()</code>.</div>
+</div>
+
+<div class="card" id="ex03">
+<h2><span class="ex">ex03</span>ft_count_if</h2>
+<div class="meta"><span>Turn in: <b>ft_count_if.c</b></span><span>Allowed: <b>none</b></span></div>
+<p>Counts how many elements satisfy the <a href="#g-predicado">predicate</a> <code>f</code>.</p>
+<pre><code>int	ft_count_if(char **tab, int length, int (*f)(char *))
+{
+	int	i;
+	int	count;
+
+	i = 0;
+	count = 0;
+	while (i &lt; length)
+	{
+		if (f(tab[i]))
+			count++;
+		i++;
+	}
+	return (count);
+}</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — The same predicate as <code>ft_any</code>, but
+now without <a href="#g-cortocircuito">short-circuiting</a>: you have to walk all of it. It is the <em>filter + count</em> pair. By changing
+only the function you pass, the same routine counts even numbers, positives or words that start with a vowel:
+the counting logic knows nothing about the criterion.</div>
+</div>
+
+<div class="card" id="ex04">
+<h2><span class="ex">ex04</span>ft_is_sort</h2>
+<div class="meta"><span>Turn in: <b>ft_is_sort.c</b></span><span>Allowed: <b>none</b></span></div>
+<p>Returns 1 if the table is sorted according to the <a href="#g-comparador">comparator</a> <code>f</code> (negative if the first is
+smaller, 0 if equal, positive if greater).</p>
+<pre><code>int	ft_is_sort(int *tab, int length, int (*f)(int, int))
+{
+	int	i;
+	int	up;
+	int	down;
+
+	i = 0;
+	up = 1;
+	down = 1;
+	while (i &lt; length - 1)
+	{
+		if (f(tab[i], tab[i + 1]) &gt; 0)
+			up = 0;
+		if (f(tab[i], tab[i + 1]) &lt; 0)
+			down = 0;
+		i++;
+	}
+	return (up || down);
+}</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — Here <code>f</code> is not a <a href="#g-predicado">predicate</a> but a
+<em>comparator</em>: it does not say yes/no, it says “smaller, equal or greater”, with the same sign convention as
+<a href="#g-ascii"><code>strcmp</code></a>. And a design decision: “sorted” should count for ascending as well as
+descending, so we keep two flags (<code>up</code>, <code>down</code>) and accept the
+table if <em>either</em> one holds. That sign convention is the one <a href="#g-qsort"><code>qsort</code></a> uses later.</div>
+</div>
+
+<div class="card" id="ex05">
+<h2><span class="ex">ex05</span>do-op</h2>
+<div class="meta"><span>Turn in: <b>program <code>do-op</code></b></span><span>Allowed: <b>write</b></span></div>
+<p>A program <code>./do-op value1 operator value2</code> that applies <code>+ - * / %</code>. Unknown
+operator → <code>0</code>; wrong <a href="#g-argv">number of arguments</a> → nothing; division or modulo by zero →
+a message. The subject explicitly asks you to solve it with a <strong><a href="#g-dispatch">table of function pointers</a></strong>.</p>
+<pre><code>typedef struct s_op
+{
+	char	*sym;
+	int		(*f)(int, int);
+}	t_op;
+
+/* ... ops[] is filled with {"+", &amp;ft_add}, {"-", &amp;ft_sub}, ... */
+while (i &lt; 5)
+{
+	if (!ft_strcmp(ops[i].sym, op))
+		return (ops[i].f(a, b));
+	i++;
+}
+return (0);   /* unknown operator: the result is 0 */</code></pre>
+<p>Two traps in the subject, visible in its examples:</p>
+<ul>
+<li><strong>Tolerant parsing</strong>: <code>./do-op 42amis - --+-20toto12</code> gives <code>62</code>.
+<a href="#g-atoi"><code>ft_atoi</code></a> has to skip the junk suffix (<code>amis</code>), count
+<em>several</em> signs in a row (<code>--+-</code> = negative) and stop at the first non-digit:
+<code>--+-20toto12</code> is <code>-20</code>, and <code>42 - (-20) = 62</code>.</li>
+<li><strong>Division by zero before dividing</strong>: you cannot call <code>ft_div(a, 0)</code>
+and catch the error afterwards — that is a <a href="#g-sigfpe"><code>SIGFPE</code></a>. You have to intercept it <em>beforehand</em> and
+write <code>Stop : division by zero</code>.</li>
+</ul>
+<div class="trasfondo"><b>What it forces you to learn</b> — That a table of <a href="#g-puntero-funcion">function pointers</a> is a
+<em>dispatcher</em>: it replaces a ladder of <code>if/else</code> with a lookup in data. Adding
+an operator means adding a row, not touching the logic. This is how interpreters,
+virtual machines and the kernel's <em>syscall</em> tables work inside. The Norm also pushes you to split it
+into files (max. 5 functions each) with a <a href="#g-makefile"><code>Makefile</code></a> that links them.</div>
+</div>
+
+<div class="card" id="ex06">
+<h2><span class="ex">ex06</span>ft_sort_string_tab</h2>
+<div class="meta"><span>Turn in: <b>ft_sort_string_tab.c</b></span><span>Allowed: <b>none</b></span></div>
+<p>Sorts by <a href="#g-ascii">ASCII code</a> an <a href="#g-tabla-cadenas">array of strings</a> <a href="#g-centinela">terminated by</a> <code>NULL</code>,
+<strong>by swapping the pointers</strong> in the table (never copying the strings).</p>
+<pre><code>if (ft_strcmp(tab[i], tab[i + 1]) &gt; 0)
+{
+	tmp = tab[i];
+	tab[i] = tab[i + 1];
+	tab[i + 1] = tmp;
+	i = 0;
+}</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — That <a href="#g-burbuja">sorting</a> is not moving data, it is moving
+<em>references</em>. The strings stay where they are in memory; all the algorithm shuffles
+are the pointers of the array. Swapping three <code>char *</code> is cheap; copying whole strings
+would be expensive and unnecessary. It is the same reason you sort indices or pointers, not complete
+records.</div>
+</div>
+
+<div class="card" id="ex07">
+<h2><span class="ex">ex07</span>ft_advanced_sort_string_tab</h2>
+<div class="meta"><span>Turn in: <b>ft_advanced_sort_string_tab.c</b></span><span>Allowed: <b>none</b></span></div>
+<p>Same as the previous one, but the ordering criterion arrives as a parameter. Passing it
+<a href="#g-ascii"><code>ft_strcmp</code></a> gives the same result as <code>ft_sort_string_tab</code>.</p>
+<pre><code>void	ft_advanced_sort_string_tab(char **tab, int (*cmp)(char *, char *))
+{
+	/* ... same loop, but comparing with cmp(tab[i], tab[i + 1]) ... */
+}</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — The final step of abstraction: taking the
+<em>criterion</em> out of the <em>algorithm</em>. The same sorter works for ASCII order, by
+length or reversed; only the function you pass changes. This is, literally, the signature of
+the standard library's <a href="#g-qsort"><code>qsort</code></a>: <code>void qsort(void *, size_t, size_t,
+int (*)(const void *, const void *))</code>. You have just reinvented it.</div>
+</div>
+
+<div class="card" id="preguntas">
+<h2><span class="ex">?</span>Likely evaluation questions</h2>
+<p>What your evaluator is likely to ask, with a short answer and a link to the section
+where it is explained. They are grouped into: function pointers, edge cases, do-op and submission. Before
+looking at the answer, try to answer yourself.</p>
+
+<h3>Function pointers</h3>
+<details id="q-sintaxis">
+<summary>What exactly is <code>void (*f)(int)</code>? And if I remove the parentheses?</summary>
+<p>A parameter <code>f</code> that is a pointer to a function that receives an <code>int</code> and returns
+nothing. Without the parentheses, <code>void *f(int)</code> would be a function that returns a
+<code>void *</code>, not a function pointer. → <a href="#g-leer-declaracion">how to read the
+declaration</a>, <a href="#ex00">ex00</a></p>
+</details>
+<details id="q-ampersand">
+<summary>Do you need the <code>&amp;</code> in <code>&amp;ft_putnbr</code>? And the <code>*</code> when calling?</summary>
+<p>No. The name of a function is already its address, so <code>ft_putnbr</code> and
+<code>&amp;ft_putnbr</code> are the same, just like <code>f(x)</code> and <code>(*f)(x)</code>.
+→ <a href="#g-puntero-funcion">function pointer</a></p>
+</details>
+<details id="q-any-count">
+<summary>How do <code>ft_any</code> and <code>ft_count_if</code> differ, apart from the result?</summary>
+<p><code>ft_any</code> stops as soon as it finds one (short-circuit) and knows where the table ends thanks to the
+final <code>NULL</code>; <code>ft_count_if</code> always walks all <code>length</code> elements,
+because to count you have to see them all. → <a href="#ex02">ex02</a>, <a href="#ex03">ex03</a></p>
+</details>
+
+<h3>Edge cases</h3>
+<details id="q-is-sort">
+<summary>Does <code>ft_is_sort</code> give 1 with a descending table? And with all elements equal or an empty one?</summary>
+<p>Yes to all three. With <code>{3, 2, 1}</code> <code>down</code> holds; with <code>{2, 2, 2}</code>
+the comparator always gives 0 and clears no flag; with <code>length</code> 0 or 1 the loop is not
+entered. Only <code>{1, 3, 2}</code> (up and down) gives 0. Verified by compiling the code on the card.
+→ <a href="#ex04">ex04</a></p>
+</details>
+<details id="q-map-cero">
+<summary>What happens with <code>ft_map</code> if <code>length</code> is 0?</summary>
+<p><code>malloc(0)</code> may return <code>NULL</code> or a valid address that cannot be used:
+it depends on the system. In both cases the loop is not entered and the function does not break; the caller must not read
+anything from the table, and if it is not <code>NULL</code>, must still free it. → <a href="#g-malloc">malloc</a></p>
+</details>
+<details id="q-map-free">
+<summary>Who frees the table from <code>ft_map</code>? Does it leak?</summary>
+<p>The function cannot free it, because it returns it. Whoever receives it frees it, with a
+<code>free</code> when done with it; otherwise there would indeed be a leak, but in the calling program, not in
+<code>ft_map</code>. → <a href="#ex01">ex01</a></p>
+</details>
+
+<h3>do-op</h3>
+<details id="q-tabla">
+<summary>Why a table of function pointers and not five <code>if</code>s?</summary>
+<p>Because the subject asks for it, and because adding an operator means adding a row (a <a href="#g-typedef-struct"><code>t_op</code></a>) to <code>ops[]</code> without
+touching the loop. The “unknown operator → 0” case comes for free: if no row matches, you reach the
+<code>return (0)</code>. → <a href="#g-dispatch">dispatcher</a>, <a href="#ex05">ex05</a></p>
+</details>
+<details id="q-cero">
+<summary>How do you stop <code>./do-op 25 / 0</code> from crashing the program?</summary>
+<p>By checking that the second number is 0 before dividing, and writing the message instead. If you
+divide, the program dies with <code>SIGFPE</code> and it can no longer be fixed. A weak point to have
+ready: <code>-2147483648 / -1</code> also raises <code>SIGFPE</code> and the subject does not
+mention it. → <a href="#g-sigfpe">SIGFPE</a></p>
+</details>
+<details id="q-toto">
+<summary>Why does <code>./do-op 42amis - --+-20toto12</code> give 62?</summary>
+<p>Because the numbers are read with the <code>ft_atoi</code> from C 04: <code>42amis</code> is 42 (it stops at the
+<code>a</code>) and <code>--+-20toto12</code> is −20 (three <code>-</code>, it stops at the <code>t</code>).
+42 − (−20) = 62. → <a href="#g-atoi">tolerant atoi</a></p>
+</details>
+
+<h3>Submission, Norm and Moulinette</h3>
+<details id="q-entrega">
+<summary>What do you turn in for ex05 and which functions can you use?</summary>
+<p>All the files the program needs plus a Makefile that builds <code>do-op</code>, because the
+Moulinette runs <code>make clean</code> and <code>make</code>. Only <code>write</code> is allowed:
+no <code>printf</code> and no <code>atoi</code>, so the <code>ft_putnbr</code>, the
+<code>ft_atoi</code> and the <code>ft_strcmp</code> are yours. And since it is a program, here there is a
+<code>main</code>. → <a href="#g-makefile">Makefile</a>, <a href="#ex05">ex05</a></p>
+</details>
+<details id="q-punteros">
+<summary>In ex06, why do you swap pointers instead of copying the strings?</summary>
+<p>Because the subject requires it (“by swapping the array's pointers”) and because it is cheaper:
+three <code>char *</code> assignments instead of copying letters, which also might not fit if the
+strings have different lengths. → <a href="#g-tabla-cadenas">char **</a>, <a href="#ex06">ex06</a></p>
+</details>
+</div>
+
+<footer>42.zenidx.com — C 11 · <a href="014_c12.html">continue with C 12 →</a></footer>
+</div>
+<script src="../../toc.js?v=20261226" defer></script>
+</body>
+</html>

@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Module 01 — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../../index.html">Home</a>
+      <a href="../../index.html#piscine">Piscine</a>
+      <a href="../../index.html#cursus" class="active">Cursus</a>
+      <a href="../../outercore.html">Outer core</a>
+      <a href="../../galaxia.html">Galaxy</a>
+      <a href="../../zen.html">Zen system</a>
+      <a class="lang" href="../../../cursus/M2/203_Python_Module_01.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>Cursus — Python Module 01 <span class="tag">rank 02</span></h1>
+<p class="sub">“Code Cultivation”: from the standalone program to classes. The same garden as in the
+previous module, now modelled with objects. <strong>All seven exercises are done</strong>
+and here they are explained one by one, with their code and the real output. The module is submitted.</p>
+
+<p><b>Status:</b> ex0–ex6 finished: all seven run without errors, their output reproduces
+that of the subject, mypy reports no errors and flake8 only warns about <code>W191</code> (the
+tabs, which were there on purpose when this page was written) · submitted to vogsphere.</p>
+
+<ul class="toc">
+  <li><a href="#glosario">G — Theory glossary</a></li>
+  <li><a href="#ex0">ex0 — ft_garden_intro</a></li>
+  <li><a href="#ex1">ex1 — ft_garden_data</a></li>
+  <li><a href="#ex2">ex2 — ft_plant_growth</a></li>
+  <li><a href="#ex3">ex3 — ft_plant_factory</a></li>
+  <li><a href="#ex4">ex4 — ft_garden_security</a></li>
+  <li><a href="#ex5">ex5 — ft_plant_types</a></li>
+  <li><a href="#ex6">ex6 — ft_garden_analytics</a></li>
+  <li><a href="#preguntas">? — Likely questions</a></li>
+</ul>
+
+<div class="trasfondo"><b>From standalone functions to objects</b> — In Module 00 each file
+was a single function and the <code>if __name__ == "__main__":</code> block was forbidden.
+This module changes the rules: now each file is a <em>program</em> run with
+<code>python3 file.py</code>, the <code>__main__</code> block is allowed and, from ex1 on,
+everything must go in classes. Type annotations become mandatory on all
+functions and methods (they are checked with <strong>mypy</strong>), and
+<strong>flake8</strong> still applies. The subject progresses step by step: loose variables → a
+class → methods that change the state → constructor → encapsulation → inheritance → static
+and class methods. Coming from C, a class is what you would do with a <code>struct</code> and
+a handful of functions that receive a pointer to it, except that here data and functions travel
+together and the pointer is called <code>self</code>.</div>
+
+<div class="card" id="glosario">
+<h2><span class="ex">G</span>Theory glossary</h2>
+<p>Object-oriented programming brings a lot of new vocabulary. Here each term is
+explained from scratch with an example taken from the module's own garden. In the rest of the
+page, the first time one of these terms appears in each card it carries a link to its
+entry.</p>
+
+<h3>The program and its tools</h3>
+<details id="g-name-main">
+<summary><code>__name__</code> and <code>"__main__"</code></summary>
+<p>Python has no <code>main</code> function where everything starts: it runs the file from
+top to bottom. Before starting, it fills in on its own a variable called
+<code>__name__</code>. If the file is run directly (<code>python3
+ft_garden_intro.py</code>) it is <code>"__main__"</code>; if another file imports it
+(<code>import ft_garden_intro</code>), it is the module name, <code>"ft_garden_intro"</code>.</p>
+<p>That is why <code>if __name__ == "__main__":</code> means “do this only when I am run, not
+when I am imported”. It lets a file offer its <code>Plant</code> class to others
+without printing its garden demo to the screen every time someone imports it.</p>
+</details>
+<details id="g-shebang">
+<summary>Shebang (<code>#!</code>)</summary>
+<p>A first line that starts with <code>#!</code> and tells the operating system which
+program to open the file with. With <code>#!/usr/bin/env python3</code> at the top and execute
+permission (<code>chmod +x ft_garden_intro.py</code>) it can be launched as <code>./ft_garden_intro.py</code>,
+without typing <code>python3</code> first. <code>env</code> looks for <code>python3</code> in the
+<code>PATH</code>, so it works even if Python is not at the same path on every
+workstation. To Python it is just a comment. The name comes from <em>hash</em> (#) and
+<em>bang</em> (!), and the trick comes from Unix, from the late 1970s.</p>
+</details>
+<details id="g-anotaciones">
+<summary>Type annotations (type hints)</summary>
+<p>Notes written in a function's signature about which types it expects and what it returns:
+<code>def grow(self, growth_amount: float) -&gt; None</code> says “takes a decimal number and
+returns nothing”. Python does <em>not</em> check them at run time: if you pass a string to
+<code>grow</code>, the program tries to carry on anyway. A separate tool checks them,
+<a href="#g-mypy">mypy</a>, before running. In this module they are mandatory on all
+functions and methods. A type can go in quotes (<code>-&gt; "Plant"</code>) when the
+class is not yet fully defined at that point in the file.</p>
+</details>
+<details id="g-mypy">
+<summary>flake8 and mypy</summary>
+<p>Two automatic checkers that read the code without running it. <strong>flake8</strong> watches
+style (the PEP 8 guide): lines longer than 79 characters, two blank lines between functions,
+extra whitespace… In this repository the <code>.py</code> files use tabs on purpose, and
+that is why flake8 only complains with <code>W191</code> (“indentation contains tabs”).
+<strong>mypy</strong> checks types: if <code>get_height()</code> promises to return
+<code>float</code> and along some path returns a string, it says so before the program
+ever runs. It is the closest thing to the C compiler that Python has.</p>
+</details>
+<details id="g-float">
+<summary>Floating point and <code>round()</code></summary>
+<p><code>float</code> values are stored in binary, and many decimals that are exact in base 10
+(0.8, 2.1) have infinitely many digits in binary and are stored rounded. The error is tiny,
+but it accumulates when you add many times: adding 0.8 to 25.0 seven times gives
+<code>27.400000000000002</code> on the third day and <code>30.600000000000005</code> on the seventh.
+<code>round(x, 1)</code> rounds to one decimal place and leaves it at the closest number to what
+you expect, which is what gets printed. It is the same <code>double</code> as in C; there
+<code>printf</code>'s <code>%.1f</code> hid it.</p>
+</details>
+
+<h3>Classes and objects</h3>
+<details id="g-clase">
+<summary>Class</summary>
+<p>A mould that describes what a kind of thing is like and what it can do. <code>class Plant:</code>
+says that every plant has a name, height and age, and that it can show itself, grow and age. The
+class is not any particular plant: it is the recipe. In C it would be a <code>typedef struct</code> plus
+the functions that work with it, but put in the same place. By convention class
+names are in <em>PascalCase</em> (<code>Plant</code>, <code>TreeStats</code>) and everything else in
+<em>snake_case</em>.</p>
+</details>
+<details id="g-objeto">
+<summary>Object or instance</summary>
+<p>Each concrete thing made with the mould. <code>rose = Plant()</code> and
+<code>oak = Plant()</code> are two objects of the same class: they share the methods, but each
+one keeps its own data, and changing the rose's height does not touch the oak's.
+<em>Instantiating</em> is making an object by calling the class as if it were a function.
+Python frees the object by itself once nobody uses it any more: there is no <code>malloc</code> or
+<code>free</code>.</p>
+</details>
+<details id="g-atributo">
+<summary>Attribute</summary>
+<p>A variable that lives inside an object: <code>rose.height</code>, <code>rose.days</code>.
+It is a <code>struct</code> field, with one important difference: in Python they can be
+created at any time just by assigning them (<code>rose.color = "red"</code>), even if the class
+does not mention them. That is why it is best to create them all in <a href="#g-constructor"><code>__init__</code></a>,
+so that they are always there and mypy knows the type of each one. Attributes and methods
+share the same namespace: an <code>age</code> attribute hides the
+<code>age()</code> method.</p>
+</details>
+<details id="g-metodo">
+<summary>Method</summary>
+<p>A function defined inside a class that works on a particular object:
+<code>rose.show()</code>, <code>rose.grow(0.8)</code>. What in C would be
+<code>plant_grow(&amp;rose, 0.8)</code>. Python turns it into
+<code>Plant.grow(rose, 0.8)</code>: the object before the dot arrives as the first
+parameter, which is <a href="#g-self"><code>self</code></a>.</p>
+</details>
+<details id="g-self">
+<summary><code>self</code></summary>
+<p>The first parameter of every normal method: the object it was called on. Inside
+<code>grow</code>, <code>self.height</code> is the height of <em>this</em> plant, the rose if
+<code>rose.grow(…)</code> was called. It is the pointer to the struct that you passed by hand in C
+(<code>t_list *lst</code>). <code>self</code> is not a reserved word, only a convention
+that everybody follows.</p>
+</details>
+<details id="g-constructor">
+<summary>Constructor (<code>__init__</code>)</summary>
+<p>The method Python calls by itself when creating an object, to leave it ready.
+<code>Plant("Rose", 25.0, 30)</code> makes an empty object and calls
+<code>__init__(object, "Rose", 25.0, 30)</code>, which stores the data in its attributes. If
+<code>__init__</code> receives nothing (as in ex1), the object is born with default values and
+the data is set afterwards, one item at a time. Names with two underscores before and after
+(<em>dunder</em>, from <em>double underscore</em>) are special methods that Python calls on its
+own at specific moments.</p>
+</details>
+<details id="g-estado">
+<summary>State</summary>
+<p>The values an object's attributes have at a given moment. The rose starts at
+“25.0 cm, 30 days” and, after seven calls to <code>grow</code>, its state is “30.6 cm, 37 days”.
+Methods that change the state (<code>grow</code>, <code>age</code>, <code>set_height</code>)
+are the reason for having objects and not just loose data.</p>
+</details>
+
+<h3>Protecting the data</h3>
+<details id="g-encapsulacion">
+<summary>Encapsulation</summary>
+<p>Hiding an object's data and letting it be changed only through its methods, so
+that the object can make sure it always makes sense. If anyone can write
+<code>rose.height = -25</code>, the plant ends up with an impossible height; if only
+<code>set_height(-25)</code> can be used, the method rejects the value and the plant stays healthy.</p>
+</details>
+<details id="g-protegido">
+<summary>“Protected” attribute (<code>_</code>) and name mangling (<code>__</code>)</summary>
+<p>Python has no real <code>private</code>. A leading underscore
+(<code>self._height</code>) is a <em>convention</em>: “this is internal, don't touch it from
+outside”. Nothing prevents it (neither Python nor flake8 complains), but programmers respect it; and
+child classes can use it, which is why it is called “protected”. With two underscores
+(<code>self.__height</code>) Python renames the attribute internally to
+<code>_Plant__height</code>: that is <em>name mangling</em>, which makes access harder (also
+for child classes). The ex4 subject asks for the single-underscore convention, not mangling.</p>
+</details>
+<details id="g-getter-setter">
+<summary>Getter and setter</summary>
+<p>The two methods that give controlled access to a protected attribute. The <em>getter</em>
+(<code>get_height()</code>) returns it; the <em>setter</em> (<code>set_height(value)</code>)
+changes it, but only after checking that the value is valid. All the validation stays in a
+single place.</p>
+</details>
+
+<h3>Inheritance</h3>
+<details id="g-herencia">
+<summary>Inheritance, parent class and child class</summary>
+<p>Creating a class from another one: <code>class Flower(Plant):</code> says that a flower
+<em>is</em> a plant, so it receives all its attributes and methods without writing them again and
+only adds its own things (the colour, blooming). <code>Plant</code> is the parent (or base) class and
+<code>Flower</code> the child (or derived) class. It can be chained: <code>Seed</code> inherits from
+<code>Flower</code>, which inherits from <code>Plant</code>. The proof that it has been used well is that
+the common code is written only once.</p>
+</details>
+<details id="g-super">
+<summary><code>super()</code></summary>
+<p>Gives access to the parent class's methods from the child. In the
+<code>Flower</code> constructor, <code>super().__init__(name, height, age)</code> lets
+<code>Plant</code> set up the name, height and age, and then the flower adds its colour. Without
+that call, the flower would have no height. It also works in any other method:
+<code>super().show()</code> prints the normal plant line before adding the colour.</p>
+</details>
+<details id="g-override">
+<summary>Overriding</summary>
+<p>When a child class defines a method with the same name as one in its parent, the child's
+replaces the inherited one for its objects. <code>Flower.show()</code> overrides
+<code>Plant.show()</code>; <code>Vegetable.age()</code> overrides <code>Plant.age()</code>
+to also add nutritional value. With <a href="#g-super"><code>super()</code></a> the new
+method can reuse the old one instead of copying it.</p>
+</details>
+<details id="g-polimorfismo">
+<summary>Polymorphism and dynamic dispatch</summary>
+<p>The same call does different things depending on the object's actual class. Python decides which
+method to run at the moment of the call, looking first in the object's class and then going up
+through its parents. So when <code>Plant.grow</code> calls
+<code>self.age(1)</code> on a tomato, <code>Vegetable.age</code> runs even though the code
+is written in <code>Plant</code>; and a function that receives “any plant” works just as well
+with a rose, an oak or a seed. In C it is simulated with function pointers (like a dispatch
+table).</p>
+</details>
+
+<h3>Beyond the normal method</h3>
+<details id="g-decorador">
+<summary>Decorator (<code>@</code>)</summary>
+<p>A line with <code>@something</code> right above a <code>def</code>, which transforms the
+function below. <code>@staticmethod</code> above <code>def older_year</code> is the
+same as writing <code>older_year = staticmethod(older_year)</code> afterwards. The ex6
+subject accepts both forms.</p>
+</details>
+<details id="g-staticmethod">
+<summary>Static method (<code>@staticmethod</code>)</summary>
+<p>A function that lives inside the class because it has to do with it, but that receives neither
+the object (<code>self</code>) nor the class. <code>Plant.older_year(400)</code> answers whether 400
+days are more than a year without needing any particular plant. It is a normal function kept in
+<code>Plant</code>'s “drawer”.</p>
+</details>
+<details id="g-classmethod">
+<summary>Class method (<code>@classmethod</code>)</summary>
+<p>A method that receives the class instead of the object, in a first parameter that by convention
+is called <code>cls</code>. Its typical use is as an alternative constructor:
+<code>Plant.anonymous()</code> returns <code>cls("Unknown plant", 0.0, 0)</code>, a plant with
+default values for when nothing is known about it yet. Since <code>cls</code> is the class
+it was called with, <code>Flower.anonymous()</code> would try to make a flower.</p>
+</details>
+<details id="g-clase-anidada">
+<summary>Nested class</summary>
+<p>A class defined inside another: <code>class Stats:</code> inside <code>Plant</code>.
+From outside it is named <code>Plant.Stats</code>. It does not create any magic link between the objects
+of the two classes: it only organizes the code and makes it clear that the statistics are an internal part
+of the plant. Each plant keeps its own <code>Stats</code> object in an attribute.</p>
+</details>
+</div>
+
+<div class="card" id="ex0">
+<h2><span class="ex">ex0</span>ft_garden_intro</h2>
+<div class="meta"><span>Submit: <b>ft_garden_intro.py</b></span><span>Authorized: <b>print()</b></span></div>
+<pre><code>if __name__ == "__main__":
+	name = "Rose"
+	height = 25
+	age = 30
+	print("=== Welcome to My Garden ===")
+	print(f"Plant: {name}")
+	print(f"Height: {height}cm")
+	print(f"Age: {age} days")
+	print("=== End of Program ===")</code></pre>
+<pre><code>$&gt; python3 ft_garden_intro.py
+=== Welcome to My Garden ===
+Plant: Rose
+Height: 25cm
+Age: 30 days
+=== End of Program ===</code></pre>
+<p>Three simple variables and a few <code>print</code> calls, all inside the
+<a href="#g-name-main"><code>__main__</code></a> block. Height and age are stored as numbers
+(<code>25</code>, <code>30</code>) and the units are added only when printing, inside the
+f-string (<code>f"Height: {height}cm"</code>): this is the way to store data so that you can
+later calculate with it. Compared with the subject's example, only the blank line before
+“=== End of Program ===” is missing; the subject warns that the output is not checked
+strictly.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — Where a program starts in
+Python. In C the answer was fixed: <code>main</code>. In Python there is no main function: the
+interpreter runs the file from top to bottom. <code>__name__</code> is a variable that
+Python fills in by itself: it is <code>"__main__"</code> if the file is run directly, and the
+module name if another file imports it. The <code>if</code> is there so that the test
+code does not run on import — exactly what the previous module's <code>main.py</code> did
+with your functions. The subject also announces that during the evaluation you will have to add
+live the <a href="#g-shebang"><em>shebang</em></a> line
+(<code>#!/usr/bin/env python3</code>), which lets you run the script as
+<code>./ft_garden_intro.py</code> after giving it execute permission.</div>
+</div>
+
+<div class="card" id="ex1">
+<h2><span class="ex">ex1</span>ft_garden_data</h2>
+<div class="meta"><span>Submit: <b>ft_garden_data.py</b></span><span>Authorized: <b>print()</b></span></div>
+<pre><code>class Plant:
+	def __init__(self) -&gt; None:
+		self.name = ""
+		self.height = 0
+		self.days = 0
+
+	def show(self) -&gt; None:
+		print(f"{self.name}: {self.height}cm, {self.days} days old")
+
+
+if __name__ == "__main__":
+	rose = Plant()
+	rose.name = "Rose"
+	rose.height = 25
+	rose.days = 30
+	sunflower = Plant()
+	sunflower.name = "Sunflower"
+	sunflower.height = 80
+	sunflower.days = 45
+	cactus = Plant()
+	cactus.name = "Cactus"
+	cactus.height = 15
+	cactus.days = 120
+	print("=== Garden Plant Registry ===")
+	rose.show()
+	sunflower.show()
+	cactus.show()</code></pre>
+<pre><code>$&gt; python3 ft_garden_data.py
+=== Garden Plant Registry ===
+Rose: 25cm, 30 days old
+Sunflower: 80cm, 45 days old
+Cactus: 15cm, 120 days old</code></pre>
+<p>A <a href="#g-clase">class</a> <code>Plant</code> with a
+<a href="#g-constructor">constructor</a> <code>__init__</code> that receives no data: it leaves each
+<a href="#g-atributo">attribute</a> with a default value (empty string and zeros). Then, in
+the main block, each plant is <a href="#g-objeto">instantiated</a> and assigned its data
+one item at a time, which is exactly what the subject describes: “the class is instantiated and then
+values are given to the attributes”. The <a href="#g-metodo">method</a> <code>show</code> prints the card
+and adds the units; <code>rose.show()</code> is sugar for <code>Plant.show(rose)</code>.</p>
+<p>Two details that prepare the following exercises: the age is called <code>days</code> and not
+<code>age</code>, so that it will not clash with the <code>age()</code> method that ex2 asks for (an
+attribute and a method with the same name hide each other); and the default values let
+<a href="#g-mypy">mypy</a> know that <code>height</code> and <code>days</code> are
+integers. Both methods already carry their <a href="#g-anotaciones">type annotations</a>
+(<code>-&gt; None</code>: they return nothing), mandatory throughout the module.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — The idea of a class as a mould: a
+single model for all plants instead of three sets of loose variables. It is the
+C <code>struct</code> with the functions inside: <a href="#g-self"><code>self</code></a> plays
+the role of the pointer to the struct that you passed by hand in C (<code>t_list *lst</code>), and
+<code>__init__</code> that of the function that allocated and initialized the node — but without
+<code>malloc</code>: Python creates the object and frees it when nobody uses it. And it shows the
+problem that ex3 will solve: three assignment lines per plant do not scale as the garden
+grows.</div>
+</div>
+
+<div class="card" id="ex2">
+<h2><span class="ex">ex2</span>ft_plant_growth</h2>
+<div class="meta"><span>Submit: <b>ft_plant_growth.py</b></span><span>Authorized: <b>print(), range(), round()</b></span></div>
+<pre><code>class Plant:
+	def __init__(self) -&gt; None:
+		self.name = ""
+		self.height = 0.0
+		self.days = 0
+
+	def show(self) -&gt; None:
+		print(f"{self.name}: {self.height}cm, {self.days} days old")
+
+	def grow(self, growth_amount: float) -&gt; None:
+		self.height = round(self.height + growth_amount, 1)
+		self.age(1)
+
+	def age(self, days: int) -&gt; None:
+		self.days += days
+
+
+def main() -&gt; None:
+	print("=== Garden Plant Growth ===")
+	rose = Plant()
+	rose.name = "Rose"
+	rose.height = 25.0
+	rose.days = 30
+	start_height = rose.height
+	rose.show()
+	for day in range(1, 8):
+		print(f"=== Day {day} ===")
+		rose.grow(0.8)
+		rose.show()
+	print(f"Growth this week: {round(rose.height - start_height, 1)}cm")
+
+
+if __name__ == "__main__":
+	main()</code></pre>
+<pre><code>$&gt; python3 ft_plant_growth.py
+=== Garden Plant Growth ===
+Rose: 25.0cm, 30 days old
+=== Day 1 ===
+Rose: 25.8cm, 31 days old
+=== Day 2 ===
+Rose: 26.6cm, 32 days old
+=== Day 3 ===
+Rose: 27.4cm, 33 days old
+=== Day 4 ===
+Rose: 28.2cm, 34 days old
+=== Day 5 ===
+Rose: 29.0cm, 35 days old
+=== Day 6 ===
+Rose: 29.8cm, 36 days old
+=== Day 7 ===
+Rose: 30.6cm, 37 days old
+Growth this week: 5.6cm</code></pre>
+<p>The ex1 class with two new <a href="#g-metodo">methods</a> that change the
+plant's <a href="#g-estado">state</a>. <code>age(days)</code> adds days to
+<code>self.days</code>. <code>grow(growth_amount)</code> adds to the height and also calls
+<code>self.age(1)</code>: in this design growing for a day implies ageing a day, so the loop
+only needs one call per day. The height is now <code>0.0</code> by default, a
+<code>float</code>, because it now grows 0.8 at a time.</p>
+<p>The main program is in a <code>main()</code> function called from the
+<code>__main__</code> block. It saves the initial height in <code>start_height</code>, goes through the days
+with <code>range(1, 8)</code> (from 1 to 7: the end is not included) and at the end subtracts for the
+summary. Making the growth a parameter of <code>grow</code> is what allows
+“different plants to evolve differently”, as the subject suggests: each one can be
+given its own pace.</p>
+<p>The <code>round(…, 1)</code> is not decoration: without it the output would be
+<code>Rose: 27.400000000000002cm</code> on the third day and the summary would say
+<code>5.600000000000005cm</code>, because of how
+<a href="#g-float">floating point</a> is stored. That is why it rounds at each step and also in the final
+subtraction.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That an object has
+<em>state</em> and that methods change it: after <code>grow()</code> the plant is no longer the
+same. That a method can call another method of the same object through
+<a href="#g-self"><code>self</code></a>. And the lesson of storing data in the form you
+calculate with (numbers) and converting it to text only when displaying it: in an earlier version the
+height was the string <code>"25cm"</code> and each method had to take it apart and put it back
+together. Attributes and methods live in the same namespace of an object, so an
+<code>age</code> attribute would have hidden the <code>age()</code> method: calling it
+<code>days</code> avoids the clash.</div>
+</div>
+
+<div class="card" id="ex3">
+<h2><span class="ex">ex3</span>ft_plant_factory</h2>
+<div class="meta"><span>Submit: <b>ft_plant_factory.py</b></span><span>Authorized: <b>print(), range(), round()</b></span></div>
+<pre><code>class Plant:
+	def __init__(self, name: str, height: float, days: int) -&gt; None:
+		self.name = name
+		self.height = height
+		self.days = days
+
+	def show(self) -&gt; None:
+		print(f"{self.name}: {self.height}cm, {self.days} days old")
+
+	def grow(self, growth_amount: float) -&gt; None:
+		self.height = round(self.height + growth_amount, 1)
+		self.age(1)
+
+	def age(self, days: int) -&gt; None:
+		self.days += days
+
+
+def main() -&gt; None:
+	print("=== Plant Factory Output ===")
+	plants = [
+		Plant("Rose", 25.0, 30),
+		Plant("Oak", 200.0, 365),
+		Plant("Cactus", 5.0, 90),
+		Plant("Sunflower", 80.0, 45),
+		Plant("Fern", 15.0, 120),
+	]
+	for plant in plants:
+		print("Created: ", end="")
+		plant.show()
+
+
+if __name__ == "__main__":
+	main()</code></pre>
+<pre><code>$&gt; python3 ft_plant_factory.py
+=== Plant Factory Output ===
+Created: Rose: 25.0cm, 30 days old
+Created: Oak: 200.0cm, 365 days old
+Created: Cactus: 5.0cm, 90 days old
+Created: Sunflower: 80.0cm, 45 days old
+Created: Fern: 15.0cm, 120 days old</code></pre>
+<p>The <a href="#g-constructor">constructor</a> now receives the initial data
+(<code>name</code>, <code>height</code>, <code>days</code>) and stores it: each plant is born
+complete in a single expression, <code>Plant("Oak", 200.0, 365)</code>, ready to use
+<code>grow()</code> with no further steps. The five plants are built inside a list and a loop
+shows them all.</p>
+<p><code>print("Created: ", end="")</code> prints the prefix without a line break
+(<code>end</code> is what <code>print</code> adds at the end, <code>"\n"</code> if you say
+nothing), and then <code>show()</code> completes the line. This satisfies the subject's
+note: <code>show()</code> is used without changing it. <code>grow</code> and <code>age</code> remain
+in the class even though this program does not call them: it is the same class, improved, not a new one.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — What the constructor is really
+for: guaranteeing that no <a href="#g-objeto">object</a> exists half-built. In ex1
+there was a moment when the rose existed with an empty name and height 0; not here. It is the difference
+between <code>malloc</code> + filling in the fields by hand and a <code>ft_lstnew</code> function that
+returns the node already initialized. And, along the way, that objects can be stored in lists and
+iterated over like any other value.</div>
+</div>
+
+<div class="card" id="ex4">
+<h2><span class="ex">ex4</span>ft_garden_security</h2>
+<div class="meta"><span>Submit: <b>ft_garden_security.py</b></span><span>Authorized: <b>print(), range(), round()</b></span></div>
+<pre><code>class Plant:
+	def __init__(self, name: str, height: float, age: int) -&gt; None:
+		self.name = name
+		self._height = height
+		self._age = age
+		if height &lt; 0 or age &lt; 0:
+			print(f"{self.name}: Error, height and age can't be negative")
+			if height &lt; 0:
+				self._height = 0.0
+			if age &lt; 0:
+				self._age = 0
+
+	def set_height(self, height: float) -&gt; None:
+		if height &gt;= 0:
+			self._height = height
+			print(f"Height updated: {self._height}cm")
+		else:
+			print(f"{self.name}: Error, height can't be negative")
+			print("Height update rejected")
+
+	def set_age(self, age: int) -&gt; None:
+		if age &gt;= 0:
+			self._age = age
+			print(f"Age updated: {self._age} days")
+		else:
+			print(f"{self.name}: Error, age can't be negative")
+			print("Age update rejected")
+
+	def get_height(self) -&gt; float:
+		return (self._height)
+
+	def get_age(self) -&gt; int:
+		return (self._age)
+
+	def show(self) -&gt; None:
+		print(f"{self.name}: {self._height}cm, {self._age} days old")
+
+	def grow(self, growth_amount: float) -&gt; None:
+		self._height = round(self._height + growth_amount, 1)
+		self.age(1)
+
+	def age(self, days: int) -&gt; None:
+		self._age += days
+
+
+def main() -&gt; None:
+	print("=== Garden Security System ===")
+	rose = Plant("Rose", 15.0, 10)
+	print("Plant created: ", end="")
+	rose.show()
+	rose.set_height(25.0)
+	rose.set_age(30)
+	rose.set_height(-25.0)
+	rose.set_age(-30)
+	print("Current state: ", end="")
+	rose.show()
+
+
+if __name__ == "__main__":
+	main()</code></pre>
+<pre><code>$&gt; python3 ft_garden_security.py
+=== Garden Security System ===
+Plant created: Rose: 15.0cm, 10 days old
+Height updated: 25.0cm
+Age updated: 30 days
+Rose: Error, height can't be negative
+Height update rejected
+Rose: Error, age can't be negative
+Age update rejected
+Current state: Rose: 25.0cm, 30 days old</code></pre>
+<p>Height and age become <a href="#g-protegido">protected</a> attributes,
+<code>_height</code> and <code>_age</code>, and are only touched through methods of the class. The
+<a href="#g-getter-setter">setters</a> <code>set_height</code> and <code>set_age</code> validate
+before storing: with a negative value they print the error and leave the data as it was, which is what
+you see in “Current state: Rose: 25.0cm, 30 days old”. The getters simply return the
+value. The constructor validates too: if a plant is born with negative data, it warns and puts
+<code>0.0</code> or <code>0</code> in the bad field (“create the plant with default values”,
+the other option the subject gives).</p>
+<p>Compared with the example, two details differ, neither of them checked strictly:
+“Height updated: 25.0cm” instead of “25cm” (because <code>25.0</code> is passed in) and the
+blank lines between the blocks are missing. The parentheses in <code>return (self._height)</code> are
+a habit from the C Norm; in Python they are unnecessary, but harmless.</p>
+<p><b>A gap in the protection:</b> <code>grow</code> and <code>age</code> write directly
+to <code>_height</code> and <code>_age</code> without validating. <code>rose.grow(-50)</code> leaves the
+rose at <code>-35.0cm</code> and <code>rose.age(-100)</code> at <code>-89 days</code>, exactly what
+the exercise is trying to prevent. The subject does not ask you to validate those methods, but they may well
+ask you during the evaluation whether the plant can be corrupted some other way.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> —
+<a href="#g-encapsulacion">Encapsulation</a>: an object is not just a bag of data, it is also
+responsible for that data making sense. And that in Python this protection is a pact
+between programmers, not a wall: the underscore does not stop you writing
+<code>rose._height = -1</code>, it only warns that you shouldn't. What really protects is that
+all the code in the class goes through the same checkpoints, which is why every
+path that changes a value (<code>grow</code> too) should go through its setter.</div>
+</div>
+
+<div class="card" id="ex5">
+<h2><span class="ex">ex5</span>ft_plant_types</h2>
+<div class="meta"><span>Submit: <b>ft_plant_types.py</b></span><span>Authorized: <b>super(), print(), range(), round()</b></span></div>
+<pre><code>class Plant:
+	def __init__(self, name: str, height: float, age: int) -&gt; None:
+		self.name = name
+		self._height = height
+		self._age = age
+		if height &lt; 0 or age &lt; 0:
+			print(f"{self.name}: Error, height and age can't be negative")
+			if height &lt; 0:
+				self._height = 0.0
+			if age &lt; 0:
+				self._age = 0
+
+	def set_height(self, height: float) -&gt; None:
+		if height &gt;= 0:
+			self._height = height
+			print(f"Height updated: {self._height}cm")
+		else:
+			print(f"{self.name}: Error, height can't be negative")
+			print("Height update rejected")
+
+	def set_age(self, age: int) -&gt; None:
+		if age &gt;= 0:
+			self._age = age
+			print(f"Age updated: {self._age} days")
+		else:
+			print(f"{self.name}: Error, age can't be negative")
+			print("Age update rejected")
+
+	def get_height(self) -&gt; float:
+		return (self._height)
+
+	def get_age(self) -&gt; int:
+		return (self._age)
+
+	def show(self) -&gt; None:
+		print(f"{self.name}: {self._height}cm, {self._age} days old")
+
+	def grow(self, growth_amount: float) -&gt; None:
+		self._height = round(self._height + growth_amount, 1)
+		self.age(1)
+
+	def age(self, days: int) -&gt; None:
+		self._age += days
+
+
+class Flower(Plant):
+	def __init__(
+			self, name: str, height: float, age: int,
+			color: str
+	) -&gt; None:
+		super().__init__(name, height, age)
+		self._color = color
+		self._bloom = False
+
+	def show(self) -&gt; None:
+		super().show()
+		print(f" Color: {self._color}")
+		if self._bloom:
+			print(f" {self.name} is blooming beautifully!")
+		else:
+			print(f" {self.name} has not bloomed yet")
+
+	def bloom(self) -&gt; None:
+		self._bloom = True
+
+
+class Tree(Plant):
+	def __init__(
+			self, name: str, height: float, age: int,
+			trunk_diameter: float
+	) -&gt; None:
+		super().__init__(name, height, age)
+		self._trunk_diameter = trunk_diameter
+
+	def produce_shade(self) -&gt; None:
+		print(
+			f"Tree {self.name} now produces a shade of {self._height}cm "
+			f"long and {self._trunk_diameter}cm wide."
+		)
+
+	def show(self) -&gt; None:
+		super().show()
+		print(f" Trunk diameter: {self._trunk_diameter}cm")
+
+
+class Vegetable(Plant):
+	def __init__(
+			self, name: str, height: float, age: int,
+			harvest_season: str
+	) -&gt; None:
+		super().__init__(name, height, age)
+		self._harvest_season = harvest_season
+		self._nutritional_value = 0
+
+	def show(self) -&gt; None:
+		super().show()
+		print(f" Harvest season: {self._harvest_season}")
+		print(f" Nutritional value: {self._nutritional_value}")
+
+	def age(self, days: int) -&gt; None:
+		super().age(days)
+		self._nutritional_value += days
+
+
+def main() -&gt; None:
+	print("=== Garden Plant Types ===")
+	print("=== Flower")
+	rose = Flower("Rose", 15.0, 10, "red")
+	rose.show()
+	print("[asking the rose to bloom]")
+	rose.bloom()
+	rose.show()
+	print()
+	print("=== Tree")
+	oak = Tree("Oak", 200.0, 365, 5.0)
+	oak.show()
+	print("[asking the oak to produce shade]")
+	oak.produce_shade()
+	print()
+	print("=== Vegetable")
+	tomato = Vegetable("Tomato", 5.0, 10, "April")
+	tomato.show()
+	print("[make tomato grow and age for 20 days]")
+	for _ in range(20):
+		tomato.grow(2.1)
+	tomato.show()
+
+
+if __name__ == "__main__":
+	main()</code></pre>
+<pre><code>$&gt; python3 ft_plant_types.py
+=== Garden Plant Types ===
+=== Flower
+Rose: 15.0cm, 10 days old
+ Color: red
+ Rose has not bloomed yet
+[asking the rose to bloom]
+Rose: 15.0cm, 10 days old
+ Color: red
+ Rose is blooming beautifully!
+
+=== Tree
+Oak: 200.0cm, 365 days old
+ Trunk diameter: 5.0cm
+[asking the oak to produce shade]
+Tree Oak now produces a shade of 200.0cm long and 5.0cm wide.
+
+=== Vegetable
+Tomato: 5.0cm, 10 days old
+ Harvest season: April
+ Nutritional value: 0
+[make tomato grow and age for 20 days]
+Tomato: 47.0cm, 30 days old
+ Harvest season: April
+ Nutritional value: 20</code></pre>
+<p><code>Plant</code> is the one from ex4 unchanged, and on top of it three child classes are built by
+<a href="#g-herencia">inheritance</a>: <code>Flower</code> (colour and <code>bloom()</code>),
+<code>Tree</code> (trunk diameter and <code>produce_shade()</code>) and <code>Vegetable</code>
+(harvest season and nutritional value, which starts at 0). None of them repeats the common code:
+each constructor first calls <a href="#g-super"><code>super().__init__(...)</code></a> so
+that <code>Plant</code> stores name, height and age (and validates them), and then adds its own
+attributes.</p>
+<p>All three <a href="#g-override">override</a> <code>show()</code>, first calling
+<code>super().show()</code>, which prints the normal plant line, and add their
+features underneath with a leading space. The constructor signatures span several lines
+(with flake8's extra indentation) so as not to exceed 79 characters.</p>
+<p>The tomato is the interesting case. <code>Vegetable</code> overrides <code>age()</code>: it calls
+<code>Plant</code>'s and also adds the days to the nutritional value. The loop only calls
+<code>grow(2.1)</code> 20 times, but <code>Plant.grow</code> ends with
+<code>self.age(1)</code>, and since <code>self</code> is a tomato,
+<code>Vegetable.age</code> runs: by <a href="#g-polimorfismo">dynamic dispatch</a>, 20 calls to
+<code>grow</code> give 20 more days and 20 points of nutritional value. 5.0 + 20 × 2.1 = 47.0, and
+it comes out exact thanks to the <a href="#g-float"><code>round</code></a> at each step (without it, it would be
+<code>47.000000000000014</code>).</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — To organize code by
+kinship: what all plants share goes once in the parent and each child only writes
+what sets it apart. To extend a method without copying it, with <code>super()</code>. And the most
+powerful idea of object orientation: <code>Plant</code>'s code calls
+<code>self.age</code> without knowing what class of plant it has in front of it, and even so the
+right version runs. In C that would require storing a function pointer in each struct.</div>
+</div>
+
+<div class="card" id="ex6">
+<h2><span class="ex">ex6</span>ft_garden_analytics</h2>
+<div class="meta"><span>Submit: <b>ft_garden_analytics.py</b></span><span>Authorized: <b>super(), print(), range(), round(), staticmethod(), classmethod()</b></span></div>
+<pre><code>class Plant:
+	class Stats:
+		def __init__(self) -&gt; None:
+			self._grow_calls = 0
+			self._age_calls = 0
+			self._show_calls = 0
+
+		def add_grow(self) -&gt; None:
+			self._grow_calls += 1
+
+		def add_age(self) -&gt; None:
+			self._age_calls += 1
+
+		def add_show(self) -&gt; None:
+			self._show_calls += 1
+
+		def display(self) -&gt; None:
+			print(
+				f"Stats: {self._grow_calls} grow, {self._age_calls} age, "
+				f"{self._show_calls} show"
+			)
+
+	def __init__(self, name: str, height: float, age: int) -&gt; None:
+		self.name = name
+		self._height = height
+		self._age = age
+		self._stats = Plant.Stats()
+		if (height &lt; 0 or age &lt; 0):
+			print("Error: Height and age must be greater or equal to 0")
+			if (height &lt; 0):
+				self._height = 0.0
+			if (age &lt; 0):
+				self._age = 0
+
+	def set_height(self, height: float) -&gt; None:
+		if height &gt;= 0:
+			self._height = height
+			print(f"Height updated: {self._height}cm")
+		else:
+			print(f"{self.name}: Error, height can't be negative")
+			print("Height update rejected")
+
+	def set_age(self, age: int) -&gt; None:
+		if age &gt;= 0:
+			self._age = age
+			print(f"Age updated: {self._age} days")
+		else:
+			print(f"{self.name}: Error, age can't be negative")
+			print("Age update rejected")
+
+	def get_height(self) -&gt; float:
+		return (self._height)
+
+	def get_age(self) -&gt; int:
+		return (self._age)
+
+	def get_stats(self) -&gt; "Plant.Stats":
+		return (self._stats)
+
+	def show(self) -&gt; None:
+		self._stats.add_show()
+		print(f"{self.name}: {self._height}cm, {self._age} days old")
+
+	def grow(self, growth_amount: float) -&gt; None:
+		self._stats.add_grow()
+		self._height = round(self._height + growth_amount, 1)
+
+	def age(self, days: int) -&gt; None:
+		self._stats.add_age()
+		self._age += days
+
+	@staticmethod
+	def older_year(days: int) -&gt; bool:
+		return (days &gt; 365)
+
+	@classmethod
+	def anonymous(cls) -&gt; "Plant":
+		return (cls("Unknown plant", 0.0, 0))
+
+
+class Flower(Plant):
+	def __init__(
+			self, name: str, height: float, age: int,
+			color: str
+	) -&gt; None:
+		super().__init__(name, height, age)
+		self._color = color
+		self._bloom = False
+
+	def show(self) -&gt; None:
+		super().show()
+		print(f" Color: {self._color}")
+		if (self._bloom):
+			print(f" {self.name} is blooming beautifully!")
+		else:
+			print(f" {self.name} has not bloomed yet")
+
+	def bloom(self) -&gt; None:
+		self._bloom = True
+
+
+class Seed(Flower):
+	def __init__(
+			self, name: str, height: float, age: int, color: str,
+			seed_number: int
+	) -&gt; None:
+		super().__init__(name, height, age, color)
+		self._seed_number = seed_number
+
+	def show(self) -&gt; None:
+		super().show()
+		if (self._bloom):
+			print(f" Seeds: {self._seed_number}")
+		else:
+			print(" Seeds: 0")
+
+
+class Tree(Plant):
+	class TreeStats(Plant.Stats):
+		def __init__(self) -&gt; None:
+			super().__init__()
+			self._shade_calls = 0
+
+		def add_shade(self) -&gt; None:
+			self._shade_calls += 1
+
+		def display(self) -&gt; None:
+			super().display()
+			print(f" {self._shade_calls} shade")
+
+	def __init__(
+			self, name: str, height: float, age: int,
+			trunk_diameter: float
+	) -&gt; None:
+		super().__init__(name, height, age)
+		self._trunk_diameter = trunk_diameter
+		self._tree_stats = Tree.TreeStats()
+		self._stats = self._tree_stats
+
+	def produce_shade(self) -&gt; None:
+		self._tree_stats.add_shade()
+		print(
+			f"Tree {self.name} now produces a shade of {self._height}cm "
+			f"long and {self._trunk_diameter}cm wide."
+		)
+
+	def show(self) -&gt; None:
+		super().show()
+		print(f" Trunk diameter: {self._trunk_diameter}cm")
+
+
+class Vegetable(Plant):
+	def __init__(
+			self, name: str, height: float, age: int,
+			harvest_season: str
+	) -&gt; None:
+		super().__init__(name, height, age)
+		self._harvest_season = harvest_season
+		self._nutritional_value = 0
+
+	def show(self) -&gt; None:
+		super().show()
+		print(f" Harvest season: {self._harvest_season}")
+		print(f" Nutritional value: {self._nutritional_value}")
+
+	def age(self, days: int) -&gt; None:
+		super().age(days)
+		self._nutritional_value += days
+
+
+def display_statistics(plant: Plant) -&gt; None:
+	print(f"[statistics for {plant.name}]")
+	plant.get_stats().display()
+
+
+def main() -&gt; None:
+	print("=== Garden statistics ===")
+	print("=== Check year-old")
+	print(f"Is 30 days more than a year? -&gt; {Plant.older_year(30)}")
+	print(f"Is 400 days more than a year? -&gt; {Plant.older_year(400)}")
+	print()
+	print("=== Flower")
+	rose = Flower("Rose", 15.0, 10, "red")
+	rose.show()
+	display_statistics(rose)
+	print("[asking the rose to grow and bloom]")
+	rose.grow(8.0)
+	rose.bloom()
+	rose.show()
+	display_statistics(rose)
+	print()
+	print("=== Tree")
+	oak = Tree("Oak", 200.0, 365, 5.0)
+	oak.show()
+	display_statistics(oak)
+	print("[asking the oak to produce shade]")
+	oak.produce_shade()
+	display_statistics(oak)
+	print()
+	print("=== Seed")
+	sunflower = Seed("Sunflower", 80.0, 45, "yellow", 42)
+	sunflower.show()
+	print("[make sunflower grow, age and bloom]")
+	sunflower.grow(30.0)
+	sunflower.age(20)
+	sunflower.bloom()
+	sunflower.show()
+	display_statistics(sunflower)
+	print()
+	print("=== Anonymous")
+	unknown = Plant.anonymous()
+	unknown.show()
+	display_statistics(unknown)
+
+
+if __name__ == "__main__":
+	main()</code></pre>
+<pre><code>$&gt; python3 ft_garden_analytics.py
+=== Garden statistics ===
+=== Check year-old
+Is 30 days more than a year? -&gt; False
+Is 400 days more than a year? -&gt; True
+
+=== Flower
+Rose: 15.0cm, 10 days old
+ Color: red
+ Rose has not bloomed yet
+[statistics for Rose]
+Stats: 0 grow, 0 age, 1 show
+[asking the rose to grow and bloom]
+Rose: 23.0cm, 10 days old
+ Color: red
+ Rose is blooming beautifully!
+[statistics for Rose]
+Stats: 1 grow, 0 age, 2 show
+
+=== Tree
+Oak: 200.0cm, 365 days old
+ Trunk diameter: 5.0cm
+[statistics for Oak]
+Stats: 0 grow, 0 age, 1 show
+ 0 shade
+[asking the oak to produce shade]
+Tree Oak now produces a shade of 200.0cm long and 5.0cm wide.
+[statistics for Oak]
+Stats: 0 grow, 0 age, 1 show
+ 1 shade
+
+=== Seed
+Sunflower: 80.0cm, 45 days old
+ Color: yellow
+ Sunflower has not bloomed yet
+ Seeds: 0
+[make sunflower grow, age and bloom]
+Sunflower: 110.0cm, 65 days old
+ Color: yellow
+ Sunflower is blooming beautifully!
+ Seeds: 42
+[statistics for Sunflower]
+Stats: 1 grow, 1 age, 2 show
+
+=== Anonymous
+Unknown plant: 0.0cm, 0 days old
+[statistics for Unknown plant]
+Stats: 0 grow, 0 age, 1 show</code></pre>
+<p>The ex5 classes extended with everything the subject asks for:</p>
+<ul>
+  <li><b>Statistics in a <a href="#g-clase-anidada">nested class</a>.</b>
+  <code>Plant.Stats</code> keeps three protected counters and only lets you add one to them
+  (<code>add_grow</code>, <code>add_age</code>, <code>add_show</code>) or display them
+  (<code>display</code>): encapsulation. Each plant creates its own in the constructor, and
+  <code>show</code>, <code>grow</code> and <code>age</code> notify it every time they are called.
+  Now <code>grow</code> no longer calls <code>age(1)</code>: if it did, the rose would show
+  “1 grow, 1 age” when the example asks for “1 grow, 0 age”.</li>
+  <li><b><a href="#g-staticmethod">Static method</a>.</b> <code>older_year(days)</code> does not
+  need any plant: it compares with 365 and is called on the class,
+  <code>Plant.older_year(400)</code>. It uses the
+  <a href="#g-decorador">decorator</a> syntax.</li>
+  <li><b><a href="#g-classmethod">Class method</a>.</b> <code>anonymous(cls)</code> builds
+  an “Unknown plant” of 0.0 cm and 0 days by calling <code>cls(...)</code>.</li>
+  <li><b><code>Seed</code> inherits from <code>Flower</code></b>, which inherits from <code>Plant</code>:
+  a three-level <a href="#g-herencia">inheritance</a> chain. Its <code>show</code> adds
+  the seeds line to what the flower already prints: 0 while it has not bloomed and the stored ones
+  (42) afterwards.</li>
+  <li><b>Trees also count the shade.</b> <code>Tree.TreeStats</code> inherits from
+  <code>Plant.Stats</code>, adds a counter and <a href="#g-override">overrides</a>
+  <code>display</code> to print “ 1 shade” underneath. The <code>Tree</code> constructor creates
+  a <code>TreeStats</code> and puts it in <code>_stats</code>, replacing the normal one that
+  <code>Plant.__init__</code> had just created, and stores the same object in <code>_tree_stats</code>. Both
+  attributes point to the same object; the second exists so that <a href="#g-mypy">mypy</a>
+  accepts <code>add_shade()</code>, because to it <code>_stats</code> is only a
+  <code>Plant.Stats</code>.</li>
+  <li><b>A function outside the classes for any plant.</b>
+  <code>display_statistics(plant: Plant)</code> works just as well for a rose, an oak, a sunflower
+  or the anonymous plant, because they are all <code>Plant</code> and all have
+  <code>get_stats()</code>. With the oak, <code>display()</code> is the
+  <code>TreeStats</code> version: <a href="#g-polimorfismo">polymorphism</a> again.</li>
+</ul>
+<p>The output matches the subject's example line by line.</p>
+<p><b>Two things that may come up in the evaluation:</b> since <code>grow</code> no longer calls
+<code>age</code>, the tomato in this version only gains nutritional value with <code>age()</code>
+(in ex5 it also grew with <code>grow()</code>); and <code>anonymous</code> only works when called
+on <code>Plant</code>, because <code>cls</code> is the class it is called with and the child
+constructors require one more argument: <code>Tree.anonymous()</code> raises
+<code>TypeError: Tree.__init__() missing 1 required positional argument: 'trunk_diameter'</code>.
+Neither of the two appears in the program, which runs without errors.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That methods do not have to
+work on an object: there are object methods (<code>self</code>), class methods
+(<code>cls</code>) and methods of neither, and choosing one or another says something about what it does. That an
+object can contain other objects (the plant and its statistics): composition, as well as
+inheritance. And that it all works together as a system: the evaluation warns that you will be asked to
+explain how the pieces interact, for example what happens exactly, class by class, when
+<code>sunflower.show()</code> is called (<code>Seed.show</code> → <code>Flower.show</code> →
+<code>Plant.show</code>, which counts once).</div>
+</div>
+
+<div class="card" id="preguntas">
+<h2><span class="ex">?</span>Likely evaluation questions</h2>
+<p>What your evaluator is likely to ask, with a short answer and the link to the section
+where it is explained. The subject warns that you may be asked to explain concepts, show the
+inheritance relationships or extend the code live. Before looking at the answer, try to
+answer it yourself.</p>
+
+<h3>The program</h3>
+<details id="q-name-main">
+<summary>What is <code>if __name__ == "__main__":</code> for?</summary>
+<p>So that the test code only runs when you launch the file directly. If another
+file imports it, <code>__name__</code> is the module name and the block does not run:
+the <code>Plant</code> class can be reused without it printing the garden demo.
+→ <a href="#g-name-main">__name__</a>, <a href="#ex0">ex0</a></p>
+</details>
+<details id="q-shebang">
+<summary>Add the shebang and run it without typing <code>python3</code>.</summary>
+<p>First line <code>#!/usr/bin/env python3</code>, then <code>chmod +x
+ft_garden_intro.py</code> and <code>./ft_garden_intro.py</code>. <code>env</code> looks for
+<code>python3</code> in the <code>PATH</code>, so it works on any workstation.
+→ <a href="#g-shebang">Shebang</a></p>
+</details>
+<details id="q-round">
+<summary>Why do you use <code>round()</code> in <code>grow</code>?</summary>
+<p>Because 0.8 is not exact in binary and the error accumulates: without rounding, the third day would show
+<code>27.400000000000002cm</code>. Rounding to one decimal place at each step keeps the height at the value
+you expect. → <a href="#g-float">Floating point</a>, <a href="#ex2">ex2</a></p>
+</details>
+
+<h3>Classes and encapsulation</h3>
+<details id="q-self">
+<summary>What is <code>self</code> and what does <code>__init__</code> do?</summary>
+<p><code>self</code> is the object the method is called on: <code>rose.show()</code> is
+<code>Plant.show(rose)</code>. <code>__init__</code> is the constructor: Python calls it by itself when
+you do <code>Plant(...)</code> to leave the object with its attributes ready. In ex1 it receives no
+data and they are filled in afterwards; from ex3 on it receives them and the plant is born complete.
+→ <a href="#g-self">self</a>, <a href="#ex1">ex1</a>, <a href="#ex3">ex3</a></p>
+</details>
+<details id="q-protegido">
+<summary>Why <code>_height</code> and not <code>__height</code>? Can it be bypassed?</summary>
+<p>The subject asks for the “protected” convention, a single underscore, not the name mangling of two.
+Yes, it can be bypassed (<code>rose._height = -1</code> works): it is a pact, not a wall. What
+protects it is that the class only changes the data after validating it in the setters.
+→ <a href="#g-protegido">Protected</a>, <a href="#ex4">ex4</a></p>
+</details>
+<details id="q-negativo">
+<summary>Is there any way to leave a plant with a negative height?</summary>
+<p>Yes, without touching the attributes: <code>grow</code> and <code>age</code> do not validate, and
+<code>rose.grow(-50)</code> leaves the rose at <code>-35.0cm</code>. The fix would be to make
+them go through the same validation as the setters. → <a href="#ex4">ex4</a></p>
+</details>
+
+<h3>Inheritance</h3>
+<details id="q-super">
+<summary>What happens if you remove <code>super().__init__(...)</code> from the
+<code>Flower</code> constructor?</summary>
+<p><code>Plant</code>'s <code>__init__</code> never runs: the flower would have a colour
+but no <code>name</code>, <code>_height</code> or <code>_age</code>, and <code>show()</code>
+would fail with <code>AttributeError</code>. <code>super()</code> is what avoids copying the common
+code into each child. → <a href="#g-super">super()</a>, <a href="#ex5">ex5</a></p>
+</details>
+<details id="q-tomate">
+<summary>If the loop only calls <code>grow</code>, why does the tomato's nutritional value
+go up?</summary>
+<p>Because <code>Plant.grow</code> calls <code>self.age(1)</code> and <code>self</code> is a
+<code>Vegetable</code>, so its overridden <code>age</code> runs, which also adds to the
+nutritional value. Python chooses the method according to the object's actual class.
+→ <a href="#g-polimorfismo">Polymorphism</a>, <a href="#ex5">ex5</a></p>
+</details>
+<details id="q-arbol">
+<summary>Draw the inheritance relationships of ex6.</summary>
+<p><code>Plant</code> ← <code>Flower</code> ← <code>Seed</code>; <code>Plant</code> ←
+<code>Tree</code>; <code>Plant</code> ← <code>Vegetable</code>. And, separately, the statistics:
+<code>Plant.Stats</code> ← <code>Tree.TreeStats</code>. The <code>Stats</code> classes are
+nested, but that is not inheritance: each plant <em>has</em> a statistics object.
+→ <a href="#ex6">ex6</a></p>
+</details>
+
+<h3>Special methods</h3>
+<details id="q-static-class">
+<summary>What is the difference between <code>@staticmethod</code> and <code>@classmethod</code>?</summary>
+<p>The static one receives neither object nor class: <code>older_year</code> just compares a number. The
+class one receives the class in <code>cls</code> and can build objects with it:
+<code>anonymous</code> returns <code>cls("Unknown plant", 0.0, 0)</code>. Neither needs an
+existing plant. → <a href="#g-staticmethod">Static</a>,
+<a href="#g-classmethod">Class</a>, <a href="#ex6">ex6</a></p>
+</details>
+<details id="q-display">
+<summary>How does <code>display_statistics</code> show the shade only for trees?</summary>
+<p>It does not decide that: it calls <code>plant.get_stats().display()</code>, and a tree's statistics
+object is a <code>TreeStats</code>, whose overridden <code>display</code>
+adds the shade line. The function works with any plant without asking its type.
+→ <a href="#ex6">ex6</a></p>
+</details>
+<details id="q-ampliar">
+<summary>You are asked live for a new statistic, for example how many times a flower blooms.</summary>
+<p>The pattern is already in the tree: a statistics class that is a child of <code>Plant.Stats</code> with
+its counter and its <code>display</code>, set up in the <code>Flower</code> constructor, and a
+call to its <code>add_…</code> inside <code>bloom()</code>. → <a href="#ex6">ex6</a></p>
+</details>
+</div>
+
+<footer>42.zenidx.com — Python Module 01 · <a href="../M2/202_Python_Module_00.html">← back to Python Module 00</a></footer>
+</div>
+<script src="../../../toc.js?v=20261226" defer></script>
+</body>
+</html>

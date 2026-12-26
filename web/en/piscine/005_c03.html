@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C 03 — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../index.html">Home</a>
+      <a href="../index.html#piscine" class="active">Piscine</a>
+      <a href="../index.html#cursus">Cursus</a>
+      <a href="../outercore.html">Outer core</a>
+      <a href="../galaxia.html">Galaxy</a>
+      <a href="../zen.html">Zen system</a>
+      <a class="lang" href="../../piscine/005_c03.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>C Piscine — C 03</h1>
+<p class="sub">Comparing and concatenating strings. You reimplement <code>strcmp</code>,
+<code>strncmp</code>, <code>strcat</code>, <code>strncat</code>, <code>strstr</code> and
+<code>strlcat</code>. 6 exercises (ex00–ex05); all with <em>allowed functions: none</em>.</p>
+
+<div class="trasfondo"><b>The <code>strcmp</code> contract</b> — The thread running through the module.
+Comparing two strings is not “are they equal?” but “which one comes first?”. The libc contract is precise:
+you walk both <strong>byte by byte</strong> up to the first pair that differs, and return the
+<em>difference</em> of those two bytes (interpreted as <a href="#g-signo-char"><code>unsigned char</code></a>). The sign of the
+result is all that matters: negative if <code>s1</code> comes first, positive if it comes after, 0 if
+they are identical. That gives you <strong><a href="#g-lexicografico">lexicographic order</a></strong> —dictionary order, but by
+<a href="#g-ascii">ASCII</a>— on which <code>sort</code>, indexes and half of computing are built. The whole module
+revolves around reading two <a href="#g-puntero">pointers</a> in parallel and deciding on the first byte that doesn't match.</p></div>
+
+<ul class="toc">
+  <li><a href="#glosario">G — Theory glossary</a></li>
+  <li><a href="#ex00">ex00 — ft_strcmp</a></li>
+  <li><a href="#ex01">ex01 — ft_strncmp</a></li>
+  <li><a href="#ex02">ex02 — ft_strcat</a></li>
+  <li><a href="#ex03">ex03 — ft_strncat</a></li>
+  <li><a href="#ex04">ex04 — ft_strstr</a></li>
+  <li><a href="#ex05">ex05 — ft_strlcat</a></li>
+  <li><a href="#preguntas">? — Likely questions</a></li>
+</ul>
+
+<div class="card" id="glosario">
+<h2><span class="ex">G</span>Theory glossary</h2>
+<p>C 03 is the first module where you read two strings at once, and to defend it you need
+a handful of ideas about how C stores text and numbers. Here each one is explained from scratch,
+with an example taken from the module itself. In the rest of the page, the first time one of
+these terms shows up in each card it carries a link to its entry.</p>
+
+<h3>Strings and memory</h3>
+<details id="g-cadena">
+<summary>C string and null terminator (<code>\0</code>)</summary>
+<p>C has no “string” type: a string is a row of <code>char</code>s next to each other in
+memory ending in a byte with value 0, the <em>null terminator</em>, written
+<code>'\0'</code>. The string doesn't store its length anywhere; the only way to know where
+it ends is to move forward until you find that 0. <code>"Hola"</code> takes 5 bytes: <code>H o l a \0</code>.</p>
+<p>That is why every loop in the module has the form <code>while (s[i])</code>: a
+<code>char</code> worth 0 is “false” and the loop stops. And that is why <code>ft_strcat</code> has to
+write the <code>\0</code> again at the end: the one in <code>dest</code> was overwritten by the first
+character of <code>src</code>, and without a terminator nobody would know where the result ends.</p>
+</details>
+<details id="g-puntero">
+<summary>Pointer and address</summary>
+<p>Every byte of memory has a number, its <em>address</em>. A pointer is a variable that
+holds an address. <code>char *s1</code> is not the string: it is the address of its first character.
+When <code>ft_strcmp(s1, s2)</code> receives two strings, it actually receives two addresses and reads
+what lies from them onwards.</p>
+<p>The functions that modify (<code>ft_strcat</code>, <code>ft_strncat</code>,
+<code>ft_strlcat</code>) can change the caller's text precisely because they receive the
+address of the original, not a copy. And <code>ft_strstr</code> doesn't return a new piece of
+string but an address pointing <em>inside</em> <code>str</code>.</p>
+</details>
+<details id="g-indice">
+<summary>Index and pointer arithmetic</summary>
+<p>Adding an integer to a pointer moves it forward that many elements: if <code>str</code> points to the
+<code>H</code> of <code>"Hola mundo"</code>, <code>str + 5</code> points to the <code>m</code>. Bracket
+notation is the same thing written another way: <code>str[i]</code> means
+exactly <code>*(str + i)</code>, “what is i positions further on”.</p>
+<p>Hence in <code>ft_strstr</code> it is the same to return <code>str + i</code> (as on this page)
+or <code>&amp;str[i]</code> (as in the repo): both expressions give the address of character
+i. And <code>dest[i + j]</code> in <code>ft_strcat</code> is “j positions after the end of
+<code>dest</code>”.</p>
+</details>
+<details id="g-null">
+<summary><code>NULL</code>: the pointer that points to nothing</summary>
+<p><code>NULL</code> is a special pointer value meaning “no address”. It is 0, and
+can be written <code>NULL</code> (needs <code>&lt;stddef.h&gt;</code> or
+<code>&lt;stdlib.h&gt;</code>), <code>0</code> or <code>(void *)0</code>. Reading through it
+(<code>*NULL</code>) makes the program die with a <em>segmentation fault</em>.</p>
+<p>In C 03 <code>ft_strstr</code> uses it to say “not found”: this page returns <code>0</code> and
+the repo <code>(void *)0</code>, which is the same, without including any header. The caller has to
+check it before printing the result.</p>
+</details>
+<details id="g-bufer">
+<summary>Buffer and buffer overflow</summary>
+<p>A buffer is a piece of memory reserved to hold data, for example
+<code>char dest[100]</code>. Its size is fixed: if you write more than fits, the extra bytes
+land on top of whatever is next to it (other variables, the function's return address…). That is
+a <em>buffer overrun</em> (<em>buffer overflow</em>), and for decades it has been the way
+in for a huge number of attacks.</p>
+<p><code>ft_strcat</code> and <code>ft_strncat</code> don't know how big <code>dest</code> is: if it doesn't
+fit, they overflow without noticing. <code>ft_strlcat</code> receives that size in <code>size</code> and
+never writes past it.</p>
+</details>
+
+<h3>Bytes and numbers</h3>
+<details id="g-ascii">
+<summary>ASCII</summary>
+<p>To the computer a character is a number. ASCII is the table that says which number goes with each
+letter: <code>'0'</code> is 48, <code>'A'</code> is 65, <code>'a'</code> is 97, the space is 32.
+It only defines values 0–127; what lies from 128 to 255 depends on the encoding (in UTF-8, an
+<code>é</code> is two bytes above 127).</p>
+<p>Since uppercase comes before lowercase, <code>ft_strcmp("Zorro", "abeja")</code> says
+that “Zorro” comes first: 90 is less than 97. <code>ft_strcmp("Saludos", "Salux")</code> is decided at
+the fourth letter: <code>'d'</code> (100) minus <code>'x'</code> (120) gives <code>-20</code>.</p>
+</details>
+<details id="g-signo-char">
+<summary>Signed <code>char</code> and <code>unsigned char</code></summary>
+<p>A byte has 8 bits and can hold 256 values. If the type is <code>unsigned char</code>, they are
+read as 0..255. If it is <code>signed char</code>, as −128..127: the same byte
+<code>0x80</code> is 128 in one case and −128 in the other. Plain <code>char</code> is one or the other
+depending on the platform (signed on x86, unsigned on ARM Linux).</p>
+<p><code>man strcmp</code> says they are compared as <code>unsigned char</code>. With the cast,
+<code>ft_strcmp("test\200", "test\177")</code> gives a positive value (128 − 127 = 1), like the libc
+one; without the cast, on x86 <code>\200</code> would be −128 and give a negative value. It is one of the cases
+tested by the pack's test.</p>
+</details>
+<details id="g-unsigned">
+<summary><code>unsigned int</code> and wrapping around at the bottom</summary>
+<p>An <code>unsigned int</code> has no negatives: with 32 bits it goes from 0 to 4294967295. Arithmetic
+is done “in a circle” (modulo 2³²): going over the top comes back to 0 and going below 0 gives the maximum. Unlike
+signed <code>int</code>s, this is defined by the standard, it is not a compiler
+error, but it is almost always a mistake of <em>yours</em>.</p>
+<p>In <code>ft_strncmp</code>, with <code>n = 0</code>, the expression <code>n - 1</code> is
+4294967295 (measured with a <code>printf("%u")</code>). Without the <code>if (n == 0)</code> at the start,
+the loop would be allowed to keep comparing almost without limit.</p>
+</details>
+<details id="g-ub">
+<summary>Undefined behaviour</summary>
+<p>That is what the C standard calls the situations for which it promises nothing: reading outside an
+array, reading through <code>NULL</code>, overflowing a signed <code>int</code>… The program
+may work, produce garbage, die with a <em>segfault</em> or behave differently with another
+compiler. “It works for me” proves nothing.</p>
+<p>In C 03 it shows up whenever a function writes or reads beyond what it has: a
+<code>ft_strcat</code> onto a <code>dest</code> with no room, or a string without <code>\0</code> that
+the loops would walk until they happened to find a zero.</p>
+</details>
+
+<h3>Comparing and searching</h3>
+<details id="g-lexicografico">
+<summary>Lexicographic order</summary>
+<p>It is dictionary order generalised: the two words are compared letter by letter and the
+first differing letter decides. If one ends earlier and they were equal up to there, the shorter one goes first
+(“ab” before “abc”). The only difference from a dictionary is that the value of each letter comes from the
+<a href="#g-ascii">ASCII</a> table, so “Zorro” comes before “abeja”.</p>
+<p><code>ft_strcmp</code> implements exactly this: the loop looks for the first differing position, and
+“ends earlier” comes for free because <code>\0</code> is 0 and is smaller than any letter.
+<code>ft_strcmp("ab", "abc")</code> compares <code>'\0'</code> with <code>'c'</code> and gives a negative value.</p>
+</details>
+<details id="g-contrato">
+<summary>A function's contract and the <code>man</code></summary>
+<p>The contract is what a function promises its caller: what it receives, what it returns and what it
+guarantees. <code>strcmp</code>'s promises only the <em>sign</em> of the result (negative, zero or
+positive), not a specific value. <code>strncat</code>'s promises to always put the
+<code>\0</code>; <code>strncpy</code>'s does not. All of that is in the manual: <code>man 3 strcmp</code>
+(section 3 is the one for library functions).</p>
+<p>Every C 03 exercise says “reproduce the behavior of the function X (man X)”: what the
+Moulinette compares is the contract, so the <code>man</code> is the real subject.</p>
+</details>
+<details id="g-cortocircuito">
+<summary>Short-circuit evaluation</summary>
+<p>In <code>A &amp;&amp; B</code>, C evaluates <code>A</code> first, and if it is false it doesn't evaluate
+<code>B</code>: the result is going to be false anyway. Same with <code>||</code>, but stopping
+at the first true one. The order of the conditions matters.</p>
+<p>In <code>while (s1[i] &amp;&amp; s1[i] == s2[i])</code>, if <code>s1</code> has already ended the
+comparison is never made. And in <code>ft_strncmp</code> the guard <code>i &lt; n - 1</code> goes first so
+that, on reaching the limit, not one character more than allowed is read.</p>
+</details>
+<details id="g-subcadena">
+<summary>Substring and pattern matching</summary>
+<p>A substring is a <em>contiguous</em> piece of another string: “world” is a substring of “hello wide
+world”, “hlw” is not (its letters are there, but not together). Finding where one string appears inside another
+is searching for patterns (<em>pattern matching</em>); the text being searched is usually called the
+haystack and what you look for, the needle.</p>
+<p><code>ft_strstr(str, to_find)</code> is the most direct version: try every position of
+<code>str</code> as a possible start. With <code>"aaab"</code> and <code>"aab"</code>, the attempt at
+position 0 matches two letters and fails on the third; the one at position 1 matches completely, and
+<code>"aab"</code> is returned.</p>
+</details>
+<details id="g-complejidad">
+<summary>Complexity: O(n) and O(n·m)</summary>
+<p>Complexity says how the work grows as the input grows. O(n) means “proportional to
+n”: <code>ft_strcmp</code> and <code>ft_strcat</code> look at each character once, so a string
+twice as long costs twice as much.</p>
+<p><code>ft_strstr</code> has two nested loops: for each of the n positions of
+<code>str</code>, up to m comparisons with <code>to_find</code>. In the worst case that is about n·m,
+hence O(n·m). Algorithms like KMP or Boyer–Moore bring it down to O(n + m) by remembering what already matched, but
+you don't need them here.</p>
+</details>
+<details id="g-truncamiento">
+<summary>Truncation and ideal length</summary>
+<p>To truncate is to cut: if the result doesn't fit in the buffer, only the beginning is kept. The problem
+with truncating silently is that the caller doesn't find out a piece is missing.</p>
+<p><code>ft_strlcat</code> solves it by returning the length the complete result would have
+had. <code>strlcat</code> with <code>"Hola"</code>, <code>" mundo"</code> and
+<code>size = 8</code> leaves <code>"Hola mu"</code> (7 characters and the <code>\0</code>) and returns 10.
+Since 10 ≥ 8, the caller knows it was truncated and that a buffer of 11 would be needed.</p>
+</details>
+<details id="g-bsd">
+<summary>BSD, glibc and why <code>strlcat</code> is “odd”</summary>
+<p><code>strcmp</code>, <code>strcat</code> or <code>strstr</code> are standard C and exist on
+any system. <code>strlcat</code> and <code>strlcpy</code> were invented at OpenBSD (1998)
+as a safe alternative, and for years the Linux C library (glibc) refused to include them;
+they arrived in version 2.38 (2023). On macOS, which descends from BSD, they have always been there.</p>
+<p>That is why, to compare against the real one on a Linux with an old glibc you have to link
+<code>libbsd</code> (<code>#include &lt;bsd/string.h&gt;</code> and <code>-lbsd</code>), and why the
+pack's test ships its own <code>ref_strlcat</code> instead of calling the system one.</p>
+</details>
+
+<h3>The submission</h3>
+<details id="g-moulinette">
+<summary>Moulinette</summary>
+<p>It is 42's automatic grader. It compiles each exercise with <code>cc -Wall -Wextra
+-Werror</code> together with its own <code>main</code>, runs it with its cases and compares the result
+with the expected one. It is very strict and there is no arguing with it: one warning, one different output, one
+<em>segfault</em> or a hang and the exercise counts as failed. According to the subject, evaluation
+has two phases: first your piscine peers grade you and then the Moulinette.</p>
+<p>Since it supplies its own <code>main</code>, if your file also defines one the link fails
+(“duplicate symbol <code>_main</code>”). The subject lets you keep your test <code>main</code>,
+but <em>commented out</em>.</p>
+</details>
+<details id="g-norminette">
+<summary>The Norm and norminette</summary>
+<p>The Norm is the mandatory coding style at 42: functions of at most 25 lines, 5 functions
+per file, declarations at the top separated by a blank line, tabs, no
+<code>for</code>, <code>do…while</code> or <code>switch</code>… <code>norminette</code> is the
+program that checks it. If the Norm fails, the grade is 0 even if the code works.</p>
+<p>The C 03 subject asks you to run it with <code>-R CheckForbiddenSourceHeader</code>, and the Moulinette
+does the same. All six files in the repo give <code>OK!</code> with that option.</p>
+</details>
+</div>
+
+<div class="card" id="ex00">
+<h2><span class="ex">ex00</span>ft_strcmp</h2>
+<div class="meta"><span>Prototype: <b>int ft_strcmp(char *s1, char *s2)</b></span></div>
+<p>Reproduce <code>strcmp</code>: compare two strings and return a negative, zero or positive integer.</p>
+<pre><code>int	ft_strcmp(char *s1, char *s2)
+{
+	int	i;
+
+	i = 0;
+	while (s1[i] &amp;&amp; s1[i] == s2[i])
+		i++;
+	return ((unsigned char)s1[i] - (unsigned char)s2[i]);
+}</code></pre>
+<p>The loop advances while <code>s1</code> hasn't ended <a href="#g-cortocircuito"><em>and</em></a> the characters match. It stops
+in two cases: a difference was found, or the end of <code>s1</code> was reached. In both, the subtraction
+<code>s1[i] - s2[i]</code> gives the right answer: if they are equal up to the <a href="#g-cadena"><code>\0</code></a> of
+both, that difference is 0. The <a href="#g-signo-char">cast to <code>unsigned char</code></a> is part of the <a href="#g-contrato">contract</a>: it guarantees that the
+comparison treats bytes as 0–255, just like the real <code>strcmp</code>.</p>
+<div class="trasfondo"><b>Concept — why <code>unsigned char</code>?</b>. On many systems
+<code>char</code> is <em>signed</em>, so a byte &gt; 127 would be negative. Without the cast,
+comparing a “normal” character with an accented or binary one would give the wrong sign and the order
+would come out backwards. It is a tiny detail that separates a <code>strcmp</code> “that seems to work”
+from a correct one: the <a href="#g-moulinette">Moulinette</a> tests exactly these edges.</div>
+</div>
+
+<div class="card" id="ex01">
+<h2><span class="ex">ex01</span>ft_strncmp</h2>
+<div class="meta"><span>Prototype: <b>int ft_strncmp(char *s1, char *s2, unsigned int n)</b></span></div>
+<p>Like <code>strcmp</code> but comparing at most <code>n</code> characters.</p>
+<pre><code>int	ft_strncmp(char *s1, char *s2, unsigned int n)
+{
+	unsigned int	i;
+
+	if (n == 0)
+		return (0);
+	i = 0;
+	while (i &lt; n - 1 &amp;&amp; s1[i] &amp;&amp; s1[i] == s2[i])
+		i++;
+	return ((unsigned char)s1[i] - (unsigned char)s2[i]);
+}</code></pre>
+<p>The <code>n == 0</code> guard at the start is not optional: since <code>n</code> is
+<a href="#g-unsigned"><code>unsigned</code></a>, writing <code>n - 1</code> with <code>n = 0</code> doesn't give −1 but
+<strong>4294967295</strong> (it wraps around at the bottom), and the loop would walk through memory <a href="#g-ub">until it blew up</a>. With that
+comparison covered, the loop advances up to <code>n − 1</code> and compares the last pair there.</p>
+<div class="trasfondo"><b>Concept — unsigned <em>underflow</em></b>.
+<code>unsigned</code> types have no negative numbers: going below 0 wraps to the maximum value. It is the
+same trap that shows up in <code>while (i &gt;= 0)</code> loops with an unsigned <code>i</code> (they never
+end). Learning to distrust subtractions on <code>unsigned</code> is one of the lasting lessons of
+this exercise.</div>
+</div>
+
+<div class="card" id="ex02">
+<h2><span class="ex">ex02</span>ft_strcat</h2>
+<div class="meta"><span>Prototype: <b>char *ft_strcat(char *dest, char *src)</b></span></div>
+<p>Stick <code>src</code> onto the end of <code>dest</code> and return <code>dest</code>.</p>
+<pre><code>char	*ft_strcat(char *dest, char *src)
+{
+	int	i;
+	int	j;
+
+	i = 0;
+	while (dest[i])
+		i++;
+	j = 0;
+	while (src[j])
+	{
+		dest[i + j] = src[j];
+		j++;
+	}
+	dest[i + j] = '\0';
+	return (dest);
+}</code></pre>
+<p>Two phases: first <code>i</code> goes to the <a href="#g-cadena"><code>\0</code></a> of <code>dest</code> (its
+length), and then <code>src</code> is copied from there, into <code>dest[i + j]</code>. At the end
+you have to put the terminator back, because we overwrote the one <code>dest</code> had.</p>
+<div class="trasfondo"><b>Concept — whoever concatenates, trusts</b>. <code>strcat</code> assumes that
+<code>dest</code> has plenty of room for what you stick onto it. There is no size check: if it doesn't
+fit, you write outside the <a href="#g-bufer">buffer</a>. It is the same original sin as <code>strcpy</code>, and the reason
+<code>strlcat</code> (ex05) exists. Seeing it here in its “naive” version makes the “safe” one at the
+end of the module make sense.</div>
+</div>
+
+<div class="card" id="ex03">
+<h2><span class="ex">ex03</span>ft_strncat</h2>
+<div class="meta"><span>Prototype: <b>char *ft_strncat(char *dest, char *src, unsigned int nb)</b></span></div>
+<p>Concatenate at most <code>nb</code> characters of <code>src</code>.</p>
+<pre><code>char	*ft_strncat(char *dest, char *src, unsigned int nb)
+{
+	unsigned int	i;
+	unsigned int	j;
+
+	i = 0;
+	while (dest[i])
+		i++;
+	j = 0;
+	while (j &lt; nb &amp;&amp; src[j])
+	{
+		dest[i + j] = src[j];
+		j++;
+	}
+	dest[i + j] = '\0';
+	return (dest);
+}</code></pre>
+<p>Identical to <code>strcat</code> except for the extra guard <code>j &lt; nb</code> in the second loop.
+Unlike <code>strncpy</code>, here <code>strncat</code> <strong>does</strong> always add the final
+<a href="#g-cadena"><code>\0</code></a>: it is a detail of the specification worth knowing by heart.</p>
+<div class="trasfondo"><b>Concept — the <code>n</code> families</b>. The <code>n</code> variants
+(<code>strncpy</code>, <code>strncmp</code>, <code>strncat</code>) bound how many bytes they touch, but
+each one decides differently what to do with the terminator. There is no uniform rule: you have to
+read the <a href="#g-contrato"><code>man</code></a> of each one. Discovering those asymmetries is part of the craft.</div>
+</div>
+
+<div class="card" id="ex04">
+<h2><span class="ex">ex04</span>ft_strstr</h2>
+<div class="meta"><span>Prototype: <b>char *ft_strstr(char *str, char *to_find)</b></span></div>
+<p>Find the first occurrence of <code>to_find</code> inside <code>str</code> and return a
+<a href="#g-puntero">pointer</a> to it (or <a href="#g-null"><code>NULL</code></a> if it isn't there). If <code>to_find</code> is empty, return
+<code>str</code>.</p>
+<pre><code>char	*ft_strstr(char *str, char *to_find)
+{
+	int	i;
+	int	j;
+
+	if (!to_find[0])
+		return (str);
+	i = 0;
+	while (str[i])
+	{
+		j = 0;
+		while (str[i + j] &amp;&amp; str[i + j] == to_find[j])
+			j++;
+		if (!to_find[j])
+			return (str + i);
+		i++;
+	}
+	return (0);
+}</code></pre>
+<p>It is a double-loop search: for each position <code>i</code> of <code>str</code>, the inner
+loop tries to match <code>to_find</code> character by character. If the inner one reaches the
+<a href="#g-cadena"><code>\0</code></a> of <code>to_find</code> (<code>!to_find[j]</code>), it means the whole thing matched, and the
+pointer to the start of the match is returned, <a href="#g-indice"><code>str + i</code></a>.</p>
+<div class="trasfondo"><b>Concept — the first “real” algorithm</b>. Up to here everything was
+linear traversals; <code>strstr</code> is <a href="#g-subcadena">matching of patterns</a> (<em>pattern matching</em>) in
+its most direct form, <a href="#g-complejidad">O(n·m)</a>. The serious search algorithms (KMP, Boyer–Moore) optimise
+precisely this double loop. Before improving something, you need to know how to write the honest version: that
+is this exercise.</div>
+</div>
+
+<div class="card" id="ex05">
+<h2><span class="ex">ex05</span>ft_strlcat</h2>
+<div class="meta"><span>Prototype: <b>unsigned int ft_strlcat(char *dest, char *src, unsigned int size)</b></span></div>
+<p>The “safe” concatenation from <a href="#g-bsd">BSD</a>. It appends <code>src</code> to <code>dest</code> without going past
+<code>size</code>, always terminates with <a href="#g-cadena"><code>\0</code></a>, and returns the length the
+result would have had (useful for detecting <a href="#g-truncamiento">truncation</a>).</p>
+<pre><code>unsigned int	ft_strlcat(char *dest, char *src, unsigned int size)
+{
+	unsigned int	dlen;
+	unsigned int	slen;
+	unsigned int	i;
+
+	dlen = 0;
+	while (dest[dlen] &amp;&amp; dlen &lt; size)
+		dlen++;
+	slen = 0;
+	while (src[slen])
+		slen++;
+	if (dlen == size)
+		return (size + slen);
+	i = 0;
+	while (src[i] &amp;&amp; dlen + i + 1 &lt; size)
+	{
+		dest[dlen + i] = src[i];
+		i++;
+	}
+	dest[dlen + i] = '\0';
+	return (dlen + slen);
+}</code></pre>
+<p>First <code>dest</code> is measured but <strong>without going past <code>size</code></strong>: if
+<code>dest</code> has no <code>\0</code> inside the buffer, it is considered “full” and
+<code>size + slen</code> is returned without copying anything. If there is room, it appends leaving space for the terminator
+(<code>dlen + i + 1 &lt; size</code>). The return value is <code>dlen + slen</code>: the
+<em>ideal</em> length, whether it fit or not.</p>
+<div class="trasfondo"><b>Concept — reporting truncation</b>. The beauty of <code>strlcat</code>
+over <code>strncat</code> is its return value: by comparing it with <code>size</code>, the caller
+knows whether data was lost and can reserve a bigger buffer and retry. It is an API design
+pattern —“always say how much you would have needed”— that reappears in many system functions
+(<code>snprintf</code>, <code>read</code>…).</div>
+</div>
+
+<div class="card" id="preguntas">
+<h2><span class="ex">?</span>Likely evaluation questions</h2>
+<p>What your evaluator is likely to ask, with a short answer and a link to the section
+where it is explained in depth. They are grouped into: defending the code, edge cases, and Moulinette and
+the Norm. Before looking at the answer, try answering it yourself.</p>
+
+<h3>Defending the code</h3>
+<details id="q-cast">
+<summary>Why the cast to <code>unsigned char</code> in the subtraction in <code>ft_strcmp</code>?</summary>
+<p>Because the <code>man</code> says bytes are compared as <code>unsigned char</code>, and
+<code>char</code> on x86 is signed. Without the cast, a byte above 127 would be negative:
+<code>"test\200"</code> against <code>"test\177"</code> would give a negative value, and the libc one gives positive.
+→ <a href="#g-signo-char">signed char</a>, <a href="#ex00">ex00</a></p>
+</details>
+<details id="q-valor">
+<summary>Your <code>ft_strcmp("Saludos", "Salux")</code> gives -20. Shouldn't it give -1?</summary>
+<p>There is no “should”: the contract only guarantees the sign. Both answers are correct. In
+fact, glibc's <code>strcmp</code> gave -20 with those strings read from <code>argv</code> and -1
+when they were passed as literals (there gcc computes the result at compile time). That is why the tests
+compare signs and not values. → <a href="#g-contrato">contract</a>, <a href="#ex00">ex00</a></p>
+</details>
+<details id="q-bucle">
+<summary>Why doesn't the <code>ft_strcmp</code> loop also check that <code>s2</code> hasn't ended?</summary>
+<p>Because it isn't needed: if <code>s2</code> ends first, <code>s2[i]</code> is 0, and since
+<code>s1[i]</code> isn't 0 (the first condition checks it), <code>s1[i] == s2[i]</code> is false
+and the loop stops there. Adding <code>s2[i]</code>, as the repo does, is redundant but not wrong.
+→ <a href="#g-cortocircuito">short-circuit</a>, <a href="#ex00">ex00</a></p>
+</details>
+<details id="q-strncat">
+<summary>Does <code>ft_strncat</code> always put the <code>\0</code>? And <code>strncpy</code>?</summary>
+<p><code>strncat</code> does, always: it copies at most <code>nb</code> characters and then writes
+the terminator, so <code>dest</code> needs room for <code>nb + 1</code>. With
+<code>"Hola"</code>, <code>"abcdef"</code> and 2 it leaves <code>"Holaab"</code>. <code>strncpy</code> (C 02)
+doesn't: if <code>src</code> is as long as <code>n</code> or longer, it leaves no <code>\0</code>.
+→ <a href="#ex03">ex03</a></p>
+</details>
+<details id="q-strlcat">
+<summary>What does <code>ft_strlcat</code> return and what is it for?</summary>
+<p>The length the complete string would have had: that of <code>dest</code> (counted at most up to
+<code>size</code>) plus that of <code>src</code>. If the returned value is greater than or equal to
+<code>size</code>, the result was truncated. With <code>"Hola"</code>, <code>" mundo"</code> and 8
+it leaves <code>"Hola mu"</code> and returns 10. → <a href="#g-truncamiento">truncation</a>,
+<a href="#ex05">ex05</a></p>
+</details>
+
+<h3>Edge cases</h3>
+<details id="q-n0">
+<summary>What happens with <code>ft_strncmp(s1, s2, 0)</code>?</summary>
+<p>It returns 0 without reading anything, thanks to <code>if (n == 0)</code>. Without that guard, <code>n - 1</code>
+with an unsigned <code>n</code> would give 4294967295 and the loop limit would be useless.
+→ <a href="#g-unsigned">unsigned</a>, <a href="#ex01">ex01</a></p>
+</details>
+<details id="q-vacio">
+<summary>What if <code>to_find</code> is the empty string? And if it isn't there?</summary>
+<p>Empty: <code>str</code> is returned, the <code>man</code> says so and it is the first thing
+<code>ft_strstr</code> checks; this also holds for <code>ft_strstr("", "")</code>. If it isn't there:
+<code>NULL</code> is returned, also with <code>ft_strstr("", "a")</code>. → <a href="#g-null">NULL</a>,
+<a href="#ex04">ex04</a></p>
+</details>
+<details id="q-lleno">
+<summary>What does <code>ft_strlcat</code> do if <code>size</code> is smaller than the length of <code>dest</code>?</summary>
+<p>It doesn't touch <code>dest</code> and returns <code>size + strlen(src)</code>. Since <code>dest</code> is measured
+without going past <code>size</code>, the count stops at <code>size</code> and it is considered that there is no room.
+With <code>size = 0</code> the same happens: it returns the length of <code>src</code>. → <a href="#ex05">ex05</a></p>
+</details>
+<details id="q-sitio">
+<summary>What happens if <code>dest</code> has no room in <code>ft_strcat</code>?</summary>
+<p>You write outside the buffer: undefined behaviour. <code>ft_strcat</code> can't prevent it
+because it doesn't know how big <code>dest</code> is; making sure is the caller's job. It is exactly what
+<code>strlcat</code> fixes. → <a href="#g-bufer">buffer</a>, <a href="#ex02">ex02</a></p>
+</details>
+
+<h3>Moulinette and the Norm</h3>
+<details id="q-main">
+<summary>Can I leave a <code>main</code> in the file?</summary>
+<p>Only commented out. The Moulinette compiles your file with its own <code>main</code>, and if there are two the
+link fails. The pack's test warns you if the source still defines <code>main</code>.
+→ <a href="#g-moulinette">Moulinette</a></p>
+</details>
+<details id="q-prohibidas">
+<summary>Could you use <code>strlen</code> or <code>write</code>?</summary>
+<p>No: in all six exercises the allowed functions are “none”. That is why each function measures its
+lengths with its own loop (<code>dlen</code> and <code>slen</code> in <code>ft_strlcat</code>).
+Writing your own helper functions in the same file is allowed, and they count for the
+Norm. → <a href="#ex05">ex05</a></p>
+</details>
+<details id="q-norma">
+<summary>How did you pass norminette?</summary>
+<p>With <code>norminette -R CheckForbiddenSourceHeader</code>, as the subject asks. Remember that
+it doesn't catch everything: your evaluator also checks the Norm, and if it isn't met the grade is 0.
+→ <a href="#g-norminette">norminette</a></p>
+</details>
+</div>
+
+<footer>42.zenidx.com — C 03 · <a href="006_c04.html">continue with C 04 →</a></footer>
+</div>
+<script src="../../toc.js?v=20261226" defer></script>
+</body>
+</html>

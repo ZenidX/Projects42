@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Python Module 03 — 42.zenidx.com</title>
-<link rel="stylesheet" href="../../style.css?v=20261127">
+<link rel="stylesheet" href="../../style.css?v=20261226">
 </head>
 <body>
 <header class="site">
@@ -17,18 +17,23 @@
       <a href="../../outercore.html">Outer core</a>
       <a href="../../galaxia.html">Galaxia</a>
       <a href="../../zen.html">Sistema zen</a>
+      <a class="lang" href="../../en/cursus/M2/205_Python_Module_03.html" lang="en" hreflang="en" title="Read this page in English">EN</a>
     </nav>
   </div>
 </header>
 <div class="wrap">
 
-<h1>Cursus — Python Module 03 <span class="tag pend">pendiente</span></h1>
+<h1>Cursus — Python Module 03 <span class="tag">rank 02</span></h1>
 <p class="sub">«Data Quest»: las colecciones de Python. Siete ejercicios, del rank 02,
 ambientados en un videojuego, que desbloquean uno a uno <code>sys.argv</code>, listas,
-tuplas, conjuntos, diccionarios, generadores y comprensiones. <strong>Aún no está
-hecho</strong>: esta ficha explica el enunciado; el código llegará cuando lo esté.</p>
+tuplas, conjuntos, diccionarios, generadores y comprensiones. Los siete están hechos y explicados
+aquí con su código y su salida; el módulo está entregado.</p>
+
+<p><b>Estado:</b> ex0–ex6 terminados (salida igual que el ejemplo del enunciado en los que no
+dependen del azar, flake8 y mypy sin errores) · entregado en vogsphere.</p>
 
 <ul class="toc">
+  <li><a href="#glosario">G — Glosario de teoría</a></li>
   <li><a href="#pide">Qué pide</a></li>
   <li><a href="#ex0">ex0 — ft_command_quest</a></li>
   <li><a href="#ex1">ex1 — ft_score_analytics</a></li>
@@ -39,24 +44,340 @@ hecho</strong>: esta ficha explica el enunciado; el código llegará cuando lo e
   <li><a href="#ex6">ex6 — ft_data_alchemist</a></li>
   <li><a href="#delicados">Puntos delicados</a></li>
   <li><a href="#fuente">Fuente</a></li>
+  <li><a href="#preguntas">? — Preguntas probables</a></li>
 </ul>
 
 <div class="trasfondo"><b>Tu estructura de datos es tu algoritmo</b> — El prólogo del
 enunciado cuenta una historia de los primeros años de Twitter: código limpio y correcto que
 usaba listas para preguntar «¿esto ya está?» y que, cuando el tráfico se disparó, se convirtió
 en un cuello de botella. Buscar en una lista es recorrerla entera (O(n)); buscar en un
-conjunto o un diccionario, que por dentro son <em>tablas hash</em>, cuesta de media lo mismo
+conjunto o un diccionario, que por dentro son <a href="#g-hash"><em>tablas hash</em></a>, cuesta de media lo mismo
 tenga diez elementos o diez millones (O(1)). En C todo esto lo habrías construido a mano: un
 array con su tamaño, una lista enlazada como las de Libft, una tabla hash con su función de
 dispersión y sus colisiones. Python trae cuatro colecciones de serie, cada una con su
-carácter: la <strong>lista</strong> (ordenada, indexada, crece sola), la <strong>tupla</strong>
-(ordenada e inmutable: «datos escritos en piedra»), el <strong>conjunto</strong> (sin orden y
-sin repetidos) y el <strong>diccionario</strong> (parejas clave-valor). Encima de ellas, dos
-herramientas de sintaxis: los generadores y las comprensiones.</div>
+carácter: la <a href="#g-lista"><strong>lista</strong></a> (ordenada, indexada, crece sola), la <a href="#g-tupla"><strong>tupla</strong></a>
+(ordenada e inmutable: «datos escritos en piedra»), el <a href="#g-conjunto"><strong>conjunto</strong></a> (sin orden y
+sin repetidos) y el <a href="#g-dict"><strong>diccionario</strong></a> (parejas clave-valor). Encima de ellas, dos
+herramientas de sintaxis: los <a href="#g-generador">generadores</a> y las <a href="#g-comprension">comprensiones</a>.</div>
+
+<div class="card" id="glosario">
+<h2><span class="ex">G</span>Glosario de teoría</h2>
+<p>Cada colección trae su vocabulario. Aquí está cada término explicado desde cero, con
+ejemplos del videojuego del módulo (ninguno es la solución de un ejercicio). En el resto de la
+página, la primera vez que sale uno de estos términos en cada tarjeta lleva un enlace a su
+entrada.</p>
+
+<h3>De dónde vienen los datos</h3>
+<details id="g-argv">
+<summary><code>sys.argv</code>: los argumentos del programa</summary>
+<p>La lista de cadenas con lo que se escribió en la terminal para lanzar el programa. Es el
+<code>argv</code> del <code>main</code> de C: la posición 0 es el nombre del script y las
+siguientes, los argumentos, ya separados por la shell. No hay <code>argc</code>: se usa
+<code>len(sys.argv)</code>. Todo llega como <code>str</code>, aunque parezca un número.</p>
+<pre><code>$&gt; python3 juego.py sword:1 "Data Quest" 42
+sys.argv == ['juego.py', 'sword:1', 'Data Quest', '42']</code></pre>
+<p>En este módulo, ex0, ex1 y ex4 reciben sus datos así; ex2 los pide por teclado con
+<a href="#g-input"><code>input()</code></a>; ex3, ex5 y ex6 no reciben nada y los generan con
+<a href="#g-random"><code>random</code></a>.</p>
+</details>
+<details id="g-input">
+<summary><code>input()</code>: leer del teclado</summary>
+<p>Imprime el texto que se le pasa, espera a que el usuario escriba una línea y pulse Intro, y
+devuelve esa línea como <code>str</code>, sin el salto de línea final. Si la entrada se cierra
+(Ctrl+D) lanza <code>EOFError</code>, y con Ctrl+C salta <code>KeyboardInterrupt</code>: dos
+casos que un programa que «no puede romperse» tiene que prever.</p>
+</details>
+<details id="g-cadenas">
+<summary>Trocear y limpiar cadenas: <code>split</code> y <code>strip</code></summary>
+<p><code>cadena.split(sep)</code> parte la cadena por cada aparición del separador y devuelve una
+lista con los trozos; <code>cadena.strip()</code> devuelve la cadena sin los espacios del
+principio y del final. Son métodos de <code>str</code>, permitidos en todo el módulo.</p>
+<pre><code>&gt;&gt;&gt; "potion:5".split(":")
+['potion', '5']
+&gt;&gt;&gt; "hello".split(":")
+['hello']
+&gt;&gt;&gt; "a:b:c".split(":")
+['a', 'b', 'c']
+&gt;&gt;&gt; "  2.5 ".strip()
+'2.5'</code></pre>
+<p>El número de trozos dice si el formato era correcto: es la comprobación de sintaxis de ex2 y
+ex4.</p>
+</details>
+<details id="g-random">
+<summary>El módulo <code>random</code></summary>
+<p>Números y elecciones al azar. Las cuatro funciones que cubren el módulo entero:</p>
+<pre><code>random.randint(1, 6)            # un entero entre 1 y 6, los dos incluidos
+random.randrange(len(lista))    # un índice válido de la lista: de 0 a len - 1
+random.choice(lista)            # un elemento cualquiera de la lista
+random.sample(lista, 3)         # lista nueva con 3 elementos distintos de la original</code></pre>
+<p><code>sample</code> no repite posiciones y lanza <code>ValueError</code> si se le piden más
+elementos de los que hay. Como el resultado cambia en cada ejecución, la salida de ex3, ex5 y
+ex6 nunca coincidirá letra a letra con la del enunciado: lo que tiene que coincidir es el
+formato.</p>
+</details>
+
+<h3>Lista y tupla</h3>
+<details id="g-lista">
+<summary>Lista</summary>
+<p>Una secuencia ordenada y <a href="#g-mutable">mutable</a> de valores, entre corchetes. Es el
+array de C sin sus problemas: sabe su longitud (<code>len</code>), crece sola
+(<code>append</code> añade al final) y puede mezclar tipos. Se recorre con
+<code>for elemento in lista</code>, sin índice.</p>
+<pre><code>&gt;&gt;&gt; scores = []
+&gt;&gt;&gt; scores.append(1500)
+&gt;&gt;&gt; scores.append(2300)
+&gt;&gt;&gt; scores
+[1500, 2300]
+&gt;&gt;&gt; sum(scores), max(scores), len(scores)
+(3800, 2300, 2)</code></pre>
+<p>Su punto débil es la búsqueda: <a href="#g-in"><code>x in lista</code></a> la recorre entera.</p>
+</details>
+<details id="g-indices">
+<summary>Índices, índices negativos y <em>slicing</em></summary>
+<p><code>lista[i]</code> da el elemento de la posición <code>i</code>, empezando en 0. Un índice
+negativo cuenta desde el final: <code>lista[-1]</code> es el último. Un índice que no existe
+lanza <code>IndexError</code>. El <em>slicing</em>, <code>lista[inicio:fin]</code>, devuelve una
+lista <strong>nueva</strong> con los elementos desde <code>inicio</code> hasta
+<code>fin</code> sin incluirlo; si se omite un extremo, llega hasta el borde, y si se sale del
+rango no da error.</p>
+<pre><code>&gt;&gt;&gt; argv = ['juego.py', 'hello', 'world', '42']
+&gt;&gt;&gt; argv[1:]
+['hello', 'world', '42']
+&gt;&gt;&gt; argv[-1]
+'42'
+&gt;&gt;&gt; argv[:1]
+['juego.py']
+&gt;&gt;&gt; "potion:5"[:6]
+'potion'</code></pre>
+<p>Funciona igual con tuplas y cadenas.</p>
+</details>
+<details id="g-mutable">
+<summary>Mutable e inmutable</summary>
+<p>Un objeto <em>mutable</em> se puede cambiar después de creado (lista, conjunto,
+diccionario); uno <em>inmutable</em>, no (<code>int</code>, <code>float</code>,
+<code>str</code>, tupla). Tiene una consecuencia práctica: si pasas una lista a una función y
+la función la modifica, la modificación se ve fuera, porque las dos partes tienen el mismo
+objeto, como cuando en C pasas un puntero.</p>
+<pre><code>&gt;&gt;&gt; def gasta(inventario: list[str]) -&gt; None:
+...     inventario.pop()
+...
+&gt;&gt;&gt; cosas = ["sword", "potion"]
+&gt;&gt;&gt; gasta(cosas)
+&gt;&gt;&gt; cosas
+['sword']</code></pre>
+</details>
+<details id="g-tupla">
+<summary>Tupla</summary>
+<p>Una secuencia ordenada e <a href="#g-mutable">inmutable</a>, entre paréntesis:
+<code>(1.0, 2.5, 3.0)</code>. Se indexa y se recorre como una lista, pero no tiene
+<code>append</code> ni se le puede asignar a una posición: intentarlo lanza
+<code>TypeError</code>. Sirve para datos que forman un todo y no cambian por partes, como una
+posición o un evento <code>(jugador, acción)</code>. Al ser inmutable es
+<a href="#g-hash"><em>hashable</em></a>: puede ser elemento de un conjunto o clave de un
+diccionario, cosa que una lista no puede. Su tipo se anota posición a posición:
+<code>tuple[float, float, float]</code>.</p>
+</details>
+<details id="g-desempaquetar">
+<summary>Desempaquetado</summary>
+<p>Asignar de golpe los elementos de una secuencia a varias variables:
+<code>x, y, z = punto</code>. Tiene que haber exactamente tantas variables como elementos; si no,
+Python lanza <code>ValueError</code> («not enough values to unpack» o «too many values to
+unpack»). Eso lo convierte en una comprobación gratis de que había justo tres trozos.</p>
+<pre><code>&gt;&gt;&gt; x, y, z = "4,5,6".split(",")
+&gt;&gt;&gt; x, y, z = "hello world".split(",")
+ValueError: not enough values to unpack (expected 3, got 1)</code></pre>
+</details>
+
+<h3>Conjunto y diccionario</h3>
+<details id="g-conjunto">
+<summary>Conjunto (<code>set</code>)</summary>
+<p>Una colección <strong>sin repetidos y sin orden</strong>, entre llaves:
+<code>{'Survivor', 'Strategist'}</code>. Añadir algo que ya está no hace nada. No tiene
+posiciones, así que no se puede indexar. <code>set(lista)</code> convierte una lista en
+conjunto y, de paso, le quita los duplicados. El conjunto vacío se escribe y se imprime
+<code>set()</code>, porque <code>{}</code> ya significaba «diccionario vacío» antes de que
+existieran los conjuntos.</p>
+<pre><code>&gt;&gt;&gt; set(["run", "eat", "run"])
+{'eat', 'run'}
+&gt;&gt;&gt; type({}), type(set())
+(&lt;class 'dict'&gt;, &lt;class 'set'&gt;)</code></pre>
+<p>El orden en que se imprime depende del <a href="#g-hash">hash</a> de cada elemento, y el de las
+cadenas cambia en cada ejecución del intérprete: el mismo conjunto puede salir en otro orden la
+próxima vez.</p>
+</details>
+<details id="g-operaciones">
+<summary>Unión, intersección y diferencia</summary>
+<p>Las tres operaciones de los diagramas de Venn. Ninguna modifica los conjuntos originales:
+devuelven uno nuevo.</p>
+<pre><code>&gt;&gt;&gt; a = {"Survivor", "Strategist", "Untouchable"}
+&gt;&gt;&gt; b = {"Strategist", "Speed Runner"}
+&gt;&gt;&gt; a.union(b)            # los que están en alguno de los dos
+{'Survivor', 'Strategist', 'Untouchable', 'Speed Runner'}
+&gt;&gt;&gt; a.intersection(b)     # los que están en los dos
+{'Strategist'}
+&gt;&gt;&gt; a.difference(b)       # los de a que no están en b
+{'Survivor', 'Untouchable'}</code></pre>
+<p>La diferencia no es simétrica: <code>b.difference(a)</code> da
+<code>{'Speed Runner'}</code>. Para acumular sobre muchos conjuntos se empieza por el
+<em>elemento neutro</em> de la operación: el conjunto vacío para la unión (unir con nada no
+cambia nada) y el conjunto de todo lo posible para la intersección.</p>
+</details>
+<details id="g-hash">
+<summary>Tabla hash y objetos <em>hashables</em></summary>
+<p>Conjuntos y diccionarios guardan sus elementos en una tabla hash: a cada elemento se le
+calcula un número (su <em>hash</em>) que dice en qué casilla va, de modo que para saber si algo
+está basta con mirar en su casilla, sin recorrer el resto. Por eso
+<a href="#g-in"><code>in</code></a> es inmediato en ellos. La condición es que el hash de un
+objeto no cambie nunca, y por eso solo valen como elementos de un conjunto o claves de un
+diccionario los objetos <a href="#g-mutable">inmutables</a>: números, cadenas, tuplas. Una
+lista no:</p>
+<pre><code>&gt;&gt;&gt; {(1, 2): "cofre"}
+{(1, 2): 'cofre'}
+&gt;&gt;&gt; {[1, 2]: "cofre"}
+TypeError: unhashable type: 'list'</code></pre>
+</details>
+<details id="g-dict">
+<summary>Diccionario (<code>dict</code>)</summary>
+<p>Parejas <em>clave: valor</em>, entre llaves: <code>{'sword': 1, 'potion': 5}</code>. Se
+accede por clave, no por posición: <code>inv['potion']</code> da <code>5</code>, y una clave que
+no existe lanza <code>KeyError</code>. Asignar a una clave la crea si no estaba y la sobrescribe
+si estaba, así que las claves no se repiten. <code>d.update(otro)</code> hace lo mismo con todas
+las parejas de otro diccionario.</p>
+<pre><code>&gt;&gt;&gt; inv = {"sword": 1}
+&gt;&gt;&gt; inv["potion"] = 5
+&gt;&gt;&gt; inv.update({"shield": 2, "sword": 3})
+&gt;&gt;&gt; inv
+{'sword': 3, 'potion': 5, 'shield': 2}</code></pre>
+<p>Su tipo se anota con el de las claves y el de los valores: <code>dict[str, int]</code>.</p>
+</details>
+<details id="g-orden">
+<summary>El orden de inserción de un diccionario</summary>
+<p>Desde Python 3.7, un diccionario recuerda el orden en que se añadieron sus claves, y se
+recorre y se imprime en ese orden. Sobrescribir el valor de una clave que ya estaba no la mueve
+de sitio (en el ejemplo de arriba, <code>sword</code> sigue la primera). Un conjunto, en cambio,
+no garantiza ningún orden.</p>
+</details>
+<details id="g-vistas">
+<summary><code>keys()</code>, <code>values()</code> y recorrer un diccionario</summary>
+<p><code>d.keys()</code> da las claves y <code>d.values()</code> los valores, en orden de
+inserción. No son listas sino <em>vistas</em> (se imprimen como
+<code>dict_keys([...])</code>), y por eso se envuelven en <code>list()</code> cuando se quiere
+una lista de verdad. Un <code>for</code> directo sobre el diccionario recorre sus claves.</p>
+<pre><code>&gt;&gt;&gt; inv = {"sword": 1, "potion": 5}
+&gt;&gt;&gt; inv.keys()
+dict_keys(['sword', 'potion'])
+&gt;&gt;&gt; list(inv.keys())
+['sword', 'potion']
+&gt;&gt;&gt; sum(inv.values())
+6</code></pre>
+</details>
+<details id="g-in">
+<summary>El operador <code>in</code></summary>
+<p><code>x in coleccion</code> pregunta si algo está, y devuelve <code>True</code> o
+<code>False</code>. En una lista o una tupla compara elemento a elemento; en un conjunto mira
+directamente en la <a href="#g-hash">tabla hash</a>; en un diccionario pregunta por las
+<strong>claves</strong>, no por los valores. Es la pregunta «¿esto ya está?» del prólogo del
+enunciado, y la forma de detectar un objeto repetido antes de guardarlo.</p>
+</details>
+
+<h3>Generadores y comprensiones</h3>
+<details id="g-iterable">
+<summary>Iterable e iterador</summary>
+<p>Un <em>iterable</em> es cualquier cosa que se puede recorrer con un <code>for</code>: una
+lista, una tupla, una cadena, un conjunto, un diccionario. Un <em>iterador</em> es el objeto que
+lleva la cuenta de por dónde va ese recorrido: cada vez que se le pide el siguiente elemento con
+<a href="#g-next"><code>next()</code></a>, lo da y avanza. Un <code>for</code> hace eso por
+dentro: pide un iterador al iterable y llama a <code>next()</code> hasta que se acaba.</p>
+</details>
+<details id="g-generador">
+<summary>Función generadora y <code>yield</code></summary>
+<p>Una función que contiene <code>yield</code>. Llamarla <strong>no ejecuta su código</strong>:
+devuelve un objeto generador, que es un <a href="#g-iterable">iterador</a>. El código arranca con
+el primer <code>next()</code>, corre hasta el primer <code>yield</code>, entrega ese valor y se
+queda en pausa en esa línea, con todas sus variables intactas. El siguiente
+<code>next()</code> la despierta justo ahí. Cuando la función termina, el generador se ha
+agotado.</p>
+<pre><code>def cuenta_atras(n: int) -&gt; Generator[int, None, None]:
+    while n &gt; 0:
+        yield n      # entrega un valor y se queda en pausa aquí
+        n -= 1</code></pre>
+<pre><code>&gt;&gt;&gt; c = cuenta_atras(2)
+&gt;&gt;&gt; next(c)
+2
+&gt;&gt;&gt; next(c)
+1
+&gt;&gt;&gt; next(c)
+StopIteration</code></pre>
+<p>La diferencia con <code>return</code>: <code>return</code> termina la función y tira sus
+variables; <code>yield</code> la suspende y las conserva. Como solo existe el valor actual, un
+generador puede producir una serie tan larga como se quiera, incluso sin fin, sin gastar
+memoria en guardarla.</p>
+</details>
+<details id="g-next">
+<summary><code>next()</code> y <code>StopIteration</code></summary>
+<p><code>next(it)</code> pide a un iterador su siguiente valor. Cuando no quedan, lanza la
+excepción <code>StopIteration</code>: es la señal de «se acabó», no un error. Un
+<code>for</code> la captura por ti y termina el bucle en silencio; si llamas a
+<code>next()</code> a mano, te toca a ti. Con un generador infinito
+(<code>while True</code> alrededor del <code>yield</code>) esa señal no llega nunca: quien lo
+usa decide cuándo dejar de pedir.</p>
+</details>
+<details id="g-typing">
+<summary><code>typing.Generator</code>: el tipo de un generador</summary>
+<p>La anotación de retorno de una función generadora:
+<code>Generator[Y, S, R]</code>. Los tres parámetros son lo que entrega cada
+<code>yield</code> (<code>Y</code>), lo que se le puede enviar desde fuera con
+<code>send()</code> (<code>S</code>) y lo que devuelve al terminar (<code>R</code>). En este
+módulo no se envía nada ni se devuelve nada al final, así que los dos últimos son
+<code>None</code>: un generador de eventos es
+<code>Generator[tuple[str, str], None, None]</code>.</p>
+</details>
+<details id="g-comprension">
+<summary>Comprensión</summary>
+<p>Una expresión que construye una colección describiendo sus elementos, en vez de crearla vacía
+y rellenarla con un bucle. Lleva, por este orden, qué se guarda, de dónde sale cada elemento y,
+si hace falta, qué condición debe cumplir:</p>
+<pre><code>[expresión for x in iterable if condición]          # lista
+{clave: valor for x in iterable if condición}       # diccionario
+{expresión for x in iterable if condición}          # conjunto</code></pre>
+<pre><code>&gt;&gt;&gt; niveles = [3, 12, 7, 20]
+&gt;&gt;&gt; [n * 2 for n in niveles]
+[6, 24, 14, 40]
+&gt;&gt;&gt; [n for n in niveles if n &gt; 10]
+[12, 20]
+&gt;&gt;&gt; {n: n * n for n in niveles if n &lt; 10}
+{3: 9, 7: 49}</code></pre>
+<p>La primera transforma (el <code>map</code> de otros lenguajes), la segunda filtra (el
+<code>filter</code>) y la tercera hace las dos cosas y produce un diccionario.</p>
+</details>
+
+<h3>Las reglas del módulo</h3>
+<details id="g-autorizado">
+<summary>Qué significa «Authorized» en este módulo</summary>
+<p>Cada ejercicio trae una lista corta de funciones autorizadas, pero dos notas del enunciado
+la amplían: <code>str</code>, <code>int</code> y <code>float</code> se pueden usar siempre, con
+todos sus métodos y constructores; y cada estructura de datos nueva, una vez que un ejercicio la
+ha presentado, se puede usar con todos los métodos de su clase. La lista limita, por tanto, las
+<strong>funciones sueltas</strong>: en ex4 no hay <code>max()</code> ni <code>min()</code>, y en
+ex0 no hay <code>range()</code>. Los métodos (<code>lista.append()</code>,
+<code>cadena.split()</code>, <code>lista.pop()</code>) no dependen de esa lista. Aun así, las
+soluciones de esta página procuran resolver cada ejercicio con lo que su lista nombra, porque
+es lo que el ejercicio quiere que practiques.</p>
+</details>
+<details id="g-division">
+<summary>La división <code>/</code> y <code>round()</code></summary>
+<p>En Python 3, <code>/</code> devuelve siempre un <code>float</code>, aunque la división sea
+exacta: <code>9650 / 5</code> es <code>1930.0</code>, no <code>1930</code> (la división entera
+es <code>//</code>). <code>round(x, n)</code> redondea a <code>n</code> decimales y devuelve un
+número, no un texto: <code>round(25.0, 1)</code> se imprime <code>25.0</code> y
+<code>round(8.333, 1)</code>, <code>8.3</code>.</p>
+</details>
+</div>
 
 <div class="card" id="pide">
 <h2>Qué pide</h2>
 <div class="meta"><span>Rank: <b>02</b></span><span>Python: <b>3.10 o superior</b></span><span>Obligatorio: <b>flake8</b>, <b>mypy</b></span><span>Ejercicios: <b>7</b> (ex0–ex6)</span></div>
+<p>Las instrucciones generales del enunciado:</p>
 <ul>
   <li>Código que pase <strong>flake8</strong> y anotaciones de tipo en todas las funciones
   y métodos, comprobadas con <strong>mypy</strong>.</li>
@@ -66,11 +387,23 @@ herramientas de sintaxis: los generadores y las comprensiones.</div>
   <code>import</code> (los imports se verán a fondo en un proyecto posterior).</li>
   <li><strong>Prohibido</strong> leer o escribir ficheros: todo se procesa en memoria o llega
   por la línea de comandos.</li>
-  <li>De partida solo se permiten los tipos <code>str</code>, <code>int</code> y
-  <code>float</code> con sus métodos. Cada estructura nueva, cuando un ejercicio la presenta,
-  se puede usar desde ahí con todos sus métodos.</li>
+  <li><code>str</code>, <code>int</code> y <code>float</code> se pueden usar siempre, con todos
+  sus métodos y constructores. Cada estructura nueva, cuando un ejercicio la presenta, se puede
+  usar desde ahí con todos sus métodos: es lo que hay que tener en cuenta al leer la lista de
+  <a href="#g-autorizado">autorizados</a> de cada ejercicio.</li>
   <li>Mostrar las operaciones básicas y alguna técnica avanzada de cada estructura.</li>
 </ul>
+<p>De dónde saca los datos cada ejercicio, que es lo primero que hay que saber para probarlos:</p>
+<table>
+<tr><th>Ejercicio</th><th>Estructura</th><th>Entrada</th></tr>
+<tr><td>ex0</td><td>la lista <code>sys.argv</code></td><td>argumentos del programa</td></tr>
+<tr><td>ex1</td><td>lista propia</td><td>argumentos del programa</td></tr>
+<tr><td>ex2</td><td>tupla</td><td>teclado, con <code>input()</code></td></tr>
+<tr><td>ex3</td><td>conjunto</td><td>ninguna: datos al azar</td></tr>
+<tr><td>ex4</td><td>diccionario</td><td>argumentos del programa</td></tr>
+<tr><td>ex5</td><td>generador</td><td>ninguna: datos al azar</td></tr>
+<tr><td>ex6</td><td>comprensiones</td><td>ninguna: datos al azar</td></tr>
+</table>
 </div>
 
 <div class="card" id="ex0">
@@ -80,13 +413,61 @@ herramientas de sintaxis: los generadores y las comprensiones.</div>
 argumentos hay, cada uno numerado y el total (que incluye el nombre del programa). Sin
 argumentos, avisa con «No arguments provided!». Una cadena entre comillas, como
 <code>"Data Quest"</code>, llega como un único argumento.</p>
-<div class="trasfondo"><b>Qué te obliga a aprender</b> — Las listas, empezando por una que ya
+<pre><code>import sys
+
+
+def main() -&gt; None:
+    print("=== Command Quest ===")
+    print(f"Program name: {sys.argv[0]}")
+    if (len(sys.argv) &gt; 1):
+        print(f"Arguments received: {len(sys.argv) - 1}")
+        i = 1
+        while (i &lt; len(sys.argv)):
+            print(f"Argument {i}: {sys.argv[i]}")
+            i = i + 1
+    else:
+        print("No arguments provided!")
+    print(f"Total arguments: {len(sys.argv)}")
+
+
+if __name__ == "__main__":
+    main()</code></pre>
+<pre><code>$&gt; python3 ft_command_quest.py
+=== Command Quest ===
+Program name: ft_command_quest.py
+No arguments provided!
+Total arguments: 1
+
+$&gt; python3 ft_command_quest.py hello world 42
+=== Command Quest ===
+Program name: ft_command_quest.py
+Arguments received: 3
+Argument 1: hello
+Argument 2: world
+Argument 3: 42
+Total arguments: 4</code></pre>
+<p><a href="#g-argv"><code>sys.argv</code></a> ya es una lista hecha, y el ejercicio consiste
+en leerla. <code>sys.argv[0]</code> es el nombre del programa, tal como se escribió en la
+terminal. Los argumentos de verdad son los demás, así que hay
+<code>len(sys.argv) - 1</code>, y el total que pide la última línea es
+<code>len(sys.argv)</code> a secas.</p>
+<p><b>El bucle empieza en 1.</b> Es la forma elegida de no volver a imprimir el nombre del
+programa: un <code>while</code> con un índice que va de 1 a <code>len(sys.argv) - 1</code>, y
+ese mismo índice sirve de número en «Argument 1», «Argument 2»… Es un bucle al estilo de C
+porque <code>range()</code> no está entre lo autorizado en este ejercicio.</p>
+<p><b>Las alternativas</b>, que el enunciado avisa que pueden preguntarte: recorrer la
+rebanada <code>sys.argv[1:]</code> (<a href="#g-indices">slicing</a>), que es una lista nueva
+sin la posición 0, llevando el número en un contador aparte; o desempaquetar,
+<code>programa, *resto = sys.argv</code>. Las tres dan la misma salida.</p>
+<p>Las comillas de <code>"Data Quest"</code> no llegan al programa: las consume la shell, que
+es quien decide dónde acaba cada argumento.</p>
+<div class="trasfondo"><b>Qué te obliga a aprender</b> — Las <a href="#g-lista">listas</a>, empezando por una que ya
 existe: <code>sys.argv</code> es el <code>argv</code> del <code>main</code> de C convertido en
 lista de cadenas, con el nombre del programa en la posición 0. La diferencia es que ya no hace
 falta <code>argc</code>, porque la lista sabe su longitud (<code>len</code>). El enunciado avisa
 de que hay varias formas de no volver a imprimir el nombre del programa junto a los argumentos
 y de que en la evaluación te pedirán alternativas: es la puerta a los índices negativos y al
-<em>slicing</em> (<code>lista[inicio:fin]</code>).</div>
+<a href="#g-indices"><em>slicing</em></a> (<code>lista[inicio:fin]</code>).</div>
 </div>
 
 <div class="card" id="ex1">
@@ -97,13 +478,83 @@ y de que en la evaluación te pedirán alternativas: es la puerta a los índices
 mensajes adecuados y calcular estadísticas: cuántas hay, total, media, máxima, mínima y rango.
 Si se mezclan valores válidos e inválidos, los inválidos se descartan con un aviso y se sigue
 con el resto, salvo que no quede ninguno, en cuyo caso se muestra el mensaje de uso.</p>
-<div class="trasfondo"><b>Qué te obliga a aprender</b> — Construir una lista propia y hacerla
+<pre><code>import sys
+
+
+def main() -&gt; None:
+    print("=== Player Score Analytics ===")
+    a = []
+    i = 1
+    while (i &lt; len(sys.argv)):
+        try:
+            a.append(int(sys.argv[i]))
+        except ValueError:
+            print(f"Invalid parameter: '{sys.argv[i]}'")
+        i = i + 1
+    if a == []:
+        print(
+            "No scores provided. "
+            "Usage: python3 ft_score_analytics.py &lt;score1&gt; &lt;score2&gt; ..."
+        )
+    else:
+        print(f"Scores processed: {a}")
+        print(f"Total players: {len(a)}")
+        print(f"Total score: {sum(a)}")
+        print(f"Average score: {sum(a) / len(a)}")
+        print(f"High score: {max(a)}")
+        print(f"Low score: {min(a)}")
+        print(f"Score range: {max(a) - min(a)}")
+
+
+if __name__ == "__main__":
+    main()</code></pre>
+<pre><code>$&gt; python3 ft_score_analytics.py 1500 2300 1800 2100 1950
+=== Player Score Analytics ===
+Scores processed: [1500, 2300, 1800, 2100, 1950]
+Total players: 5
+Total score: 9650
+Average score: 1930.0
+High score: 2300
+Low score: 1500
+Score range: 800
+
+$&gt; python3 ft_score_analytics.py ab 2300 ac 1500
+=== Player Score Analytics ===
+Invalid parameter: 'ab'
+Invalid parameter: 'ac'
+Scores processed: [2300, 1500]
+Total players: 2
+Total score: 3800
+Average score: 1900.0
+High score: 2300
+Low score: 1500
+Score range: 800
+
+$&gt; python3 ft_score_analytics.py ab ac
+=== Player Score Analytics ===
+Invalid parameter: 'ab'
+Invalid parameter: 'ac'
+No scores provided. Usage: python3 ft_score_analytics.py &lt;score1&gt; &lt;score2&gt; ...</code></pre>
+<p>La lista <code>a</code> empieza vacía y crece con <code>append</code>. Cada argumento se
+intenta convertir con <code>int()</code> dentro de un <code>try</code>: si es un número, entra
+en la lista; si no, <code>int()</code> lanza <code>ValueError</code>, se avisa con «Invalid
+parameter» y el bucle sigue con el siguiente. El <code>try</code> va <strong>dentro</strong> del
+bucle, una vuelta cada uno: así un argumento malo no impide procesar los demás, que es lo que
+pide el enunciado.</p>
+<p><b>Un solo <code>if</code> cubre los dos casos sin datos.</b> Tanto si no había argumentos
+como si todos eran inválidos, la lista acaba vacía, y el mensaje de uso es el mismo. Esa
+comprobación no es un adorno: sin ella, <code>sum(a) / len(a)</code> dividiría entre cero y
+<code>max([])</code> lanzaría <code>ValueError</code>.</p>
+<p><b>La media sale <code>1930.0</code></b> porque la <a href="#g-division">división
+<code>/</code></a> siempre da un <code>float</code>; el total, que es una suma de enteros, sale
+sin decimales. El rango es la máxima menos la mínima.</p>
+<p>Convierte con <code>int()</code>, así que una puntuación como <code>12.5</code> se descarta
+como inválida: el enunciado solo enseña enteros.</p>
+<div class="trasfondo"><b>Qué te obliga a aprender</b> — Construir una <a href="#g-lista">lista</a> propia y hacerla
 crecer, combinando el <code>try</code>/<code>except</code> del módulo anterior con la limpieza
 de datos: el usuario es humano y se equivoca. También el placer de las funciones
 predefinidas: <code>sum</code>, <code>max</code> y <code>min</code> sobre una lista hacen en
-una palabra lo que en C era un bucle con su variable acumuladora. Ojo a la media del ejemplo,
-<code>1930.0</code>: en Python 3 la división <code>/</code> siempre devuelve un
-<code>float</code>, aunque sea exacta.</div>
+una palabra lo que en C era un bucle con su variable acumuladora.</div>
 </div>
 
 <div class="card" id="ex2">
@@ -117,8 +568,104 @@ distancia al origen <code>(0, 0, 0)</code>, pide un segundo punto y calcula la d
 los dos. La distancia es la euclídea, que el enunciado da con la fórmula: la raíz de la suma de
 las diferencias al cuadrado, el teorema de Pitágoras llevado a tres dimensiones. En el ejemplo
 los resultados salen con cuatro decimales.</p>
-<div class="trasfondo"><b>Qué te obliga a aprender</b> — Las tuplas y la idea de
-inmutabilidad: una posición se crea entera y no se modifica, y si el jugador se mueve se crea
+<pre><code>import math
+
+
+def get_player_pos() -&gt; tuple[float, float, float]:
+    """Ask for 'x,y,z' until the input is valid and return it as a tuple."""
+    while True:
+        text = input("Enter new coordinates as floats in format 'x,y,z': ")
+        try:
+            x, y, z = text.split(",")
+        except ValueError:
+            print("Invalid syntax")
+            continue
+        part = ""
+        values = []
+        try:
+            for raw in (x, y, z):
+                part = raw.strip()
+                values.append(float(part))
+        except ValueError as error:
+            print(f"Error on parameter '{part}': {error}")
+            continue
+        return (values[0], values[1], values[2])
+
+
+def distance(
+    a: tuple[float, float, float], b: tuple[float, float, float]
+) -&gt; float:
+    """Return the Euclidean distance between two 3D points."""
+    x1, y1, z1 = a
+    x2, y2, z2 = b
+    return math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2 + (z2 - z1) ** 2)
+
+
+def main() -&gt; None:
+    print("=== Game Coordinate System ===")
+    print()
+    print("Get a first set of coordinates")
+    first = get_player_pos()
+    print(f"Got a first tuple: {first}")
+    print(f"It includes: X={first[0]}, Y={first[1]}, Z={first[2]}")
+    print(f"Distance to center: {round(distance((0, 0, 0), first), 4)}")
+    print()
+    print("Get a second set of coordinates")
+    second = get_player_pos()
+    print(
+        "Distance between the 2 sets of coordinates: "
+        f"{round(distance(first, second), 4)}"
+    )
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (EOFError, KeyboardInterrupt):
+        print()
+        print("Input closed, bye!")</code></pre>
+<pre><code>$&gt; python3 ft_coordinate_system.py
+=== Game Coordinate System ===
+
+Get a first set of coordinates
+Enter new coordinates as floats in format 'x,y,z': hello world
+Invalid syntax
+Enter new coordinates as floats in format 'x,y,z': 1.0 , 2.5, 3.0
+Got a first tuple: (1.0, 2.5, 3.0)
+It includes: X=1.0, Y=2.5, Z=3.0
+Distance to center: 4.0311
+
+Get a second set of coordinates
+Enter new coordinates as floats in format 'x,y,z': 4,abc,5
+Error on parameter 'abc': could not convert string to float: 'abc'
+Enter new coordinates as floats in format 'x,y,z': 4,5,6
+Distance between the 2 sets of coordinates: 4.9244</code></pre>
+<p><code>get_player_pos</code> es un <code>while True</code> del que solo se sale con el
+<code>return</code> del final: cada fallo imprime su mensaje y hace <code>continue</code>, que
+vuelve a preguntar. Hay dos <code>try</code> porque hay dos errores distintos, con dos mensajes
+distintos en el ejemplo.</p>
+<p><b>La sintaxis.</b> <code>text.split(",")</code> <a href="#g-cadenas">parte la línea</a> por
+las comas, y el <a href="#g-desempaquetar">desempaquetado</a> en <code>x, y, z</code> solo
+funciona si salen exactamente tres trozos. Con «hello world» sale uno, el desempaquetado lanza
+<code>ValueError</code> y el programa responde «Invalid syntax». No hace falta contar las comas
+a mano.</p>
+<p><b>Los números.</b> Cada trozo se limpia con <code>strip()</code> y se convierte con
+<code>float()</code>; por eso «1.0 , 2.5, 3.0», con espacios, es válido. La variable
+<code>part</code> guarda el trozo que se está convirtiendo, y se declara antes del
+<code>try</code> para que exista dentro del <code>except</code>: así el mensaje puede decir
+cuál falló («Error on parameter 'abc'») seguido del texto de la propia excepción.</p>
+<p><b>La tupla se construye al final, entera.</b> Los valores se van juntando en una lista
+(que sí puede crecer) y se devuelven como <code>(values[0], values[1], values[2])</code>. Está
+escrito posición a posición, y no con <code>tuple(values)</code>, para que mypy pueda comprobar
+que son exactamente tres <code>float</code>, que es lo que promete la anotación.</p>
+<p><code>distance</code> desempaqueta los dos puntos y aplica la fórmula del enunciado; el
+origen se le pasa como la tupla <code>(0, 0, 0)</code>, sin función aparte. El redondeo a cuatro
+decimales se hace al imprimir, con <code>round()</code>, y no dentro del cálculo.</p>
+<p>El bloque final captura <code>EOFError</code> y <code>KeyboardInterrupt</code>: como el
+programa no deja de preguntar hasta recibir algo válido, Ctrl+D y Ctrl+C son la única salida,
+y sin esa captura terminarían en un traceback.</p>
+<div class="trasfondo"><b>Qué te obliga a aprender</b> — Las <a href="#g-tupla">tuplas</a> y la idea de
+<a href="#g-mutable">inmutabilidad</a>: una posición se crea entera y no se modifica, y si el jugador se mueve se crea
 otra. Eso permite usarlas donde una lista no vale, como clave de un diccionario. También
 partir una cadena por un separador y convertir cada trozo, con dos errores distintos que el
 ejemplo diferencia: la sintaxis mala («Invalid syntax») y el número malo («Error on parameter
@@ -131,7 +678,8 @@ no es <code>sys</code>: el módulo <code>math</code>.</div>
 <div class="meta"><span>Entrega: <b>ex3/ft_achievement_tracker.py</b></span><span>Autorizado: <b>len(), print(), import random, random.*, set(), set.union(), set.intersection(), set.difference()</b></span></div>
 <p>Una función <code>gen_player_achievements()</code> que, a partir de una lista fija y larga
 de logros, elige un número aleatorio de ellos y devuelve ese <strong>conjunto</strong> para un
-jugador. Con al menos cuatro jugadores, el programa calcula:</p>
+jugador. No recibe nada por argumentos ni por teclado. Con al menos cuatro jugadores, el
+programa calcula:</p>
 <ul>
   <li>todos los logros distintos conseguidos entre todos;</li>
   <li>los que tienen <em>todos</em> los jugadores;</li>
@@ -140,8 +688,120 @@ jugador. Con al menos cuatro jugadores, el programa calcula:</p>
 </ul>
 <p>El enunciado pide ajustar el número total de logros y cuántos se reparten para que todos
 esos conjuntos tengan probabilidades de no salir vacíos.</p>
+<pre><code>import random
+
+ACHIEVEMENTS: list[str] = [
+    "Boss Slayer",
+    "Collector Supreme",
+    "Crafting Genius",
+    "First Steps",
+    "Hidden Path Finder",
+    "Master Explorer",
+    "Sharp Mind",
+    "Speed Runner",
+    "Strategist",
+    "Survivor",
+    "Treasure Hunter",
+    "Unstoppable",
+    "Untouchable",
+    "World Savior",
+]
+MIN_PICKED: int = 6
+MAX_PICKED: int = 10
+
+
+def gen_player_achievements() -&gt; set[str]:
+    """Return a random set of achievements picked from the fixed list."""
+    amount = random.randint(MIN_PICKED, MAX_PICKED)
+    return set(random.sample(ACHIEVEMENTS, amount))
+
+
+def main() -&gt; None:
+    print("=== Achievement Tracker System ===")
+    print()
+    names = ["Alice", "Bob", "Charlie", "Dylan"]
+    players: dict[str, set[str]] = {}
+    for name in names:
+        players[name] = gen_player_achievements()
+        print(f"Player {name}: {players[name]}")
+    print()
+
+    distinct: set[str] = set()
+    common: set[str] = set(ACHIEVEMENTS)
+    for name in names:
+        distinct = distinct.union(players[name])
+        common = common.intersection(players[name])
+    print(f"All distinct achievements: {distinct}")
+    print()
+    print(f"Common achievements: {common}")
+    print()
+
+    for name in names:
+        others: set[str] = set()
+        for other in names:
+            if other != name:
+                others = others.union(players[other])
+        print(f"Only {name} has: {players[name].difference(others)}")
+    print()
+
+    for name in names:
+        missing = set(ACHIEVEMENTS).difference(players[name])
+        print(f"{name} is missing: {missing}")
+
+
+if __name__ == "__main__":
+    main()</code></pre>
+<pre><code>$&gt; python3 ft_achievement_tracker.py
+=== Achievement Tracker System ===
+
+Player Alice: {'Unstoppable', 'Treasure Hunter', 'Master Explorer', 'Speed Runner', 'First Steps', 'Boss Slayer', 'World Savior'}
+Player Bob: {'Sharp Mind', 'Crafting Genius', 'Unstoppable', 'Treasure Hunter', 'Master Explorer', 'Hidden Path Finder', 'Speed Runner', 'First Steps', 'Boss Slayer', 'World Savior'}
+Player Charlie: {'Unstoppable', 'Crafting Genius', 'Treasure Hunter', 'Speed Runner', 'Hidden Path Finder', 'Collector Supreme', 'World Savior'}
+Player Dylan: {'Sharp Mind', 'Crafting Genius', 'Master Explorer', 'Survivor', 'World Savior', 'Speed Runner', 'Hidden Path Finder', 'Collector Supreme', 'Strategist'}
+
+All distinct achievements: {'Treasure Hunter', 'Master Explorer', 'Speed Runner', 'First Steps', 'Hidden Path Finder', 'Boss Slayer', 'World Savior', 'Sharp Mind', 'Unstoppable', 'Crafting Genius', 'Survivor', 'Collector Supreme', 'Strategist'}
+
+Common achievements: {'World Savior', 'Speed Runner'}
+
+Only Alice has: set()
+Only Bob has: set()
+Only Charlie has: set()
+Only Dylan has: {'Strategist', 'Survivor'}
+
+Alice is missing: {'Sharp Mind', 'Crafting Genius', 'Survivor', 'Hidden Path Finder', 'Collector Supreme', 'Untouchable', 'Strategist'}
+Bob is missing: {'Strategist', 'Untouchable', 'Collector Supreme', 'Survivor'}
+Charlie is missing: {'Sharp Mind', 'Master Explorer', 'Survivor', 'First Steps', 'Untouchable', 'Boss Slayer', 'Strategist'}
+Dylan is missing: {'Unstoppable', 'Treasure Hunter', 'First Steps', 'Untouchable', 'Boss Slayer'}</code></pre>
+<p><b>La función que reparte.</b> <a href="#g-random"><code>random.randint</code></a> decide
+cuántos logros tocan, entre 6 y 10, y <code>random.sample</code> saca esa cantidad de la lista
+fija <strong>sin repetir ninguno</strong>; <code>set()</code> convierte el resultado en
+<a href="#g-conjunto">conjunto</a>. La alternativa a mano — sacar índices al azar y comprobar
+si el logro ya estaba — obliga a seguir hasta tener los que se querían, porque un repetido no
+suma. <code>sample</code> lo resuelve en una línea.</p>
+<p><b>Los jugadores</b> están en un diccionario <code>nombre → conjunto</code>, y se recorren
+con la lista <code>names</code>, que fija el orden de la salida.</p>
+<p><b>Todos los distintos y los comunes</b> se calculan en el mismo bucle, acumulando:
+<code>distinct</code> empieza en el conjunto vacío y se <a href="#g-operaciones">une</a> con
+cada jugador; <code>common</code> empieza en el conjunto de <em>todos</em> los logros y se
+interseca con cada jugador. Los dos puntos de partida son los elementos neutros de cada
+operación: si <code>common</code> empezara vacío, la intersección daría vacío siempre.</p>
+<p><b>Solo él.</b> Para cada jugador se construye la unión de los logros de los
+<em>demás</em> (un segundo bucle que se salta su propio nombre) y se le resta a los suyos con
+<code>difference</code>.</p>
+<p><b>Lo que le falta</b> se calcula contra la <strong>lista completa</strong> de logros, no
+contra los que alguien ha conseguido. En el ejemplo del enunciado se ve: <em>Hidden Path
+Finder</em> no lo tiene nadie, no aparece en «All distinct achievements» y aun así sale en lo
+que le falta a cada jugador.</p>
+<p><b>Los números.</b> Con 14 logros y de 6 a 10 por jugador, en una simulación de 20 000
+partidas hubo algún logro común el 82 % de las veces y algún logro exclusivo de un jugador
+concreto el 49 %. Las dos cosas tiran en sentidos opuestos: repartir más logros hace más
+fáciles los comunes y más difíciles los exclusivos. El enunciado solo pide que sea
+<em>probable</em> que no salgan vacíos; cuando alguno sale, se imprime <code>set()</code>.</p>
+<p>Solo usa lo que nombra la lista de autorizados: <code>union</code>,
+<code>intersection</code> y <code>difference</code> devuelven un conjunto nuevo, y por eso el
+resultado se vuelve a asignar a la variable en cada vuelta.</p>
 <div class="trasfondo"><b>Qué te obliga a aprender</b> — La teoría de conjuntos de las
-matemáticas convertida en tipo de datos: unión, intersección y diferencia, los diagramas de
+matemáticas convertida en tipo de datos: <a href="#g-operaciones">unión, intersección y diferencia</a>, los diagramas de
 Venn de toda la vida. Un conjunto no admite repetidos y no tiene orden, y por eso al imprimirlo
 los elementos salen en un orden que puede cambiar de una ejecución a otra. La pregunta del
 enunciado — cómo imprime Python un conjunto vacío y por qué — tiene que ver con las llaves:
@@ -151,58 +811,385 @@ enunciado — cómo imprime Python un conjunto vacío y por qué — tiene que v
 <div class="card" id="ex4">
 <h2><span class="ex">ex4</span>ft_inventory_system</h2>
 <div class="meta"><span>Entrega: <b>ex4/ft_inventory_system.py</b></span><span>Autorizado: <b>import sys, sys.argv, len(), print(), sum(), list(), round(), dict.keys(), dict.values(), dict.update()</b></span></div>
-<p>Cada argumento tiene el formato <code>&lt;item_name&gt;:&lt;quantity&gt;</code>. Los
+<p>El inventario llega <strong>por los argumentos del programa</strong>, cada uno con el
+formato <code>&lt;item_name&gt;:&lt;quantity&gt;</code>. Los
 inválidos (sintaxis mala, cantidad que no es un número, objeto repetido) se descartan con un
 mensaje de error; los válidos van a un <strong>diccionario</strong> con la cantidad guardada como
 <code>int</code>. Después: mostrar el inventario, la lista de objetos, la cantidad total, el
 porcentaje que representa cada objeto (con un decimal en el ejemplo), el más y el menos
 abundante — <strong>en caso de empate, el primero que apareció en la línea de comandos</strong>
 — y, por último, añadir un objeto nuevo y mostrar el inventario otra vez.</p>
-<div class="trasfondo"><b>Qué te obliga a aprender</b> — El diccionario, la estructura estrella
+<pre><code>import sys
+
+
+def parse_inventory(params: list[str]) -&gt; dict[str, int]:
+    """Build the inventory from the parameters, reporting the invalid ones."""
+    inventory: dict[str, int] = {}
+    for param in params:
+        parts = param.split(":")
+        if len(parts) != 2 or parts[0] == "":
+            print(f"Error - invalid parameter '{param}'")
+            continue
+        name, text = parts
+        if name in inventory:
+            print(f"Redundant item '{name}' - discarding")
+            continue
+        try:
+            quantity = int(text)
+            if quantity &lt; 0:
+                raise ValueError("quantity can't be negative")
+        except ValueError as error:
+            print(f"Quantity error for '{name}': {error}")
+            continue
+        inventory.update({name: quantity})
+    return inventory
+
+
+def print_percentages(inventory: dict[str, int], total: int) -&gt; None:
+    """Print the share of the total quantity that each item represents."""
+    for name in inventory.keys():
+        percentage = round(inventory[name] * 100 / total, 1)
+        print(f"Item {name} represents {percentage}%")
+
+
+def print_extremes(inventory: dict[str, int]) -&gt; None:
+    """Print the most and least abundant items; the first one wins a tie."""
+    names = list(inventory.keys())
+    most = names[0]
+    least = names[0]
+    for name in names:
+        if inventory[name] &gt; inventory[most]:
+            most = name
+        if inventory[name] &lt; inventory[least]:
+            least = name
+    print(f"Item most abundant: {most} with quantity {inventory[most]}")
+    print(f"Item least abundant: {least} with quantity {inventory[least]}")
+
+
+def main() -&gt; None:
+    print("=== Inventory System Analysis ===")
+    inventory = parse_inventory(sys.argv[1:])
+    print(f"Got inventory: {inventory}")
+    print(f"Item list: {list(inventory.keys())}")
+    total = sum(inventory.values())
+    print(f"Total quantity of the {len(inventory)} items: {total}")
+    if total &gt; 0:
+        print_percentages(inventory, total)
+        print_extremes(inventory)
+    else:
+        print("Nothing to analyse: the inventory holds no quantity")
+    inventory.update({"magic_item": 1})
+    print(f"Updated inventory: {inventory}")
+
+
+if __name__ == "__main__":
+    main()</code></pre>
+<pre><code>$&gt; python3 ft_inventory_system.py sword:1 potion:5 shield:2 armor:3 helmet:1 sword:2 hello key:value
+=== Inventory System Analysis ===
+Redundant item 'sword' - discarding
+Error - invalid parameter 'hello'
+Quantity error for 'key': invalid literal for int() with base 10: 'value'
+Got inventory: {'sword': 1, 'potion': 5, 'shield': 2, 'armor': 3, 'helmet': 1}
+Item list: ['sword', 'potion', 'shield', 'armor', 'helmet']
+Total quantity of the 5 items: 12
+Item sword represents 8.3%
+Item potion represents 41.7%
+Item shield represents 16.7%
+Item armor represents 25.0%
+Item helmet represents 8.3%
+Item most abundant: potion with quantity 5
+Item least abundant: sword with quantity 1
+Updated inventory: {'sword': 1, 'potion': 5, 'shield': 2, 'armor': 3, 'helmet': 1, 'magic_item': 1}
+
+$&gt; python3 ft_inventory_system.py
+=== Inventory System Analysis ===
+Got inventory: {}
+Item list: []
+Total quantity of the 0 items: 0
+Nothing to analyse: the inventory holds no quantity
+Updated inventory: {'magic_item': 1}</code></pre>
+<p><b>Tres filtros, en este orden.</b> Cada argumento pasa por tres comprobaciones, y cada una
+tiene su mensaje:</p>
+<ul>
+  <li><b>Sintaxis.</b> <code>param.split(":")</code> tiene que dar <a href="#g-cadenas">exactamente
+  dos trozos</a>, y el primero no puede estar vacío. «hello» da uno y «a:b:c» da tres:
+  «Error - invalid parameter».</li>
+  <li><b>Repetido.</b> <a href="#g-in"><code>name in inventory</code></a> pregunta si la clave ya
+  está. Si está, se descarta el nuevo y se queda el primero: «Redundant item».</li>
+  <li><b>Cantidad.</b> <code>int(text)</code> dentro de un <code>try</code>. El texto del ejemplo,
+  «invalid literal for int() with base 10: 'value'», es el mensaje de la propia excepción. Una
+  cantidad negativa se rechaza por el mismo camino, lanzando un <code>ValueError</code> propio
+  con <code>raise</code>.</li>
+</ul>
+<p>Lo que supera los tres entra con <code>inventory.update({name: quantity})</code>.</p>
+<p><b>Las operaciones</b> son casi una por línea: la lista de objetos es
+<a href="#g-vistas"><code>list(inventory.keys())</code></a>, el total es
+<code>sum(inventory.values())</code> y el número de objetos, <code>len(inventory)</code>. El
+porcentaje es la cantidad por cien entre el total, <a href="#g-division">redondeado</a> a un
+decimal: por eso sale <code>25.0%</code> y no <code>25%</code>.</p>
+<p><b>El más y el menos abundante, a mano.</b> <code>max()</code> y <code>min()</code> no
+están autorizados aquí, así que es un bucle con dos candidatos que empiezan siendo el primer
+objeto. Las comparaciones son <strong>estrictas</strong> (<code>&gt;</code> y
+<code>&lt;</code>): un objeto con la misma cantidad que el candidato no lo desbanca, y como el
+diccionario se recorre en <a href="#g-orden">orden de inserción</a>, que es el de la línea de
+comandos, el empate lo gana el primero. En el ejemplo, <code>sword</code> y
+<code>helmet</code> tienen 1 y sale <code>sword</code>.</p>
+<p><b>El inventario vacío.</b> Es la pista del enunciado. Sin argumentos válidos el total es 0,
+y calcular porcentajes dividiría entre cero; además no habría «primer objeto» del que partir.
+El <code>if total &gt; 0</code> se salta esas dos partes con un mensaje — que no viene en el
+enunciado, es una decisión de esta solución — y el programa sigue hasta añadir el objeto nuevo.</p>
+<p><b>El objeto nuevo</b> se añade con <code>update</code> y aparece el último, por el orden de
+inserción. Si alguien ya había pasado <code>magic_item</code> como argumento,
+<code>update</code> sobrescribe su cantidad sin moverlo de sitio.</p>
+<div class="trasfondo"><b>Qué te obliga a aprender</b> — El <a href="#g-dict">diccionario</a>, la estructura estrella
 de Python: por dentro, los propios objetos y módulos guardan sus atributos en diccionarios.
 Buscar por clave es inmediato, comprobar si una clave ya existe también, y desde Python 3.7 los
 diccionarios <em>recuerdan el orden de inserción</em>: eso es lo que hace posible el criterio de
 desempate «el primero de la línea de comandos» y que el inventario se imprima en el mismo orden
-en que llegó. La pista del enunciado: «al principio del juego, el inventario suele estar
-vacío».</div>
+en que llegó.</div>
 </div>
 
 <div class="card" id="ex5">
 <h2><span class="ex">ex5</span>ft_data_stream</h2>
 <div class="meta"><span>Entrega: <b>ex5/ft_data_stream.py</b></span><span>Autorizado: <b>next(), range(), len(), print(), import typing, typing.Generator, import random, random.*</b></span></div>
-<p>Una función generadora <strong>infinita</strong>, <code>gen_event()</code>, que en cada
-<code>next()</code> devuelve un evento nuevo como tupla <code>(nombre, acción)</code>, con un
-jugador y una acción elegidos al azar de sendas listas. El programa muestra mil eventos sacados
-de ella, luego construye una lista de diez eventos con el mismo generador y, por último, una
-segunda función generadora, <code>consume_event</code>, recibe esa lista y, hasta vaciarla, elige
-uno de sus elementos al azar, lo quita de la lista y lo entrega con <code>yield</code>. Esta
-última debe usarse directamente en un <code>for … in …</code>.</p>
-<p>La idea general, con un ejemplo ajeno al ejercicio:</p>
-<pre><code>def cuenta_atras(n: int) -&gt; Generator[int, None, None]:
-    while n &gt; 0:
-        yield n      # entrega un valor y se queda en pausa aquí
-        n -= 1</code></pre>
+<p>No recibe ninguna entrada. El ejercicio tiene tres partes, y las dos funciones que pide
+son <a href="#g-generador">generadoras</a>:</p>
+<ul>
+  <li><b><code>gen_event()</code>, un generador sin fin.</b> Tiene una lista de jugadores y otra
+  de acciones, y en cada <a href="#g-next"><code>next()</code></a> entrega un evento nuevo como
+  tupla <code>(nombre, acción)</code>, los dos elegidos al azar. El programa hace un bucle de
+  mil vueltas y muestra los mil eventos, numerados del 0 al 999: «Event 0: Player bob did
+  action run».</li>
+  <li><b>Una lista de diez eventos</b>, sacados del mismo <code>gen_event()</code>, que se
+  imprime entera: «Built list of 10 events: [...]».</li>
+  <li><b><code>consume_event</code>, un generador que sí termina.</b> Recibe esa lista y,
+  mientras no esté vacía, elige uno de sus elementos al azar, lo <strong>quita de la
+  lista</strong> y lo entrega con <code>yield</code>. Debe usarse directamente en un
+  <code>for … in …</code>, y en cada vuelta se imprime el evento obtenido y lo que queda en la
+  lista, hasta «Remains in list: []».</li>
+</ul>
+<pre><code>import random
+import typing
+
+PLAYERS: list[str] = ["alice", "bob", "charlie", "dylan"]
+ACTIONS: list[str] = [
+    "run",
+    "eat",
+    "sleep",
+    "grab",
+    "move",
+    "climb",
+    "swim",
+    "use",
+    "release",
+]
+
+
+def gen_event() -&gt; typing.Generator[tuple[str, str], None, None]:
+    """Yield random (name, action) events forever."""
+    while True:
+        yield (random.choice(PLAYERS), random.choice(ACTIONS))
+
+
+def consume_event(
+    events: list[tuple[str, str]],
+) -&gt; typing.Generator[tuple[str, str], None, None]:
+    """Remove random events from the list and yield them until it is empty."""
+    while len(events) &gt; 0:
+        index = random.randrange(len(events))
+        yield events.pop(index)
+
+
+def main() -&gt; None:
+    print("=== Game Data Stream Processor ===")
+    stream = gen_event()
+    for number in range(1000):
+        name, action = next(stream)
+        print(f"Event {number}: Player {name} did action {action}")
+
+    events: list[tuple[str, str]] = []
+    for _ in range(10):
+        events.append(next(stream))
+    print(f"Built list of 10 events: {events}")
+
+    for event in consume_event(events):
+        print(f"Got event from list: {event}")
+        print(f"Remains in list: {events}")
+
+
+if __name__ == "__main__":
+    main()</code></pre>
+<pre><code>$&gt; python3 ft_data_stream.py
+=== Game Data Stream Processor ===
+Event 0: Player dylan did action move
+Event 1: Player charlie did action swim
+Event 2: Player dylan did action use
+Event 3: Player dylan did action swim
+Event 4: Player bob did action sleep
+[...]
+Event 998: Player alice did action move
+Event 999: Player charlie did action release
+Built list of 10 events: [('charlie', 'eat'), ('charlie', 'eat'), ('charlie', 'use'), ('dylan', 'sleep'), ('dylan', 'swim'), ('charlie', 'move'), ('dylan', 'grab'), ('charlie', 'move'), ('charlie', 'grab'), ('dylan', 'move')]
+Got event from list: ('dylan', 'swim')
+Remains in list: [('charlie', 'eat'), ('charlie', 'eat'), ('charlie', 'use'), ('dylan', 'sleep'), ('charlie', 'move'), ('dylan', 'grab'), ('charlie', 'move'), ('charlie', 'grab'), ('dylan', 'move')]
+Got event from list: ('charlie', 'move')
+Remains in list: [('charlie', 'eat'), ('charlie', 'eat'), ('charlie', 'use'), ('dylan', 'sleep'), ('dylan', 'grab'), ('charlie', 'move'), ('charlie', 'grab'), ('dylan', 'move')]
+Got event from list: ('charlie', 'use')
+Remains in list: [('charlie', 'eat'), ('charlie', 'eat'), ('dylan', 'sleep'), ('dylan', 'grab'), ('charlie', 'move'), ('charlie', 'grab'), ('dylan', 'move')]
+Got event from list: ('charlie', 'move')
+Remains in list: [('charlie', 'eat'), ('charlie', 'eat'), ('dylan', 'sleep'), ('dylan', 'grab'), ('charlie', 'grab'), ('dylan', 'move')]
+Got event from list: ('dylan', 'sleep')
+Remains in list: [('charlie', 'eat'), ('charlie', 'eat'), ('dylan', 'grab'), ('charlie', 'grab'), ('dylan', 'move')]
+Got event from list: ('charlie', 'grab')
+Remains in list: [('charlie', 'eat'), ('charlie', 'eat'), ('dylan', 'grab'), ('dylan', 'move')]
+Got event from list: ('charlie', 'eat')
+Remains in list: [('charlie', 'eat'), ('dylan', 'grab'), ('dylan', 'move')]
+Got event from list: ('dylan', 'move')
+Remains in list: [('charlie', 'eat'), ('dylan', 'grab')]
+Got event from list: ('charlie', 'eat')
+Remains in list: [('dylan', 'grab')]
+Got event from list: ('dylan', 'grab')
+Remains in list: []</code></pre>
+<p><b><code>gen_event</code> es un <code>while True</code> con un <code>yield</code>
+dentro.</b> Cada vuelta elige un jugador y una acción con
+<a href="#g-random"><code>random.choice</code></a> y entrega la tupla. No hay condición de
+salida porque no hace falta: la función solo avanza cuando alguien le pide un valor, y entre
+petición y petición está parada en la línea del <code>yield</code>.</p>
+<p><b>Llamar a <code>gen_event()</code> no genera nada.</b> <code>stream = gen_event()</code>
+solo crea el objeto generador; el primer evento se calcula en el primer
+<code>next(stream)</code>. El generador se crea <strong>una vez</strong>, fuera del bucle: con
+<code>next(gen_event())</code> dentro se estaría creando un generador nuevo en cada vuelta para
+pedirle un único valor.</p>
+<p><b>Quien cuenta hasta mil es el programa, no el generador.</b> El
+<code>for number in range(1000)</code> pide mil veces y usa <code>number</code> para numerar
+los eventos desde 0. Cada tupla se <a href="#g-desempaquetar">desempaqueta</a> en
+<code>name, action</code> para montar la frase.</p>
+<p><b>La lista de diez</b> sale del mismo generador, que sigue vivo donde se quedó: diez
+<code>next()</code> más, cada uno con su <code>append</code>. Lo que distingue esta parte de la
+anterior es que aquí los eventos sí se guardan.</p>
+<p><b><code>consume_event</code> sí termina.</b> Su bucle es
+<code>while len(events) &gt; 0</code>. En cada vuelta, <code>random.randrange(len(events))</code>
+da un índice válido de la lista tal como está en ese momento, y <code>events.pop(index)</code>
+hace las dos cosas que pide el enunciado: quita ese elemento de la lista y lo devuelve, listo
+para el <code>yield</code>. Cuando la lista se vacía, el <code>while</code> acaba, la función
+llega a su final y el <code>for</code> que la está recorriendo termina solo, sin ninguna
+comprobación por su parte.</p>
+<p><b>Por qué «Remains in list» ve la lista encogida.</b> La lista es
+<a href="#g-mutable">mutable</a> y el generador recibe la misma lista que tiene
+<code>main</code>, no una copia. El orden de los hechos en cada vuelta es: el
+<code>for</code> pide un valor, el generador hace el <code>pop</code> y entrega el evento, se
+queda en pausa, y entonces <code>main</code> imprime la lista, que ya tiene uno menos. En la
+última vuelta imprime <code>[]</code>.</p>
+<p>Como los eventos se eligen al azar, en la lista de diez puede haber tuplas repetidas; al
+quitar por índice y no por valor, se quita exactamente la que salió elegida.</p>
+<p>Las dos funciones se anotan con
+<a href="#g-typing"><code>typing.Generator[tuple[str, str], None, None]</code></a>: entregan
+tuplas de dos cadenas, no reciben nada y no devuelven nada al acabar. Las mil primeras líneas
+de la salida se han recortado aquí; el programa las imprime todas.</p>
 <div class="trasfondo"><b>Qué te obliga a aprender</b> — Los generadores (Python 2.2, 2001):
 funciones que, en lugar de calcular una lista entera y devolverla, producen los valores
 <em>bajo demanda</em> y conservan su estado entre una petición y la siguiente. Por eso uno
 puede ser infinito sin agotar la memoria: solo existe el valor actual. Es la misma idea que el
 <code>get_next_line</code> del rank 01 — una función que recuerda dónde se quedó —, pero sin
 variables estáticas: el lenguaje guarda el estado por ti. Y es lo que hace un <code>for</code>
-por dentro: pedir <code>next()</code> hasta que se acaba.</div>
+<a href="#g-iterable">por dentro</a>: pedir <code>next()</code> hasta que se acaba.</div>
 </div>
 
 <div class="card" id="ex6">
 <h2><span class="ex">ex6</span>ft_data_alchemist</h2>
 <div class="meta"><span>Entrega: <b>ex6/ft_data_alchemist.py</b></span><span>Autorizado: <b>import random, random.*, print(), len(), sum(), round()</b></span></div>
-<p>Una lista de nombres de jugadores, unos capitalizados y otros no. Con
-<strong>comprensiones de lista</strong>: una lista nueva con todos los nombres capitalizados y
-otra solo con los que ya lo estaban en la original. Con una <strong>comprensión de
-diccionario</strong>: un diccionario con los nombres capitalizados como claves y puntuaciones
-aleatorias dentro de un rango como valores. Con otra: un segundo diccionario solo con las
-puntuaciones por encima de la media. Cada comprensión, en una sola línea salvo que no quepa.</p>
-<p>La forma general de una comprensión:</p>
-<pre><code>[expresión for x in iterable if condición]          # lista
-{clave: valor for x in iterable if condición}       # diccionario</code></pre>
+<p>No recibe ninguna entrada. Parte de una lista de nombres de jugadores escrita en el código,
+unos capitalizados y otros no, y construye cuatro colecciones, todas con
+<a href="#g-comprension">comprensiones</a>:</p>
+<ul>
+  <li>una lista con <strong>todos</strong> los nombres capitalizados (transformar);</li>
+  <li>una lista solo con los que <strong>ya estaban</strong> capitalizados en la original
+  (filtrar);</li>
+  <li>un diccionario con los nombres capitalizados como claves y, como valores, puntuaciones
+  al azar dentro de un rango;</li>
+  <li>un segundo diccionario solo con las puntuaciones <strong>por encima de la media</strong>,
+  que se imprime antes con dos decimales («Score average is 410.11»).</li>
+</ul>
+<p>Cada comprensión va en una sola línea, salvo que no quepa en el ancho de línea.</p>
+<pre><code>import random
+
+PLAYERS: list[str] = [
+    "Alice",
+    "bob",
+    "Charlie",
+    "dylan",
+    "Emma",
+    "Gregory",
+    "john",
+    "kevin",
+    "Liam",
+]
+MIN_SCORE: int = 0
+MAX_SCORE: int = 1000
+
+
+def main() -&gt; None:
+    print("=== Game Data Alchemist ===")
+    print()
+    print(f"Initial list of players: {PLAYERS}")
+    all_capitalized = [name.capitalize() for name in PLAYERS]
+    print(f"New list with all names capitalized: {all_capitalized}")
+    capitalized_only = [name for name in PLAYERS if name == name.capitalize()]
+    print(f"New list of capitalized names only: {capitalized_only}")
+    print()
+
+    scores = {
+        name: random.randint(MIN_SCORE, MAX_SCORE) for name in all_capitalized
+    }
+    print(f"Score dict: {scores}")
+    average = sum(scores.values()) / len(scores)
+    print(f"Score average is {round(average, 2)}")
+    high_scores = {
+        name: score for name, score in scores.items() if score &gt; average
+    }
+    print(f"High scores: {high_scores}")
+
+
+if __name__ == "__main__":
+    main()</code></pre>
+<pre><code>$&gt; python3 ft_data_alchemist.py
+=== Game Data Alchemist ===
+
+Initial list of players: ['Alice', 'bob', 'Charlie', 'dylan', 'Emma', 'Gregory', 'john', 'kevin', 'Liam']
+New list with all names capitalized: ['Alice', 'Bob', 'Charlie', 'Dylan', 'Emma', 'Gregory', 'John', 'Kevin', 'Liam']
+New list of capitalized names only: ['Alice', 'Charlie', 'Emma', 'Gregory', 'Liam']
+
+Score dict: {'Alice': 711, 'Bob': 738, 'Charlie': 764, 'Dylan': 176, 'Emma': 663, 'Gregory': 884, 'John': 183, 'Kevin': 499, 'Liam': 125}
+Score average is 527.0
+High scores: {'Alice': 711, 'Bob': 738, 'Charlie': 764, 'Emma': 663, 'Gregory': 884}</code></pre>
+<p>Son cuatro comprensiones, y cada una enseña una cosa distinta.</p>
+<p><b>Transformar.</b> <code>[name.capitalize() for name in PLAYERS]</code> no tiene
+<code>if</code>: recorre todos los nombres y guarda cada uno pasado por
+<code>capitalize()</code>. La lista nueva tiene los mismos nueve elementos, en el mismo orden.</p>
+<p><b>Filtrar.</b> <code>[name for name in PLAYERS if name == name.capitalize()]</code> guarda
+el nombre tal cual, pero solo si cumple la condición. «Capitalizado» se decide como en el ex4
+del Module 02: un nombre lo está si es igual a su propia versión <code>capitalize()</code>.
+Esta parte de la lista <strong>original</strong>, no de la ya capitalizada, donde pasarían
+todos.</p>
+<p><b>Construir un diccionario.</b> Dentro de las llaves, <code>clave: valor</code> en lugar de
+una sola expresión: cada nombre capitalizado es la clave y
+<a href="#g-random"><code>random.randint</code></a> le da su puntuación. La función se llama
+una vez por nombre, así que cada jugador recibe un número distinto. El rango, de 0 a 1000, está
+en dos constantes.</p>
+<p><b>La media va fuera, antes.</b> Se calcula una sola vez con
+<code>sum(scores.values()) / len(scores)</code> y se guarda en <code>average</code>. Si esa
+cuenta estuviera escrita dentro de la condición de la comprensión, se repetiría para cada
+jugador. Se compara con la media exacta y solo se <a href="#g-division">redondea</a> a dos
+decimales al imprimirla.</p>
+<p><b>Filtrar un diccionario.</b> <code>scores.items()</code> entrega cada pareja como una
+tupla <code>(nombre, puntuación)</code>, que el <code>for name, score in</code>
+<a href="#g-desempaquetar">desempaqueta</a> al vuelo; se guardan las que superan la media. El
+<code>&gt;</code> es estricto: «higher than the average». El resultado conserva el orden del
+diccionario original.</p>
+<p>Las dos comprensiones de diccionario están partidas en tres líneas porque en una pasarían
+de los 79 caracteres de flake8, que es la excepción que admite el enunciado; las de lista
+caben en una. <code>capitalize()</code>, <code>values()</code> e <code>items()</code> son
+métodos, así que no dependen de la <a href="#g-autorizado">lista de autorizados</a>.</p>
 <div class="trasfondo"><b>Qué te obliga a aprender</b> — Las comprensiones, que vienen de la
 notación de conjuntos de las matemáticas («los x tales que…») a través de lenguajes funcionales
 como Haskell: describir <em>qué</em> lista quieres en vez de escribir el bucle que la rellena.
@@ -213,8 +1200,12 @@ conjuntos.</div>
 
 <div class="trasfondo" id="delicados"><b>Puntos delicados</b>
 <ul>
-  <li><b>Las funciones autorizadas cambian en cada ejercicio.</b> Y cada estructura solo se
-  puede usar a partir del ejercicio que la presenta: nada de diccionarios en ex1.</li>
+  <li><b>La entrada cambia de un ejercicio a otro.</b> ex0, ex1 y ex4 se prueban pasando
+  argumentos; lanzados sin ellos solo enseñan su caso vacío. ex2 pregunta por teclado. ex3, ex5
+  y ex6 no piden nada.</li>
+  <li><b><a href="#g-autorizado">La lista de autorizados</a> limita las funciones, no los
+  métodos.</b> Pero cada estructura solo se puede usar a partir del ejercicio que la presenta:
+  nada de diccionarios en ex1.</li>
   <li><b>Nada de ficheros.</b> Todo en memoria o desde la línea de comandos.</li>
   <li><b>ex1 sin argumentos válidos.</b> Si todos son inválidos, se avisa de cada uno y se
   termina con el mensaje de uso, igual que sin argumentos.</li>
@@ -223,13 +1214,22 @@ conjuntos.</div>
   <li><b>ex3 es aleatorio.</b> La salida cambia en cada ejecución, y con pocos logros por
   jugador los conjuntos de «comunes» o «exclusivos» salen vacíos casi siempre: el enunciado pide
   ajustar los números para evitarlo.</li>
+  <li><b>ex3: lo que falta se mide contra la lista entera.</b> No contra la unión de lo que
+  tienen los jugadores.</li>
   <li><b>ex4: repetidos y empates.</b> El objeto repetido se descarta (se queda el primero) y
   el empate se resuelve a favor del primero de la línea de comandos.</li>
+  <li><b>ex4: el inventario vacío.</b> Sin argumentos válidos no puede haber división entre
+  cero ni traceback.</li>
   <li><b>ex5: el generador infinito.</b> Un <code>for</code> directo sobre él no termina
   nunca; y <code>consume_event</code> tiene que ir dentro del <code>for … in …</code>, no
   llamado a mano.</li>
-  <li><b>Tipos de los generadores para mypy.</b> <code>typing.Generator</code> lleva tres
+  <li><b>ex5: un solo generador.</b> <code>gen_event()</code> se llama una vez y se guarda;
+  llamarlo dentro del bucle crea un generador nuevo en cada vuelta.</li>
+  <li><b>Tipos de los generadores para mypy.</b> <a href="#g-typing"><code>typing.Generator</code></a> lleva tres
   parámetros: lo que entrega, lo que recibe y lo que devuelve al terminar.</li>
+  <li><b>Las líneas partidas del PDF.</b> En los ejemplos del enunciado, los conjuntos y las
+  listas largas aparecen cortados en varias líneas: es el ajuste de página del PDF. Python los
+  imprime en una sola.</li>
   <li><b>Lo que pregunta la evaluación.</b> Según el enunciado, que expliques por qué elegiste
   cada estructura, que demuestres operaciones con ellas o que amplíes tus programas con
   funciones nuevas en el momento.</li>
@@ -243,8 +1243,178 @@ conjuntos.</div>
 <code>subject.txt</code> en la misma carpeta.</p>
 </div>
 
+<div class="card" id="preguntas">
+<h2><span class="ex">?</span>Preguntas probables de la evaluación</h2>
+<p>Lo que es fácil que pregunte quien te evalúe, con una respuesta corta y el enlace a la sección
+donde está explicado. Salen de las preguntas y avisos del propio enunciado. Antes de mirar la respuesta, intenta contestar tú.</p>
+
+<h3>Elegir la estructura</h3>
+<details id="q-cual">
+<summary>¿Cuándo usas una lista, una tupla, un conjunto o un diccionario?</summary>
+<p>Lista: una serie ordenada que va a crecer o cambiar (las puntuaciones). Tupla: un dato
+compuesto que se crea entero y no cambia (una posición, un evento). Conjunto: cuando importa
+si algo está o no, sin repetidos y sin orden (los logros). Diccionario: cuando cada dato se
+busca por un nombre (el inventario). → <a href="#g-lista">Lista</a>, <a href="#g-tupla">Tupla</a>,
+<a href="#g-conjunto">Conjunto</a>, <a href="#g-dict">Diccionario</a></p>
+</details>
+<details id="q-tupla">
+<summary>¿Por qué las coordenadas son una tupla y no una lista?</summary>
+<p>Porque una posición son siempre tres valores que van juntos: no se le añaden ni se le quitan
+elementos, y si el jugador se mueve se crea otra. La tupla lo garantiza, permite anotar el tipo
+exacto (<code>tuple[float, float, float]</code>) y se puede usar como clave de un diccionario.
+→ <a href="#g-tupla">Tupla</a>, <a href="#ex2">ex2</a></p>
+</details>
+<details id="q-hash">
+<summary>¿Por qué buscar en un conjunto es más rápido que en una lista?</summary>
+<p>La lista compara elemento a elemento hasta encontrarlo: cuanto más larga, más tarda. El
+conjunto calcula el hash de lo que buscas y mira directamente en su casilla, tarde lo mismo con
+diez elementos que con un millón. Es la historia del prólogo del enunciado.
+→ <a href="#g-hash">Tabla hash</a>, <a href="#g-in">in</a></p>
+</details>
+<details id="q-autorizado">
+<summary>Usas <code>append</code> o <code>split</code> y no están en la lista de autorizados.
+¿Por qué?</summary>
+<p>Porque el enunciado permite todos los métodos de <code>str</code>, <code>int</code> y
+<code>float</code>, y todos los de cada estructura desde el ejercicio que la presenta. La lista
+de cada ejercicio limita las funciones sueltas, como <code>max()</code> o <code>range()</code>.
+→ <a href="#g-autorizado">Authorized</a></p>
+</details>
+
+<h3>Listas y tuplas</h3>
+<details id="q-argv">
+<summary>En ex0, ¿de qué otras formas puedes no imprimir el nombre del programa?</summary>
+<p>Recorriendo la rebanada <code>sys.argv[1:]</code>, que es una lista nueva sin la posición 0,
+o desempaquetando con <code>programa, *resto = sys.argv</code>. La solución usa un índice que
+empieza en 1, que además sirve de número del argumento. → <a href="#ex0">ex0</a>,
+<a href="#g-indices">Slicing</a></p>
+</details>
+<details id="q-media">
+<summary>En ex1, ¿por qué la media sale <code>1930.0</code> y el total <code>9650</code>?</summary>
+<p>El total es una suma de enteros y sigue siendo entero. La media es una división con
+<code>/</code>, que en Python 3 devuelve siempre <code>float</code>, aunque sea exacta.
+→ <a href="#g-division">División</a>, <a href="#ex1">ex1</a></p>
+</details>
+<details id="q-vacia">
+<summary>En ex1, ¿qué pasaría sin la comprobación de lista vacía?</summary>
+<p>El programa se rompería: <code>sum(a) / len(a)</code> dividiría entre cero
+(<code>ZeroDivisionError</code>) y <code>max([])</code> lanzaría <code>ValueError</code>.
+→ <a href="#ex1">ex1</a></p>
+</details>
+<details id="q-ex2">
+<summary>En ex2, ¿cómo distingues «Invalid syntax» de un número mal escrito?</summary>
+<p>Son dos pasos con su propio <code>try</code>. Primero se parte por comas y se desempaqueta en
+tres variables: si no hay exactamente tres trozos, falla ahí. Después se convierte cada trozo con
+<code>float()</code>: si falla ahí, se sabe cuál era porque se guardó en una variable antes de
+convertirlo. → <a href="#ex2">ex2</a>, <a href="#g-desempaquetar">Desempaquetado</a></p>
+</details>
+
+<h3>Conjuntos y diccionarios</h3>
+<details id="q-set-vacio">
+<summary>¿Cómo imprime Python un conjunto vacío y por qué?</summary>
+<p>Como <code>set()</code>. Las llaves vacías <code>{}</code> ya eran el diccionario vacío antes
+de que el lenguaje tuviera conjuntos, así que el conjunto vacío no tiene forma literal y se
+escribe con su constructor. → <a href="#g-conjunto">Conjunto</a>, <a href="#ex3">ex3</a></p>
+</details>
+<details id="q-orden-set">
+<summary>¿Por qué el mismo conjunto sale en otro orden en cada ejecución?</summary>
+<p>Porque un conjunto no tiene orden propio: se recorre según en qué casilla de la tabla hash
+cayó cada elemento, y el hash de las cadenas cambia cada vez que arranca el intérprete. Si el
+orden importa, hace falta una lista. → <a href="#g-conjunto">Conjunto</a>,
+<a href="#g-hash">Tabla hash</a></p>
+</details>
+<details id="q-comunes">
+<summary>En ex3, ¿por qué el acumulador de los comunes no empieza vacío?</summary>
+<p>Porque la intersección de cualquier cosa con el conjunto vacío es vacía. Tiene que empezar
+con todos los logros posibles e ir perdiendo los que le falten a algún jugador. La unión es al
+revés: empieza vacía y va ganando. → <a href="#g-operaciones">Operaciones</a>,
+<a href="#ex3">ex3</a></p>
+</details>
+<details id="q-missing">
+<summary>En ex3, ¿lo que le falta a un jugador se calcula contra qué?</summary>
+<p>Contra la lista completa de logros. Si se calculara contra los que alguien ha conseguido,
+un logro que no tiene nadie no le «faltaría» a ninguno, y en el ejemplo del enunciado sí
+aparece. → <a href="#ex3">ex3</a></p>
+</details>
+<details id="q-empate">
+<summary>En ex4, ¿cómo consigues que el empate lo gane el primero de la línea de comandos?</summary>
+<p>Con dos cosas: el diccionario se recorre en orden de inserción, que es el de los argumentos,
+y las comparaciones son estrictas, así que un objeto con la misma cantidad que el candidato
+actual no lo sustituye. Con <code>&gt;=</code> ganaría el último.
+→ <a href="#g-orden">Orden de inserción</a>, <a href="#ex4">ex4</a></p>
+</details>
+<details id="q-inv-vacio">
+<summary>En ex4, ¿qué pasa si lanzas el programa sin argumentos?</summary>
+<p>El inventario queda vacío y el total es 0. El programa lo muestra, se salta los porcentajes
+y el más y menos abundante (dividiría entre cero y no hay primer objeto) y termina añadiendo el
+objeto nuevo. → <a href="#ex4">ex4</a></p>
+</details>
+<details id="q-keys">
+<summary>¿Por qué <code>list(inventory.keys())</code> y no <code>inventory.keys()</code> a secas?</summary>
+<p>Porque <code>keys()</code> devuelve una vista, que se imprime como
+<code>dict_keys([...])</code>. El enunciado pide «crear la lista» y su ejemplo muestra una lista
+normal. → <a href="#g-vistas">keys y values</a></p>
+</details>
+
+<h3>Generadores y comprensiones</h3>
+<details id="q-yield">
+<summary>¿Qué diferencia hay entre <code>return</code> y <code>yield</code>?</summary>
+<p><code>return</code> termina la función y descarta sus variables. <code>yield</code> entrega
+un valor y deja la función en pausa en esa línea, con sus variables intactas, hasta que se le
+pide el siguiente. → <a href="#g-generador">Generador</a></p>
+</details>
+<details id="q-infinito">
+<summary>¿Cómo puede un generador ser infinito sin llenar la memoria?</summary>
+<p>Porque no guarda la serie: calcula cada valor cuando se lo piden y solo existe el actual.
+Una lista de un millón de eventos ocupa un millón de eventos; el generador que los produce
+ocupa lo mismo produzca diez que mil millones. → <a href="#g-generador">Generador</a>,
+<a href="#ex5">ex5</a></p>
+</details>
+<details id="q-for">
+<summary>¿Cómo sabe el <code>for</code> que un generador ha terminado?</summary>
+<p>Cuando la función generadora llega a su final, el siguiente <code>next()</code> lanza
+<code>StopIteration</code>. El <code>for</code> captura esa excepción y sale del bucle. Con un
+generador infinito no llega nunca, y un <code>for</code> directo sobre él no acabaría.
+→ <a href="#g-next">next y StopIteration</a></p>
+</details>
+<details id="q-una-vez">
+<summary>En ex5, ¿qué pasaría con <code>next(gen_event())</code> dentro del bucle?</summary>
+<p>Saldrían mil eventos igualmente, pero creando mil generadores distintos y pidiéndole a cada
+uno su primer valor. Deja de ser un flujo que continúa: lo correcto es crear el generador una
+vez y pedirle a ese. → <a href="#ex5">ex5</a>, <a href="#g-generador">Generador</a></p>
+</details>
+<details id="q-consume">
+<summary>En ex5, ¿por qué la lista se ve más corta desde <code>main</code> si quien la modifica
+es el generador?</summary>
+<p>Porque los dos tienen la misma lista, no una copia cada uno: una lista es mutable y se pasa
+por referencia. El <code>pop</code> del generador ocurre antes del <code>yield</code>, así que
+cuando <code>main</code> recibe el evento la lista ya tiene uno menos.
+→ <a href="#g-mutable">Mutable</a>, <a href="#ex5">ex5</a></p>
+</details>
+<details id="q-media-fuera">
+<summary>En ex6, ¿por qué calculas la media antes y no dentro de la comprensión?</summary>
+<p>Porque la condición de una comprensión se evalúa una vez por elemento: con la suma dentro,
+se recorrería el diccionario entero para cada jugador. Calculada fuera se hace una vez, y
+además se puede imprimir. → <a href="#ex6">ex6</a></p>
+</details>
+<details id="q-bucle">
+<summary>Reescribe una de tus comprensiones como un bucle normal.</summary>
+<p>La de filtrar: se crea una lista vacía, se recorre <code>PLAYERS</code> con un
+<code>for</code>, y dentro un <code>if name == name.capitalize()</code> hace
+<code>append(name)</code>. La comprensión dice lo mismo en el orden inverso: primero qué se
+guarda, después de dónde sale y al final la condición.
+→ <a href="#g-comprension">Comprensión</a>, <a href="#ex6">ex6</a></p>
+</details>
+<details id="q-comprension">
+<summary>¿Qué es una comprensión y qué ganas frente a un bucle?</summary>
+<p>Una expresión que construye una lista, un diccionario o un conjunto diciendo qué elementos
+lleva, de dónde salen y qué condición cumplen. Hace lo mismo que crear la colección vacía y
+rellenarla con un <code>for</code>, pero en una línea que se lee como la definición del
+resultado. → <a href="#g-comprension">Comprensión</a>, <a href="#ex6">ex6</a></p>
+</details>
+</div>
+
 <footer>42.zenidx.com — Python Module 03 · <a href="../../index.html#cursus">← volver al cursus</a></footer>
 </div>
-<script src="../../toc.js?v=20261127" defer></script>
+<script src="../../toc.js?v=20261226" defer></script>
 </body>
 </html>

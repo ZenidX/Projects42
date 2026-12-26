@@ -1,0 +1,1772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Born2beroot — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../../style.css?v=20261226">
+<style>
+/* The command cheat sheet: long commands that must be able to wrap. */
+table.cmds td code { white-space: normal; overflow-wrap: anywhere; }
+table.cmds td:first-child { width: 14rem; }
+table.cmds td:first-child:has(code:only-child) { width: auto; }
+#login-input { font: inherit; padding: .2rem .5rem; margin: 0 .4rem; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: inherit; }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../../index.html">Home</a>
+      <a href="../../index.html#piscine">Piscine</a>
+      <a href="../../index.html#cursus" class="active">Cursus</a>
+      <a href="../../outercore.html">Outer core</a>
+      <a href="../../galaxia.html">Galaxy</a>
+      <a href="../../zen.html">Zen system</a>
+      <a class="lang" href="../../../cursus/M2/200_Born2beroot.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>Cursus — Born2beroot <span class="tag pend">pending</span></h1>
+<p class="sub">Building your first Linux server by hand in a virtual machine, with no graphical
+interface and with strict security rules. The system administration project of
+rank 02. <strong>It isn't done yet</strong>: this page explains what the subject asks for and comes
+with a <a href="#guia">step-by-step guide</a>, with the theory woven in, to the mandatory part and
+the bonus; it will be extended with the
+real configuration once it is finished.</p>
+
+<ul class="toc">
+  <li><a href="#pide">01 — What it asks for</a></li>
+  <li><a href="#guia">P — Step by step</a></li>
+  <li><a href="#chuleta">D — Cheat sheet for the defense</a></li>
+  <li><a href="#ensayo">E — Evaluation rehearsal</a></li>
+  <li><a href="#vm">02 — The virtual machine and the system</a></li>
+  <li><a href="#vboxmanage">V — VBoxManage</a></li>
+  <li><a href="#particiones">03 — Encrypted partitions with LVM</a></li>
+  <li><a href="#red">04 — SSH and firewall</a></li>
+  <li><a href="#usuarios">05 — Users, passwords and sudo</a></li>
+  <li><a href="#monitoring">06 — monitoring.sh</a></li>
+  <li><a href="#readme">07 — README and submission</a></li>
+  <li><a href="#bonus">08 — Bonus</a></li>
+  <li><a href="#delicados">09 — Pitfalls</a></li>
+  <li><a href="#fuente">10 — Source</a></li>
+  <li><a href="#borrar">11 — Deleting the virtual machine</a></li>
+</ul>
+
+<div class="trasfondo"><b>What the project is about</b> — Until now the operating system
+was a given: the campus Macs or Ubuntus, already installed and administered by someone else. Here
+you get the other side: installing a Linux from scratch in <strong>VirtualBox</strong> (or UTM if
+you can't use VirtualBox) and turning it into a real server: console only, a single
+open port, remote access over SSH, passwords that expire and a <code>sudo</code> that
+logs everything. You don't submit code: you submit the <em>fingerprint</em> of the virtual disk, and in
+the evaluation your machine is booted and checked to see that it follows the rules, that you can
+modify it live (change the hostname, create a user) and, above all, that you understand
+what you have configured. The name is a pun on <em>born to be wild</em>:
+<code>root</code> is the Unix superuser, the one who can do anything.
+<br><br>Virtualization underpins almost all of today's computing: cloud
+servers are virtual machines on top of a hypervisor, and containers (which will arrive with
+Inception in rank 05) are the lightweight version of the same idea. Learning to install and
+harden a machine by hand is what later lets you understand what those
+tools automate.</div>
+
+<div class="card" id="pide">
+<h2><span class="ex">01</span>What it asks for</h2>
+<div class="meta"><span>Rank: <b>02</b></span><span>Environment: <b>VirtualBox / UTM · Debian or Rocky · bash</b></span><span>Individual/group: <b>the subject doesn't say</b></span><span>Submission: <b>signature.txt + README.md</b></span></div>
+<p>The subject (version 5.2, slug <code>42next-born2beroot</code>) asks, in short, for:</p>
+<ul>
+  <li>A virtual machine with the latest stable version of <b>Debian</b> (recommended if
+  you are starting out) or of <b>Rocky</b>, with no graphical server at all: installing X.org, Wayland or
+  an equivalent is a straight 0.</li>
+  <li>At least <b>two encrypted partitions using LVM</b>.</li>
+  <li><b>AppArmor</b> (Debian) or <b>SELinux</b> (Rocky) active from boot.</li>
+  <li>An <b>SSH service on port 4242</b>, with no way to log in as root.</li>
+  <li>The <b>UFW</b> firewall (or firewalld on Rocky) active at boot, with only
+  port 4242 open.</li>
+  <li>Hostname = your login followed by <code>42</code>; a user with your login in the
+  <code>user42</code> and <code>sudo</code> groups.</li>
+  <li>A strong password policy and a <code>sudo</code> with strict rules.</li>
+  <li>A bash script <code>monitoring.sh</code> that displays the server's status on
+  all terminals at startup and every 10 minutes.</li>
+  <li>A <code>README.md</code> with reasoned comparisons and a
+  <code>signature.txt</code> with the SHA-1 of the virtual disk.</li>
+</ul>
+</div>
+
+<div class="card" id="guia">
+<h2><span class="ex">P</span>Step by step: from zero to submission</h2>
+<p>A single thread, to read and do from top to bottom, with Debian 13 in VirtualBox. Each step
+starts with the <b>theory</b> you need to understand it, continues with what you have to
+type and ends with the <b>check</b> that it came out right. There is no need to jump to
+any other section.</p>
+<p>The steps marked <span class="tag pend">bonus</span> are only done if you are going for the
+bonus. You have to decide before creating the machine, because it changes the disk and the
+partitioning, and that cannot be redone without reinstalling. The bonus is only evaluated if the mandatory
+part is perfect.</p>
+<p><label for="login-input"><b>Your login:</b></label>
+<input id="login-input" type="text" size="12" maxlength="20" placeholder="login" autocomplete="off" spellcheck="false">
+Type it here and every command on the page will have it filled in, ready to
+copy. Until you do, <code>&lt;login&gt;</code> is shown.</p>
+<p>The commands have no prompt symbol in front so you can copy them as they are. They are typed
+<b>inside the machine</b>, except for the blocks marked “On the workstation”, which go in the
+workstation's terminal. Copying is not enough: in the evaluation you have to explain every single thing and
+repeat several of them live.</p>
+
+<h3>A. The machine and the installation</h3>
+<details id="p-iso">
+<summary>1. Download the ISO</summary>
+<div class="trasfondo"><b>Theory</b> — An <b>ISO</b> is the exact copy of an installation disc packed into a file: the
+virtual machine will read it as if it were a DVD. The <em>netinst</em> variant carries only the
+installer and the bare minimum, and downloads the rest from the internet during installation. The
+<code>SHA256SUMS</code> file contains the <b>hash</b> of each ISO: a fixed-size fingerprint that
+changes completely if a single bit changes. Computing the hash of what you downloaded and comparing it
+with the published one proves the download is not corrupt. The same idea comes back at the end,
+with the disk signature.</div>
+<p>The <em>netinst</em> image of the latest stable Debian, for amd64, from the official website. It is
+stored in <code>sgoinfre</code> because it doesn't fit in the home directory.</p>
+<p><b>On the workstation:</b></p>
+<pre><code>mkdir -p /sgoinfre/students/<span class="login">&lt;login&gt;</span>/born2beroot
+cd /sgoinfre/students/<span class="login">&lt;login&gt;</span>/born2beroot
+wget https://cdimage.debian.org/debian-cd/current/amd64/iso-cd/SHA256SUMS
+wget -r -l1 -nd -A 'debian-*-amd64-netinst.iso' https://cdimage.debian.org/debian-cd/current/amd64/iso-cd/
+sha256sum -c SHA256SUMS --ignore-missing</code></pre>
+<p><b>Check:</b> the last command answers <code>debian-…-netinst.iso: OK</code>.</p>
+</details>
+<details id="p-crear">
+<summary>2. Create the virtual machine</summary>
+<div class="trasfondo"><b>Theory</b> — A <b>virtual machine</b> is a simulated computer: a program, the
+<b>hypervisor</b> (here VirtualBox), sets aside a share of the workstation's memory, processor and
+disk and presents it to another operating system as if it were real hardware.
+The workstation is the <em>host</em> and the machine the <em>guest</em>. Its hard disk is a
+plain <code>.vdi</code> file, and its configuration another file, <code>.vbox</code>.
+<br><br>Everything the VirtualBox window does can be done with the
+<code>VBoxManage</code> command, and that way there is a written record of exactly what was done. The network is set to
+<b>NAT</b> mode: the machine reaches the internet through the workstation, with a private IP that only
+exists inside VirtualBox, so nobody can see it from outside. To be able to get in later
+over SSH you need <b>port forwarding</b>: a rule that says “whatever arrives at
+port 2222 of the workstation, send it to 4242 on the machine”. The workstation's port cannot
+be 4242 as well: on the 42 Barcelona workstations a service of the school itself already uses it,
+and VirtualBox cannot take it (it gives no warning: it only leaves a line “Failed to redirect…
+Address already in use” in its log).</div>
+<p>An 8 GB disk, 1024 MB of memory and one processor. <b>With the bonus</b>, the disk is
+30.8 GB: in the <code>createmedium</code> command put <code>--size 31540</code> instead of
+<code>8192</code>.</p>
+<p><b>On the workstation, first the variables:</b></p>
+<pre><code>VM=Born2beroot
+DIR=/sgoinfre/students/<span class="login">&lt;login&gt;</span>/born2beroot
+ISO=$DIR/debian-13.8.0-amd64-netinst.iso</code></pre>
+<p>These are three shell variables: the machine's name, the folder where it is stored and
+the ISO. Change the ISO name if yours is different (<code>ls $DIR</code>). They only exist in
+that terminal: if you close it, you have to paste them again before using the commands.</p>
+<p><b>Then, in the same terminal, the commands:</b></p>
+<pre><code>VBoxManage createvm --name $VM --ostype Debian_64 --basefolder $DIR --register
+VBoxManage modifyvm $VM --memory 1024 --cpus 1 --nic1 nat
+VBoxManage createmedium disk --filename $DIR/$VM/$VM.vdi --size 8192 --format VDI
+VBoxManage storagectl $VM --name SATA --add sata --controller IntelAhci
+VBoxManage storageattach $VM --storagectl SATA --port 0 --device 0 --type hdd --medium $DIR/$VM/$VM.vdi
+VBoxManage storageattach $VM --storagectl SATA --port 1 --device 0 --type dvddrive --medium $ISO
+VBoxManage modifyvm $VM --nat-pf1 "ssh,tcp,,2222,,4242"
+VBoxManage startvm $VM</code></pre>
+<table>
+<tr><th>Command</th><th>What it does</th></tr>
+<tr><td><code>createvm</code></td><td>Creates the machine, empty, and with <code>--register</code> adds it to VirtualBox's list</td></tr>
+<tr><td><code>modifyvm</code></td><td>Gives it memory (in MB), processors and the network card in NAT mode</td></tr>
+<tr><td><code>createmedium</code></td><td>Creates the virtual disk; the size is in MB. It is dynamic: the file only takes up what gets written</td></tr>
+<tr><td><code>storagectl</code></td><td>Creates a SATA controller, the “socket” for the disks</td></tr>
+<tr><td><code>storageattach</code></td><td>Attaches the disk to port 0 and the ISO, as a DVD, to port 1</td></tr>
+<tr><td><code>modifyvm --nat-pf1</code></td><td>The port forwarding: name, protocol, workstation IP and port, machine IP and port</td></tr>
+<tr><td><code>startvm</code></td><td>Powers it on</td></tr>
+</table>
+<p>The boot order is DVD and then disk, so the first time it boots the installer
+from the ISO. Do not run the “remove the ISO” command from the cheat sheet: with no ISO and
+an empty disk the machine has nothing to boot from (“No bootable medium found”).</p>
+<p><b>Check:</b> a window opens with the Debian installer menu. To
+release the mouse from the window, the right Ctrl key.</p>
+</details>
+<details id="p-instalar">
+<summary>3. Install Debian: language, name, users</summary>
+<div class="trasfondo"><b>Theory</b> — There are two big families of server Linux. <b>Debian</b>:
+<code>.deb</code> packages, the <code>apt</code> manager, made by a community, and the one the
+subject recommends to start with. And the Red Hat branch, of which <b>Rocky</b> is a free clone (<code>.rpm</code>
+packages, the <code>dnf</code> manager), more laborious to configure. Always the
+<em>stable</em> version.
+<br><br>The <b>hostname</b> is the name the machine uses to identify itself, to itself and on
+the network. <b>root</b> is the Unix superuser, the account that can do anything; that is why you don't
+work as root, but as a normal user who asks for permission when needed (that will be
+<code>sudo</code>).</div>
+<p>In the menu, <b>Install</b> (the text one, not “Graphical install”). You navigate with the arrow keys,
+Tab and Enter; checkboxes are ticked with the space bar.</p>
+<table>
+<tr><th>Screen</th><th>What to enter</th></tr>
+<tr><td>Language, location, keymap</td><td>Whatever you like; the keyboard, the workstation's</td></tr>
+<tr><td>Hostname</td><td><code><span class="login">&lt;login&gt;</span>42</code>. The evaluator checks it</td></tr>
+<tr><td>Domain name</td><td>Empty</td></tr>
+<tr><td>Root password</td><td>A password: if left empty, Debian disables root and installs sudo on its own</td></tr>
+<tr><td>Full name / Username</td><td><code><span class="login">&lt;login&gt;</span></code> in both</td></tr>
+<tr><td>User password</td><td>Another one, different from root's</td></tr>
+</table>
+<p>Choose passwords now that already meet the policy to be configured later (10 characters, uppercase,
+lowercase, digit, no more than 3 identical characters in a row, without the login): it saves you a change.</p>
+</details>
+<details id="p-particionar">
+<summary>4. Partition by hand: encrypted LVM with a separate <code>/home</code></summary>
+<div class="trasfondo"><b>Theory</b> — Three layers, one on top of another. <b>Partitions</b>: the pieces the
+disk is divided into. <b>Encryption</b> (LUKS): an encrypted partition is noise without the
+passphrase, and the system asks for it at boot; it protects the data if someone walks off with the disk.
+<b>LVM</b> (<em>Logical Volume Manager</em>): instead of formatting the partitions
+directly, their space is pooled into a <em>volume group</em> and from there you hand out
+<em>logical volumes</em>, which can be grown, shrunk or added without repartitioning. It is
+what lets a server grow without reinstalling.
+<br><br><code>/boot</code> stays outside the encryption: the boot loader has to be
+able to read the kernel before anyone has typed the passphrase. And <b>swap</b> is disk
+space the system uses as reserve memory when RAM fills up.</div>
+<p>The subject asks for at least two encrypted partitions using LVM, and its example has three
+volumes: <code>/</code>, swap and <code>/home</code>. It is done in <b>Manual</b> mode. The
+guided mode (“Guided - use entire disk and set up encrypted LVM”) is no good with an
+8 GB disk: on Debian 13.8 it never gets to ask about the scheme and creates only <code>root</code> and
+<code>swap</code>, with no <code>/home</code>. <b>With the bonus</b>, skip this step and do the
+next five instead.</p>
+<p><b>The two partitions.</b> In “Partition disks”, choose <b>Manual</b>.</p>
+<ol>
+  <li>Select the disk (<code>SCSI… (sda)</code>) and answer <b>Yes</b> to “Create new
+  empty partition table on this device?”.</li>
+  <li>On <b>FREE SPACE</b>: “Create a new partition”, size <code>525 MB</code>,
+  <b>Primary</b>, <b>Beginning</b>. In “Mount point” put <code>/boot</code> and then “Done
+  setting up the partition”.</li>
+  <li>On the remaining <b>FREE SPACE</b>: “Create a new partition”, size
+  <code>max</code>, <b>Logical</b>. In “Mount point” put “Do not mount it” and then “Done
+  setting up the partition”. It will be <code>sda5</code>.</li>
+</ol>
+<p><b>The encryption.</b></p>
+<ol>
+  <li><b>Configure encrypted volumes</b>, and <b>Yes</b> to writing the changes.</li>
+  <li><b>Create encrypted volumes</b>. In the list, go down to <code>/dev/sda5</code> and
+  tick it with the <b>space bar</b>: it should read <code>[*] /dev/sda5</code>. Then
+  Tab to “Continue”. If you press Enter without ticking anything you get “No devices selected”.</li>
+  <li>Leave the encryption options as they are: “Done setting up the partition”, and
+  <b>Finish</b>.</li>
+  <li>It starts erasing the partition with random data: you can cancel it, on a new
+  virtual disk it adds nothing.</li>
+  <li>The encryption passphrase, twice. You will have to type it at every boot.</li>
+</ol>
+<p><b>LVM.</b></p>
+<ol>
+  <li><b>Configure the Logical Volume Manager</b>, and <b>Yes</b>.</li>
+  <li><b>Create volume group</b>: name <code>LVMGroup</code>, and tick with Space
+  <code>/dev/mapper/sda5_crypt</code>.</li>
+  <li><b>Create logical volume</b>, three times: <code>root</code> of <code>4 GB</code>,
+  <code>swap</code> of <code>1 GB</code> and <code>home</code> with whatever is left (the size
+  it suggests).</li>
+  <li><b>Finish</b>.</li>
+</ol>
+<p><b>What each volume is used for.</b> Back in the main menu, each logical volume
+has a <code>#1</code> line under it. Go into each one and change “Use as”:</p>
+<table>
+<tr><th>Volume</th><th>Use as</th><th>Mount point</th></tr>
+<tr><td><code>root</code></td><td>Ext4 journaling file system</td><td><code>/</code></td></tr>
+<tr><td><code>swap</code></td><td>swap area</td><td>(none)</td></tr>
+<tr><td><code>home</code></td><td>Ext4 journaling file system</td><td><code>/home</code></td></tr>
+</table>
+<p>In each one, “Done setting up the partition”. At the end, <b>Finish partitioning and write
+changes to disk</b> and <b>Yes</b>.</p>
+</details>
+<details id="b-objetivo">
+<summary>5. The bonus partitioning: what you have to end up with <span class="tag pend">bonus</span></summary>
+<div class="trasfondo"><b>Theory</b> — Splitting <code>/var</code>, <code>/var/log</code>, <code>/tmp</code> or
+<code>/srv</code> into volumes of their own is a server practice: if a log gets
+out of control and fills its volume, only that one fills up, and the rest of the system keeps
+working. <code>/var</code> holds data that changes (databases, queues),
+<code>/var/log</code> the logs, <code>/tmp</code> temporary files and <code>/srv</code>
+whatever the machine serves to the outside.</div>
+<p>The subject's <code>lsblk</code> for the bonus: the same idea as in the mandatory
+part (an unencrypted <code>/boot</code> and an encrypted partition with LVM inside), but
+with seven logical volumes instead of three.</p>
+<pre><code>sda                       30.8G
+├─sda1                     500M   /boot
+├─sda2                       1K
+└─sda5                    30.3G
+  └─sda5_crypt            30.3G   crypt
+    ├─LVMGroup-root         10G   lvm   /
+    ├─LVMGroup-swap        2.3G   lvm   [SWAP]
+    ├─LVMGroup-home          5G   lvm   /home
+    ├─LVMGroup-var           3G   lvm   /var
+    ├─LVMGroup-srv           3G   lvm   /srv
+    ├─LVMGroup-tmp           3G   lvm   /tmp
+    └─LVMGroup-var--log      4G   lvm   /var/log</code></pre>
+<p>The subject asks for a <em>similar</em> structure: the names and the mount points
+matter, the exact sizes don't. <code>sda2</code> is the extended partition, a 1K
+container the installer creates only so it can have logical partitions (<code>sda5</code>).
+The double hyphen in <code>var--log</code> is normal: that is how LVM writes a hyphen that is part
+of the name.</p>
+</details>
+<details id="b-particiones">
+<summary>6. The two partitions: <code>/boot</code> and the one to be encrypted <span class="tag pend">bonus</span></summary>
+<p>In “Partition disks”, choose <b>Manual</b>. The “Guided” options are no good: none of them creates
+the seven volumes. A <em>primary</em> partition is one of the four the disk's classic
+table allows; to have more you create an <em>extended</em> one, which contains
+<em>logical</em> partitions.</p>
+<ol>
+  <li>Select the disk (<code>SCSI… (sda)</code>) and answer <b>Yes</b> to “Create new
+  empty partition table on this device?”.</li>
+  <li>On <b>FREE SPACE</b>: “Create a new partition”, size <code>525 MB</code>,
+  <b>Primary</b>, <b>Beginning</b>. In “Mount point” put <code>/boot</code> and then “Done
+  setting up the partition”.</li>
+  <li>On the remaining <b>FREE SPACE</b>: “Create a new partition”, size
+  <code>max</code>, <b>Logical</b>. In “Mount point” put “Do not mount it” and then “Done
+  setting up the partition”.</li>
+</ol>
+</details>
+<details id="b-cifrado">
+<summary>7. Encrypt the partition <span class="tag pend">bonus</span></summary>
+<ol>
+  <li><b>Configure encrypted volumes</b>, and <b>Yes</b> to writing the changes.</li>
+  <li><b>Create encrypted volumes</b>.</li>
+  <li>In the list, go down to <code>/dev/sda5</code> and tick it with the <b>space
+  bar</b>: it should read <code>[*] /dev/sda5</code>. Then Tab to “Continue”.</li>
+  <li>Leave the encryption options as they are: “Done setting up the partition”.</li>
+  <li><b>Finish</b>. It offers to erase the partition with random data: you can cancel it.</li>
+  <li>The encryption passphrase, twice.</li>
+</ol>
+<p>The typical stumble: pressing Enter without having ticked anything with Space. You get “No devices
+selected. No devices were selected for encryption”; go back and tick it. Only
+<code>sda5</code>, never <code>sda1</code>.</p>
+</details>
+<details id="b-lvm">
+<summary>8. The volume group and the seven logical volumes <span class="tag pend">bonus</span></summary>
+<ol>
+  <li><b>Configure the Logical Volume Manager</b>, and <b>Yes</b>.</li>
+  <li><b>Create volume group</b>: name <code>LVMGroup</code>, and tick with Space
+  <code>/dev/mapper/sda5_crypt</code>.</li>
+  <li><b>Create logical volume</b>, seven times, with these names and sizes:</li>
+</ol>
+<table>
+<tr><th>Name</th><th>Size you type</th><th>What <code>lsblk</code> will show</th></tr>
+<tr><td><code>root</code></td><td><code>10.74 GB</code></td><td>10G</td></tr>
+<tr><td><code>swap</code></td><td><code>2.47 GB</code></td><td>2.3G</td></tr>
+<tr><td><code>home</code></td><td><code>5.37 GB</code></td><td>5G</td></tr>
+<tr><td><code>var</code></td><td><code>3.22 GB</code></td><td>3G</td></tr>
+<tr><td><code>srv</code></td><td><code>3.22 GB</code></td><td>3G</td></tr>
+<tr><td><code>tmp</code></td><td><code>3.22 GB</code></td><td>3G</td></tr>
+<tr><td><code>var-log</code></td><td>whatever is left</td><td>about 4G</td></tr>
+</table>
+<p>When you are done, <b>Finish</b>.</p>
+<p>The sizes are odd because the installer counts in decimal GB (1 GB = 1000 MB) and
+<code>lsblk</code> in binary ones (1G = 1024M): 10G in <code>lsblk</code> is 10.74 GB in the
+installer. For the same reason <code>/boot</code> is requested as 525 MB so that it comes out as 500M.</p>
+</details>
+<details id="b-montaje">
+<summary>9. File system and mount point of each volume <span class="tag pend">bonus</span></summary>
+<p>Back in the main menu, each logical volume appears with a
+<code>#1</code> line under it. Go into each one and change “Use as”:</p>
+<table>
+<tr><th>Volume</th><th>Use as</th><th>Mount point</th></tr>
+<tr><td><code>root</code></td><td>Ext4 journaling file system</td><td><code>/</code></td></tr>
+<tr><td><code>swap</code></td><td>swap area</td><td>(none)</td></tr>
+<tr><td><code>home</code></td><td>Ext4 journaling file system</td><td><code>/home</code></td></tr>
+<tr><td><code>var</code></td><td>Ext4 journaling file system</td><td><code>/var</code></td></tr>
+<tr><td><code>srv</code></td><td>Ext4 journaling file system</td><td><code>/srv</code></td></tr>
+<tr><td><code>tmp</code></td><td>Ext4 journaling file system</td><td><code>/tmp</code></td></tr>
+<tr><td><code>var-log</code></td><td>Ext4 journaling file system</td><td><code>/var/log</code>, with “Enter manually”</td></tr>
+</table>
+<p>In each one, “Done setting up the partition”. At the end, <b>Finish partitioning and write
+changes to disk</b> and <b>Yes</b>. The installation carries on with the next step.</p>
+</details>
+<details id="p-programas">
+<summary>10. Choose software and finish the installation</summary>
+<div class="trasfondo"><b>Theory</b> — The installer offers ready-made groups of programs. A server carries
+the minimum: every extra program is more surface to attack and to maintain, and the subject
+explicitly forbids any graphical server. <b>GRUB</b> is the boot loader: the
+first program that runs at power-on, which loads the Linux kernel from
+<code>/boot</code>.</div>
+<table>
+<tr><th>Screen</th><th>What to enter</th></tr>
+<tr><td>Scan extra installation media?</td><td>No</td></tr>
+<tr><td>Mirror country / archive mirror</td><td>Spain and any from the list; proxy empty</td></tr>
+<tr><td>Popularity contest</td><td>No</td></tr>
+<tr><td>Software selection</td><td>Untick <b>everything</b> with Space, especially “Debian desktop environment” and “GNOME”. Leave only “SSH server” and “standard system utilities”</td></tr>
+<tr><td>Install the GRUB boot loader?</td><td>Yes, on <code>/dev/sda</code></td></tr>
+</table>
+<p>An installed graphical environment is a straight 0. When it finishes, <b>Continue</b>: the machine
+reboots and now starts from the disk.</p>
+</details>
+<details id="p-arranque">
+<summary>11. First boot and checking the disk</summary>
+<div class="trasfondo"><b>Theory</b> — <code>lsblk</code> (<em>list block devices</em>) draws the disk as a
+tree: each level is contained in the previous one. The TYPE column says what each thing is:
+<code>disk</code> the disk, <code>part</code> a partition, <code>crypt</code> an
+encrypted partition already opened and <code>lvm</code> a logical volume. MOUNTPOINT is the directory
+where its contents show up. It is the command the evaluator uses to check the partitioning.</div>
+<p>It asks for the encryption passphrase and then the login. Log in with your user.</p>
+<pre><code>lsblk</code></pre>
+<p><b>Check:</b> the structure must be this one (sizes may vary). With the bonus,
+the one from step 5, with seven <code>LVMGroup-*</code> volumes:</p>
+<pre><code>sda
+├─sda1                        /boot
+├─sda2
+└─sda5
+  └─sda5_crypt                crypt
+    ├─LVMGroup-root           lvm   /
+    ├─LVMGroup-swap           lvm   [SWAP]
+    └─LVMGroup-home           lvm   /home</code></pre>
+<p>If <code>home</code> is missing and only <code>root</code> and <code>swap_1</code> show up, the
+partitioning was done in guided mode. Since nothing is configured yet, the quickest fix is
+to reinstall: power off, attach the ISO again and repeat from step 3.</p>
+<p><b>On the workstation:</b></p>
+<pre><code>VBoxManage controlvm Born2beroot poweroff
+VBoxManage storageattach Born2beroot --storagectl SATA --port 1 --device 0 --type dvddrive --medium $ISO
+VBoxManage startvm Born2beroot</code></pre>
+</details>
+<h3>B. Users and sudo</h3>
+<details id="p-sudo">
+<summary>12. Install sudo and create the groups</summary>
+<div class="trasfondo"><b>Theory</b> — Unix keeps users in text files: <code>/etc/passwd</code> (the
+accounts), <code>/etc/shadow</code> (the passwords, hashed, and their expiry) and
+<code>/etc/group</code> (the groups). A <b>group</b> is a list of users that can be
+given permissions in one go.
+<br><br><b>sudo</b> runs a command as another user, normally root, asking for your
+<em>own</em> password: nobody shares root's and there is a record of who did what. On
+Debian, belonging to the <code>sudo</code> group is what grants that permission.
+<br><br><code>apt</code> is the package manager: it downloads programs from the Debian
+repositories along with their dependencies. <code>apt update</code> refreshes the list of what is available;
+<code>apt install</code> installs. <code>aptitude</code> does the same with a menu
+interface and resolves dependency conflicts by proposing alternatives; it is a
+typical evaluation question.</div>
+<p>Since root was given a password, <code>sudo</code> doesn't come installed. You become root
+with <code>su -</code>: the hyphen matters, because it loads root's environment and with it the
+<code>/sbin</code> paths where the administration commands live.</p>
+<pre><code>su -</code></pre>
+<p><b>Now as root:</b></p>
+<pre><code>apt update
+apt install sudo
+groupadd user42
+usermod -aG sudo,user42 <span class="login">&lt;login&gt;</span>
+exit</code></pre>
+<p><code>-aG</code> <em>adds</em> groups; without the <code>a</code> it would replace them.</p>
+<p>A session's groups are read <b>when it starts</b>: the session you already have open
+keeps the old ones even though the change has been made. The <code>exit</code> above only takes you
+out of root and back to your usual session. You have to close that one too, with another
+<code>exit</code>, until you see <code>login:</code> again, and log back in. Otherwise,
+<code>groups</code> doesn't show the new groups and <code>sudo</code> answers “is not in the
+sudoers file”.</p>
+<pre><code>exit</code></pre>
+<p>To see what is stored without closing the session, ask about the user by
+name: <code>groups <span class="login">&lt;login&gt;</span></code>.</p>
+<pre><code>groups
+sudo whoami</code></pre>
+<p><b>Check:</b> <code>groups</code> lists <code>sudo</code> and <code>user42</code>, and
+<code>sudo whoami</code> answers <code>root</code>.</p>
+</details>
+<details id="p-sudoers">
+<summary>13. The strict sudo rules</summary>
+<div class="trasfondo"><b>Theory</b> — The sudo rules live in <code>/etc/sudoers</code> and in the files under
+<code>/etc/sudoers.d/</code>. A syntax error there leaves sudo unusable, and without sudo or
+root access there is no way to fix it; that is why they are always edited with
+<code>visudo</code>, which checks the syntax before saving. The
+<code>Defaults</code> lines change the general behaviour. A <b>TTY</b> is a terminal:
+requiring one prevents a program with no terminal (a script launched by a compromised website, for
+example) from using sudo.</div>
+<p>The rules go in a file of their own inside <code>/etc/sudoers.d/</code>, and it is always
+edited with <code>visudo</code>, which checks the syntax before saving: a broken file
+leaves sudo unusable. The file name cannot contain a dot.</p>
+<pre><code>sudo mkdir -p /var/log/sudo
+sudo visudo -f /etc/sudoers.d/born2beroot</code></pre>
+<p>Contents:</p>
+<pre><code>Defaults  passwd_tries=3
+Defaults  badpass_message="Wrong password. Try again."
+Defaults  logfile="/var/log/sudo/sudo.log"
+Defaults  log_input, log_output
+Defaults  iolog_dir="/var/log/sudo"
+Defaults  requiretty
+Defaults  secure_path="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin"</code></pre>
+<table>
+<tr><th>Line</th><th>Requirement in the subject</th></tr>
+<tr><td><code>passwd_tries=3</code></td><td>At most 3 password attempts</td></tr>
+<tr><td><code>badpass_message</code></td><td>A custom message on failure; the text is up to you</td></tr>
+<tr><td><code>logfile</code></td><td>One line for every command run with sudo</td></tr>
+<tr><td><code>log_input, log_output</code> + <code>iolog_dir</code></td><td>Save what is typed and what is displayed, in <code>/var/log/sudo/</code></td></tr>
+<tr><td><code>requiretty</code></td><td>TTY mode: sudo only works from a real terminal</td></tr>
+<tr><td><code>secure_path</code></td><td>The only paths where sudo looks for programs</td></tr>
+</table>
+<p>When you finish, the file must end up with permissions <code>0440</code> (read-only,
+for root and its group). <code>visudo</code> creates it that way, but if it was created or touched
+some other way it may differ, and then the syntax check complains with “bad
+permissions, should be mode 0440”:</p>
+<pre><code>sudo chmod 0440 /etc/sudoers.d/born2beroot
+sudo visudo -c</code></pre>
+<p><b>Check:</b> <code>visudo -c</code> answers “parsed OK” for every file,
+with no permissions warning. Also check that <code>secure_path</code> starts with
+<code>/usr/</code> and not <code>/user/</code>: it is an easy typo and sudo doesn't warn you.</p>
+<pre><code>sudo ls /root
+sudo cat /var/log/sudo/sudo.log
+sudo ls /var/log/sudo</code></pre>
+<p><b>Check:</b> the log has a line <code>COMMAND=/usr/bin/ls /root</code> and in
+the directory there is also a subdirectory (<code>00</code>) with the recorded inputs and
+outputs. Also try getting the password wrong three times: your message comes up and on the third
+it gives up.</p>
+</details>
+<h3>C. Network: SSH, firewall and AppArmor</h3>
+<details id="p-ssh">
+<summary>14. SSH on port 4242 and without root</summary>
+<div class="trasfondo"><b>Theory</b> — <b>SSH</b> (<em>Secure Shell</em>) is the standard way to administer a
+server remotely: a remote terminal with all traffic encrypted. It replaced telnet,
+which sent passwords in the clear. It has two parts: the server (<code>sshd</code>),
+which listens on a port of the machine, and the client (<code>ssh</code>), from which you
+connect.
+<br><br>Logging in as root is forbidden to force you to log in as a normal user and escalate
+with sudo, which leaves a trail. Changing port 22 to 4242 is not real security, but
+it gets rid of the bots that sweep port 22. A <b>port</b> is a number that
+identifies which program on the machine a connection is addressed to.</div>
+<p>If you didn't tick “SSH server” during installation: <code>sudo apt install openssh-server</code>.
+The server's configuration is in <code>/etc/ssh/sshd_config</code> (with a <code>d</code>:
+<code>ssh_config</code> is the client's).</p>
+<pre><code>sudo nano /etc/ssh/sshd_config</code></pre>
+<p>Find these two lines, remove the <code>#</code> and leave them like this:</p>
+<pre><code>Port 4242
+PermitRootLogin no</code></pre>
+<pre><code>sudo systemctl restart ssh
+sudo systemctl status ssh
+ss -tunlp | grep 4242</code></pre>
+<p><b>Check from inside:</b> the status is <code>active (running)</code> and <code>ss</code>
+shows the service listening on <code>:4242</code>.</p>
+<p><b>Check from the workstation</b> (needs the forwarding from step 2). Mind the port:
+from the workstation you go in through <b>2222</b>, which VirtualBox forwards to 4242 on the machine:</p>
+<p><b>On the workstation:</b></p>
+<table class="cmds">
+<tr><th>Command</th><th>What it does</th></tr>
+<tr><td><code>ssh <span class="login">&lt;login&gt;</span>@localhost -p 2222</code></td><td>It has to get in</td></tr>
+<tr><td><code>ssh root@localhost -p 2222</code></td><td>It has to reject the password</td></tr>
+</table>
+<p>From here on it is more comfortable to continue over SSH: in that terminal copy and paste does work.</p>
+</details>
+<details id="p-ufw">
+<summary>15. UFW firewall and AppArmor</summary>
+<div class="trasfondo"><b>Theory</b> — A <b>firewall</b> decides which connections come in and go out. The rule for a
+server is “deny everything incoming except what is needed”. <b>UFW</b> (<em>Uncomplicated
+Firewall</em>) is a simple layer on top of the Linux kernel's packet filtering
+(netfilter).
+<br><br><b>AppArmor</b> is a <em>mandatory access control</em> system: on top
+of the usual user permissions, it limits which files and resources each
+program can touch, even if it runs as root. It does so with <em>profiles</em>, one per program. Its
+equivalent on Rocky is SELinux, which instead of paths uses labels on every file and
+process.</div>
+<pre><code>sudo apt install ufw
+sudo ufw allow 4242
+sudo ufw enable
+sudo ufw status numbered</code></pre>
+<p>Open 4242 <b>before</b> <code>enable</code>: the other way round, and working over SSH, you
+would lock yourself out. UFW denies everything incoming by default and <code>enable</code> also
+leaves it active at every boot.</p>
+<p><b>Check:</b> <code>Status: active</code> and only rules for 4242 (one for IPv4 and
+another “(v6)”). To delete a leftover rule: <code>sudo ufw delete &lt;number&gt;</code>, which
+is what you are asked to do in the evaluation after opening a test port.</p>
+<p>AppArmor comes installed and active on Debian; you only need to know how to prove it:</p>
+<pre><code>sudo aa-status
+systemctl is-enabled apparmor</code></pre>
+<p><b>Check:</b> “apparmor module is loaded” with profiles in <em>enforce</em> mode, and
+<code>enabled</code>.</p>
+</details>
+<h3>D. Password policy</h3>
+<details id="p-caducidad">
+<summary>16. Expiry: 30 days, minimum 2, warning 7</summary>
+<div class="trasfondo"><b>Theory</b> — The password rules live in two different places. This step is the
+first: <b>expiry</b>, which is tied to each account and stored in
+<code>/etc/shadow</code>. <code>/etc/login.defs</code> only holds the values an
+account will receive when it is created; <code>chage</code> (<em>change age</em>) views and changes those of
+an account that already exists. The minimum of 2 days between changes stops someone from changing the
+password several times in a row to get back to the old one.</div>
+<p>The default values for <b>new</b> accounts are in
+<code>/etc/login.defs</code>:</p>
+<pre><code>sudo nano /etc/login.defs</code></pre>
+<pre><code>PASS_MAX_DAYS   30
+PASS_MIN_DAYS   2
+PASS_WARN_AGE   7</code></pre>
+<p>That doesn't touch the accounts that already exist. Those get it applied by hand with
+<code>chage</code>:</p>
+<pre><code>sudo chage -M 30 -m 2 -W 7 <span class="login">&lt;login&gt;</span>
+sudo chage -M 30 -m 2 -W 7 root
+sudo chage -l <span class="login">&lt;login&gt;</span>
+sudo chage -l root</code></pre>
+<p><b>Check:</b> both show maximum 30, minimum 2 and warning 7.</p>
+</details>
+<details id="p-calidad">
+<summary>17. Password quality with PAM</summary>
+<div class="trasfondo"><b>Theory</b> — The second place: the <b>quality</b> of the password, which is checked at
+the moment it is changed. That is the job of <b>PAM</b> (<em>Pluggable Authentication
+Modules</em>): a system of modules that programs (<code>passwd</code>,
+<code>login</code>, <code>sshd</code>, <code>sudo</code>) consult for anything to do with
+authentication. Each file in <code>/etc/pam.d/</code> is a list of modules that
+run in order; <code>pam_pwquality</code> is the one that examines the new password.</div>
+<pre><code>sudo apt install libpam-pwquality
+sudo nano /etc/pam.d/common-password</code></pre>
+<p>The package adds a <code>pam_pwquality.so</code> line. You complete its options,
+all on a single line:</p>
+<pre><code>password  requisite  pam_pwquality.so retry=3 minlen=10 ucredit=-1 lcredit=-1 dcredit=-1 maxrepeat=3 reject_username difok=7 enforce_for_root</code></pre>
+<table>
+<tr><th>Option</th><th>Rule</th></tr>
+<tr><td><code>minlen=10</code></td><td>At least 10 characters</td></tr>
+<tr><td><code>ucredit=-1</code></td><td>At least one uppercase letter</td></tr>
+<tr><td><code>lcredit=-1</code></td><td>At least one lowercase letter</td></tr>
+<tr><td><code>dcredit=-1</code></td><td>At least one digit</td></tr>
+<tr><td><code>maxrepeat=3</code></td><td>No more than 3 identical characters in a row</td></tr>
+<tr><td><code>reject_username</code></td><td>It cannot contain the user's name</td></tr>
+<tr><td><code>difok=7</code></td><td>At least 7 characters that were not in the previous one</td></tr>
+<tr><td><code>enforce_for_root</code></td><td>Root follows the policy too</td></tr>
+</table>
+<p>The negative number means “at least that many”. <code>difok</code> does not apply to root,
+with nothing more to do: root is not asked for the previous password, so there is nothing to
+compare against. It is exactly the exception the subject points out.</p>
+<p>The rules only apply to new passwords, so you have to <b>change those of all
+the accounts</b>:</p>
+<pre><code>sudo passwd <span class="login">&lt;login&gt;</span>
+sudo passwd root</code></pre>
+<p><b>Check:</b> try setting a bad password (<code>hello</code>, or one with no
+digit): it has to reject it and say why.</p>
+</details>
+<h3>E. monitoring.sh</h3>
+<details id="p-script">
+<summary>18. The script</summary>
+<div class="trasfondo"><b>Theory</b> — Linux exposes the state of the system as virtual files in
+<code>/proc</code> and <code>/sys</code>: they don't exist on disk, the kernel generates them when
+they are read. Commands like <code>free</code>, <code>df</code>, <code>uptime</code> or
+<code>vmstat</code> just read from there and present it. The script chains those commands with
+<b>pipes</b> (<code>|</code>: the output of one is the input of the next) and trims out what
+matters with <code>grep</code> (filters lines), <code>awk</code> (picks columns and does
+arithmetic) and <code>wc -l</code> (counts lines). <code>$( … )</code> stores the output of a
+command in a variable. <code>wall</code> (<em>write all</em>) sends a message to all
+open terminals.</div>
+<p>It goes in <code>/usr/local/bin/monitoring.sh</code>, the place for the administrator's own
+programs. Each piece of data is a command whose output is stored in a variable; at the end
+<code>wall</code> sends it to all terminals.</p>
+<pre><code>sudo nano /usr/local/bin/monitoring.sh
+sudo chmod +x /usr/local/bin/monitoring.sh</code></pre>
+<pre><code>#!/bin/bash
+
+arch=$(uname -a)
+pcpu=$(grep "physical id" /proc/cpuinfo | sort -u | wc -l)
+vcpu=$(grep -c "^processor" /proc/cpuinfo)
+ram=$(free -m | awk '/^Mem:/ {printf "%d/%dMB (%.2f%%)", $3, $2, $3 * 100 / $2}')
+disk=$(df -BM -x tmpfs -x devtmpfs --total | awk 'END {printf "%d/%.0fGb (%s)", $3, $2 / 1024, $5}')
+cpu=$(vmstat 1 2 | tail -1 | awk '{printf "%.1f%%", 100 - $15}')
+boot=$(uptime -s | cut -c1-16)
+lvm=$(if lsblk | grep -q "lvm"; then echo yes; else echo no; fi)
+tcp=$(ss -Ht state established | wc -l)
+users=$(who | awk '{print $1}' | sort -u | wc -l)
+ip=$(hostname -I | awk '{print $1}')
+mac=$(ip link show | awk '/link\/ether/ {print $2; exit}')
+sudo_n=$(journalctl -q _COMM=sudo | grep -c COMMAND)
+
+wall "	#Architecture: $arch
+	#Physical CPU: $pcpu
+	#vCPU: $vcpu
+	#Memory Usage: $ram
+	#Disk Usage: $disk
+	#CPU load: $cpu
+	#Last boot: $boot
+	#LVM use: $lvm
+	#TCP Connections: $tcp ESTABLISHED
+	#User log: $users
+	#Network: IP $ip ($mac)
+	#Sudo: $sudo_n cmd"</code></pre>
+<table>
+<tr><th>Data</th><th>Where it comes from</th></tr>
+<tr><td>Architecture and kernel</td><td><code>uname -a</code> gives it all on one line</td></tr>
+<tr><td>Physical processors</td><td>In <code>/proc/cpuinfo</code> each logical processor says which chip it belongs to (“physical id”); the distinct values are counted</td></tr>
+<tr><td>Virtual processors</td><td>One “processor” entry for each; <code>grep -c</code> counts lines</td></tr>
+<tr><td>Memory</td><td><code>free -m</code> in MB; in the <code>Mem:</code> row column 2 is the total and column 3 what is used</td></tr>
+<tr><td>Disk</td><td><code>df --total</code> adds a last row with the sum; <code>-x</code> removes the file systems that live in memory; <code>END</code> in awk keeps that last row</td></tr>
+<tr><td>CPU usage</td><td><code>vmstat 1 2</code> measures twice one second apart; the second line is the real usage right now, and its column 15 is the idle percentage</td></tr>
+<tr><td>Last boot</td><td><code>uptime -s</code>; <code>cut</code> strips the seconds</td></tr>
+<tr><td>LVM</td><td>If <code>lsblk</code> shows any device of type <code>lvm</code>, it is in use</td></tr>
+<tr><td>TCP connections</td><td><code>ss</code> filtering the established ones; <code>-H</code> removes the header so lines can be counted</td></tr>
+<tr><td>Users</td><td><code>who</code> gives one line per open session, and on Debian 13 a single console login is already two (<code>seat0</code> and <code>tty1</code>); that is why distinct names are counted: <code>awk</code> keeps the first column and <code>sort -u</code> removes the duplicates</td></tr>
+<tr><td>IP and MAC</td><td><code>hostname -I</code> lists the IPs; the MAC is the field after <code>link/ether</code> in <code>ip link</code></td></tr>
+<tr><td>Commands run with sudo</td><td>Every use of sudo leaves a line with <code>COMMAND=</code> in the system log; they are counted</td></tr>
+</table>
+<pre><code>sudo /usr/local/bin/monitoring.sh</code></pre>
+<p><b>Check:</b> the message “Broadcast message from root…” appears with the twelve
+lines and <b>no errors</b>. If some command doesn't exist on your installation
+(<code>command -v vmstat</code>), install its package; <code>vmstat</code>, <code>free</code> and
+<code>uptime</code> come from <code>procps</code>.</p>
+</details>
+<details id="p-cron">
+<summary>19. Schedule it with cron</summary>
+<div class="trasfondo"><b>Theory</b> — <b>cron</b> is the Unix task scheduler: a service that every minute
+looks at some tables (<em>crontab</em>) and runs whatever is due. Each line has five time
+fields and the command:
+<pre><code># ┌ minute  ┌ hour  ┌ day of month  ┌ month  ┌ day of week
+#  *         *       *               *        *     command</code></pre>
+A <code>*</code> means “any”. Each user has their own table, and what is in it
+runs with their permissions.</div>
+<p>The script has to run as root (to read the sudo log), so it goes in
+root's cron table:</p>
+<pre><code>sudo crontab -u root -e</code></pre>
+<pre><code>@reboot while [ $(who | wc -l) -eq 0 ]; do sleep 1; done &amp;&amp; /usr/local/bin/monitoring.sh
+*/10 * * * * /usr/local/bin/monitoring.sh</code></pre>
+<p><code>@reboot</code> runs once at every boot. But at that moment nobody is
+logged in yet, and <code>wall</code> would have no one to notify: the message would be lost.
+That is why the line waits first: <code>while [ $(who | wc -l) -eq 0 ]; do sleep 1; done</code>
+repeats “sleep one second” while the number of open sessions is 0, and
+<code>&amp;&amp;</code> launches the script as soon as someone logs in. The spaces inside
+<code>[ ]</code> are mandatory.</p>
+<p><code>*/10</code> in the minutes field means “every minute divisible by 10”: at
+:00, :10, :20…</p>
+<pre><code>sudo crontab -u root -l
+systemctl is-enabled cron</code></pre>
+<p><b>Check:</b> wait for the next minute ending in 0 and the message comes up by itself.</p>
+<p><b>Stopping it without touching the script</b>, which is asked for in the evaluation:</p>
+<table class="cmds">
+<tr><th>Command</th><th>What it does</th></tr>
+<tr><td><code>sudo systemctl stop cron</code></td><td>It stops running</td></tr>
+<tr><td><code>sudo systemctl start cron</code></td><td>It comes back</td></tr>
+</table>
+<p>So that it doesn't come back after a reboot either: <code>sudo systemctl disable cron</code>, and
+<code>enable</code> to undo it.</p>
+</details>
+<h3>F. Bonus: WordPress and a service of your own</h3>
+<details id="b-lighttpd">
+<summary>20. The web server and PHP <span class="tag pend">bonus</span></summary>
+<div class="trasfondo"><b>Theory</b> — A classic dynamic website is three independent services: a
+<b>web server</b> that handles the browser's requests (lighttpd), an <b>interpreter</b>
+that runs the application's code (PHP) and a <b>database</b> that stores the
+content (MariaDB). lighttpd doesn't understand PHP: it hands each request to a separate PHP
+process over a protocol called <b>FastCGI</b> and returns to the browser whatever that process
+answers.</div>
+<pre><code>sudo apt install lighttpd php-cgi php-mysql wget
+sudo lighty-enable-mod fastcgi fastcgi-php
+sudo systemctl restart lighttpd
+sudo ufw allow 80</code></pre>
+<p>To see it from the workstation's browser you need another port forwarding rule, like the
+one for SSH; port 80 on the workstation cannot be used without being
+root, so 8080 is used:</p>
+<p><b>On the workstation:</b></p>
+<pre><code>VBoxManage controlvm Born2beroot natpf1 "http,tcp,,8080,,80"</code></pre>
+<p><b>Check:</b> <code>http://localhost:8080</code> shows lighttpd's welcome
+page.</p>
+</details>
+<details id="b-mariadb">
+<summary>21. The database <span class="tag pend">bonus</span></summary>
+<div class="trasfondo"><b>Theory</b> — <b>MariaDB</b> is a relational database, the free continuation of
+MySQL: it stores data in tables and you talk to it in SQL. It has its own users, which are not
+the Linux ones. The rule is the same as in the whole project: least privilege, a user
+that can only touch the WordPress database.</div>
+<pre><code>sudo apt install mariadb-server
+sudo mariadb-secure-installation
+sudo mariadb</code></pre>
+<p>The second command asks a few questions to close what comes open by default
+(anonymous users, test database, remote root access): yes to all of them. Inside
+the client you create a database and a user that can only touch that one:</p>
+<pre><code>CREATE DATABASE wordpress;
+CREATE USER 'wpuser'@'localhost' IDENTIFIED BY 'a-password';
+GRANT ALL PRIVILEGES ON wordpress.* TO 'wpuser'@'localhost';
+FLUSH PRIVILEGES;
+EXIT;</code></pre>
+<p><b>Check:</b> <code>mariadb -u wpuser -p wordpress</code> gets in with that
+password. MariaDB only listens on the machine itself, so its port (3306) is not opened
+in the firewall.</p>
+</details>
+<details id="b-wordpress">
+<summary>22. WordPress <span class="tag pend">bonus</span></summary>
+<div class="trasfondo"><b>Theory</b> — <b>WordPress</b> is an application written in PHP: a pile of
+<code>.php</code> files dropped into the directory the web server serves
+(<code>/var/www/html</code>) and which store their content in the database.</div>
+<pre><code>cd /tmp
+wget https://wordpress.org/latest.tar.gz
+sudo tar -xzf latest.tar.gz -C /var/www/html --strip-components=1
+sudo rm -f /var/www/html/index.lighttpd.html
+sudo cp /var/www/html/wp-config-sample.php /var/www/html/wp-config.php
+sudo nano /var/www/html/wp-config.php
+sudo chown -R www-data:www-data /var/www/html</code></pre>
+<p>In <code>wp-config.php</code> you enter the details from the previous step:</p>
+<pre><code>define( 'DB_NAME', 'wordpress' );
+define( 'DB_USER', 'wpuser' );
+define( 'DB_PASSWORD', 'a-password' );</code></pre>
+<p><code>www-data</code> is the user the web server runs as: it has to own
+the files so that WordPress can write (upload images, update itself).</p>
+<p><b>Check:</b> <code>http://localhost:8080</code> now shows the WordPress
+installer; complete it (title, administrator user) and the site is up and running.</p>
+</details>
+<details id="b-servicio">
+<summary>23. Example: fail2ban <span class="tag pend">bonus</span></summary>
+<p>The subject asks for a service “you think is useful” and that you can justify; NGINX and
+Apache2 are not allowed. An example that is easy to defend is <b>fail2ban</b>: it watches failed
+SSH attempts and blocks for a while the IP that fails too many times. It fits with the
+rest of the project, which is about hardening access.</p>
+<pre><code>sudo apt install fail2ban
+sudo nano /etc/fail2ban/jail.local</code></pre>
+<pre><code>[sshd]
+enabled  = true
+port     = 4242
+backend  = systemd
+maxretry = 3
+bantime  = 10m</code></pre>
+<pre><code>sudo systemctl restart fail2ban
+sudo fail2ban-client status sshd</code></pre>
+<p><code>port</code> has to be 4242, not the default 22; <code>backend =
+systemd</code> tells it to read the attempts from the system log.</p>
+<p><b>Check:</b> the status shows the <code>sshd</code> jail active. After three
+failed passwords over SSH, the IP appears in “Banned IP list”; it is released with
+<code>sudo fail2ban-client set sshd unbanip &lt;IP&gt;</code>. Careful when testing it from the
+workstation: the banned IP will be yours and you are left without SSH for those ten minutes.</p>
+<p>It is only an example: any service will do as long as you can explain what it is for and why
+you chose it.</p>
+</details>
+<details id="b-final">
+<summary>24. Final check of the bonus <span class="tag pend">bonus</span></summary>
+<pre><code>lsblk
+sudo ufw status
+systemctl is-active lighttpd mariadb fail2ban</code></pre>
+<p><b>Check:</b> the seven volumes, the firewall with 4242 and 80 (and nothing
+else), and the three services <code>active</code>. Any extra ports you must be able to
+justify one by one.</p>
+</details>
+<h3>G. Rehearsal, signature and submission</h3>
+<details id="p-ensayo">
+<summary>25. Rehearse what is asked in the evaluation</summary>
+<div class="trasfondo"><b>Theory</b> — The evaluation is not about showing a finished machine: it is about proving you
+understand it by modifying it in front of another person. Almost everything you are asked is to repeat, with
+a different name, something you have already done in the previous steps.</div>
+<p>All of this is done live. It is worth having done it at least once beforehand.</p>
+<table class="cmds">
+<tr><th>You are asked to…</th><th>Commands</th></tr>
+<tr><td>Prove there is no graphical environment</td><td><code>ls /usr/bin/*session</code> shows no desktop manager</td></tr>
+<tr><td>Show the system</td><td><code>head -n 2 /etc/os-release</code> · <code>uname -a</code></td></tr>
+<tr><td>Show services</td><td><code>sudo ufw status</code> · <code>sudo systemctl status ssh</code> · <code>sudo aa-status</code></td></tr>
+<tr><td>Show your groups</td><td><code>groups <span class="login">&lt;login&gt;</span></code></td></tr>
+<tr><td>Create a user</td><td><code>sudo adduser newuser</code> (asks for a password: it has to meet the policy)</td></tr>
+<tr><td>Create a group and add the user to it</td><td><code>sudo groupadd evaluating</code> · <code>sudo usermod -aG evaluating newuser</code> · <code>groups newuser</code></td></tr>
+<tr><td>Show its expiry</td><td><code>sudo chage -l newuser</code></td></tr>
+<tr><td>Show the hostname</td><td><code>hostnamectl</code></td></tr>
+<tr><td>Change the hostname</td><td><code>sudo hostnamectl set-hostname newname42</code>, change the name on the <code>127.0.1.1</code> line of <code>/etc/hosts</code> and <code>sudo reboot</code>. Afterwards, put the original back</td></tr>
+<tr><td>Show the partitions</td><td><code>lsblk</code></td></tr>
+<tr><td>Open and close a port</td><td><code>sudo ufw allow 8080</code> · <code>sudo ufw status numbered</code> · <code>sudo ufw delete &lt;number&gt;</code></td></tr>
+<tr><td>Log in over SSH as the new user</td><td><code>ssh newuser@localhost -p 2222</code> from the workstation; with <code>root</code> it must fail</td></tr>
+<tr><td>Show the sudo log</td><td><code>sudo ls /var/log/sudo</code> · <code>sudo cat /var/log/sudo/sudo.log</code></td></tr>
+<tr><td>Show and stop the script</td><td><code>sudo crontab -u root -l</code> · <code>sudo systemctl stop cron</code></td></tr>
+</table>
+<p>When the rehearsal is over, leave the machine as it was: delete the user
+(<code>sudo deluser --remove-home newuser</code>) and the group (<code>sudo groupdel
+evaluating</code>), close the test port and restore the hostname.</p>
+</details>
+<details id="p-firma">
+<summary>26. Sign the disk</summary>
+<div class="trasfondo"><b>Theory</b> — You don't submit the machine, but its <b>signature</b>: the SHA-1 hash of the
+<code>.vdi</code> file. Like any hash, it changes entirely if one bit changes, and booting the
+machine already writes to the disk. In the defense the submitted signature is compared with that of the
+disk: if they don't match, a 0.
+<br><br>So that you can boot without ruining it there are <b>snapshots</b>: when you take one,
+VirtualBox stops writing to the <code>.vdi</code> and stores the changes on a separate disk;
+the original stays frozen.</div>
+<p>It is the very last thing: any later boot changes the signature.</p>
+<pre><code>sudo shutdown now</code></pre>
+<p><b>On the workstation:</b></p>
+<table class="cmds">
+<tr><th>Command</th><th>What it does</th></tr>
+<tr><td><code>VBoxManage list runningvms</code></td><td>Nothing should come out</td></tr>
+<tr><td><code>VBoxManage snapshot Born2beroot list</code></td><td>There should be no snapshots</td></tr>
+<tr><td><code>sha1sum /sgoinfre/students/<span class="login">&lt;login&gt;</span>/born2beroot/Born2beroot/Born2beroot.vdi</code></td><td></td></tr>
+<tr><td><code>cp /sgoinfre/students/<span class="login">&lt;login&gt;</span>/born2beroot/Born2beroot/Born2beroot.vdi /sgoinfre/students/<span class="login">&lt;login&gt;</span>/born2beroot/backup.vdi</code></td><td></td></tr>
+</table>
+<p>The 40 characters of the SHA-1 are the contents of <code>signature.txt</code>. The copy made with
+<code>cp</code> has the same signature and lets you recover the disk if the machine is booted by
+accident. From here on, the machine is only powered on with a snapshot in between.
+Tested with a throwaway machine:</p>
+<table>
+<tr><th>Action</th><th>Does the signature of the <code>.vdi</code> change?</th></tr>
+<tr><td>Booting the machine, even without touching anything</td><td>Yes</td></tr>
+<tr><td>Taking a snapshot, and booting with it taken</td><td>No</td></tr>
+<tr><td>Restoring the snapshot and deleting it afterwards</td><td>No</td></tr>
+<tr><td>Copying the file with <code>cp</code></td><td>No, the copy has the same one</td></tr>
+</table>
+<p><b>On the workstation:</b></p>
+<table class="cmds">
+<tr><th>Command</th><th>What it does</th></tr>
+<tr><td><code>VBoxManage snapshot Born2beroot take eval</code></td><td>Before powering on</td></tr>
+<tr><td><code>VBoxManage startvm Born2beroot</code></td><td></td></tr>
+<tr><td><code>VBoxManage snapshot Born2beroot restore eval</code></td><td>With the machine off: throws the changes away</td></tr>
+<tr><td><code>VBoxManage snapshot Born2beroot delete eval</code></td><td></td></tr>
+</table>
+<p>The final order matters: <code>delete</code> on its own does not discard the changes, it merges them
+into the original disk; that is why <code>restore</code> goes first.</p>
+<p>Careful: <code>sgoinfre</code> is not a safe place in the long term and can be wiped; keep
+the backup somewhere else too if the evaluation is days away.</p>
+</details>
+<details id="p-entrega">
+<summary>27. Submit</summary>
+<div class="trasfondo"><b>Theory</b> — The submission repository contains only text. The disk is forbidden
+in it: what proves the machine is yours is that its signature matches.</div>
+<p>At the root of the vogsphere repository, only two files: <code>signature.txt</code> and
+<code>README.md</code>. The <code>.vdi</code> disk is never uploaded. The README contains:</p>
+<ul>
+  <li>first line in italics: <em>This project has been created as part of the 42
+  curriculum by <span class="login">&lt;login&gt;</span>.</em></li>
+  <li><b>Description</b>: what the project is, why Debian and not Rocky, and the decisions
+  made (partitioning, security policies, users, services);</li>
+  <li>four comparisons: Debian vs Rocky, AppArmor vs SELinux, UFW vs firewalld and
+  VirtualBox vs UTM;</li>
+  <li><b>Instructions</b>: how to boot and use the machine;</li>
+  <li><b>Resources</b>: references, and how and for what AI was used.</li>
+</ul>
+<p><b>On the workstation:</b></p>
+<pre><code>cat signature.txt
+sha1sum /sgoinfre/students/<span class="login">&lt;login&gt;</span>/born2beroot/Born2beroot/Born2beroot.vdi</code></pre>
+<p><b>Check:</b> the two lines show the same SHA-1. On the day of the defense: no
+snapshot at the start, one is taken (<code>VBoxManage snapshot Born2beroot take eval</code>),
+the evaluation happens, and at the end <code>restore eval</code> and <code>delete eval</code>.</p>
+</details>
+</div>
+
+
+<div class="card" id="chuleta">
+<h2><span class="ex">D</span>Cheat sheet for the defense</h2>
+<p>A quick review for the eve of the evaluation: the commands you will be asked for, the
+concepts you will be asked about in one sentence, and the script explained piece by piece. It is
+built from Helena's notes, corrected and put in order. The commands are typed
+inside the machine.</p>
+
+<h3>Commands</h3>
+<details id="d-sistema">
+<summary>System, disk and LVM</summary>
+<table class="cmds">
+<tr><th>Command</th><th>What it shows or does</th></tr>
+<tr><td><code>lsblk</code></td><td>Disks, partitions and LVM volumes</td></tr>
+<tr><td><code>uname -a</code></td><td>Kernel, operating system, date and architecture</td></tr>
+<tr><td><code>cat /etc/os-release</code></td><td>Operating system version</td></tr>
+<tr><td><code>hostname</code></td><td>Name of the machine</td></tr>
+<tr><td><code>sudo hostnamectl set-hostname new_name</code></td><td>Changes the machine's name. You also have to change it in <code>/etc/hosts</code> and reboot</td></tr>
+<tr><td><code>sudo aa-status</code></td><td>AppArmor status and loaded profiles</td></tr>
+</table>
+</details>
+<details id="d-usuarios">
+<summary>Users, groups and passwords</summary>
+<table class="cmds">
+<tr><th>Command</th><th>What it shows or does</th></tr>
+<tr><td><code>id user_name</code></td><td>The user's identifiers and groups</td></tr>
+<tr><td><code>groups user_name</code></td><td>Groups the user belongs to</td></tr>
+<tr><td><code>getent group group_name</code></td><td>Users that belong to the group (for example <code>sudo</code> or <code>user42</code>)</td></tr>
+<tr><td><code>sudo adduser new_user</code></td><td>Creates a user; asks for a password, which must meet the policy</td></tr>
+<tr><td><code>sudo addgroup new_group</code></td><td>Creates a group</td></tr>
+<tr><td><code>sudo usermod -aG group_name user_name</code></td><td>Adds the user to the group</td></tr>
+<tr><td><code>cat /etc/login.defs</code></td><td>Password expiry for new accounts</td></tr>
+<tr><td><code>sudo chage -l user_name</code></td><td>Password expiry of an account that already exists</td></tr>
+<tr><td><code>cat /etc/pam.d/common-password</code></td><td>Password quality policy</td></tr>
+</table>
+</details>
+<details id="d-sudo">
+<summary>sudo</summary>
+<table class="cmds">
+<tr><th>Command</th><th>What it shows or does</th></tr>
+<tr><td><code>sudo cat /etc/sudoers.d/born2beroot</code></td><td>The rules: attempts, message, log, TTY and paths</td></tr>
+<tr><td><code>sudo visudo -c</code></td><td>Checks the syntax and permissions of the rules</td></tr>
+<tr><td><code>sudo ls /var/log/sudo</code></td><td>The sudo log directory</td></tr>
+<tr><td><code>sudo cat /var/log/sudo/sudo.log</code></td><td>Every command that has been run with sudo</td></tr>
+</table>
+</details>
+<details id="d-red">
+<summary>Network, SSH and firewall</summary>
+<table class="cmds">
+<tr><th>Command</th><th>What it shows or does</th></tr>
+<tr><td><code>sudo systemctl status ssh</code></td><td>Status of the SSH service</td></tr>
+<tr><td><code>ss -tunlp</code></td><td>What is listening and on which port; 4242 must show up</td></tr>
+<tr><td><code>ssh user_name@localhost -p 2222</code></td><td>Connect over SSH, <b>from the workstation</b>. With <code>root</code> it must fail</td></tr>
+<tr><td><code>sudo ufw status</code></td><td>Whether the firewall is active and the list of ports</td></tr>
+<tr><td><code>sudo ufw status numbered</code></td><td>The rules, each with its number</td></tr>
+<tr><td><code>sudo systemctl status ufw</code></td><td>Status of the ufw service</td></tr>
+<tr><td><code>sudo systemctl is-enabled ufw</code></td><td>Whether it is enabled to start at boot</td></tr>
+<tr><td><code>sudo ufw allow port_number</code></td><td>Opens that port</td></tr>
+<tr><td><code>sudo ufw delete allow port_number</code></td><td>Removes the rule for that port</td></tr>
+<tr><td><code>sudo ufw delete rule_number</code></td><td>Deletes a rule by its number: the one from <code>status numbered</code>, not the port's</td></tr>
+</table>
+</details>
+<details id="d-cron">
+<summary>Cron and monitoring</summary>
+<table class="cmds">
+<tr><th>Command</th><th>What it shows or does</th></tr>
+<tr><td><code>sudo crontab -l</code></td><td>Root's scheduled tasks</td></tr>
+<tr><td><code>sudo crontab -e</code></td><td>Opens the editor for those tasks</td></tr>
+<tr><td><code>sudo /usr/local/bin/monitoring.sh</code></td><td>Runs the script by hand and shows the message. With <code>sudo</code>, so that it can read the sudo log</td></tr>
+<tr><td><code>sudo nano /usr/local/bin/monitoring.sh</code></td><td>Edits the script</td></tr>
+<tr><td><code>sudo systemctl stop cron</code></td><td>Stops the script without modifying it</td></tr>
+<tr><td><code>sudo systemctl start cron</code></td><td>Starts it up again</td></tr>
+</table>
+</details>
+
+<h3>Concepts, in one sentence</h3>
+<details id="d-conceptos">
+<summary>What you will be asked</summary>
+<table>
+<tr><th>Concept</th><th>What it is</th></tr>
+<tr><td><b>Virtual machine</b></td><td>Software that emulates a complete computer (CPU, RAM, disk) inside a real computer. It creates isolated environments for programming, testing, using another system or breaking it without putting the real computer at risk</td></tr>
+<tr><td><b>Debian</b></td><td>Linux distribution; it uses the <code>apt</code> package manager</td></tr>
+<tr><td><b>apt</b></td><td>Installs and manages packages on Debian from the command line; it is the standard for quick commands</td></tr>
+<tr><td><b>aptitude</b></td><td>Does the same with a menu interface inside the terminal (not graphical) and proposes alternatives when there are dependency conflicts</td></tr>
+<tr><td><b>AppArmor</b></td><td>Security module built into the Linux kernel. It creates a profile for each program that restricts which files and resources it can access</td></tr>
+<tr><td><b>LVM</b></td><td><em>Logical Volume Manager</em>. It allows dynamic partitions: it shares out disk space flexibly and lets you add more disk on the fly</td></tr>
+<tr><td><b>sudo</b></td><td><em>SuperUser DO</em>. Lets a normal user run commands with administrator privileges, for a limited time and logging what they do</td></tr>
+<tr><td><b>UFW</b></td><td><em>Uncomplicated FireWall</em>. Manages the Linux firewall: it blocks or allows network traffic by port</td></tr>
+<tr><td><b>SSH</b></td><td><em>Secure Shell</em>. Protocol for connecting to the server remotely with all traffic encrypted; it is how servers are administered</td></tr>
+<tr><td><b>Script</b></td><td>Text file with commands that the computer runs on its own; it is used to automate tasks</td></tr>
+<tr><td><b>Cron</b></td><td>Service that runs scheduled tasks. It is configured in the crontab with five fields before the command: minute, hour, day of the month, month and day of the week. <code>*</code> is “any” and <code>*/10</code> in the minutes, “every 10 minutes”</td></tr>
+</table>
+<p>For the bonus:</p>
+<table>
+<tr><th>Concept</th><th>What it is</th></tr>
+<tr><td><b>WordPress</b></td><td>Content management system (CMS): lets you create and manage web pages without coding them from scratch</td></tr>
+<tr><td><b>lighttpd</b></td><td>Web server: it receives requests from browsers and serves the page</td></tr>
+<tr><td><b>PHP</b></td><td>Language that runs the WordPress code on the server to generate the pages</td></tr>
+<tr><td><b>MariaDB</b></td><td>Database manager: it stores users, posts, hashed passwords and the WordPress configuration</td></tr>
+<tr><td><b>OpenLiteSpeed</b></td><td>Web server that performs well with many simultaneous connections and low RAM and CPU usage; an example of a service to choose</td></tr>
+</table>
+</details>
+
+<h3>The script, piece by piece</h3>
+<details id="d-script">
+<summary>Another way to write <code>monitoring.sh</code></summary>
+<p>Each piece of data can be obtained in more than one way. This is the version from Helena's
+notes, different from the one in step 18 of the guide; both are valid. What counts in the defense is
+being able to read each pipeline from left to right.</p>
+<table class="cmds">
+<tr><th>Line</th><th>How to read it</th></tr>
+<tr><td><code>arc=$(uname -a)</code></td><td>Operating system, kernel version, date and architecture</td></tr>
+<tr><td><code>pcpu=$(grep "physical id" /proc/cpuinfo | sort | uniq | wc -l)</code></td><td>Looks for the physical processors in that system file, sorts, removes duplicates and counts lines</td></tr>
+<tr><td><code>vcpu=$(grep "^processor" /proc/cpuinfo | wc -l)</code></td><td>Looks for “processor” at the start of the line and counts</td></tr>
+<tr><td><code>vram=$(free --mega | awk '$1 == "Mem:" {print $3}')</code></td><td>RAM used: memory status in MB; on the line whose first word is <code>Mem:</code> (with the colon), it prints the third column</td></tr>
+<tr><td><code>tram=$(free --mega | awk '$1 == "Mem:" {print $2}')</code></td><td>Total RAM: the second column of that line</td></tr>
+<tr><td><code>pram=$(free --mega | awk '$1 == "Mem:" {printf("%.2f", $3 / $2 * 100)}')</code></td><td>The percentage, with two decimals</td></tr>
+<tr><td><code>udisk=$(df -m | grep "/dev/" | grep -v "/boot" | awk '{use += $3} END {print use}')</code></td><td>Disk used: space in MB, only the real partitions, without <code>/boot</code>; it adds up column 3 and prints it at the end</td></tr>
+<tr><td><code>pdisk=$(df -m | grep "/dev/" | grep -v "/boot" | awk '{use += $3} {total += $2} END {printf("%d", use / total * 100)}')</code></td><td>The same, adding up the total as well, to get the percentage</td></tr>
+<tr><td><code>cpul=$(vmstat 1 4 | tail -1 | awk '{printf("%.1f", 100 - $15)}')</code></td><td>Four measurements, one per second; it keeps the last one; 100 minus column 15 (the idle time) is the percentage used</td></tr>
+<tr><td><code>lb=$(who -b | awk '$1 == "system" {print $3 " " $4}')</code></td><td>Date and time of the last boot: columns 3 and 4 of the line that starts with “system”. Alternative: <code>uptime -s</code></td></tr>
+<tr><td><code>lvmu=$(if [ $(lsblk | grep "lvm" | wc -l) -gt 0 ]; then echo yes; else echo no; fi)</code></td><td>If the number of lines with “lvm” is greater than 0, “yes”. The spaces inside <code>[ ]</code> are mandatory</td></tr>
+<tr><td><code>tcpc=$(ss -ta | grep ESTAB | wc -l)</code></td><td>Established TCP connections. With <code>-a</code>, all of them; with <code>-l</code> only the listening ports would show up and there would never be any ESTAB</td></tr>
+<tr><td><code>nlog=$(users | wc -w)</code></td><td>Logged-in users: it counts words, which are the names</td></tr>
+<tr><td><code>ip=$(hostname -I)</code></td><td>IP address</td></tr>
+<tr><td><code>mac=$(ip link | grep "link/ether" | awk '{print $2}')</code></td><td>MAC address: the second field of the <code>link/ether</code> line</td></tr>
+<tr><td><code>sudoc=$(journalctl _COMM=sudo | grep COMMAND | wc -l)</code></td><td>System log entries that come from sudo; it counts the ones containing COMMAND</td></tr>
+<tr><td><code>wall "…"</code></td><td>Sends the message to all logged-in users</td></tr>
+</table>
+</details>
+<details id="d-crontab">
+<summary>The two crontab lines</summary>
+<pre><code>@reboot while [ $(who | wc -l) -eq 0 ]; do sleep 1; done &amp;&amp; /usr/local/bin/monitoring.sh
+*/10 * * * * /usr/local/bin/monitoring.sh</code></pre>
+<table class="cmds">
+<tr><th>Piece</th><th>How to read it</th></tr>
+<tr><td><code>@reboot</code></td><td>Just once, every time the machine is powered on or rebooted</td></tr>
+<tr><td><code>while [ $(who | wc -l) -eq 0 ];</code></td><td>While the number of logged-in users equals 0…</td></tr>
+<tr><td><code>do sleep 1;</code></td><td>…wait one second</td></tr>
+<tr><td><code>done</code></td><td>End of the loop</td></tr>
+<tr><td><code>&amp;&amp; /usr/local/bin/monitoring.sh</code></td><td>When the above finishes successfully, run the script</td></tr>
+<tr><td><code>*/10 * * * *</code></td><td>Every 10 minutes, at any hour of any day</td></tr>
+</table>
+<p>The wait is needed because at boot nobody is logged in yet and
+<code>wall</code> would have no one to notify.</p>
+</details>
+</div>
+
+<div class="card" id="ensayo">
+<h2><span class="ex">E</span>Rehearsal: what you are asked to type in the evaluation</h2>
+<p>Reconstructed from the command history of a real evaluation. Each block says
+what you are asked, what gets typed, and where it is easy to get stuck and why. How to use it: cover
+the commands column, do each thing from memory on a clone of the machine, and repeat until it
+comes out without looking. The evaluator doesn't only look at whether you manage it: they look at whether you know where each
+thing lives.</p>
+<p>Before rehearsing, clone or take a snapshot, so as not to change the signature of the submitted
+disk:</p>
+<pre><code>VBoxManage snapshot Born2beroot take rehearsal</code></pre>
+
+<details id="e-servicios">
+<summary>1. Show that the services are running</summary>
+<div class="trasfondo"><b>Theory</b> — <code>systemctl</code> is the command you use to talk
+to systemd, the program that starts and supervises the services. Its form is always
+<i>verb</i> and then <i>service</i>: <code>systemctl status ufw</code>. The other way round
+(<code>systemctl ufw status</code>) doesn't work, because “ufw” is not a verb.</div>
+<table class="cmds">
+<tr><th>You are asked</th><th>You type</th></tr>
+<tr><td>That the firewall is active</td><td><code>sudo ufw status</code> or <code>sudo systemctl status ufw</code></td></tr>
+<tr><td>That SSH is active</td><td><code>sudo systemctl status ssh</code></td></tr>
+<tr><td>Which operating system it is</td><td><code>uname -a</code> and <code>cat /etc/os-release</code></td></tr>
+<tr><td>That there is no graphical environment</td><td><code>ls /usr/bin/*session</code> (only <code>dbus-run-session</code> should come out)</td></tr>
+</table>
+<p>You leave <code>systemctl status</code> with the <code>q</code> key.</p>
+</details>
+
+<details id="e-usuario">
+<summary>2. Your user, a new user and a new group</summary>
+<div class="trasfondo"><b>Theory</b> — <code>usermod</code> modifies an account. The options
+go right after the command and the user goes last: <code>usermod -aG group user</code>.
+<code>-G</code> says “these are its groups” and <code>-a</code> says “add them to the ones it already
+has”; without the <code>-a</code>, the user loses all its other groups.</div>
+<table class="cmds">
+<tr><th>You are asked</th><th>You type</th></tr>
+<tr><td>That your user is in <code>sudo</code> and <code>user42</code></td><td><code>groups <span class="login">&lt;login&gt;</span></code></td></tr>
+<tr><td>To create a user</td><td><code>sudo adduser new_user</code></td></tr>
+<tr><td>To create the group <code>evaluating</code></td><td><code>sudo addgroup evaluating</code></td></tr>
+<tr><td>To put the user in the group</td><td><code>sudo usermod -aG evaluating new_user</code></td></tr>
+<tr><td>To check it</td><td><code>groups new_user</code> or <code>getent group evaluating</code></td></tr>
+</table>
+<p><b>Where you get stuck:</b> <code>sudo usermod evaluating new_user</code> (the options are
+missing) and <code>sudo -aG usermod …</code> (the options are given to <code>sudo</code>,
+not to <code>usermod</code>).</p>
+</details>
+
+<details id="e-politica">
+<summary>3. Explain the password policy</summary>
+<div class="trasfondo"><b>Theory</b> — The policy lives in two places, because they are two different
+things. <b>When the password expires</b> is set by <code>/etc/login.defs</code> (for
+new accounts) and <code>chage</code> (for existing ones). <b>What the password has to look like</b>
+is set by the <code>pam_pwquality</code> module, in one line of
+<code>/etc/pam.d/common-password</code>. The <code>common-session</code> file has
+nothing to do with it: that one deals with what happens when the session is opened.</div>
+<table class="cmds">
+<tr><th>You are asked</th><th>You type</th></tr>
+<tr><td>The expiry rules (30, 2, 7)</td><td><code>grep PASS_ /etc/login.defs</code></td></tr>
+<tr><td>That they apply to an account</td><td><code>sudo chage -l new_user</code></td></tr>
+<tr><td>The quality rules</td><td><code>cat /etc/pam.d/common-password</code></td></tr>
+<tr><td>To change a rule</td><td><code>sudo nano /etc/pam.d/common-password</code></td></tr>
+</table>
+<p><b>Where you get stuck:</b> opening the file with <code>nano</code> without <code>sudo</code>.
+It opens, but won't let you save, because the file belongs to root.</p>
+<p>What you need to be able to say about the <code>pam_pwquality</code> line:
+<code>minlen=10</code> (ten characters), <code>ucredit=-1</code>, <code>lcredit=-1</code> and
+<code>dcredit=-1</code> (at least one uppercase, one lowercase and one digit),
+<code>maxrepeat=3</code> (no more than three identical in a row), <code>reject_username</code> (it
+cannot contain the user's name), <code>difok=7</code> (seven characters that were not in
+the previous one; it does not apply to root) and <code>enforce_for_root</code> (root also follows the
+rest).</p>
+</details>
+
+<details id="e-hostname">
+<summary>4. Change the machine's name and put it back</summary>
+<div class="trasfondo"><b>Theory</b> — The machine's name is stored in
+<code>/etc/hostname</code>. <code>hostname</code> on its own only shows it;
+<code>hostnamectl set-hostname</code> changes it and saves it. The name also appears in
+<code>/etc/hosts</code>, on the <code>127.0.1.1</code> line, which is the one that lets the
+machine find itself by name; if it isn't changed there too, <code>sudo</code>
+warns with “unable to resolve host”.</div>
+<table class="cmds">
+<tr><th>You are asked</th><th>You type</th></tr>
+<tr><td>To show the name</td><td><code>hostname</code></td></tr>
+<tr><td>To change it to the evaluator's login</td><td><code>sudo hostnamectl set-hostname evaluator_login</code></td></tr>
+<tr><td>To change it in hosts too</td><td><code>sudo nano /etc/hosts</code></td></tr>
+<tr><td>To reboot</td><td><code>sudo reboot</code></td></tr>
+<tr><td>To check and undo</td><td><code>hostname</code>, and the same three steps with <code><span class="login">&lt;login&gt;</span>42</code></td></tr>
+<tr><td>To show the partitions</td><td><code>lsblk</code></td></tr>
+</table>
+<p><b>Where you get stuck:</b> looking the command up with <code>help hostname</code> (<code>help</code>
+only knows bash's built-in commands; for the rest it is <code>man hostname</code> or
+<code>hostname --help</code>). And powering off with <code>shutdown</code> or <code>poweroff</code> without
+<code>sudo</code>: they are not found, because they are in <code>/usr/sbin</code>, which is only
+in root's path. <code>sudo shutdown</code> on its own doesn't power off right away: it schedules it for one
+minute from now. For right now: <code>sudo reboot</code> or <code>sudo shutdown now</code>.</p>
+</details>
+
+<details id="e-sudo">
+<summary>5. Show that sudo is installed and how it is configured</summary>
+<div class="trasfondo"><b>Theory</b> — <code>sudo</code> <b>is not a service</b>. A
+service is a program that stays running and waiting (ssh, cron, ufw);
+<code>sudo</code> is a command that runs, does its thing and ends. That is why
+<code>systemctl status sudo</code> shows nothing useful, and restarting it makes no sense.
+That it is installed is shown by asking the package manager; how it is configured, in
+its rules files.</div>
+<table class="cmds">
+<tr><th>You are asked</th><th>You type</th></tr>
+<tr><td>That sudo is installed</td><td><code>dpkg -l sudo</code> or <code>which sudo</code></td></tr>
+<tr><td>To put the new user in sudo</td><td><code>sudo usermod -aG sudo new_user</code></td></tr>
+<tr><td>To show the rules</td><td><code>sudo cat /etc/sudoers.d/born2beroot</code></td></tr>
+<tr><td>That the log directory exists</td><td><code>sudo ls /var/log/sudo</code></td></tr>
+<tr><td>That the log grows</td><td><code>sudo cat /var/log/sudo/sudo.log</code>, run something with sudo, and look at it again</td></tr>
+</table>
+<p><b>Where you get stuck:</b> <code>cd /var/log/sudo</code> gives “Permission denied” because the
+directory belongs to root, and <code>sudo cd /var/log/sudo</code> gives “command not found”. The reason:
+<code>cd</code> is not a program, it is a shell built-in, and <code>sudo</code> only
+knows how to launch programs. Besides, even if it worked, it would change the directory of a process that
+ends instantly. It is solved without going in: <code>sudo ls</code> and <code>sudo cat</code>
+with the full path.</p>
+<p>What you need to be able to say about each rule: <code>passwd_tries=3</code> (three attempts),
+<code>badpass_message</code> (the message on failure), <code>logfile</code> (where each
+command is recorded), <code>log_input</code> and <code>log_output</code> with <code>iolog_dir</code>
+(saves what is typed and what is displayed), <code>requiretty</code> (only from a real
+terminal, not from a script or a web page) and <code>secure_path</code> (the directories where
+sudo looks for programs, so that nobody can slip a fake one in).</p>
+</details>
+
+<details id="e-ufw">
+<summary>6. Firewall: open and close a port</summary>
+<div class="trasfondo"><b>Theory</b> — UFW is a simple layer on top of the kernel's packet
+filter. Each rule says which port is let through. The rules are numbered, and are deleted
+by number; when you delete one, the following ones are renumbered, so you have to look at the
+list again before deleting the second.</div>
+<table class="cmds">
+<tr><th>You are asked</th><th>You type</th></tr>
+<tr><td>The active rules (only 4242)</td><td><code>sudo ufw status numbered</code></td></tr>
+<tr><td>To open 8080</td><td><code>sudo ufw allow 8080</code></td></tr>
+<tr><td>To delete that rule</td><td><code>sudo ufw delete N</code>, with the number shown in the list; twice, once for IPv4 and once for IPv6</td></tr>
+</table>
+</details>
+
+<details id="e-ssh">
+<summary>7. SSH: log in as the new user and root must not be able to</summary>
+<div class="trasfondo"><b>Theory</b> — The machine's SSH server listens on port
+4242. From the workstation you cannot reach that port directly: VirtualBox forwards the workstation's
+2222 to 4242 on the machine (the workstation's 4242 is taken at 42 Barcelona). That root
+cannot log in is decided by the line <code>PermitRootLogin no</code>.</div>
+<table class="cmds">
+<tr><th>You are asked</th><th>You type</th></tr>
+<tr><td>That SSH uses only 4242</td><td><code>sudo ss -tunlp</code> and <code>grep -E "^(Port|PermitRootLogin)" /etc/ssh/sshd_config</code></td></tr>
+<tr><td>To log in as the new user (on the workstation)</td><td><code>ssh new_user@localhost -p 2222</code></td></tr>
+<tr><td>That root can't get in (on the workstation)</td><td><code>ssh root@localhost -p 2222</code>, and it must reject the password</td></tr>
+</table>
+</details>
+
+<details id="e-cron">
+<summary>8. The script and cron</summary>
+<div class="trasfondo"><b>Theory</b> — Cron is the service that runs commands at set
+times. Each user has their own table, and it is not in <code>/etc/crontab</code> or in
+<code>/etc/cron.d</code> (those are the system's): it is in
+<code>/var/spool/cron/crontabs</code>, and it is not opened by hand, but with the
+<code>crontab</code> command. The script runs from <b>root</b>'s table, so
+<code>crontab -l</code> on its own shows yours, which is empty; you have to ask for root's
+with <code>sudo</code>.</div>
+<table class="cmds">
+<tr><th>You are asked</th><th>You type</th></tr>
+<tr><td>To show the script and explain it</td><td><code>cat /usr/local/bin/monitoring.sh</code></td></tr>
+<tr><td>To show when it runs</td><td><code>sudo crontab -l</code></td></tr>
+<tr><td>To make it run every minute</td><td><code>sudo crontab -e</code>, and change <code>*/10</code> to <code>*/1</code></td></tr>
+<tr><td>To make it stop running without touching the script</td><td><code>sudo systemctl stop cron</code> and <code>sudo systemctl disable cron</code></td></tr>
+<tr><td>To reboot and check it is still stopped</td><td><code>sudo reboot</code>, and then <code>systemctl status cron</code></td></tr>
+<tr><td>To leave it as it was</td><td><code>sudo systemctl enable --now cron</code></td></tr>
+</table>
+<p><b>Where you get stuck:</b> looking for the table in <code>/etc/cron.d</code> and
+<code>/etc/crontab</code>; <code>crontab help</code> (the help is <code>man crontab</code>, and
+the three options that matter are <code>-l</code> list, <code>-e</code> edit and
+<code>-u user</code>); and <code>cd</code> into a file, which only works for directories.</p>
+<p>Of the line <code>*/10 * * * *</code> you need to be able to name the five fields: minute, hour,
+day of the month, month and day of the week. <code>*/10</code> in the first one is “every ten
+minutes”. The script, piece by piece, is in the
+<a href="#d-script">cheat sheet</a>.</p>
+</details>
+
+<h3>What repeats in every place you get stuck</h3>
+<table class="cmds">
+<tr><th>Symptom</th><th>What is going on</th></tr>
+<tr><td>“command not found” with an administration command</td><td>It is in <code>/usr/sbin</code> and the <code>sudo</code> is missing</td></tr>
+<tr><td>“Permission denied” when reading or entering</td><td>It belongs to root: <code>sudo cat</code> or <code>sudo ls</code> with the full path</td></tr>
+<tr><td>I don't know how a command is used</td><td><code>man command</code> or <code>command --help</code></td></tr>
+<tr><td>I don't know whether something is a service</td><td>If it stays waiting in the background, it is (ssh, cron, ufw). If it runs and ends, it isn't (sudo, lsblk)</td></tr>
+</table>
+</div>
+
+<div class="card" id="vm">
+<h2><span class="ex">02</span>The virtual machine and the system</h2>
+<p>Debian or Rocky, always the stable version (no <em>testing</em> or
+<em>unstable</em>). The subject warns that Rocky is quite a bit more complicated: there is no need to
+configure KDump, but SELinux must be running and adapted to what the project asks for. On
+Debian, the equivalent is AppArmor, also active at boot.</p>
+<p>In the evaluation you will be asked about the system you chose: the subject itself gives as
+an example the difference between <code>aptitude</code> and <code>apt</code>, or what SELinux and
+AppArmor are. “In short: understand what you use”.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — What a hypervisor is and what it
+means for a “fake” computer to believe it has its own disk, CPU and network card. And the
+two big families of server Linux: Debian (<code>.deb</code> packages,
+<code>apt</code>, community) and the Red Hat branch, of which Rocky is a free clone born in
+2020 when CentOS stopped being a stable version of RHEL (<code>.rpm</code> packages,
+<code>dnf</code>). AppArmor and SELinux are <em>mandatory access control</em>
+(MAC) systems: on top of the usual user permissions, they limit what each
+program can touch even if it runs as root. AppArmor does it with profiles per file path;
+SELinux, originally developed by the NSA, labels every file and process and decides with
+rules about those labels.</div>
+</div>
+
+<div class="card" id="vboxmanage">
+<h2><span class="ex">V</span>VBoxManage: VirtualBox from the terminal</h2>
+<p>Everything the VirtualBox window does can be done with the
+<code>VBoxManage</code> command, which is installed along with it. It lets you create the machine without wizards,
+repeat the process if something goes wrong and keep a written record of exactly what was done. The commands
+below are tested with VirtualBox 7.0.18, the one on the campus workstations; using them is not
+mandatory, the subject only requires VirtualBox.</p>
+<p>The general form is always <code>VBoxManage &lt;command&gt; &lt;machine&gt; [options]</code>.
+The machine is referred to by its name or by its UUID, and every command shows its syntax if you
+type it with no arguments. A machine is three things: a <code>.vbox</code> file (its
+configuration, in XML), one or more <code>.vdi</code> disks and an entry in the user's
+VirtualBox registry, which is what makes it show up in the list.</p>
+<p>The examples use these variables:</p>
+<pre><code>VM=Born2beroot
+DIR=/sgoinfre/students/<span class="login">&lt;login&gt;</span>/born2beroot
+ISO=$DIR/debian-13.8.0-amd64-netinst.iso</code></pre>
+<p>The folder is in <code>sgoinfre</code> and not in the home directory because the home quota is not
+enough for the ISO plus the disk.</p>
+
+<h3 id="vb-comandos">All the commands, at a glance</h3>
+<p>The cheat sheet. Each command links to its explanation, further down.</p>
+<table class="cmds">
+<tr><th>To…</th><th>Command</th></tr>
+<tr><td>Create and register the machine</td><td><a href="#g-vb-createvm"><code>VBoxManage createvm --name $VM --ostype Debian_64 --basefolder $DIR --register</code></a></td></tr>
+<tr><td>Memory, CPU and network</td><td><a href="#g-vb-modifyvm"><code>VBoxManage modifyvm $VM --memory 1024 --cpus 1 --nic1 nat</code></a></td></tr>
+<tr><td>Create the disk (size in MB)</td><td><a href="#g-vb-disco"><code>VBoxManage createmedium disk --filename $DIR/$VM/$VM.vdi --size 8192 --format VDI</code></a></td></tr>
+<tr><td>Create the SATA controller</td><td><a href="#g-vb-storage"><code>VBoxManage storagectl $VM --name SATA --add sata --controller IntelAhci</code></a></td></tr>
+<tr><td>Attach the disk</td><td><a href="#g-vb-storage"><code>VBoxManage storageattach $VM --storagectl SATA --port 0 --device 0 --type hdd --medium $DIR/$VM/$VM.vdi</code></a></td></tr>
+<tr><td>Attach the ISO</td><td><a href="#g-vb-storage"><code>VBoxManage storageattach $VM --storagectl SATA --port 1 --device 0 --type dvddrive --medium $ISO</code></a></td></tr>
+<tr><td>Remove the ISO</td><td><a href="#g-vb-storage"><code>VBoxManage storageattach $VM --storagectl SATA --port 1 --device 0 --type dvddrive --medium emptydrive</code></a></td></tr>
+<tr><td>Power on with a window</td><td><a href="#g-vb-startvm"><code>VBoxManage startvm $VM</code></a></td></tr>
+<tr><td>Power on without a window</td><td><a href="#g-vb-startvm"><code>VBoxManage startvm $VM --type headless</code></a></td></tr>
+<tr><td>Shut down cleanly</td><td><a href="#g-vb-startvm"><code>VBoxManage controlvm $VM acpipowerbutton</code></a></td></tr>
+<tr><td>Hard power off</td><td><a href="#g-vb-startvm"><code>VBoxManage controlvm $VM poweroff</code></a></td></tr>
+<tr><td>List machines</td><td><a href="#g-vb-info"><code>VBoxManage list vms</code></a></td></tr>
+<tr><td>List the running ones</td><td><a href="#g-vb-info"><code>VBoxManage list runningvms</code></a></td></tr>
+<tr><td>List disks</td><td><a href="#g-vb-info"><code>VBoxManage list hdds</code></a></td></tr>
+<tr><td>Show the configuration</td><td><a href="#g-vb-info"><code>VBoxManage showvminfo $VM</code></a></td></tr>
+<tr><td>Show a disk</td><td><a href="#g-vb-disco"><code>VBoxManage showmediuminfo disk $DIR/$VM/$VM.vdi</code></a></td></tr>
+<tr><td>Forward the SSH port (powered off)</td><td><a href="#g-vb-natpf"><code>VBoxManage modifyvm $VM --nat-pf1 "ssh,tcp,,2222,,4242"</code></a></td></tr>
+<tr><td>Forward the SSH port (running)</td><td><a href="#g-vb-natpf"><code>VBoxManage controlvm $VM natpf1 "ssh,tcp,,2222,,4242"</code></a></td></tr>
+<tr><td>Remove the forwarding</td><td><a href="#g-vb-natpf"><code>VBoxManage modifyvm $VM --nat-pf1 delete ssh</code></a></td></tr>
+<tr><td>Disk signature</td><td><a href="#g-vb-firma"><code>sha1sum $DIR/$VM/$VM.vdi</code></a></td></tr>
+<tr><td>Take a snapshot</td><td><a href="#g-vb-snapshot"><code>VBoxManage snapshot $VM take eval</code></a></td></tr>
+<tr><td>List snapshots</td><td><a href="#g-vb-snapshot"><code>VBoxManage snapshot $VM list</code></a></td></tr>
+<tr><td>Go back to a snapshot</td><td><a href="#g-vb-snapshot"><code>VBoxManage snapshot $VM restore eval</code></a></td></tr>
+<tr><td>Delete a snapshot</td><td><a href="#g-vb-snapshot"><code>VBoxManage snapshot $VM delete eval</code></a></td></tr>
+<tr><td>Clone the disk</td><td><a href="#g-vb-copia"><code>VBoxManage clonemedium disk $DIR/$VM/$VM.vdi $DIR/clone.vdi</code></a></td></tr>
+<tr><td>Delete the machine and its disks</td><td><a href="#g-vb-borrar"><code>VBoxManage unregistervm $VM --delete</code></a></td></tr>
+</table>
+
+<h3>Creating the machine</h3>
+<details id="g-vb-createvm">
+<summary><code>createvm</code>: create and register the machine</summary>
+<pre><code>VBoxManage createvm --name $VM --ostype Debian_64 --basefolder $DIR --register</code></pre>
+<p>It creates the folder <code>$DIR/$VM/</code> with the <code>.vbox</code> inside.
+<code>--ostype</code> only picks sensible defaults for that system (the list
+comes out with <code>VBoxManage list ostypes</code>); <code>--basefolder</code> says where it is
+stored, and <code>--register</code> adds it to the registry: without it, the file exists but
+VirtualBox doesn't see it.</p>
+<p>The machine is born empty: no disk, no ISO and the minimum memory. That is why here there is no
+“unattended installation” as in the graphical wizard, the one that asks for a user and domain and installs
+Debian on its own with a partitioning that is no use for the project. In the window you avoid it
+by ticking “Skip Unattended Installation”.</p>
+</details>
+<details id="g-vb-modifyvm">
+<summary><code>modifyvm</code>: memory, processors and network</summary>
+<pre><code>VBoxManage modifyvm $VM --memory 1024 --cpus 1 --nic1 nat</code></pre>
+<p>It changes the configuration of a <b>powered-off</b> machine. <code>--memory</code> is in MB.
+<code>--nic1 nat</code> sets the first network card to NAT mode: the machine reaches the
+internet through the host, but it cannot be seen from outside, and that is why you need
+<a href="#g-vb-natpf">port forwarding</a>. With the machine running, changes are
+made with <code>controlvm</code>, which accepts far fewer things.</p>
+</details>
+<details id="g-vb-disco">
+<summary><code>createmedium</code>: create the virtual disk</summary>
+<pre><code>VBoxManage createmedium disk --filename $DIR/$VM/$VM.vdi --size 8192 --format VDI</code></pre>
+<p>The size is in MB: 8192 is 8 GB, and 31540 the 30.8 GB of the bonus example. By
+default the disk is <em>dynamic</em>: the file only takes up what the machine has written and
+grows up to that limit. A freshly created 8 GB disk weighs 2 MB.</p>
+<p><code>VBoxManage showmediuminfo disk file.vdi</code> shows the capacity, what it really takes
+up and which machine uses it. The size has to be decided before installing: the
+<a href="#particiones">partitioning</a> depends on it.</p>
+</details>
+<details id="g-vb-storage">
+<summary><code>storagectl</code> and <code>storageattach</code>: attach the disk and the ISO</summary>
+<pre><code>VBoxManage storagectl $VM --name SATA --add sata --controller IntelAhci
+VBoxManage storageattach $VM --storagectl SATA --port 0 --device 0 --type hdd --medium $DIR/$VM/$VM.vdi
+VBoxManage storageattach $VM --storagectl SATA --port 1 --device 0 --type dvddrive --medium $ISO</code></pre>
+<p>As in a real computer, disks plug into a controller. The first command
+creates a SATA controller (the name is up to you, here “SATA”) and the other two attach the
+disk to port 0 and the ISO, as if it were a DVD, to port 1.</p>
+<p>The default boot order is floppy, DVD and disk, so the first time it boots
+the installer from the ISO. When it finishes, the installer ejects the DVD and the machine now boots
+from the disk. To remove the ISO by hand:</p>
+<pre><code>VBoxManage storageattach $VM --storagectl SATA --port 1 --device 0 --type dvddrive --medium emptydrive</code></pre>
+</details>
+
+<h3>Using it</h3>
+<details id="g-vb-startvm">
+<summary><code>startvm</code> and <code>controlvm</code>: power on and off</summary>
+<table class="cmds">
+<tr><th>Command</th><th>What it does</th></tr>
+<tr><td><code>VBoxManage startvm $VM</code></td><td>With a window</td></tr>
+<tr><td><code>VBoxManage startvm $VM --type headless</code></td><td>Without a window</td></tr>
+<tr><td><code>VBoxManage controlvm $VM acpipowerbutton</code></td><td>Press the power button</td></tr>
+<tr><td><code>VBoxManage controlvm $VM poweroff</code></td><td>Pull the plug</td></tr>
+</table>
+<p><code>acpipowerbutton</code> tells the system to shut down cleanly;
+<code>poweroff</code> cuts it off abruptly, like unplugging it, and can leave the file system
+half-written. The normal thing is to shut down from inside with <code>sudo shutdown now</code>.</p>
+<p><code>headless</code> mode is only convenient once SSH works, and in this
+project it has a catch: the <a href="#particiones">encryption</a> passphrase is typed on the
+machine's screen at every boot, before the network exists.</p>
+</details>
+<details id="g-vb-info">
+<summary><code>list</code> and <code>showvminfo</code>: see what there is</summary>
+<table class="cmds">
+<tr><th>Command</th><th>What it does</th></tr>
+<tr><td><code>VBoxManage list vms</code></td><td>Registered machines</td></tr>
+<tr><td><code>VBoxManage list runningvms</code></td><td>The ones that are running</td></tr>
+<tr><td><code>VBoxManage list hdds</code></td><td>Disks and which machine they belong to</td></tr>
+<tr><td><code>VBoxManage showvminfo $VM</code></td><td>The whole configuration of one</td></tr>
+<tr><td><code>VBoxManage showvminfo $VM --machinereadable | grep -E '^(memory|cpus|nic1|VMState)='</code></td><td></td></tr>
+</table>
+<p><code>--machinereadable</code> gives one <code>key=value</code> line per item, which is the
+convenient form for filtering with <code>grep</code>.</p>
+</details>
+<details id="g-vb-natpf">
+<summary>Port forwarding: reaching the machine's SSH</summary>
+<p>In NAT mode the machine has a private IP (normally 10.0.2.15) that only exists
+inside VirtualBox, so from the host you cannot connect to it directly.
+A forwarding rule says: “whatever arrives at such-and-such port on the host, send it to such-and-such
+port on the machine”.</p>
+<p>The format of the rule is <code>name,protocol,host IP,host port,guest
+IP,guest port</code>:</p>
+<table class="cmds">
+<tr><th>Command</th><th>What it does</th></tr>
+<tr><td><code>VBoxManage modifyvm $VM --nat-pf1 "ssh,tcp,,2222,,4242"</code></td><td>Machine powered off</td></tr>
+<tr><td><code>VBoxManage controlvm $VM natpf1 "ssh,tcp,,2222,,4242"</code></td><td>Machine running</td></tr>
+<tr><td><code>VBoxManage modifyvm $VM --nat-pf1 delete ssh</code></td><td>Remove the rule</td></tr>
+</table>
+<p>Empty IP fields mean “any”. The <code>1</code> is the number of the
+network card. With the rule in place, and the <a href="#red">machine's SSH on 4242</a>,
+you get in from the host with:</p>
+<pre><code>ssh <span class="login">&lt;login&gt;</span>@localhost -p 2222</code></pre>
+<p>The host's port is not the same as the machine's. On the 42
+Barcelona workstations 4242 is already taken by a school service, so another free one is used,
+here 2222, and that is the one that goes in <code>-p</code>. To see whether a port on the workstation is
+taken: <code>ss -tln | grep 2222</code> must show nothing. The rule opens nothing inside
+the machine: if UFW doesn't let 4242 through, the connection hangs all the same.</p>
+</details>
+
+<h3>The signature, snapshots and copies</h3>
+<details id="g-vb-firma">
+<summary>The disk signature and what changes it</summary>
+<pre><code>sha1sum $DIR/$VM/$VM.vdi</code></pre>
+<p>It is the SHA-1 of the <code>.vdi</code> file, which is what goes in <code>signature.txt</code>. It is
+computed with the machine powered off. What happened when testing it with a throwaway machine:</p>
+<table>
+<tr><th>Action</th><th>Does the signature of the <code>.vdi</code> change?</th></tr>
+<tr><td>Booting the machine, even without touching anything</td><td>Yes</td></tr>
+<tr><td>Taking a snapshot</td><td>No</td></tr>
+<tr><td>Booting with a snapshot taken</td><td>No</td></tr>
+<tr><td>Restoring the snapshot and deleting it afterwards</td><td>No</td></tr>
+<tr><td>Copying the file with <code>cp</code></td><td>No, the copy has the same one</td></tr>
+<tr><td>Cloning with <code>clonemedium</code></td><td>Yes, the clone has a different one</td></tr>
+</table>
+<p>The consequence: once the disk is signed, it is never booted again without a
+<a href="#g-vb-snapshot">snapshot</a> or a <a href="#g-vb-copia">copy</a> in
+between.</p>
+</details>
+<details id="g-vb-snapshot">
+<summary><code>snapshot</code>: snapshots</summary>
+<table class="cmds">
+<tr><th>Command</th><th>What it does</th></tr>
+<tr><td><code>VBoxManage snapshot $VM take eval</code></td><td>Take one, called “eval”</td></tr>
+<tr><td><code>VBoxManage snapshot $VM list</code></td><td>See the ones there are</td></tr>
+<tr><td><code>VBoxManage snapshot $VM restore eval</code></td><td>Go back to that point (machine powered off)</td></tr>
+<tr><td><code>VBoxManage snapshot $VM delete eval</code></td><td>Delete it</td></tr>
+</table>
+<p>When you take a snapshot, VirtualBox stops writing to the <code>.vdi</code> and creates next
+to it, in <code>Snapshots/</code>, a <em>differencing</em> disk where everything that changes
+from that moment goes. The original <code>.vdi</code> stays frozen, and that is why its signature doesn't
+move while the snapshot exists.</p>
+<p>Careful with deletion: <code>delete</code> does not discard the changes, it <b>merges</b> them into the
+original disk, which is exactly what changes the signature. To throw away what was done during an
+evaluation and leave the disk as it was, first <code>restore</code> and then
+<code>delete</code>.</p>
+<p>The subject restricts them: no snapshot at the start of each defense; during the
+defense one is created and at the end it is deleted.</p>
+</details>
+<details id="g-vb-copia">
+<summary>Copies of the disk: <code>cp</code> versus <code>clonemedium</code></summary>
+<table class="cmds">
+<tr><th>Command</th><th>What it does</th></tr>
+<tr><td><code>cp $DIR/$VM/$VM.vdi $DIR/copy.vdi</code></td><td>Identical, same signature</td></tr>
+<tr><td><code>VBoxManage clonemedium disk $DIR/$VM/$VM.vdi $DIR/clone.vdi</code></td><td>New disk, different signature</td></tr>
+</table>
+<p>Every disk carries a UUID inside. <code>cp</code> copies the file byte for byte, UUID
+included: the signature is the same, but VirtualBox won't let you register two disks with the same
+UUID, so that copy works as a backup (to put it back in place if the signature
+gets ruined), not for plugging into another machine at the same time. <code>clonemedium</code> creates a
+disk with a new UUID, which can indeed be used in another machine, but its signature is no longer the one in
+<code>signature.txt</code>.</p>
+</details>
+<details id="g-vb-borrar">
+<summary><code>unregistervm</code>: delete the machine</summary>
+<table class="cmds">
+<tr><th>Command</th><th>What it does</th></tr>
+<tr><td><code>VBoxManage controlvm $VM poweroff</code></td><td>Only if it is running</td></tr>
+<tr><td><code>VBoxManage unregistervm $VM --delete</code></td><td></td></tr>
+</table>
+<p>Without <code>--delete</code> it only removes it from the registry and leaves the files. With it, it also
+deletes the <code>.vbox</code>, the attached disks and the snapshots; the ISO is not touched.
+There is no recycle bin: to start from scratch with another disk size it is the quickest way, but
+everything installed is lost.</p>
+</details>
+</div>
+
+<div class="card" id="particiones">
+<h2><span class="ex">03</span>Encrypted partitions with LVM</h2>
+<p>At least two encrypted partitions using LVM. The subject shows an example
+<code>lsblk</code>: an unencrypted <code>/boot</code> partition and an encrypted one which, once
+opened, contains an LVM volume group with logical volumes for <code>/</code>, swap and
+<code>/home</code>. The sizes in the example are arbitrary: it is up to you to decide how much each
+one needs for everything to work without wasting disk.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — Three layers you don't see on a
+desktop computer. <b>Partitions</b>: how a disk is divided up (and why
+<code>/boot</code> stays outside the encryption: the boot loader has to be able to read
+the kernel before anyone has typed the key). <b>Encryption</b> with LUKS/dm-crypt: the
+whole disk is noise without the passphrase, and the system asks for it at boot.
+<b>LVM</b> (<em>Logical Volume Manager</em>): a layer between the disk and the file
+systems that pools physical space into “volume groups” and hands it out as “logical
+volumes” that can be extended or moved without repartitioning. It is what lets a server
+grow without being shut down.</div>
+</div>
+
+<div class="card" id="red">
+<h2><span class="ex">04</span>SSH and firewall</h2>
+<p>An SSH server listening on <b>port 4242</b> (not the usual 22), and logging in
+over SSH as root forbidden. In the evaluation this is tested by creating a new account and connecting
+with it, so you have to understand how it works.</p>
+<p>The firewall, UFW on Debian or firewalld on Rocky, must be active when the
+machine boots and leave <b>only 4242</b> open. The subject shows how to check it, for
+example, with <code>ss -tunlp</code> (what is listening and on which port) and with the firewall's
+status.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — SSH (<em>Secure Shell</em>,
+1995) replaced telnet and rlogin, which sent passwords in the clear over the network; today it is the
+standard way to administer any server. Forbidding direct root login forces you to
+log in as a normal user and escalate with <code>sudo</code>, which leaves a trail of who did
+what. Changing the port is not real security, but it gets rid of the bots that
+sweep port 22. The firewall applies the rule of “deny everything except what is needed”: UFW
+(<em>Uncomplicated Firewall</em>) and firewalld are friendly layers on top of the kernel's packet
+filtering (netfilter). And since the machine is behind VirtualBox's NAT, to
+connect from the host you will have to understand
+<a href="#g-vb-natpf">port forwarding</a>.</div>
+</div>
+
+<div class="card" id="usuarios">
+<h2><span class="ex">05</span>Users, passwords and sudo</h2>
+<p><b>Users.</b> Besides root, a user with your login, a member of <code>user42</code>
+and <code>sudo</code>. In the evaluation you will have to create another user and add it to a group,
+and change the hostname.</p>
+<p><b>Password policy</b>, according to the subject:</p>
+<ul>
+  <li>they expire every 30 days; minimum 2 days between changes; warning 7 days before expiry;</li>
+  <li>at least 10 characters, with an uppercase letter, a lowercase letter and a digit, and never more than
+  3 identical characters in a row;</li>
+  <li>they cannot contain the user's name;</li>
+  <li>at least 7 characters that were not in the previous password (this rule does not
+  apply to root);</li>
+  <li>root's password also follows the policy.</li>
+</ul>
+<p>Mind the note in the subject: after configuring everything, you have to <b>change the
+passwords of all the accounts</b>, root included, because the rules only apply to
+new passwords.</p>
+<p><b>sudo</b>, according to the subject:</p>
+<ul>
+  <li>at most 3 attempts if the password is wrong;</li>
+  <li>a custom message when the password fails;</li>
+  <li>every sudo action logged, input and output, in <code>/var/log/sudo/</code>;</li>
+  <li>TTY mode enabled;</li>
+  <li>the paths usable by sudo restricted (the subject gives as an example
+  <code>/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin</code>).</li>
+</ul>
+<div class="trasfondo"><b>What it forces you to learn</b> — How Unix stores users
+(<code>/etc/passwd</code>, <code>/etc/shadow</code>, <code>/etc/group</code>) and that the
+password rules live in two different places: expiry, tied to each account, and
+the “quality” of the password, which <b>PAM</b> (<em>Pluggable Authentication
+Modules</em>) checks at the moment it is changed. Tools like <code>chage</code> are for
+viewing and changing the expiry of a specific account. And <code>sudo</code>: running a command
+as another user (normally root) without sharing root's password, with a rules
+file that is always edited with <code>visudo</code>, which checks the syntax before
+saving — a broken <code>sudoers</code> can leave you with no way to become root. TTY mode
+prevents sudo from being used by processes with no terminal, such as some scripts launched
+remotely.</div>
+</div>
+
+<div class="card" id="monitoring">
+<h2><span class="ex">06</span>monitoring.sh</h2>
+<p>A <b>bash</b> script that, when the server starts and then every <b>10 minutes</b>,
+displays on <b>all terminals</b> (the subject suggests looking at <code>wall</code>) this
+information, with no errors showing:</p>
+<ul>
+  <li>the system's architecture and kernel version;</li>
+  <li>number of physical processors and of virtual processors;</li>
+  <li>available RAM and its usage percentage;</li>
+  <li>available storage and its usage percentage;</li>
+  <li>CPU usage percentage;</li>
+  <li>date and time of the last boot;</li>
+  <li>whether LVM is active or not;</li>
+  <li>number of active connections and of logged-in users;</li>
+  <li>IPv4 address and MAC address;</li>
+  <li>number of commands run with sudo.</li>
+</ul>
+<p>The subject includes an example output in the format of a broadcast message
+(“Broadcast message from root…”), with lines such as <code>#Memory Usage: 74/987MB (7.50%)</code>
+or <code>#LVM use: yes</code>. The banner is optional. In the evaluation you will have to explain
+how the script works and <b>interrupt it without modifying it</b>; the subject's hint is
+“look at <code>cron</code>”.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — Where Linux keeps
+system information: almost all of it comes from virtual files in <code>/proc</code> and
+<code>/sys</code>, which don't exist on disk but are generated by the kernel when read (the same
+thing <code>free</code>, <code>df</code>, <code>uptime</code> or
+<code>lscpu</code> do under the hood). Then, chaining tools with pipes and filtering with
+<code>grep</code>/<code>awk</code>, which started in Shell 01. And <b>cron</b>, the
+Unix task scheduler since the 1970s: a table with five fields (minute, hour,
+day, month, day of the week) that says when to run what.</div>
+<p>The general form of a cron line:</p>
+<pre><code># ┌ minute  ┌ hour  ┌ day of month  ┌ month  ┌ day of week
+#  *         *       *               *        *     command</code></pre>
+<p>What gets scheduled there, and how the “at startup” part is achieved, is part of the project.</p>
+</div>
+
+<div class="card" id="readme">
+<h2><span class="ex">07</span>README and submission</h2>
+<p>Only two files are submitted at the root of the repository:</p>
+<ul>
+  <li><b>README.md</b>, with the first line in italics (“This project has been created as
+  part of the 42 curriculum by <span class="login">&lt;login&gt;</span>”), the sections Description, Instructions and
+  Resources (including how AI was used) and, specific to this project, a
+  description that justifies the choice of system, the design decisions (partitions,
+  security policies, user management, services) and four comparisons:
+  <b>Debian vs Rocky</b>, <b>AppArmor vs SELinux</b>, <b>UFW vs firewalld</b> and
+  <b>VirtualBox vs UTM</b>.</li>
+  <li><b>signature.txt</b>, with the SHA-1 of the virtual disk (<code>.vdi</code>, or
+  <code>.qcow2</code> on UTM), obtained for example with <code>sha1sum</code> on Linux.</li>
+</ul>
+<p>The virtual machine itself is <b>forbidden</b> in the repository. In the defense the
+signature is compared with that of the disk: if they don't match, a 0.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — What a hash is: a fixed-size
+fingerprint that changes completely if a single bit of the file changes. That is why booting the
+machine just once alters the signature (the system writes logs, updates dates…), and the
+subject suggests duplicating the disk or using snapshots to be able to be evaluated several times.
+What changes the signature and what doesn't, tested: <a href="#g-vb-firma">The disk signature</a>.</div>
+</div>
+
+<div class="card" id="bonus">
+<h2><span class="ex">08</span>Bonus</h2>
+<p>It is only evaluated if the mandatory part is perfect. The subject proposes:</p>
+<ul>
+  <li>A more complete partitioning, with separate volumes for <code>/var</code>,
+  <code>/srv</code>, <code>/tmp</code> and <code>/var/log</code> on top of the basic ones
+  (the subject gives another example <code>lsblk</code>, with arbitrary sizes).</li>
+  <li>A working WordPress with <b>lighttpd</b>, <b>MariaDB</b> and <b>PHP</b>.</li>
+  <li>A useful service of your choice, which you will have to justify (NGINX and Apache2
+  excluded).</li>
+</ul>
+<p>For the extra services more ports can be opened, adapting the firewall
+rules.</p>
+<p>How to do it: the steps marked “bonus” in the <a href="#guia">step-by-step guide</a>.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — Why
+<code>/var/log</code> or <code>/tmp</code> are split into volumes of their own: if a log gets out of control and
+fills its volume, the rest of the system keeps working. And the classic stack of a dynamic
+website: web server, language interpreter and database, each one as an independent
+service.</div>
+</div>
+
+<div class="card" id="delicados">
+<h2><span class="ex">09</span>Pitfalls</h2>
+<ul>
+  <li><b>Snapshots.</b> There can be none at the start of each evaluation; during the
+  defense one is created and deleted at the end. It is worth practising with them before submitting:
+<a href="#g-vb-snapshot"><code>snapshot</code></a>.</li>
+  <li><b>The signature.</b> Any boot changes the disk's SHA-1. Sign, close and don't
+  boot that copy again without a plan (duplicate or snapshot).</li>
+  <li><b>Old passwords.</b> The new rules don't apply to accounts that already
+  existed: you have to change all the passwords, root included, and the expiry settings of the
+  accounts created before configuring the policy.</li>
+  <li><b>Graphical interface.</b> Not even “for convenience during installation”: an
+  installed graphical server is a 0.</li>
+  <li><b>monitoring.sh without errors.</b> No error message may reach the
+  terminals, and you have to know how to stop it without touching the script.</li>
+  <li><b>Live modifications.</b> Changing the hostname, creating a user and adding it to
+  a group, connecting over SSH with the new account: all of that is asked in the evaluation, and the
+  subject warns that some other brief modification may be requested.</li>
+  <li><b>Explain, don't recite.</b> The subject insists: what LVM is, what AppArmor or
+  SELinux does, apt versus aptitude, why no root over SSH… The questions are conceptual.</li>
+</ul>
+</div>
+
+<div class="card" id="fuente">
+<h2><span class="ex">10</span>Source</h2>
+<p>Official subject <b>Born2beRoot, version 5.2</b> (slug <code>42next-born2beroot</code>),
+in English: <code>packs/cursus/M2/200_Born2beroot/en.subject.pdf</code> and its text
+extraction <code>subject.txt</code>. The partitioning and verification examples (screenshots of
+<code>lsblk</code>, <code>ss</code>, <code>ufw</code>, <code>sestatus</code>) are
+images in the PDF. The rank context comes from <code>ref/42cursus.md</code>. The historical
+and technical background (LUKS, PAM, cron, Rocky/CentOS) is general knowledge, not from the
+subject.</p>
+</div>
+
+<div class="card" id="borrar">
+<h2><span class="ex">11</span>Deleting the virtual machine and starting over</h2>
+<p>For when the installation has gone wrong and it is quicker to throw the machine away than
+to fix it. Everything is done from the workstation's terminal, with the machine named
+<code>Born2beroot</code>.</p>
+<div class="trasfondo"><b>Theory</b> — A VirtualBox machine is three things: a
+<code>.vbox</code> file with its configuration, one or more <code>.vdi</code> disks and an entry
+in VirtualBox's <em>registry</em>, which is what makes it show up in the list. Deleting it
+properly means removing all three. If you only delete the folder by hand, the registry entry is
+left pointing to files that no longer exist, and VirtualBox shows it as “inaccessible”.</div>
+<p><b>1. Look at what there is</b>, before deleting anything:</p>
+<p><b>On the workstation:</b></p>
+<table class="cmds">
+<tr><th>Command</th><th>What it does</th></tr>
+<tr><td><code>VBoxManage list vms</code></td><td>Registered machines</td></tr>
+<tr><td><code>VBoxManage list runningvms</code></td><td>The ones that are running</td></tr>
+<tr><td><code>VBoxManage list hdds</code></td><td>Disks, and which machine they belong to</td></tr>
+</table>
+<p><b>2. Power it off</b>, if it shows up in <code>runningvms</code>. A running machine cannot
+be deleted. Since it is going to be thrown away, a hard power off is fine:</p>
+<p><b>On the workstation:</b></p>
+<pre><code>VBoxManage controlvm Born2beroot poweroff</code></pre>
+<p>If it was already off it answers “is not currently running”: no harm done.</p>
+<p><b>3. Delete it:</b></p>
+<p><b>On the workstation:</b></p>
+<pre><code>VBoxManage unregistervm Born2beroot --delete</code></pre>
+<table>
+<tr><th>What</th><th>Is it deleted with <code>--delete</code>?</th></tr>
+<tr><td>The entry in VirtualBox's registry</td><td>Yes</td></tr>
+<tr><td>The <code>.vbox</code> file and the machine's folder</td><td>Yes</td></tr>
+<tr><td>The <code>.vdi</code> disk, with everything installed inside</td><td>Yes</td></tr>
+<tr><td>The snapshots and the logs (<code>Logs/</code>)</td><td>Yes</td></tr>
+<tr><td>The Debian ISO</td><td>No: it is a separate file, it was only “in the drive”</td></tr>
+</table>
+<p>There is no recycle bin and no confirmation prompt: what was installed is lost. Without
+<code>--delete</code>, the command only removes the machine from the list and leaves all the files
+in place.</p>
+<p><b>4. Check</b> that nothing is left:</p>
+<p><b>On the workstation:</b></p>
+<pre><code>VBoxManage list vms
+VBoxManage list hdds
+ls /sgoinfre/students/<span class="login">&lt;login&gt;</span>/born2beroot</code></pre>
+<p>The first two must not show the machine or its disk, and only the ISO should be left
+in the folder.</p>
+<p><b>If something resists:</b></p>
+<table class="cmds">
+<tr><th>What happens</th><th>What to do</th></tr>
+<tr><td>When creating it again: “Machine settings file … already exists”</td><td>The previous machine still exists. Delete it with step 3, or if only the folder is left: <code>rm -r /sgoinfre/students/<span class="login">&lt;login&gt;</span>/born2beroot/Born2beroot</code></td></tr>
+<tr><td>A disk still shows up in <code>list hdds</code> with no machine</td><td><code>VBoxManage closemedium disk &lt;path or UUID&gt; --delete</code></td></tr>
+<tr><td>“The machine is not mutable (state is Saved)”</td><td>The window was closed saving the state. Discard it with <code>VBoxManage discardstate Born2beroot</code> and repeat</td></tr>
+<tr><td>No need to delete, only to reinstall</td><td>It is enough to boot from the ISO again: <code>VBoxManage controlvm Born2beroot reset</code> if it is still attached, and the manual partitioning starts by creating a new partition table</td></tr>
+</table>
+<p><b>5. Start again:</b> step 2 of the <a href="#guia">step-by-step guide</a>, as it
+is. The downloaded ISO is still good.</p>
+</div>
+
+<footer>42.zenidx.com — Born2beroot · <a href="../../index.html#cursus">← back to the cursus</a></footer>
+</div>
+<script src="../../../toc.js?v=20261226" defer></script>
+<script>
+// Puts the typed login into every command on the page and remembers it.
+(function () {
+  var input = document.getElementById('login-input');
+  if (!input) return;
+  var spans = document.querySelectorAll('.login');
+  function set(v) { spans.forEach(function (e) { e.textContent = v || '<login>'; }); }
+  function clean(v) { return v.replace(/[^A-Za-z0-9_-]/g, ''); }
+  try { var saved = clean(localStorage.getItem('login42') || ''); if (saved) { input.value = saved; set(saved); } } catch (e) {}
+  input.addEventListener('input', function () {
+    var v = clean(input.value);
+    if (v !== input.value) input.value = v;
+    set(v);
+    try { localStorage.setItem('login42', v); } catch (e) {}
+  });
+})();
+</script>
+</body>
+</html>

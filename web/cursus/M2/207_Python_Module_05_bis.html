@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Module 05 bis — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../../index.html" aria-label="42.zenidx.com — inicio"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../../index.html">Inicio</a>
+      <a href="../../index.html#piscine">Piscine</a>
+      <a href="../../index.html#cursus" class="active">Cursus</a>
+      <a href="../../outercore.html">Outer core</a>
+      <a href="../../galaxia.html">Galaxia</a>
+      <a href="../../zen.html">Sistema zen</a>
+      <a class="lang" href="../../en/cursus/M2/207_Python_Module_05_bis.html" lang="en" hreflang="en" title="Read this page in English">EN</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>Cursus — Python Module 05 bis <span class="tag">en curso</span></h1>
+<p class="sub">«The Codex» (Module 05 bis): todo lo que rodea a un proyecto de Python real. Cinco
+ejercicios del rank 02 sobre entornos virtuales, dependencias con pip y Poetry, secretos en
+variables de entorno y, sobre todo, cómo funcionan los paquetes y los imports. Es el enunciado
+elegido de los dos que la intra ofrece para este hueco; el otro, «Code Nexus», tiene su propia
+ficha: <a href="207_Python_Module_05.html">Python Module 05</a>.</p>
+
+<p><b>Estado:</b> árbol de ficheros creado · ex0 en curso (<code>construct.py</code>) · ex1–ex4
+sin empezar. Esta ficha explica la teoría y los enunciados; el código llegará con cada
+ejercicio.</p>
+
+<ul class="toc">
+  <li><a href="#glosario">G — Glosario de teoría</a></li>
+  <li><a href="#g-venv">· Entornos virtuales</a></li>
+  <li><a href="#g-pip">· Dependencias: pip y Poetry</a></li>
+  <li><a href="#g-entorno">· Configuración y secretos</a></li>
+  <li><a href="#g-modulo">· Módulos e imports</a></li>
+  <li><a href="#g-paquete">· Paquetes</a></li>
+  <li><a href="#g-ciclo">· Imports circulares</a></li>
+  <li><a href="#pide">Qué pide</a></li>
+  <li><a href="#ex0">ex0 — The Sealed Laboratory</a></li>
+  <li><a href="#ex1">ex1 — The Oracle</a></li>
+  <li><a href="#ex2">ex2 — The Alembic</a></li>
+  <li><a href="#ex3">ex3 — Distillation and Transmutation</a></li>
+  <li><a href="#ex4">ex4 — Avoid the Explosion</a></li>
+  <li><a href="#delicados">Puntos delicados</a></li>
+  <li><a href="#fuente">Fuente</a></li>
+  <li><a href="#preguntas">? — Preguntas probables</a></li>
+</ul>
+
+<div class="trasfondo"><b>El laboratorio antes que la fórmula</b> — Un programa de Python
+real casi nunca es un fichero suelto: depende de librerías de terceros, necesita
+configuración y se reparte en paquetes. Instalar las librerías en el Python del sistema acaba
+mal en cuanto dos proyectos piden versiones distintas; para eso existen los
+<a href="#g-venv"><strong>entornos virtuales</strong></a> (<code>venv</code>, en la biblioteca
+estándar desde Python 3.3): una carpeta con su propio intérprete enlazado y su propio
+<a href="#g-site"><code>site-packages</code></a>. Las dependencias se declaran para que
+cualquiera reproduzca el entorno: con <a href="#g-requirements"><code>requirements.txt</code></a>
+y <a href="#g-pip"><code>pip</code></a>, el método clásico, o con
+<a href="#g-pyproject"><code>pyproject.toml</code></a> y <a href="#g-poetry"><strong>Poetry</strong></a>,
+que además fija las versiones exactas resueltas en <code>poetry.lock</code>. Los secretos se
+sacan del código a <a href="#g-entorno">variables de entorno</a>, una de las reglas de la
+metodología <em>Twelve-Factor App</em>. Y luego está el corazón del proyecto: el sistema de
+<a href="#g-modulo">imports</a>, que decide cómo encuentra Python un módulo, qué ejecuta al
+importarlo y por qué dos módulos que se importan entre sí pueden
+<a href="#g-ciclo">hacer saltar el laboratorio por los aires</a>.</div>
+
+<div class="card" id="glosario">
+<h2><span class="ex">G</span>Glosario de teoría</h2>
+<p>El módulo tiene mucha miga y casi toda es de mecanismos, no de sintaxis: qué hay dentro de un
+entorno virtual, qué hace exactamente un <code>import</code>. Aquí está cada pieza explicada
+desde cero, en seis bloques que siguen el orden de los ejercicios. Las salidas están sacadas de
+un puesto de 42 Barcelona (Python 3.13.1 con pyenv); los ejemplos usan un paquete inventado,
+<code>taller</code>, y ninguno es la solución de un ejercicio.</p>
+
+<h3>Entornos virtuales (ex0)</h3>
+<details id="g-venv">
+<summary>Entorno virtual: una carpeta, no una máquina</summary>
+<p>Un entorno virtual es <strong>una carpeta</strong> con su propio <code>python</code> y su
+propio sitio para instalar librerías. No es una máquina virtual ni un contenedor: no hay otro
+sistema operativo, ni otro disco, ni otra red. Se crea con el módulo <code>venv</code> de la
+biblioteca estándar:</p>
+<pre><code>$&gt; python3 -m venv lab_env
+$&gt; ls lab_env
+bin  include  lib  lib64  pyvenv.cfg
+$&gt; ls lab_env/bin
+activate  activate.csh  activate.fish  Activate.ps1  pip  pip3  python  python3</code></pre>
+<p>Dos piezas explican todo lo demás:</p>
+<ul>
+  <li><b><code>bin/python3</code> es un enlace simbólico</b> al Python de verdad
+  (<code>lab_env/bin/python3 -&gt; /opt/pyenv/versions/3.13.1/bin/python3</code>). No se copia
+  el intérprete; el entorno recién creado ocupa unos 13 MB.</li>
+  <li><b><code>pyvenv.cfg</code></b> es un fichero de texto que dice de qué Python salió el
+  entorno. Cuando Python arranca y lo encuentra junto a su ejecutable, cambia
+  <a href="#g-prefix">su prefijo</a> a la carpeta del entorno y busca las librerías en el
+  <a href="#g-site"><code>site-packages</code></a> de dentro, no en el global.</li>
+</ul>
+<pre><code>$&gt; cat lab_env/pyvenv.cfg
+home = /opt/pyenv/versions/3.13.1/bin
+include-system-site-packages = false
+version = 3.13.1</code></pre>
+<p>El problema que resuelve: dos proyectos que piden versiones distintas de la misma librería
+no pueden compartir un único <code>site-packages</code>. Con un entorno por proyecto, cada uno
+tiene las suyas.</p>
+</details>
+<details id="g-ciclo-venv">
+<summary>El ciclo de trabajo: crear, activar, instalar, salir, borrar</summary>
+<pre><code>python3 -m venv lab_env              # crear (una vez)
+source lab_env/bin/activate          # entrar: el prompt muestra (lab_env)
+pip install -r requirements.txt      # instalar lo que declara el proyecto
+python3 ex0/construct.py             # trabajar
+deactivate                           # salir
+rm -rf lab_env                       # borrarlo es borrar la carpeta</code></pre>
+<p>El entorno <strong>no se entrega ni se sube a git</strong>: es grande, depende de la
+máquina y se reconstruye con un comando. Lo que se comparte es la lista de dependencias
+(<a href="#g-requirements"><code>requirements.txt</code></a> o
+<a href="#g-pyproject"><code>pyproject.toml</code></a>). Tampoco se puede mover ni renombrar la
+carpeta, porque lleva rutas absolutas dentro: se borra y se crea otra.</p>
+<p>El nombre es libre (<code>lab_env</code> es el del enunciado; <code>.venv</code> y
+<code>venv</code> son los habituales).</p>
+</details>
+<details id="g-activar">
+<summary>Activar: qué hace <code>source lab_env/bin/activate</code></summary>
+<p><code>activate</code> es un script de shell que hace dos cosas: pone
+<code>lab_env/bin</code> al principio del <code>PATH</code> y define la variable
+<code>VIRTUAL_ENV</code>. Nada más. Como la shell busca los comandos recorriendo el
+<code>PATH</code> en orden, <code>python3</code> y <code>pip</code> pasan a ser los del
+entorno:</p>
+<table>
+<tr><th></th><th>Antes</th><th>Activado</th></tr>
+<tr><td><code>which python3</code></td><td><code>/opt/pyenv/shims/python3</code></td><td><code>…/lab_env/bin/python3</code></td></tr>
+<tr><td><code>echo $VIRTUAL_ENV</code></td><td>vacío</td><td><code>…/lab_env</code></td></tr>
+<tr><td>primer directorio del <code>PATH</code></td><td>el de siempre</td><td><code>…/lab_env/bin</code></td></tr>
+</table>
+<p>Por eso se lanza con <code>source</code> (o con el punto, <code>. lab_env/bin/activate</code>):
+tiene que cambiar las variables de <em>tu</em> shell, y un script ejecutado de la forma normal
+corre en un proceso hijo cuyas variables se pierden al terminar. <code>deactivate</code> es una
+función que el propio script define para deshacer el cambio.</p>
+<p><b>Activar es opcional.</b> Lo que decide el entorno es <em>qué ejecutable</em> se lanza, no
+la activación. Esto funciona igual sin activar nada:</p>
+<pre><code>$&gt; lab_env/bin/python mi_script.py</code></pre>
+</details>
+<details id="g-prefix">
+<summary><code>sys.prefix</code>, <code>sys.base_prefix</code> y <code>sys.executable</code>: detectar el entorno</summary>
+<p>Python guarda en el módulo <code>sys</code> dónde está instalado:</p>
+<ul>
+  <li><code>sys.executable</code>: la ruta del intérprete que se está ejecutando.</li>
+  <li><code>sys.prefix</code>: la raíz del Python <strong>en uso</strong>.</li>
+  <li><code>sys.base_prefix</code>: la raíz de la instalación <strong>real</strong> de la que
+  salió.</li>
+</ul>
+<p>Fuera de un entorno, las dos raíces son la misma. Dentro, <code>sys.prefix</code> apunta a la
+carpeta del entorno y <code>sys.base_prefix</code> sigue apuntando a la instalación original.
+Esa diferencia es la huella del entorno:</p>
+<pre><code>### fuera
+sys.executable : /opt/pyenv/versions/3.13.1/bin/python3
+sys.prefix     : /opt/pyenv/versions/3.13.1
+sys.base_prefix: /opt/pyenv/versions/3.13.1
+
+### dentro
+sys.executable : /ruta/a/lab_env/bin/python3
+sys.prefix     : /ruta/a/lab_env
+sys.base_prefix: /opt/pyenv/versions/3.13.1</code></pre>
+<p>La comparación <code>sys.prefix != sys.base_prefix</code> funciona tanto si el entorno está
+activado como si se llamó directamente a su <code>python</code>. Mirar la variable
+<code>VIRTUAL_ENV</code> con <code>os.environ</code> es más frágil: solo existe si se activó, y
+cualquiera puede definirla a mano.</p>
+<p>El nombre del entorno es el último trozo de su ruta:
+<code>os.path.basename("/ruta/a/lab_env")</code> devuelve <code>'lab_env'</code>.</p>
+</details>
+<details id="g-site">
+<summary><code>site-packages</code> y el módulo <code>site</code></summary>
+<p><code>site-packages</code> es la carpeta donde <a href="#g-pip"><code>pip</code></a> instala
+las librerías de terceros. Cada instalación de Python tiene la suya, y cada entorno virtual
+también: esa es toda la diferencia entre «global» y «virtual».</p>
+<pre><code>&gt;&gt;&gt; import site
+&gt;&gt;&gt; site.getsitepackages()        # fuera del entorno
+['/opt/pyenv/versions/3.13.1/lib/python3.13/site-packages']
+&gt;&gt;&gt; site.getsitepackages()        # dentro
+['/ruta/a/lab_env/lib/python3.13/site-packages']</code></pre>
+<p>Devuelve una <strong>lista</strong>, porque puede haber más de una carpeta. El módulo
+<code>site</code> es el que, al arrancar Python, añade esas carpetas a
+<a href="#g-syspath"><code>sys.path</code></a>; por eso un <code>import pandas</code> dentro del
+entorno encuentra el pandas del entorno.</p>
+</details>
+<details id="g-aisla">
+<summary>Qué aísla un entorno virtual y qué no</summary>
+<p><b>Aísla</b> las librerías instaladas con pip (su <code>site-packages</code>) y los comandos
+que esas librerías traen (su <code>bin</code>). Probado: una librería instalada dentro se
+importa dentro, y tras <code>deactivate</code> el mismo <code>import</code> da
+<code>ModuleNotFoundError</code>.</p>
+<p><b>No aísla</b> nada más: el intérprete es un enlace al del sistema (si se actualiza o se
+borra, el entorno se rompe), y el programa ve los mismos ficheros, la misma red, las mismas
+<a href="#g-entorno">variables de entorno</a> y el mismo usuario. Un script que borra tu home lo
+borra igual desde dentro de un entorno. Para aislar eso hacen falta contenedores o máquinas
+virtuales, como la de Born2beroot.</p>
+</details>
+
+<h3>Dependencias: pip y Poetry (ex0)</h3>
+<details id="g-pip">
+<summary><code>pip</code> y PyPI</summary>
+<p><code>pip</code> es el instalador de paquetes de Python. Descarga las librerías de
+<strong>PyPI</strong> (el índice público, pypi.org) y las copia en el
+<a href="#g-site"><code>site-packages</code></a> del Python al que pertenece ese
+<code>pip</code>. Con el entorno activado, <code>pip</code> es el del entorno:</p>
+<pre><code>(lab_env) $&gt; pip -V
+pip 24.3.1 from /ruta/a/lab_env/lib/python3.13/site-packages/pip (python 3.13)</code></pre>
+<table>
+<tr><th>Comando</th><th>Qué hace</th></tr>
+<tr><td><code>pip install pandas</code></td><td>instala la última versión y sus dependencias</td></tr>
+<tr><td><code>pip install -r requirements.txt</code></td><td>instala todo lo que declara el fichero</td></tr>
+<tr><td><code>pip list</code></td><td>lista lo instalado</td></tr>
+<tr><td><code>pip freeze</code></td><td>lo mismo, en formato <code>nombre==versión</code></td></tr>
+<tr><td><code>pip uninstall pandas</code></td><td>desinstala</td></tr>
+</table>
+<p>Para no depender del <code>PATH</code>, <code>python3 -m pip install …</code> usa siempre el
+pip del intérprete que escribes.</p>
+</details>
+<details id="g-requirements">
+<summary><code>requirements.txt</code></summary>
+<p>Un fichero de texto con una dependencia por línea, que <code>pip install -r</code> lee. Cada
+línea es un nombre con una restricción de versión opcional:</p>
+<pre><code># requirements.txt de un proyecto cualquiera
+requests==2.32.3        # exactamente esta
+rich&gt;=13.0              # esta o posterior
+click&gt;=8.0,&lt;9.0         # un rango
+pyyaml                  # la que haya</code></pre>
+<p>Se puede escribir a mano o generar con <code>pip freeze &gt; requirements.txt</code>, que
+vuelca <em>todo</em> lo instalado con su versión exacta, incluidas las dependencias de las
+dependencias.</p>
+<p>Su límite: si pones rangos, dos personas que instalen en fechas distintas pueden obtener
+versiones distintas; si pones versiones exactas de todo, el fichero no distingue lo que pediste
+tú de lo que vino arrastrado. Es el hueco que cubre el
+<a href="#g-poetry">fichero de bloqueo de Poetry</a>.</p>
+</details>
+<details id="g-falta">
+<summary>Importar algo que quizá no está instalado</summary>
+<p>Un <code>import</code> de una librería que no está lanza
+<code>ModuleNotFoundError</code>, que es una subclase de <code>ImportError</code>. Es una
+excepción más: se captura y el programa sigue.</p>
+<pre><code>&gt;&gt;&gt; try:
+...     import rich
+... except ImportError as error:
+...     print(f"falta: {error}")
+...
+falta: No module named 'rich'</code></pre>
+<p>Si el <code>import</code> va arriba del fichero, sin <code>try</code>, el programa muere
+antes de ejecutar una sola línea propia. Para comprobar varias librerías con el mismo código,
+el nombre puede ir en una cadena con <code>importlib</code>:</p>
+<pre><code>&gt;&gt;&gt; import importlib
+&gt;&gt;&gt; modulo = importlib.import_module("json")     # igual que import json
+&gt;&gt;&gt; modulo.__name__
+'json'
+&gt;&gt;&gt; importlib.import_module("rich")
+ModuleNotFoundError: No module named 'rich'
+&gt;&gt;&gt; import importlib.util
+&gt;&gt;&gt; importlib.util.find_spec("rich") is None     # ¿está?, sin importarlo
+True</code></pre>
+</details>
+<details id="g-version">
+<summary>Saber qué versión hay instalada</summary>
+<p>Dos formas. Casi todas las librerías guardan su versión en el atributo
+<code>__version__</code> del módulo. La otra pregunta a los metadatos que pip dejó al instalar,
+con el nombre del paquete en PyPI:</p>
+<pre><code>&gt;&gt;&gt; import dotenv, importlib.metadata
+&gt;&gt;&gt; importlib.metadata.version("python-dotenv")
+'1.2.4'
+&gt;&gt;&gt; importlib.metadata.version("rich")
+importlib.metadata.PackageNotFoundError: No package metadata was found for rich</code></pre>
+<p>Ojo con los nombres: el paquete se llama <code>python-dotenv</code> en PyPI, pero el módulo
+que se importa es <code>dotenv</code>. No siempre coinciden.</p>
+</details>
+<details id="g-pyproject">
+<summary><code>pyproject.toml</code></summary>
+<p>El fichero de configuración estándar de un proyecto de Python moderno, en formato TOML
+(secciones entre corchetes y parejas <code>clave = valor</code>). Describe el proyecto entero:
+nombre, versión, Python requerido y dependencias. Lo leen Poetry y otras herramientas.</p>
+<pre><code>[project]
+name = "taller"
+version = "0.1.0"
+description = "Un proyecto de ejemplo"
+requires-python = "&gt;=3.10"
+dependencies = [
+    "requests&gt;=2.30",
+    "rich&gt;=13.0",
+]
+
+[tool.poetry]
+package-mode = false</code></pre>
+<p><code>package-mode = false</code> le dice a Poetry que el proyecto solo usa dependencias y
+no es una librería que haya que empaquetar e instalar: es el caso de una carpeta con scripts.
+Este formato es el de Poetry 2; las versiones 1.x declaraban las dependencias en una tabla
+<code>[tool.poetry.dependencies]</code>.</p>
+</details>
+<details id="g-poetry">
+<summary>Poetry y <code>poetry.lock</code></summary>
+<p>Poetry es un gestor de dependencias que hace en una sola herramienta lo que antes eran
+tres: crear el entorno virtual, instalar las dependencias y dejar anotadas las versiones
+exactas.</p>
+<table>
+<tr><th>Comando</th><th>Qué hace</th></tr>
+<tr><td><code>poetry install</code></td><td>resuelve las dependencias del <code>pyproject.toml</code>, las instala y escribe <code>poetry.lock</code></td></tr>
+<tr><td><code>poetry run python script.py</code></td><td>ejecuta dentro del entorno de Poetry</td></tr>
+<tr><td><code>poetry add rich</code></td><td>añade una dependencia al <code>pyproject.toml</code> y la instala</td></tr>
+<tr><td><code>poetry env info</code></td><td>dice qué entorno está usando</td></tr>
+</table>
+<p><b>El entorno.</b> Si ya hay un entorno virtual activado, Poetry instala en ese; si no,
+crea uno propio fuera del proyecto.</p>
+<p><b>El fichero de bloqueo.</b> <code>poetry.lock</code> guarda la versión exacta de cada
+paquete que salió de resolver las restricciones, también las dependencias indirectas. Mientras
+exista, cualquier <code>poetry install</code> posterior instala exactamente eso:</p>
+<pre><code>[[package]]
+name = "cowsay"
+version = "6.1"
+python-versions = "&gt;=3.8"</code></pre>
+<p><b>Dónde busca el <code>pyproject.toml</code>.</b> En la carpeta actual y en sus
+<em>padres</em>, nunca en las hijas. Lanzado desde otro sitio falla; la opción <code>-C</code>
+le indica la carpeta:</p>
+<pre><code>$&gt; poetry install
+Poetry could not find a pyproject.toml file in /ruta/al/repo or its parents
+$&gt; poetry -C ex0 install
+  - Installing cowsay (6.1)
+Writing lock file</code></pre>
+<p><b>Instalarlo.</b> Poetry no viene con Python ni está en los puestos: se instala con
+<code>pip install poetry</code> dentro de un entorno virtual (probado: Poetry 2.5.3).</p>
+</details>
+<details id="g-pipvspoetry">
+<summary>pip frente a Poetry</summary>
+<table>
+<tr><th></th><th>pip + <code>requirements.txt</code></th><th>Poetry + <code>pyproject.toml</code></th></tr>
+<tr><td>Qué declaras</td><td>una lista de paquetes</td><td>el proyecto entero y sus dependencias</td></tr>
+<tr><td>Cuándo se resuelven las versiones</td><td>en cada instalación</td><td>una vez; quedan en <code>poetry.lock</code></td></tr>
+<tr><td>¿Dos instalaciones idénticas?</td><td>solo si fijas todo a mano con <code>==</code></td><td>sí, gracias al fichero de bloqueo</td></tr>
+<tr><td>Entorno virtual</td><td>lo creas tú con <code>venv</code></td><td>lo gestiona la herramienta</td></tr>
+<tr><td>Disponibilidad</td><td>viene con Python</td><td>hay que instalarlo</td></tr>
+</table>
+<p>pip es suficiente para un script o un ejercicio; Poetry compensa cuando varias personas, o
+un servidor, tienen que reproducir el mismo entorno meses después.</p>
+</details>
+
+<h3>Configuración y secretos (ex1)</h3>
+<details id="g-entorno">
+<summary>Variables de entorno: <code>os.environ</code> y <code>os.getenv</code></summary>
+<p>Todo proceso lleva consigo una tabla de parejas <code>NOMBRE=valor</code> que hereda de quien
+lo lanzó: es el <code>envp</code> que en C llega como tercer argumento de <code>main</code>, y lo
+que imprime el comando <code>env</code>. <code>PATH</code>, <code>HOME</code> y
+<code>USER</code> viven ahí. En Python es <code>os.environ</code>, que se comporta como un
+diccionario de cadenas:</p>
+<pre><code>&gt;&gt;&gt; import os
+&gt;&gt;&gt; os.environ["HOME"]
+'/home/xalara'
+&gt;&gt;&gt; os.environ["NO_EXISTE"]
+KeyError: 'NO_EXISTE'
+&gt;&gt;&gt; os.environ.get("NO_EXISTE")          # None, sin excepción
+&gt;&gt;&gt; os.getenv("NO_EXISTE", "valor por defecto")
+'valor por defecto'</code></pre>
+<p>Tres cosas que no se ven a primera vista: los valores son <strong>siempre cadenas</strong>
+(<code>"5"</code>, <code>"true"</code>); los corchetes lanzan <code>KeyError</code> si la
+variable falta, mientras que <code>get</code> y <code>os.getenv</code> devuelven
+<code>None</code> o el valor por defecto; y cada proceso tiene su copia, así que lo que un
+programa cambie en su entorno no afecta a la shell que lo lanzó.</p>
+</details>
+<details id="g-linea">
+<summary><code>VARIABLE=valor comando</code>: una variable para una sola ejecución</summary>
+<p>La shell permite poner asignaciones delante de un comando. Esas variables existen
+<strong>solo en el entorno de ese comando</strong> y no quedan definidas en la shell:</p>
+<pre><code>$&gt; TALLER_MODO=produccion python3 app.py     # app.py ve TALLER_MODO
+$&gt; echo "[$TALLER_MODO]"
+[]</code></pre>
+<p><code>export TALLER_MODO=produccion</code>, en cambio, la deja definida para todos los
+comandos posteriores de esa terminal, hasta cerrarla o hacer <code>unset</code>.</p>
+</details>
+<details id="g-dotenv">
+<summary>El fichero <code>.env</code> y <code>python-dotenv</code></summary>
+<p>Un <code>.env</code> es un fichero de texto con una variable por línea, en la misma carpeta
+que el programa. Sirve para no tener que exportar a mano la configuración cada vez que se
+trabaja en el proyecto:</p>
+<pre><code># .env de un proyecto cualquiera
+TALLER_MODO=desarrollo
+TALLER_CLAVE="abc 123"</code></pre>
+<p>Python no lo lee solo. La librería <code>python-dotenv</code> (módulo
+<code>dotenv</code>) trae <code>load_dotenv()</code>, que busca el fichero, lo lee y
+<strong>copia sus variables a <code>os.environ</code></strong>. A partir de ahí el programa las
+lee como cualquier otra. Salida real, con el <code>.env</code> de arriba:</p>
+<pre><code>antes  : None sin clave
+load_dotenv() -&gt; True
+despues: desarrollo abc 123</code></pre>
+<ul>
+  <li><b>Devuelve <code>True</code> o <code>False</code></b> según haya encontrado y cargado
+  el fichero. Si no existe no lanza nada: devuelve <code>False</code> y el entorno se queda
+  como estaba.</li>
+  <li><b>Dónde busca.</b> Sin argumentos, empieza en la carpeta <em>del script que la
+  llama</em> y sube hacia los padres; no depende de desde dónde lances el programa.</li>
+  <li><b>No pisa lo que ya existe.</b> Si una variable ya está en el entorno, se queda con ese
+  valor y el del <code>.env</code> se ignora. Es lo que da prioridad a la línea de
+  comandos:</li>
+</ul>
+<pre><code>$&gt; TALLER_MODO=produccion python3 app.py
+antes  : produccion sin clave
+load_dotenv() -&gt; True
+despues: produccion abc 123</code></pre>
+<p><code>TALLER_MODO</code> conserva el valor de la línea de comandos y
+<code>TALLER_CLAVE</code>, que no estaba, sale del fichero. (Con
+<code>load_dotenv(override=True)</code> sería al revés.)</p>
+</details>
+<details id="g-gitignore">
+<summary><code>.gitignore</code> y <code>.env.example</code></summary>
+<p><code>.gitignore</code> es un fichero de texto con patrones, uno por línea, de lo que git
+debe hacer como si no existiera: no lo muestra en <code>git status</code> ni lo añade con
+<code>git add .</code>. Vale para la carpeta donde está y sus subcarpetas.</p>
+<pre><code># .gitignore
+.env
+__pycache__/
+*.pyc</code></pre>
+<p>Solo afecta a ficheros que git todavía no sigue: si el <code>.env</code> ya se subió una
+vez, ignorarlo después no lo borra del historial.</p>
+<p>Como el <code>.env</code> real no viaja con el repositorio, se versiona una plantilla,
+<strong><code>.env.example</code></strong>: los mismos nombres de variable con valores de
+ejemplo o vacíos. Quien clona el proyecto hace <code>cp .env.example .env</code> y rellena los
+suyos. Así el repositorio documenta qué configuración hace falta sin contener ningún
+secreto.</p>
+</details>
+<details id="g-secretos">
+<summary>Por qué los secretos no van en el código (y qué sigue sin ser seguro)</summary>
+<p>Una clave escrita como constante viaja con cada copia del código: está en el repositorio,
+en su historial para siempre aunque luego se borre, y en el disco de cualquiera que lo clone.
+Hay programas que rastrean GitHub buscando claves recién subidas. Además obliga a tocar el
+código para cambiar de configuración entre desarrollo y producción.</p>
+<p>En una variable de entorno, el secreto vive <em>junto</em> al programa, no dentro: el mismo
+código corre en cualquier sitio y cada máquina le da sus valores.</p>
+<p><b>Lo que sigue sin ser seguro:</b> el <code>.env</code> es un fichero de texto sin cifrar
+que puede leer quien tenga acceso al disco; los procesos hijos heredan el entorno; un programa
+que imprime su configuración o vuelca su entorno en un registro de errores filtra el secreto
+igual; y nada impide subirlo por descuido si falta la línea en el
+<a href="#g-gitignore"><code>.gitignore</code></a>. En producción se usan gestores de secretos
+que los entregan cifrados y con control de acceso.</p>
+</details>
+
+<h3>Módulos e imports (ex2–ex4)</h3>
+<details id="g-modulo">
+<summary>Módulo: un fichero <code>.py</code> que se ejecuta al importarlo</summary>
+<p>Un módulo es un fichero <code>.py</code>. <code>import herramientas</code> hace tres
+cosas: <strong>busca</strong> <code>herramientas.py</code>, <strong>ejecuta</strong> el
+fichero entero de arriba abajo, y <strong>guarda</strong> el resultado en un objeto módulo que
+deja a tu alcance con ese nombre. Todo lo que el fichero definió (funciones, variables,
+clases) queda como atributo del módulo:</p>
+<pre><code># herramientas.py
+print("  [ejecutando herramientas.py]")
+
+
+def martillo() -&gt; str:
+    return "martillo de la raiz"</code></pre>
+<pre><code>&gt;&gt;&gt; import herramientas
+  [ejecutando herramientas.py]
+&gt;&gt;&gt; herramientas.martillo()
+'martillo de la raiz'</code></pre>
+<p>No es el <code>#include</code> de C, que pega texto. Aquí hay un objeto con su propio
+espacio de nombres, y por eso se escribe <code>herramientas.martillo()</code>: el punto es un
+acceso a un atributo.</p>
+</details>
+<details id="g-sysmodules">
+<summary><code>sys.modules</code>: cada módulo se ejecuta una sola vez</summary>
+<p>Python apunta cada módulo importado en el diccionario <code>sys.modules</code>. Antes de
+buscar un fichero mira ahí; si el módulo ya está, lo devuelve sin ejecutar nada:</p>
+<pre><code>&gt;&gt;&gt; import herramientas
+  [ejecutando herramientas.py]
+&gt;&gt;&gt; import herramientas          # segunda vez: no imprime nada
+&gt;&gt;&gt; "herramientas" in sys.modules
+True</code></pre>
+<p>Un detalle que explica los <a href="#g-ciclo">imports circulares</a>: el módulo se apunta en
+<code>sys.modules</code> <strong>antes</strong> de empezar a ejecutar su código, cuando todavía
+está vacío.</p>
+</details>
+<details id="g-syspath">
+<summary><code>sys.path</code>: dónde busca Python</summary>
+<p><code>sys.path</code> es una lista de carpetas. Para encontrar un módulo, Python las
+recorre en orden y se queda con el primero que coincide:</p>
+<pre><code>&gt;&gt;&gt; import sys
+&gt;&gt;&gt; sys.path
+['/ruta/al/repo',                                   # la carpeta del script
+ '/opt/pyenv/versions/3.13.1/lib/python3.13',       # la biblioteca estándar
+ '/ruta/a/lab_env/lib/python3.13/site-packages']    # lo instalado con pip</code></pre>
+<p><b>La primera entrada es la carpeta del script que lanzas</b> (no la carpeta desde la que
+lo lanzas). De ahí salen tres consecuencias:</p>
+<ul>
+  <li>Un script puede importar cualquier fichero o paquete que esté a su lado.</li>
+  <li>Todos los módulos del programa comparten esa lista: un fichero metido tres carpetas más
+  abajo también encuentra lo que hay en la raíz, porque la raíz es la del script lanzado.</li>
+  <li>Si lanzas directamente un fichero de dentro de un paquete, la primera entrada pasa a ser
+  <em>su</em> carpeta y la raíz deja de verse
+  (<a href="#g-dentro">más abajo</a>).</li>
+</ul>
+<p>La última entrada explica el <a href="#g-site">entorno virtual</a>: el
+<code>site-packages</code> que aparece es el del Python en uso. Modificar
+<code>sys.path</code> a mano (<code>sys.path.append(…)</code>) es el parche habitual cuando un
+import no funciona, y este proyecto lo prohíbe: obliga a colocar bien los ficheros.</p>
+</details>
+<details id="g-formas">
+<summary><code>import x</code>, <code>from x import y</code> y <code>as</code></summary>
+<p>Las dos formas buscan y ejecutan el mismo módulo; cambia <strong>qué nombre</strong> dejan
+en tu fichero:</p>
+<pre><code>import herramientas                    # deja el nombre herramientas
+herramientas.martillo()
+
+from herramientas import martillo      # deja el nombre martillo
+martillo()
+
+import herramientas as h               # el mismo módulo, con otro nombre
+h.martillo()
+
+from herramientas import martillo as m
+m()</code></pre>
+<p><code>import x</code> guarda una referencia al módulo, y el atributo se busca cuando se
+usa. <code>from x import y</code> saca <code>y</code> del módulo <strong>en ese
+instante</strong>: si <code>y</code> todavía no existe, falla ahí mismo. Esa diferencia es la
+clave de una de las <a href="#g-arreglos">soluciones a los imports circulares</a>.</p>
+<p><code>from x import *</code> trae todos los nombres públicos (o los de
+<a href="#g-all"><code>__all__</code></a>); se evita porque no deja ver de dónde sale cada
+cosa.</p>
+</details>
+<details id="g-main">
+<summary><code>if __name__ == "__main__":</code></summary>
+<p>Cada módulo tiene una variable <code>__name__</code>. Vale <code>"__main__"</code> en el
+fichero que se lanza como programa, y el nombre del módulo cuando se importa. Como importar
+ejecuta el fichero entero, esta condición separa «lo que se define» de «lo que solo debe pasar
+si me lanzan a mí»:</p>
+<pre><code>def martillo() -&gt; str:
+    return "martillo"
+
+
+if __name__ == "__main__":
+    print(martillo())        # no se ejecuta cuando otro fichero hace import</code></pre>
+</details>
+
+<h3>Paquetes (ex2–ex3)</h3>
+<details id="g-paquete">
+<summary>Paquete: una carpeta con <code>__init__.py</code></summary>
+<p>Un paquete es una carpeta que agrupa módulos, marcada con un fichero
+<code>__init__.py</code> (que puede estar vacío). Sus módulos se nombran con puntos, siguiendo
+las carpetas:</p>
+<pre><code>.
+|-- herramientas.py              -&gt; módulo herramientas
+|-- taller/
+|   |-- __init__.py              -&gt; paquete taller
+|   |-- herramientas.py          -&gt; módulo taller.herramientas
+|   `-- horno/
+|       |-- __init__.py          -&gt; paquete taller.horno (subpaquete)
+|       `-- piezas.py            -&gt; módulo taller.horno.piezas
+`-- programa.py</code></pre>
+<p>Hay dos ficheros llamados <code>herramientas.py</code> y no chocan: uno es el módulo
+<code>herramientas</code> y el otro <code>taller.herramientas</code>. El nombre completo de un
+módulo incluye su paquete.</p>
+<p>Al importar un módulo de un paquete, Python importa primero el paquete, es decir,
+<strong>ejecuta su <code>__init__.py</code></strong>, y luego el módulo. Para
+<code>taller.horno.piezas</code> se ejecutan, en orden,
+<code>taller/__init__.py</code>, <code>taller/horno/__init__.py</code> y
+<code>taller/horno/piezas.py</code>.</p>
+</details>
+<details id="g-init">
+<summary><code>__init__.py</code>: lo que ve quien importa el paquete</summary>
+<p><code>import taller</code> ejecuta <code>taller/__init__.py</code> y <strong>nada
+más</strong>. El objeto <code>taller</code> que recibes contiene los nombres que ese fichero
+dejó definidos. Los demás ficheros de la carpeta no se cargan solos.</p>
+<pre><code># taller/herramientas.py define sierra() y lima()
+
+# taller/__init__.py
+from .herramientas import sierra</code></pre>
+<pre><code>&gt;&gt;&gt; import taller
+  [ejecutando taller/__init__.py]
+  [ejecutando taller/herramientas.py]
+&gt;&gt;&gt; taller.sierra()
+'sierra del paquete'
+&gt;&gt;&gt; taller.lima()
+AttributeError: module 'taller' has no attribute 'lima'</code></pre>
+<p><code>lima</code> existe en <code>taller/herramientas.py</code>, pero
+<code>__init__.py</code> no la trajo al espacio de nombres del paquete. No está oculta ni es
+privada: sigue estando donde siempre, un nivel más abajo.</p>
+<pre><code>&gt;&gt;&gt; taller.herramientas.lima()
+'lima del paquete'
+&gt;&gt;&gt; from taller.herramientas import lima      # también</code></pre>
+<p>(<code>taller.herramientas</code> existe como atributo porque al importar un submódulo
+Python lo cuelga de su paquete; lo hizo el <code>from .herramientas import sierra</code>.)</p>
+<p>Así que <code>__init__.py</code> define la <strong>interfaz</strong> del paquete: qué
+nombres se alcanzan directamente desde <code>taller.</code> y cuáles obligan a conocer su
+estructura interna. A traer un nombre de un submódulo para ofrecerlo desde el paquete se le
+llama <em>reexportar</em>.</p>
+</details>
+<details id="g-all">
+<summary><code>__all__</code> y el aviso «imported but unused»</summary>
+<p>Un import que solo sirve para reexportar no se usa dentro de <code>__init__.py</code>, y
+flake8 lo marca:</p>
+<pre><code>taller/__init__.py:1:1: F401 '.herramientas.sierra' imported but unused</code></pre>
+<p>Hay dos convenciones para decir «es a propósito»:</p>
+<pre><code># 1. Declarar la interfaz pública con __all__
+from .herramientas import sierra
+
+__all__ = ["sierra"]</code></pre>
+<pre><code># 2. Silenciar ese aviso en esa línea
+from .herramientas import sierra  # noqa: F401</code></pre>
+<p><code>__all__</code> es una lista de cadenas con los nombres públicos del módulo. Tiene dos
+efectos: es lo que trae <code>from taller import *</code>, y las herramientas (flake8, mypy,
+los editores) la leen como la declaración de qué se exporta. Es la opción más limpia porque
+además documenta. Probado en el puesto: con <code>__all__</code>, flake8 queda limpio; con la
+forma <code>import sierra as sierra</code>, que algunos proyectos usan para mypy, flake8 sigue
+protestando.</p>
+<p>mypy, por su parte, sabe qué nombres tiene un paquete: usar uno que no existe da
+<code>error: Module has no attribute "lima"  [attr-defined]</code> antes de ejecutar nada.</p>
+</details>
+<details id="g-absoluto">
+<summary>Import absoluto</summary>
+<p>Nombra el módulo por su ruta completa desde una de las carpetas de
+<a href="#g-syspath"><code>sys.path</code></a>:</p>
+<pre><code>import herramientas                          # el de la raíz
+from taller.herramientas import sierra       # el del paquete
+import taller.horno.piezas</code></pre>
+<p>Se lee sin contexto (se ve de dónde viene cada cosa) y funciona igual esté donde esté el
+fichero que lo escribe. A cambio, repite el nombre del paquete: si el paquete se renombra, hay
+que tocar todos.</p>
+<p>Con <code>import taller.horno.piezas</code> el nombre que queda es
+<code>taller</code>, y la función se usa con la ruta entera:
+<code>taller.horno.piezas.pieza()</code>.</p>
+</details>
+<details id="g-relativo">
+<summary>Import relativo: <code>.</code> y <code>..</code></summary>
+<p>Nombra el módulo a partir del paquete en el que está el fichero que escribe el import. Un
+punto es «mi propio paquete»; dos, «el paquete de arriba»:</p>
+<pre><code># dentro de taller/horno/piezas.py
+from . import moldes                     # taller/horno/moldes.py
+from .moldes import molde                # una función de ese módulo
+from ..herramientas import lima          # taller/herramientas.py
+from .. import herramientas              # el módulo entero</code></pre>
+<p>Son cortos y sobreviven a un cambio de nombre del paquete. Tienen tres reglas:</p>
+<ul>
+  <li>Solo existen con <code>from</code>: no hay <code>import .moldes</code>.</li>
+  <li>Solo funcionan <strong>dentro de un paquete</strong>: Python calcula el destino a partir
+  del atributo <code>__package__</code> del módulo
+  (<code>taller.horno</code> para <code>piezas.py</code>).</li>
+  <li>No pueden salir del paquete de más arriba: desde dentro de <code>taller</code> no se llega
+  con puntos al <code>herramientas.py</code> de la raíz. Para eso está el
+  <a href="#g-absoluto">absoluto</a>.</li>
+</ul>
+<p>Los tres juntos en un mismo fichero, funcionando:</p>
+<pre><code># taller/horno/piezas.py
+import herramientas                          # absoluto: el de la raíz
+from ..herramientas import lima              # relativo: el del paquete
+from taller.herramientas import sierra       # absoluto: el del paquete</code></pre>
+<pre><code>&gt;&gt;&gt; import taller.horno.piezas
+&gt;&gt;&gt; taller.horno.piezas.pieza()
+'martillo de la raiz + lima del paquete + sierra del paquete'</code></pre>
+<p><b>Cuándo cada uno.</b> Relativo entre módulos hermanos del mismo paquete, que se mueven
+juntos. Absoluto para todo lo que está fuera del paquete, y en los scripts de la raíz, que no
+pertenecen a ningún paquete. La guía de estilo PEP 8 recomienda el absoluto por defecto.</p>
+</details>
+<details id="g-dentro">
+<summary>Por qué los scripts van en la raíz</summary>
+<p>Un fichero lanzado directamente es el módulo <code>__main__</code> y no pertenece a ningún
+paquete, aunque esté dentro de una carpeta con <code>__init__.py</code>. Además,
+<a href="#g-syspath"><code>sys.path[0]</code></a> pasa a ser su carpeta. Lanzar
+<code>piezas.py</code> así rompe sus imports:</p>
+<pre><code>$&gt; python3 taller/horno/piezas.py
+  File ".../taller/horno/piezas.py", line 1, in &lt;module&gt;
+    import herramientas
+ModuleNotFoundError: No module named 'herramientas'</code></pre>
+<p>La raíz ya no está en <code>sys.path</code>, y si llegara al import relativo fallaría con
+<code>ImportError: attempted relative import with no known parent package</code>. La forma de
+ejecutar un módulo como parte de su paquete es desde la raíz, con
+<code>python3 -m taller.horno.piezas</code>. En este proyecto no hace falta: los scripts
+(<code>ft_*.py</code>) viven en la raíz y desde ahí importan el paquete.</p>
+</details>
+
+<h3>Imports circulares (ex4)</h3>
+<details id="g-ciclo">
+<summary>Qué pasa, paso a paso, cuando dos módulos se importan entre sí</summary>
+<p>Dos módulos que se necesitan mutuamente, escritos de la forma ingenua, con el import arriba
+de los dos:</p>
+<pre><code># taller/ciclo/pedidos.py
+from .almacen import hay_stock
+
+
+def productos() -&gt; list[str]:
+    return ["clavo", "tuerca"]
+
+
+def pedir(nombre: str) -&gt; str:
+    return f"{nombre}: {hay_stock(nombre)}"</code></pre>
+<pre><code># taller/ciclo/almacen.py
+from .pedidos import productos
+
+
+def hay_stock(nombre: str) -&gt; bool:
+    return nombre in productos()</code></pre>
+<p>Lo que ocurre al hacer <code>from taller.ciclo.pedidos import pedir</code>:</p>
+<ol>
+  <li>Python crea el módulo <code>pedidos</code> <strong>vacío</strong>, lo apunta en
+  <a href="#g-sysmodules"><code>sys.modules</code></a> y empieza a ejecutar su código.</li>
+  <li>Primera línea: <code>from .almacen import hay_stock</code>. <code>pedidos</code> se queda
+  parado ahí, sin haber definido todavía <code>productos</code> ni <code>pedir</code>.</li>
+  <li>Python crea <code>almacen</code>, lo apunta y empieza a ejecutarlo.</li>
+  <li>Primera línea: <code>from .pedidos import productos</code>. <code>pedidos</code>
+  <em>ya está</em> en <code>sys.modules</code>, así que no se vuelve a ejecutar: se usa el que
+  hay, a medio construir.</li>
+  <li>Se le pide el nombre <code>productos</code>, que aún no existe. Explota.</li>
+</ol>
+<pre><code>  File "taller/ciclo/pedidos.py", line 1, in &lt;module&gt;
+    from .almacen import hay_stock
+  File "taller/ciclo/almacen.py", line 1, in &lt;module&gt;
+    from .pedidos import productos
+ImportError: cannot import name 'productos' from partially initialized module
+'taller.ciclo.pedidos' (most likely due to a circular import)</code></pre>
+<p>«Partially initialized module» es justo el paso 4: un módulo que existe pero cuyo código no
+ha terminado de ejecutarse. El traceback se lee de arriba abajo y muestra la cadena de
+imports.</p>
+<p>No hay bucle infinito: <code>sys.modules</code> lo impide. El problema no es que dos
+ficheros se necesiten, sino <strong>en qué momento</strong> se piden los nombres: aquí se piden
+al cargar, cuando todavía no están. En C el equivalente eran dos cabeceras que se incluyen
+mutuamente, y lo arreglaban los <em>include guards</em> y las declaraciones adelantadas.</p>
+</details>
+<details id="g-arreglos">
+<summary>Formas de evitar la explosión</summary>
+<p>Todas hacen lo mismo de fondo: que ningún módulo necesite un nombre del otro
+<em>mientras se está cargando</em>.</p>
+<p><b>1. Importar dentro de la función que lo usa.</b> El import se ejecuta cuando se llama a
+la función, y para entonces los dos módulos han terminado de cargarse. Es el cambio más
+pequeño y funciona se entre por el módulo que se entre:</p>
+<pre><code># taller/sinciclo/almacen.py
+def hay_stock(nombre: str) -&gt; bool:
+    from .pedidos import productos
+    return nombre in productos()</code></pre>
+<p><b>2. Importar el módulo, no el nombre.</b> <code>from . import pedidos</code> solo
+necesita que el módulo exista en <code>sys.modules</code>, y existe aunque esté a medias. El
+atributo se busca más tarde, al llamar a <code>pedidos.productos()</code>
+(<a href="#g-formas">la diferencia entre las dos formas de import</a>). Tiene que hacerse en
+<strong>los dos</strong> ficheros: probado, si uno conserva su
+<code>from … import nombre</code> arriba, sigue explotando al entrar por el otro.</p>
+<pre><code># taller/sinciclo/almacen.py
+from . import pedidos
+
+
+def hay_stock(nombre: str) -&gt; bool:
+    return nombre in pedidos.productos()</code></pre>
+<p><b>3. Sacar lo compartido a un tercer módulo.</b> Si la lista de productos vive en
+<code>catalogo.py</code>, que no importa a nadie, <code>pedidos</code> y <code>almacen</code>
+la importan de ahí y el ciclo desaparece. Es la solución de diseño: un ciclo suele indicar que
+algo está en el sitio equivocado.</p>
+<p><b>4. Pasar el dato como argumento.</b> Que <code>hay_stock(nombre, productos)</code> reciba
+la lista en vez de ir a buscarla: el módulo deja de depender del otro.</p>
+<p>La 1 y la 2 mantienen el ciclo y lo hacen inofensivo; la 3 y la 4 lo eliminan.</p>
+</details>
+<details id="g-doble">
+<summary>Por qué el módulo roto parece ejecutarse dos veces</summary>
+<p>Si pones un <code>print</code> en los módulos del ciclo y dejas la excepción sin capturar,
+en Python 3.13 cada mensaje sale dos veces. No es el ciclo: al preparar el mensaje de error
+(para sugerir un «Did you mean…?»), Python vuelve a intentar importar el módulo, y eso lo
+ejecuta de nuevo. Capturando la excepción con <code>try/except ImportError</code> sale una
+sola vez.</p>
+</details>
+</div>
+
+<div class="card" id="pide">
+<h2>Qué pide</h2>
+<div class="meta"><span>Rank: <b>02</b></span><span>Python: <b>3.10 o superior</b></span><span>Obligatorio: <b>flake8</b>, <b>mypy</b></span><span>Herramientas: <b>venv, pip, Poetry, python-dotenv</b></span><span>Ejercicios: <b>5</b> (ex0–ex4)</span></div>
+<ul>
+  <li>Código que pase <strong>flake8</strong> y anotaciones de tipo completas, comprobadas
+  con <strong>mypy</strong>.</li>
+  <li>Todas las clases, colecciones y funciones predefinidas están autorizadas,
+  <strong>salvo <code>eval()</code> y <code>exec()</code></strong>.</li>
+  <li>Cada ejercicio declara sus imports autorizados. ex0 y ex1 instalan y usan librerías
+  externas; en ex2–ex4, en cambio, solo se pueden importar los módulos que crees tú.</li>
+  <li><strong>Prohibido modificar <a href="#g-syspath"><code>sys.path</code></a></strong> en
+  todo el proyecto.</li>
+  <li>En ex2–ex4 las funciones son simples y devuelven cadenas: lo importante son los imports,
+  no la lógica.</li>
+  <li>ex0 y ex1 van en sus carpetas; ex2, ex3 y ex4 hacen crecer un único
+  <a href="#g-paquete">paquete</a>, <code>alchemy/</code>, y varios scripts en la
+  <strong>raíz del repositorio</strong>.</li>
+  <li>No se entrega el entorno virtual ni el fichero <code>.env</code>.</li>
+</ul>
+<p>El árbol final que pide el enunciado (resumido en una línea por carpeta):</p>
+<pre><code>.
+|-- ex0/  construct.py  loading.py  pyproject.toml  requirements.txt
+|-- ex1/  .env.example  .gitignore  oracle.py  requirements.txt
+|-- alchemy/
+|   |-- __init__.py  elements.py  potions.py
+|   |-- transmutation/  __init__.py  recipes.py
+|   `-- grimoire/  __init__.py  dark_spellbook.py  dark_validator.py
+|                  light_spellbook.py  light_validator.py
+|-- elements.py
+|-- ft_alembic_0.py  ft_alembic_1.py
+|-- ft_distillation_0.py  ft_transmutation_0.py
+`-- ft_kaboom_0.py  ft_kaboom_1.py</code></pre>
+<p>Qué tema toca cada ejercicio:</p>
+<table>
+<tr><th>Ejercicio</th><th>Tema</th><th>Librerías externas</th></tr>
+<tr><td>ex0</td><td>entorno virtual; pip y Poetry</td><td>pandas, numpy</td></tr>
+<tr><td>ex1</td><td>variables de entorno y <code>.env</code></td><td>python-dotenv</td></tr>
+<tr><td>ex2</td><td><code>import</code>, paquete e <code>__init__.py</code></td><td>ninguna</td></tr>
+<tr><td>ex3</td><td><code>from … import</code>, subpaquete, absoluto y relativo</td><td>ninguna</td></tr>
+<tr><td>ex4</td><td>imports circulares</td><td>ninguna</td></tr>
+</table>
+</div>
+
+<div class="card" id="ex0">
+<h2><span class="ex">ex0</span>The Sealed Laboratory</h2>
+<div class="meta"><span>Entrega: <b>ex0/construct.py, loading.py, requirements.txt, pyproject.toml</b></span><span>Autorizado: <b>os, sys, site, importlib, pandas, numpy</b></span></div>
+<p><strong>Parte 1.</strong> <code>construct.py</code> detecta si se ejecuta dentro de un
+<a href="#g-venv">entorno virtual</a>, muestra información del Python actual, da instrucciones
+para crear y activar uno si no lo hay, y enseña la diferencia entre la ubicación global de los
+paquetes y la del entorno. Tiene que funcionar dentro y fuera de un entorno con una salida
+claramente distinta en cada caso:</p>
+<pre><code>$&gt; python3 ex0/construct.py
+LABORATORY STATUS: You are working in the open
+
+Current Python: /usr/bin/python3.11
+Virtual Environment: None detected
+
+WARNING: You are in the global environment!
+Every reagent you install here leaks into the whole system.
+
+To seal the laboratory, run:
+python3 -m venv lab_env
+source lab_env/bin/activate # On Unix
+lab_env\Scripts\activate # On Windows
+
+Then run this program again.</code></pre>
+<pre><code>(lab_env) $&gt; python3 ex0/construct.py
+LABORATORY STATUS: The laboratory is sealed
+
+Current Python: /path/to/lab_env/bin/python
+Virtual Environment: lab_env
+Environment Path: /path/to/lab_env
+
+SUCCESS: You are working in an isolated environment!
+Safe to install reagents without affecting
+the global system.
+
+Reagent installation path:
+/path/to/lab_env/lib/python3.11/site-packages</code></pre>
+<p>De dónde sale cada dato de esa salida:</p>
+<table>
+<tr><th>Línea</th><th>Dónde está</th></tr>
+<tr><td>¿hay entorno?</td><td><a href="#g-prefix">comparar <code>sys.prefix</code> con <code>sys.base_prefix</code></a></td></tr>
+<tr><td><code>Current Python:</code></td><td><code>sys.executable</code></td></tr>
+<tr><td><code>Virtual Environment:</code></td><td>el último trozo de <code>sys.prefix</code></td></tr>
+<tr><td><code>Environment Path:</code></td><td><code>sys.prefix</code></td></tr>
+<tr><td><code>Reagent installation path:</code></td><td><a href="#g-site"><code>site.getsitepackages()</code></a>, que es una lista</td></tr>
+</table>
+<p><code>construct.py</code> no necesita pandas ni numpy: la lista de autorizados es la del
+ejercicio entero, y un <code>import pandas</code> arriba lo rompería fuera del entorno, que es
+justo uno de los dos casos que hay que enseñar.</p>
+<p><strong>Parte 2.</strong> <code>loading.py</code> declara un par de librerías externas (como
+pandas y numpy) tanto en <a href="#g-requirements"><code>requirements.txt</code></a> (para
+<a href="#g-pip">pip</a>) como en <a href="#g-pyproject"><code>pyproject.toml</code></a> (para
+<a href="#g-poetry">Poetry</a>), importa cada una y muestra su
+<a href="#g-version">versión instalada</a>, y explica en su salida la
+<a href="#g-pipvspoetry">diferencia entre pip y Poetry</a>. Si falta alguna,
+<a href="#g-falta">no se rompe</a>: muestra un mensaje con el comando de instalación para pip
+y para Poetry.</p>
+<pre><code>$&gt; python3 ex0/loading.py
+REAGENT STATUS: Loading reagents...
+
+Checking dependencies:
+[OK] pandas (2.1.0) - Data manipulation ready
+[OK] numpy (1.25.0) - Numerical computation ready
+
+pip vs Poetry:
+  requirements.txt declares what to install; pip resolves it at install time.
+  pyproject.toml declares the same constraints, and Poetry pins the resolved
+  versions in poetry.lock so every install is identical.
+
+All reagents present and accounted for.</code></pre>
+<p>Las tres pruebas del enunciado, en orden:</p>
+<pre><code>python3 ex0/loading.py                     # sin instalar nada: avisa y no se rompe
+pip install -r ex0/requirements.txt        # con el entorno activado
+python3 ex0/loading.py                     # ahora lista las versiones
+poetry install                             # con Poetry
+poetry run python ex0/loading.py</code></pre>
+<p>El enunciado escribe <code>poetry install</code> a secas, pero el
+<code>pyproject.toml</code> está en <code>ex0/</code> y Poetry
+<a href="#g-poetry">solo lo busca en la carpeta actual y sus padres</a>: desde la raíz hay que
+entrar en <code>ex0/</code> o usar <code>poetry -C ex0 install</code>.</p>
+<div class="trasfondo"><b>Qué te obliga a aprender</b> — Qué es de verdad un entorno virtual:
+una carpeta con un fichero <code>pyvenv.cfg</code>, un intérprete y un
+<code>site-packages</code> propio; «activarlo» solo cambia variables como <code>PATH</code> en
+tu shell. Python distingue entre el prefijo en que se está ejecutando y el de la instalación base,
+y la diferencia entre ambos es la huella del entorno. También importar algo que quizá no está
+instalado sin romperse (el <code>ModuleNotFoundError</code> es una excepción más) y las dos
+filosofías de dependencias. Las preguntas del enunciado: qué
+<a href="#g-aisla">aísla un entorno virtual y qué no</a>, y por qué elegir Poetry frente a un
+<code>requirements.txt</code>.</div>
+</div>
+
+<div class="card" id="ex1">
+<h2><span class="ex">ex1</span>The Oracle</h2>
+<div class="meta"><span>Entrega: <b>ex1/oracle.py, requirements.txt, .env.example, .gitignore</b></span><span>Autorizado: <b>os, sys, python-dotenv, operaciones con ficheros</b></span></div>
+<p>Un sistema de configuración basado en <a href="#g-entorno">variables de entorno</a> y un
+fichero <a href="#g-dotenv"><code>.env</code></a>, cargado con la librería
+<strong>python-dotenv</strong> (el objetivo es aprender a usar <code>.env</code>, no escribir un
+parser). <code>oracle.py</code> carga su configuración del entorno, usa el <code>.env</code>
+para desarrollo, se comporta de forma visiblemente distinta en desarrollo y en producción, y
+maneja la configuración que falte sin romperse.</p>
+<table>
+<tr><th>Variable</th><th>Qué es</th></tr>
+<tr><td><code>MATRIX_MODE</code></td><td>«development» o «production»</td></tr>
+<tr><td><code>DATABASE_URL</code></td><td>cadena de conexión a la base de datos</td></tr>
+<tr><td><code>API_KEY</code></td><td>clave secreta de servicios externos</td></tr>
+<tr><td><code>LOG_LEVEL</code></td><td>nivel de detalle de los registros</td></tr>
+<tr><td><code>ZION_ENDPOINT</code></td><td>URL de la red remota</td></tr>
+</table>
+<p>Tres pruebas: sin configuración (valores por defecto y aviso), con un <code>.env</code>
+copiado de <a href="#g-gitignore"><code>.env.example</code></a>, y con variables pasadas
+<a href="#g-linea">en la propia línea de comandos</a>, que deben tener <strong>prioridad sobre
+el <code>.env</code></strong>:</p>
+<pre><code>python3 ex1/oracle.py                                           # sin nada
+cp ex1/.env.example ex1/.env                                    # y editarlo
+python3 ex1/oracle.py                                           # lee el .env
+MATRIX_MODE=production API_KEY=secret123 python3 ex1/oracle.py  # manda el entorno</code></pre>
+<pre><code>$&gt; python3 ex1/oracle.py
+ORACLE STATUS: Consulting the configuration...
+
+Configuration loaded:
+Mode: development
+Database: Connected to local instance
+API Access: Authenticated
+Log Level: DEBUG
+Remote Network: Online
+
+Configuration security check:
+[OK] No hardcoded secrets detected
+[OK] .env file properly ignored by git
+[OK] Production overrides available
+
+The Oracle sees all configurations.</code></pre>
+<p>La salida no imprime el valor de <code>API_KEY</code>: dice «Authenticated». Un programa que
+muestra sus secretos por pantalla los filtra igual que uno que los lleva escritos.</p>
+<p>La prioridad de la línea de comandos no hay que programarla:
+<a href="#g-dotenv"><code>load_dotenv()</code> no pisa las variables que ya existen</a>. Y
+como busca el <code>.env</code> junto al script, <code>python3 ex1/oracle.py</code> lanzado
+desde la raíz encuentra <code>ex1/.env</code>.</p>
+<p><code>ex1/requirements.txt</code> declara <code>python-dotenv</code>, que se instala en el
+entorno virtual como las librerías del ex0.</p>
+<div class="trasfondo"><b>Qué te obliga a aprender</b> — Que la configuración y los secretos
+no van en el código: un <code>API_KEY</code> escrito en un fichero está a un
+<code>git push</code> de ser público, y los bots que rastrean GitHub buscando claves son muy
+rápidos. Por eso <code>.env</code> va en <code>.gitignore</code> y lo que se versiona es
+<code>.env.example</code>, una plantilla sin valores reales. También el entorno de un proceso
+(el <code>envp</code> que en C llega como tercer argumento de <code>main</code>) y su orden de
+prioridad. La pregunta del enunciado: por qué una variable de entorno es
+<a href="#g-secretos">mejor sitio para un secreto que una constante, y qué sigue sin ser
+seguro</a>.</div>
+</div>
+
+<div class="card" id="ex2">
+<h2><span class="ex">ex2</span>The Alembic</h2>
+<div class="meta"><span>Entrega: <b>elements.py, alchemy/__init__.py, alchemy/elements.py, ft_alembic_0.py, ft_alembic_1.py</b></span><span>Autorizado: <b>builtins, tipos estándar y solo módulos propios</b></span></div>
+<p>Los primeros componentes: <code>elements.py</code> en la raíz, con
+<code>create_fire()</code> y <code>create_water()</code>; <code>alchemy/elements.py</code>, con
+<code>create_earth()</code> y <code>create_air()</code> (cada una devuelve una frase fija como
+«Fire element created»); y <a href="#g-init"><code>alchemy/__init__.py</code></a>, con lo
+necesario para exponer <code>create_air</code> a través del paquete, y nada que exponga
+<code>create_earth</code>.</p>
+<p>Dos scripts: <code>ft_alembic_0.py</code> usa <a href="#g-formas"><code>import ...</code></a>
+para llegar al <code>elements.py</code> de la raíz y crear fuego; <code>ft_alembic_1.py</code>
+usa <code>import alchemy</code>, crea aire y luego intenta <code>alchemy.create_earth()</code>,
+que <strong>tiene que fallar</strong> aunque la función exista en
+<code>alchemy/elements.py</code>. Ahí se espera un error de mypy a propósito.</p>
+<pre><code>$&gt; python3 ft_alembic_0.py
+=== Alembic 0 ===
+Using: 'import ...' structure to access elements.py
+Testing create_fire: Fire element created
+
+$&gt; python3 ft_alembic_1.py
+=== Alembic 1 ===
+Accessing the alchemy module using 'import alchemy'
+Testing create_air: Air element created
+
+Now show that not all functions can be reached
+This will raise an exception!
+Testing the hidden create_earth: Traceback (most recent call last):
+  File "/tmp/Python/module-05-bis/ft_alembic_1.py", line 12, in &lt;module&gt;
+    print(f"{alchemy.create_earth()}")
+            ^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'alchemy' has no attribute 'create_earth'. Did you mean: 'create_air'?</code></pre>
+<p>Hay dos <code>elements.py</code> y son <a href="#g-paquete">módulos distintos</a>:
+<code>elements</code> (el de la raíz) y <code>alchemy.elements</code>. Los scripts encuentran
+los dos porque <a href="#g-syspath">la carpeta del script lanzado</a> es la raíz del
+repositorio.</p>
+<p>El <code>__init__.py</code> dará un aviso de flake8 por el import que solo reexporta: es el
+caso para el que existen <a href="#g-all"><code>__all__</code> y <code>noqa</code></a>.</p>
+<div class="trasfondo"><b>Qué te obliga a aprender</b> — Qué es un paquete: una carpeta con
+<code>__init__.py</code>, que se ejecuta al importarla y cuyo espacio de nombres es lo que ve
+quien escribe <code>import alchemy</code>. Los submódulos no aparecen solos: si
+<code>__init__.py</code> no los menciona, <code>alchemy.create_earth</code> no existe. La
+pregunta del enunciado lo plantea así: nada se ha ocultado ni se ha hecho privado, ¿qué ha
+cambiado entonces <code>__init__.py</code>?</div>
+</div>
+
+<div class="card" id="ex3">
+<h2><span class="ex">ex3</span>Distillation and Transmutation</h2>
+<div class="meta"><span>Entrega: <b>alchemy/potions.py, alchemy/transmutation/ (paquete), ft_distillation_0.py, ft_transmutation_0.py</b></span><span>Autorizado: <b>builtins, tipos estándar y solo módulos propios</b></span></div>
+<p><strong>Destilación.</strong> <code>alchemy/potions.py</code> define
+<code>healing_potion()</code>, que combina los elementos tierra y aire, y
+<code>strength_potion()</code>, que combina fuego y agua, con el texto exacto del enunciado. Para
+eso tiene que llegar a los cuatro elementos, y dos de ellos viven <em>fuera</em> del paquete.
+<code>ft_distillation_0.py</code> accede a <code>alchemy/potions.py</code> con
+<a href="#g-formas"><code>from ... import ...</code></a> y prepara las dos pociones.</p>
+<pre><code>$&gt; python3 ft_distillation_0.py
+=== Distillation 0 ===
+Direct access to alchemy/potions.py
+Testing strength_potion: Strength potion brewed with 'Fire element created' and 'Water element created'
+Testing healing_potion: Healing potion brewed with 'Earth element created' and 'Air element created'</code></pre>
+<p><strong>Transmutación.</strong> <code>alchemy/transmutation/recipes.py</code>, un nivel más
+abajo, define <code>lead_to_gold()</code>, que combina aire, la poción de fuerza y fuego, y debe
+contener <strong>al menos un <a href="#g-absoluto">import absoluto</a> y uno
+<a href="#g-relativo">relativo</a></strong>. <code>ft_transmutation_0.py</code> llega a esa
+receta con <code>import ...</code> y transmuta el plomo en oro.</p>
+<pre><code>$&gt; python3 ft_transmutation_0.py
+=== Transmutation 0 ===
+Using file alchemy/transmutation/recipes.py directly
+Testing lead to gold: Recipe transmuting Lead to Gold: brew 'Air element created' and 'Strength potion brewed with 'Fire element created' and 'Water element created'' mixed with 'Fire element created'</code></pre>
+<p>Las dos formas, con nombres de ejemplo:</p>
+<pre><code>from paquete.modulo import funcion   # absoluto: desde la raíz de búsqueda
+from .modulo import funcion           # relativo: desde el paquete actual
+from ..otro import funcion            # relativo: un nivel más arriba</code></pre>
+<p><code>alchemy/transmutation/</code> es un <a href="#g-paquete">subpaquete</a>: necesita su
+propio <code>__init__.py</code>. Los elementos de fuera del paquete no se alcanzan con puntos
+(<a href="#g-relativo">un relativo no sale del paquete de arriba</a>); se alcanzan con un
+absoluto, porque la raíz está en <code>sys.path</code>.</p>
+<div class="trasfondo"><b>Qué te obliga a aprender</b> — Dónde busca Python los módulos:
+<code>sys.path</code>, cuya primera entrada es la carpeta del script que ejecutas. Por eso los
+scripts van en la raíz y por eso un módulo de dentro del paquete puede alcanzar el
+<code>elements.py</code> de fuera sin tocar <code>sys.path</code> (que está prohibido). Y el
+viejo debate entre imports absolutos, explícitos y estables aunque muevas el fichero que
+importa, y relativos, cortos y estables aunque renombres el paquete, que solo funcionan dentro
+de un paquete. La pregunta del enunciado: cuándo usar cada uno.</div>
+</div>
+
+<div class="card" id="ex4">
+<h2><span class="ex">ex4</span>Avoid the Explosion</h2>
+<div class="meta"><span>Entrega: <b>alchemy/grimoire/ (paquete), ft_kaboom_0.py, ft_kaboom_1.py</b></span><span>Autorizado: <b>builtins, tipos estándar y solo módulos propios</b></span></div>
+<p>La misma funcionalidad escrita dos veces: una que funciona y otra que explota.</p>
+<ul>
+  <li><b>El grimorio de luz.</b> <code>light_spellbook.py</code> define
+  <code>light_spell_allowed_ingredients()</code> (devuelve «earth», «air», «fire», «water») y
+  <code>light_spell_record(spell_name: str, ingredients: str)</code>, que dice si el hechizo se
+  registra o se rechaza según el validador. <code>light_validator.py</code> define
+  <code>validate_ingredients(ingredients: str)</code>, que devuelve los ingredientes con «VALID»
+  o «INVALID»: son válidos si incluyen al menos uno de los permitidos por el libro, sin
+  distinguir mayúsculas. Cada fichero necesita al otro, y hay que hacer que eso <em>no</em>
+  explote.</li>
+  <li><b>El grimorio oscuro.</b> <code>dark_spellbook.py</code> y
+  <code>dark_validator.py</code>, con funciones con prefijo <code>dark_</code> e ingredientes
+  oscuros («bats», «frogs», «arsenic», «eyeball»), con la dependencia mutua escrita de la forma
+  ingenua, arriba de los dos ficheros, y <strong>rota de verdad</strong>. El enunciado insiste en
+  no copiar los ficheros de luz y renombrar: el ciclo de imports tiene que ser lo único que
+  cambie a propósito.</li>
+  <li><code>ft_kaboom_0.py</code> registra un hechizo de luz sin problema;
+  <code>ft_kaboom_1.py</code> va directo a <code>dark_spellbook.py</code> y debe fallar con una
+  excepción.</li>
+</ul>
+<pre><code>$&gt; python3 ft_kaboom_0.py
+=== Kaboom 0 ===
+Using grimoire module directly
+Testing record light spell: Spell recorded: Fantasy (Earth, wind and fire - VALID)
+
+$&gt; python3 ft_kaboom_1.py
+=== Kaboom 1 ===
+Access to alchemy/grimoire/dark_spellbook.py directly
+Test import now - THIS WILL RAISE AN UNCAUGHT EXCEPTION
+Traceback (most recent call last):
+  File "/tmp/Python/module-05-bis/ft_kaboom_1.py", line 7, in &lt;module&gt;
+    from alchemy.grimoire.dark_spellbook import dark_spell_record
+  File "/tmp/Python/module-05-bis/alchemy/grimoire/dark_spellbook.py", line 2, in &lt;module&gt;
+    from .dark_validator import validate_ingredients
+  File "/tmp/Python/module-05-bis/alchemy/grimoire/dark_validator.py", line 2, in &lt;module&gt;
+    from .dark_spellbook import dark_spell_allowed_ingredients
+ImportError: cannot import name 'dark_spell_allowed_ingredients' from partially initialized module
+'alchemy.grimoire.dark_spellbook' (most likely due to a circular import)</code></pre>
+<p>Ese traceback es el <a href="#g-ciclo">recorrido paso a paso de un import circular</a>: el
+script pide el libro, el libro pide el validador en su línea 2, el validador pide al libro un
+nombre que aún no se ha definido. Para el grimorio de luz hay que
+<a href="#g-arreglos">elegir una forma de evitarlo</a> y saber explicar las demás.</p>
+<p>En el ejemplo, «Earth, wind and fire» es válido porque contiene «earth» y «fire», aunque
+«wind» no esté permitido, y la comparación ignora las mayúsculas.</p>
+<div class="trasfondo"><b>Qué te obliga a aprender</b> — Qué pasa exactamente al importar: la
+primera vez, Python crea el módulo vacío, lo apunta en <code>sys.modules</code> y ejecuta su
+código de arriba abajo. Si a mitad de camino otro módulo lo importa, recibe ese módulo
+<em>a medio construir</em>, y pedirle un nombre que todavía no se ha definido falla. En C el
+equivalente eran dos cabeceras que se incluyen mutuamente, y lo resolvían los include guards y
+las declaraciones adelantadas. El enunciado pide elegir una forma de evitar la explosión y
+saber explicar las alternativas, porque la diferencia entre los dos grimorios es una decisión de
+diseño, no una línea de sintaxis. Su pregunta final: si los dos grimorios describen dos ficheros
+que se necesitan, ¿por qué solo explota uno?</div>
+</div>
+
+<div class="trasfondo" id="delicados"><b>Puntos delicados</b>
+<ul>
+  <li><b>No subir el entorno ni el <code>.env</code>.</b> En la evaluación pueden pedirte crear
+  un entorno nuevo desde cero, así que hay que saber hacerlo sin chuleta. Si creas
+  <code>lab_env</code> dentro del repositorio para probar, que no entre en el commit.</li>
+  <li><b>pandas, numpy y Poetry no están en los puestos.</b> Se instalan dentro del entorno
+  virtual (<code>pip install -r ex0/requirements.txt</code>, <code>pip install poetry</code>).
+  El caso «sin instalar» de <code>loading.py</code> es el que sale por defecto.</li>
+  <li><b>Salida distinta dentro y fuera del entorno</b> en <code>construct.py</code>, y ningún
+  fallo en <code>loading.py</code> si falta una librería.</li>
+  <li><b>Los imports de pandas y numpy, dentro de un <code>try</code>.</b> Arriba del fichero y
+  sin proteger, el programa muere antes de poder avisar.</li>
+  <li><b>pip y Poetry, los dos.</b> Las mismas dependencias declaradas en
+  <code>requirements.txt</code> y en <code>pyproject.toml</code>, y la salida tiene que explicar
+  la diferencia.</li>
+  <li><b><code>poetry install</code> desde la raíz no encuentra <code>ex0/pyproject.toml</code>.</b>
+  Hay que entrar en <code>ex0/</code> o usar <code>poetry -C ex0 install</code>.</li>
+  <li><b>El entorno manda sobre el <code>.env</code>.</b> Las variables pasadas al lanzar el
+  programa deben ganar a las del fichero; la diferencia entre desarrollo y producción tiene que
+  verse en la salida.</li>
+  <li><b><code>.env</code> en <code>ex1/.gitignore</code></b>, y saber explicar por qué. Los
+  ficheros que empiezan por punto (<code>.env.example</code>, <code>.gitignore</code>) no se
+  ven con <code>ls</code> a secas: comprueba con <code>ls -a</code> que están y que se
+  suben.</li>
+  <li><b>Los avisos de flake8 y mypy en <code>__init__.py</code>.</b> Un import que solo sirve
+  para reexportar parece «sin usar»; el enunciado dice que se sigan las convenciones habituales
+  para ese caso.</li>
+  <li><b>Cada paquete, su <code>__init__.py</code>.</b> <code>alchemy/</code>,
+  <code>alchemy/transmutation/</code> y <code>alchemy/grimoire/</code>.</li>
+  <li><b>Fallos que deben ocurrir.</b> <code>create_earth</code> a través de
+  <code>alchemy</code> y el grimorio oscuro tienen que fallar de verdad; el error de mypy de
+  <code>ft_alembic_1.py</code> es intencionado.</li>
+  <li><b>Textos exactos.</b> Las pociones y la receta encadenan las frases de los elementos
+  con comillas simples, tal como en los ejemplos.</li>
+  <li><b>Los scripts se lanzan desde la raíz</b> (<code>python3 ft_alembic_0.py</code>). Un
+  fichero de dentro de <code>alchemy/</code> lanzado directamente no encuentra sus imports.</li>
+  <li><b>Nada de <code>sys.path</code>, <code>eval</code> ni <code>exec</code>.</b></li>
+  <li><b>Lo que pregunta la evaluación.</b> Según el enunciado, crear un laboratorio nuevo desde
+  cero, explicar cualquier mecanismo de import, cambiar lo que expone tu paquete o romper y
+  reparar una dependencia circular.</li>
+</ul>
+</div>
+
+<div class="card" id="fuente">
+<h2>Fuente</h2>
+<p>Enunciado oficial en inglés, <em>The Codex — Packages, Environments and the Alchemist’s
+Toolchain</em> (Module 05 bis), versión 1.0:
+<code>packs/cursus/M2/207_Python_Module_05/bis.en.subject.pdf</code>, con el texto extraído en
+<code>subject_bis.txt</code> en la misma carpeta. El otro enunciado, <em>Code Nexus</em>
+(Module 05), se explica en <a href="207_Python_Module_05.html">su ficha</a>.</p>
+</div>
+
+<div class="card" id="preguntas">
+<h2><span class="ex">?</span>Preguntas probables de la evaluación</h2>
+<p>Lo que es fácil que pregunte quien te evalúe, con una respuesta corta y el enlace a la sección
+donde está explicado. Salen de las preguntas y avisos del propio enunciado. Antes de mirar la
+respuesta, intenta contestar tú.</p>
+
+<h3>Entornos y dependencias</h3>
+<details id="q-venv">
+<summary>¿Qué es un entorno virtual?</summary>
+<p>Una carpeta con un enlace al intérprete, un fichero <code>pyvenv.cfg</code> y un
+<code>site-packages</code> propio, donde pip instala las librerías de ese proyecto sin tocar
+las del sistema ni las de otros proyectos. → <a href="#g-venv">Entorno virtual</a></p>
+</details>
+<details id="q-crear">
+<summary>Crea un laboratorio nuevo desde cero.</summary>
+<p><code>python3 -m venv lab_env</code>, <code>source lab_env/bin/activate</code>,
+<code>pip install -r ex0/requirements.txt</code>. Para salir, <code>deactivate</code>; para
+borrarlo, <code>rm -rf lab_env</code>. → <a href="#g-ciclo-venv">El ciclo de trabajo</a></p>
+</details>
+<details id="q-activar">
+<summary>¿Qué hace exactamente <code>activate</code>? ¿Por qué con <code>source</code>?</summary>
+<p>Pone el <code>bin</code> del entorno al principio del <code>PATH</code> y define
+<code>VIRTUAL_ENV</code>. Con <code>source</code> porque tiene que cambiar las variables de la
+shell actual; ejecutado como un script normal cambiaría las de un proceso hijo. Y no es
+obligatorio: llamar a <code>lab_env/bin/python</code> hace lo mismo.
+→ <a href="#g-activar">Activar</a></p>
+</details>
+<details id="q-detectar">
+<summary>¿Cómo sabe tu programa que está dentro de un entorno?</summary>
+<p>Compara <code>sys.prefix</code> con <code>sys.base_prefix</code>: fuera son iguales, dentro
+el primero es la carpeta del entorno. Funciona también sin activar, a diferencia de mirar la
+variable <code>VIRTUAL_ENV</code>. → <a href="#g-prefix">sys.prefix</a></p>
+</details>
+<details id="q-aisla">
+<summary>¿Qué aísla un entorno virtual y qué no?</summary>
+<p>Aísla las librerías instaladas y sus comandos. No aísla el intérprete (es un enlace), ni los
+ficheros, la red, las variables de entorno o el sistema operativo.
+→ <a href="#g-aisla">Qué aísla y qué no</a></p>
+</details>
+<details id="q-subir">
+<summary>¿Por qué no se sube el entorno al repositorio?</summary>
+<p>Es grande, lleva rutas absolutas de la máquina donde se creó y se reconstruye con un
+comando a partir del fichero de dependencias, que es lo que sí se comparte.
+→ <a href="#g-ciclo-venv">El ciclo de trabajo</a></p>
+</details>
+<details id="q-poetry">
+<summary>¿Por qué elegir Poetry en lugar de un <code>requirements.txt</code>?</summary>
+<p>Por el fichero de bloqueo: <code>poetry.lock</code> guarda la versión exacta de cada
+paquete, también de las dependencias indirectas, y todas las instalaciones salen idénticas.
+Además gestiona el entorno y describe el proyecto entero en <code>pyproject.toml</code>. pip
+basta cuando reproducir el entorno al milímetro no importa.
+→ <a href="#g-pipvspoetry">pip frente a Poetry</a></p>
+</details>
+<details id="q-falta">
+<summary>¿Qué pasa si falta pandas? ¿Cómo evitas que el programa se rompa?</summary>
+<p>El <code>import</code> lanza <code>ModuleNotFoundError</code>, que es un
+<code>ImportError</code>. Se captura y se muestra el comando de instalación en lugar de dejar
+que el programa muera. → <a href="#g-falta">Importar algo que quizá no está</a></p>
+</details>
+
+<h3>Configuración</h3>
+<details id="q-secreto">
+<summary>¿Por qué una variable de entorno es mejor sitio para un secreto que una constante?</summary>
+<p>Porque el secreto no viaja con el código: no está en el repositorio ni en su historial, y el
+mismo programa sirve para desarrollo y producción cambiando solo el entorno.
+→ <a href="#g-secretos">Secretos</a></p>
+</details>
+<details id="q-inseguro">
+<summary>¿Y qué sigue sin ser seguro?</summary>
+<p>El <code>.env</code> es texto sin cifrar en el disco, los procesos hijos heredan el entorno,
+un programa que imprime o registra su configuración la filtra, y un descuido con el
+<code>.gitignore</code> lo sube igual. → <a href="#g-secretos">Secretos</a></p>
+</details>
+<details id="q-gitignore">
+<summary>¿Por qué <code>.env</code> está en <code>.gitignore</code> y <code>.env.example</code> no?</summary>
+<p>El primero tiene los valores reales y no debe salir de la máquina; el segundo es la
+plantilla que documenta qué variables hacen falta, sin secretos.
+→ <a href="#g-gitignore">.gitignore y .env.example</a></p>
+</details>
+<details id="q-prioridad">
+<summary>Si una variable está en el <code>.env</code> y también en la línea de comandos, ¿cuál gana?</summary>
+<p>La de la línea de comandos: ya está en el entorno cuando el programa arranca, y
+<code>load_dotenv()</code> no pisa las variables que ya existen.
+→ <a href="#g-dotenv">python-dotenv</a>, <a href="#g-linea">VARIABLE=valor comando</a></p>
+</details>
+<details id="q-falta-config">
+<summary>¿Qué hace tu programa si falta una variable?</summary>
+<p>Usa un valor por defecto y avisa. <code>os.environ["X"]</code> lanzaría
+<code>KeyError</code>; <code>os.getenv("X", defecto)</code> y <code>os.environ.get</code>
+no. → <a href="#g-entorno">Variables de entorno</a></p>
+</details>
+
+<h3>Imports y paquetes</h3>
+<details id="q-import">
+<summary>¿Qué hace Python cuando escribes <code>import algo</code>?</summary>
+<p>Mira si ya está en <code>sys.modules</code>; si no, lo busca en las carpetas de
+<code>sys.path</code>, crea el módulo, lo apunta, ejecuta el fichero entero y deja el nombre a
+tu alcance. → <a href="#g-modulo">Módulo</a>, <a href="#g-sysmodules">sys.modules</a>,
+<a href="#g-syspath">sys.path</a></p>
+</details>
+<details id="q-formas">
+<summary>¿Qué diferencia hay entre <code>import x</code> y <code>from x import y</code>?</summary>
+<p>Los dos ejecutan el mismo módulo. El primero deja el nombre del módulo y el atributo se
+busca al usarlo; el segundo saca el nombre en ese momento y lo deja suelto en tu fichero.
+→ <a href="#g-formas">Formas de import</a></p>
+</details>
+<details id="q-init">
+<summary><code>create_earth</code> existe y nada la ha ocultado. ¿Qué ha cambiado <code>__init__.py</code>?</summary>
+<p>Nada en la función: sigue en <code>alchemy/elements.py</code> y se alcanza por esa ruta. Lo
+que <code>__init__.py</code> decide es qué nombres hay en el espacio de nombres del paquete,
+es decir, su interfaz. Trajo <code>create_air</code> y no trajo <code>create_earth</code>.
+→ <a href="#g-init">__init__.py</a></p>
+</details>
+<details id="q-exponer">
+<summary>Cambia lo que expone tu paquete.</summary>
+<p>Añadir o quitar un nombre en el import de <code>__init__.py</code> (y en
+<code>__all__</code>). Tras el cambio, ese nombre aparece o desaparece de
+<code>alchemy.</code>. → <a href="#g-init">__init__.py</a>, <a href="#g-all">__all__</a></p>
+</details>
+<details id="q-f401">
+<summary>¿Por qué flake8 se queja de tu <code>__init__.py</code> y cómo lo resuelves?</summary>
+<p>Porque el import que reexporta no se usa dentro del fichero (F401). Se declara en
+<code>__all__</code>, o se marca la línea con <code># noqa: F401</code>.
+→ <a href="#g-all">__all__</a></p>
+</details>
+<details id="q-dos-elements">
+<summary>Hay dos <code>elements.py</code>. ¿Cómo sabe Python cuál es cuál?</summary>
+<p>Por el nombre completo: uno es el módulo <code>elements</code> y el otro
+<code>alchemy.elements</code>. → <a href="#g-paquete">Paquete</a></p>
+</details>
+<details id="q-absrel">
+<summary>¿Cuándo usas un import absoluto y cuándo uno relativo?</summary>
+<p>Relativo entre módulos del mismo paquete, que se mueven juntos y no deben depender de cómo
+se llame el paquete. Absoluto para lo que está fuera del paquete y en los scripts, que no
+pertenecen a ninguno. Ante la duda, absoluto: se lee sin contexto.
+→ <a href="#g-absoluto">Absoluto</a>, <a href="#g-relativo">Relativo</a></p>
+</details>
+<details id="q-fuera">
+<summary>¿Cómo llega <code>alchemy/potions.py</code> al <code>elements.py</code> de la raíz sin tocar <code>sys.path</code>?</summary>
+<p>Con un import absoluto. La raíz ya está en <code>sys.path</code> porque es la carpeta del
+script que se lanzó, y esa lista es la misma para todos los módulos del programa.
+→ <a href="#g-syspath">sys.path</a></p>
+</details>
+<details id="q-directo">
+<summary>¿Qué pasa si lanzas directamente un fichero de dentro del paquete?</summary>
+<p>Pasa a ser <code>__main__</code>, sin paquete: los imports relativos fallan y la raíz deja
+de estar en <code>sys.path</code>. → <a href="#g-dentro">Por qué los scripts van en la raíz</a></p>
+</details>
+
+<h3>Imports circulares</h3>
+<details id="q-ciclo">
+<summary>¿Qué es un import circular y por qué falla?</summary>
+<p>Dos módulos que se importan entre sí. El primero se apunta en <code>sys.modules</code> y se
+queda a medias mientras carga el segundo; cuando el segundo le pide un nombre, todavía no está
+definido. → <a href="#g-ciclo">Paso a paso</a></p>
+</details>
+<details id="q-mensaje">
+<summary>¿Qué significa «partially initialized module»?</summary>
+<p>Que el módulo existe en <code>sys.modules</code> pero su código no ha terminado de
+ejecutarse: tiene solo los nombres definidos antes de la línea en la que se quedó parado.
+→ <a href="#g-ciclo">Paso a paso</a></p>
+</details>
+<details id="q-solo-uno">
+<summary>Los dos grimorios son dos ficheros que se necesitan. ¿Por qué solo explota uno?</summary>
+<p>Porque el oscuro pide los nombres del otro al cargarse, arriba del fichero, y el de luz los
+pide más tarde, cuando los dos han terminado de cargarse. La dependencia es la misma; cambia el
+momento. → <a href="#g-arreglos">Formas de evitar la explosión</a></p>
+</details>
+<details id="q-alternativas">
+<summary>¿Qué otras formas había de evitarlo?</summary>
+<p>Importar dentro de la función; importar el módulo en vez del nombre; mover lo compartido a
+un tercer módulo; pasar el dato como argumento. Las dos primeras mantienen el ciclo y lo
+vuelven inofensivo; las otras dos lo eliminan.
+→ <a href="#g-arreglos">Formas de evitar la explosión</a></p>
+</details>
+<details id="q-romper">
+<summary>Rompe el grimorio de luz y arréglalo.</summary>
+<p>Romperlo: subir el import a lo alto del fichero con la forma
+<code>from … import nombre</code> en los dos lados. Arreglarlo: devolverlo a cualquiera de las
+formas anteriores. → <a href="#g-ciclo">Paso a paso</a>, <a href="#g-arreglos">Arreglos</a></p>
+</details>
+<details id="q-infinito">
+<summary>¿Por qué no se queda en un bucle infinito?</summary>
+<p>Porque <code>sys.modules</code> recuerda los módulos que ya están en marcha: el segundo
+import del mismo módulo devuelve el que hay en vez de volver a ejecutarlo.
+→ <a href="#g-sysmodules">sys.modules</a></p>
+</details>
+</div>
+
+<footer>42.zenidx.com — Python Module 05 bis · <a href="../../index.html#cursus">← volver al cursus</a></footer>
+</div>
+<script src="../../toc.js?v=20261226" defer></script>
+</body>
+</html>

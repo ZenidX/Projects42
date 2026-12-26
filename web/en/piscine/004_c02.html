@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C 02 — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../index.html">Home</a>
+      <a href="../index.html#piscine" class="active">Piscine</a>
+      <a href="../index.html#cursus">Cursus</a>
+      <a href="../outercore.html">Outer core</a>
+      <a href="../galaxia.html">Galaxy</a>
+      <a href="../zen.html">Zen system</a>
+      <a class="lang" href="../../piscine/004_c02.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>C Piscine — C 02</h1>
+<p class="sub">Character-by-character string handling. You reimplement pieces of the
+<code>libc</code> (<code>strcpy</code>, <code>strncpy</code>, <code>strlcpy</code>) and write
+predicates and transformations on text. 13 exercises (ex00–ex12); all with
+<em>authorised functions: none</em>, except ex11 and ex12, which may use <code>write</code>.</p>
+
+<div class="trasfondo"><b>What is a <code>char</code>?</b> — The underlying theme of the whole module.
+A <code>char</code> is not “a letter”: it is an <a href="#g-char">8-bit integer (one byte)</a>. When you write
+<code>'A'</code>, the compiler stores the number <strong>65</strong>; <code>'a'</code> is
+<strong>97</strong>, <code>'0'</code> is <strong>48</strong>. That mapping is the
+<strong><a href="#g-ascii">ASCII</a></strong> table, and it explains the tricks that keep coming back here: going from uppercase to lowercase
+is adding 32 (the distance between <code>'A'</code> and <code>'a'</code>), and checking “is it a letter?”
+is asking “does the number fall in the range 65–90 or 97–122?”. Reimplementing the <a href="#g-libc">libc</a> is not reinventing
+the wheel for fun: it is to stop treating <code>strcpy</code> as magic and understand that inside
+there is only a loop that copies bytes up to the <a href="#g-cadena"><code>\0</code></a>. In the exam there is no <code>#include
+&lt;string.h&gt;</code> to save you.</p></div>
+
+<ul class="toc">
+  <li><a href="#glosario">G — Theory glossary</a></li>
+  <li><a href="#ex00">ex00 — ft_strcpy</a></li>
+  <li><a href="#ex01">ex01 — ft_strncpy</a></li>
+  <li><a href="#ex02">ex02 — ft_str_is_alpha</a></li>
+  <li><a href="#ex03">ex03 — ft_str_is_numeric</a></li>
+  <li><a href="#ex04">ex04 — ft_str_is_lowercase</a></li>
+  <li><a href="#ex05">ex05 — ft_str_is_uppercase</a></li>
+  <li><a href="#ex06">ex06 — ft_str_is_printable</a></li>
+  <li><a href="#ex07">ex07 — ft_strupcase</a></li>
+  <li><a href="#ex08">ex08 — ft_strlowcase</a></li>
+  <li><a href="#ex09">ex09 — ft_strcapitalize</a></li>
+  <li><a href="#ex10">ex10 — ft_strlcpy</a></li>
+  <li><a href="#ex11">ex11 — ft_putstr_non_printable</a></li>
+  <li><a href="#ex12">ex12 — ft_print_memory</a></li>
+  <li><a href="#preguntas">? — Likely questions</a></li>
+</ul>
+
+<div class="card" id="glosario">
+<h2><span class="ex">G</span>Theory glossary</h2>
+<p>C02 is about strings, and strings in C are bytes with a bit of convention on top. Here every
+word the page uses is explained from scratch and with an example taken from the exercises themselves.
+In the rest of the page, the first time one of these terms appears in each card it carries a
+link to its entry.</p>
+
+<h3>Characters and bytes</h3>
+<details id="g-char">
+<summary><code>char</code>: a small number</summary>
+<p>A <code>char</code> takes one byte (8 bits) and stores an integer. What makes it “be a
+letter” is only how it is interpreted when printed. <code>'A'</code> in single quotes is not a
+text: it is another way of writing the number 65.</p>
+<p>That is why you can compare and do arithmetic with characters like with any integer:
+<code>str[i] &gt;= 'a'</code> is <code>str[i] &gt;= 97</code>, and <code>'a' - 'A'</code> is 32.</p>
+</details>
+<details id="g-ascii">
+<summary>ASCII</summary>
+<p>The table that assigns a number from 0 to 127 to each basic character: unaccented letters, digits,
+punctuation marks and control characters. It dates from 1963 and is still the basis of everything,
+because UTF-8 (what is used today) matches ASCII in those first 128.</p>
+<p>The ranges the module uses:</p>
+<table>
+<tr><th>What</th><th>Characters</th><th>Codes</th></tr>
+<tr><td>Control</td><td>tab, newline…</td><td>0–31 and 127</td></tr>
+<tr><td>Space</td><td><code>' '</code></td><td>32</td></tr>
+<tr><td>Digits</td><td><code>'0'</code>–<code>'9'</code></td><td>48–57</td></tr>
+<tr><td>Uppercase</td><td><code>'A'</code>–<code>'Z'</code></td><td>65–90</td></tr>
+<tr><td>Lowercase</td><td><code>'a'</code>–<code>'z'</code></td><td>97–122</td></tr>
+<tr><td>Last printable</td><td><code>'~'</code></td><td>126</td></tr>
+</table>
+<p>Between <code>'Z'</code> and <code>'a'</code> there are six symbols (<code>[ \ ] ^ _ `</code>); that
+is why <code>ft_str_is_alpha</code> cannot use a single range from <code>'A'</code> to <code>'z'</code>.</p>
+</details>
+<details id="g-imprimible">
+<summary>Printable character and control character</summary>
+<p>A <em>printable</em> character is one you can see on screen: in ASCII, from space (32) to the
+tilde <code>~</code> (126). The <em>control</em> ones (0–31 and 127, DEL) are not drawn but
+give orders to the terminal: 10 (<code>'\n'</code>) moves down a line, 9 (<code>'\t'</code>)
+tabs, 7 makes a beep.</p>
+<p>ex06 checks that range; ex11 and ex12 replace the non-printable ones with a visible
+representation (<code>\0a</code> or <code>.</code>).</p>
+</details>
+<details id="g-caja">
+<summary>Uppercase and lowercase: the distance of 32</summary>
+<p>In ASCII each lowercase letter is exactly 32 positions above its uppercase one:
+<code>'A'</code> is 65 and <code>'a'</code> 97. Going from one to the other is adding or subtracting
+32, or what is the same, <code>'a' - 'A'</code>. Since 32 is 2<sup>5</sup>, the two forms differ in
+only one bit: <code>'A' ^ 32</code> gives <code>'a'</code>.</p>
+<p>It only works for letters: you have to check the range first. Subtracting 32 from <code>'1'</code> (49)
+would give 17, a control character. ex07, ex08 and ex09 always do both things.</p>
+</details>
+<details id="g-signo">
+<summary>Signed <code>char</code> and <code>unsigned char</code></summary>
+<p>Whether <code>char</code> is signed or not depends on the compiler and the machine. On 42's PCs
+(x86-64 with gcc or clang) it is signed: it goes from -128 to 127. A byte above 127 is seen as
+negative: <code>(char)200</code> is -56, and <code>(unsigned char)200</code>, 200.</p>
+<p>It matters as soon as a non-ASCII byte shows up, such as accented letters. In ex11, without the
+<code>(unsigned char)</code>, <code>str[i] / 16</code> would be negative and would read outside the
+table <code>"0123456789abcdef"</code>.</p>
+</details>
+<details id="g-utf8">
+<summary>UTF-8: characters of more than one byte</summary>
+<p>The encoding of almost all current text. ASCII characters take one byte, as
+before; the rest (accented letters, eñes, emojis) take two to four, all of them above 127.</p>
+<p>The C02 functions work byte by byte and know nothing about UTF-8. With the page's code,
+<code>ft_putstr_non_printable("café")</code> prints <code>caf\c3\a9</code>: the é is two bytes,
+<code>0xc3</code> and <code>0xa9</code>, and neither falls within 32–126.</p>
+</details>
+<details id="g-hex">
+<summary>Hexadecimal and nibble</summary>
+<p>Base 16: the digits are <code>0</code>–<code>9</code> and <code>a</code>–<code>f</code> (10 to 15).
+One hex digit is exactly 4 bits (a <em>nibble</em>, half a byte), so a byte is always written
+with two digits, from <code>00</code> to <code>ff</code>. A leading <code>0x</code> means hex
+in C: <code>0x0a</code> is 10.</p>
+<p>To get the two digits of a byte: the high one is <code>byte / 16</code> and the low one
+<code>byte % 16</code>, and each is used as an index into <code>"0123456789abcdef"</code>. With the
+newline (10): 10 / 16 = 0 and 10 % 16 = 10, which is <code>a</code>. Hence ex11's
+<code>\0a</code>.</p>
+</details>
+
+<h3>Strings</h3>
+<details id="g-cadena">
+<summary>C string and <code>'\0'</code> terminator</summary>
+<p>C has no string type: a string is a row of <code>char</code> ending in a byte of value
+0, the <em>null terminator</em>, and it is handled with a <code>char *</code> to its first character.
+<code>"Good"</code> takes 5 bytes. The terminator is not the character <code>'0'</code> (48) but the
+number 0.</p>
+<p>Nothing stores the length: you know where a string ends because you find the 0. That is why all
+the loops in the module are <code>while (str[i])</code>, and why copying a string without copying the
+terminator gives something that is not a string.</p>
+</details>
+<details id="g-literal">
+<summary>String literal (read-only)</summary>
+<p>A string written in the code between double quotes. The compiler stores it in a read-only area of
+memory, so <code>char *s = "hello"; ft_strupcase(s);</code> compiles but
+ends in a segfault when writing.</p>
+<p>To test ex07, ex08 and ex09 you have to give them their own memory: <code>char s[] = "hello";</code>
+creates an array and copies the literal into it, and that one can be modified.</p>
+</details>
+<details id="g-predicado">
+<summary>Predicate and the empty string (vacuous truth)</summary>
+<p>A <em>predicate</em> is a function that answers yes or no: here, 1 or 0. ex02 to ex06 are
+predicates on a whole string: “do all the characters satisfy X?”.</p>
+<p>For the empty string they answer 1, and it is not a whim of the subject: “all the elements of an
+empty set satisfy X” is true in logic, because there is none that fails to. It is called
+<em>vacuous truth</em>. In the code it comes out by itself: with <code>""</code> you do not enter the
+loop and you reach the <code>return (1)</code>.</p>
+</details>
+<details id="g-in-place">
+<summary>Modifying in place</summary>
+<p>Changing the data where it is, instead of creating a copy with the result. ex07, ex08 and ex09
+write over the same <code>str</code> they receive and return it; the caller sees its string
+changed.</p>
+<p>Returning <code>str</code> is not necessary (the caller already has it), but it lets you chain
+calls: <code>ft_putstr(ft_strupcase(s))</code>. It is what <code>strcpy</code> and
+<code>strncpy</code> also do with <code>dest</code>.</p>
+</details>
+<details id="g-buffer-overflow">
+<summary>Buffer overflow</summary>
+<p>A <em>buffer</em> is an area of memory set aside to hold data, such as
+<code>char dest[10]</code>. It overflows when you write past its end: C does not prevent it, and
+whatever is next to it (other variables, the function's return address) gets trampled. It is
+undefined behaviour and, for decades, the number one source of security holes.</p>
+<p><code>ft_strcpy</code> does not know the size of <code>dest</code>: if <code>src</code> does not
+fit, it overflows. <code>ft_strncpy</code> and <code>ft_strlcpy</code> receive a size so as not to go over.</p>
+</details>
+<details id="g-truncar">
+<summary>Truncating and detecting truncation</summary>
+<p>To truncate is to cut: to copy only what fits. <code>strlcpy</code> always does it properly (it
+copies at most <code>size - 1</code> characters and writes the terminator), and it also returns the
+length of the whole <code>src</code>, not of what was copied.</p>
+<p>That way the caller knows whether it was cut: if the returned value is <code>&gt;= size</code>, it
+did not fit. Run with the ex10 code: <code>ft_strlcpy(d, "Good night", 6)</code> leaves
+<code>"Good "</code> in <code>d</code> (5 characters and the 0) and returns 10.</p>
+</details>
+<details id="g-libc">
+<summary>libc and <code>man</code></summary>
+<p>The C standard library: <code>strcpy</code>, <code>strlen</code>, <code>isalpha</code>,
+<code>printf</code>… It is on every system with C, and its string functions are declared in
+<code>&lt;string.h&gt;</code>. In the piscine they are rewritten (with <code>ft_</code> in front) to
+find out what they do inside, and later they are gathered into the libft.</p>
+<p>The exact behaviour is in the manual: <code>man 3 strncpy</code>, <code>man strlcpy</code>.
+The ex10 subject only says “reproduce the behaviour of strlcpy (man strlcpy)”, so the
+manual <em>is</em> the specification. Section 3 is the library functions one; without a number,
+<code>man</code> may first open a command with the same name.</p>
+</details>
+
+<h3>Types and language</h3>
+<details id="g-unsigned">
+<summary><code>unsigned int</code> and mixing signed with unsigned</summary>
+<p>An <code>unsigned int</code> has no sign: it goes from 0 to 4 294 967 295 instead of -2 147 483 648 to
+2 147 483 647. When comparing an <code>int</code> with an <code>unsigned int</code>, C converts the
+<code>int</code> to unsigned, and a negative becomes a huge number: <code>-1 &lt; 1u</code> gives
+0 (false).</p>
+<p>That is why <code>-Wextra</code> warns as soon as they are mixed (<code>comparison of integer expressions
+of different signedness</code>), and with <code>-Werror</code> it does not compile. In ex01 and ex10
+<code>n</code> and <code>size</code> are <code>unsigned int</code>, and so are the
+counters.</p>
+</details>
+<details id="g-cortocircuito">
+<summary>Short-circuit evaluation (<code>&amp;&amp;</code> and <code>||</code>)</summary>
+<p><code>a &amp;&amp; b</code> evaluates <code>a</code> first, and if it is false it no longer looks at
+<code>b</code>: the result will be false anyway. <code>a || b</code> stops if <code>a</code> is
+true. The order of the conditions therefore matters.</p>
+<p>In ex01, <code>while (i &lt; n &amp;&amp; src[i])</code> checks the limit before reading: with
+<code>n</code> = 0 <code>src</code> is not touched. In ex09, <code>i != 0 &amp;&amp;
+ft_is_alnum(str[i - 1])</code> avoids reading <code>str[-1]</code>, which is outside the string.</p>
+</details>
+<details id="g-cast">
+<summary>Cast (type conversion)</summary>
+<p>Putting a type in parentheses in front of an expression converts it to that type:
+<code>(unsigned char)str[i]</code> takes the same byte and interprets it as unsigned. It does not change
+memory, only how the value is read.</p>
+<p>With pointers it changes what you see at the address: in ex12, <code>addr</code> is a
+<code>void *</code>, and treating it as <code>unsigned char *</code> lets you walk through it byte by
+byte.</p>
+</details>
+<details id="g-void-ptr">
+<summary><code>void *</code>: an address with no type</summary>
+<p>A pointer that stores an address but does not say what is there. You cannot dereference it or
+add anything to it in standard C, because the compiler does not know how many bytes the pointed
+data takes; you first have to convert it to a typed pointer.</p>
+<p>It is used by functions that work with “any memory”: <code>malloc</code> returns a
+<code>void *</code>, and <code>ft_print_memory</code> receives one because it has to be able to dump a
+string, an array of <code>int</code> or a <code>struct</code>.</p>
+</details>
+<details id="g-static">
+<summary><code>static</code> function</summary>
+<p>A function declared <code>static</code> only exists inside its file: other files do not
+see it, and its name does not clash with another identical function elsewhere.</p>
+<p>In ex09, <code>ft_is_alnum</code> is <code>static</code> because it is an internal helper: if the
+Moulinette or the libft have another <code>ft_is_alnum</code>, there is no conflict when linking. ex12
+does the same with its three helpers.</p>
+</details>
+<details id="g-estado">
+<summary>State and state machine</summary>
+<p>A <em>state machine</em> is a program that, besides the data it reads, remembers what
+situation it is in, and acts according to both. The <em>state</em> is that situation.</p>
+<p>ex09 has two states, “at the start of a word” and “inside a word”, and it does not store them
+in a variable: it deduces them by looking at the previous character. With the sentence from the
+subject, the page's code gives <code>Salut, Comment Tu Vas ? 42mots Quarante-Deux; Cinquante+Et+Un</code>,
+the same as the example.</p>
+</details>
+
+<h3>The piscine</h3>
+<details id="g-norma">
+<summary>The Norm and norminette</summary>
+<p>The mandatory style rules at 42: functions of 25 lines at most, 5 functions per
+file at most, declarations at the top and one per line, no <code>for</code>,
+<code>do…while</code>, <code>switch</code> or ternary. <code>norminette</code> checks them (and the
+42 header), although the subject warns that it does not see everything.</p>
+<p>It is the reason ex12 is split into three helpers: in a single function it would not fit in 25
+lines.</p>
+</details>
+<details id="g-moulinette">
+<summary>Moulinette</summary>
+<p>42's automatic grader. It compiles each exercise with <code>cc -Wall -Wextra -Werror</code> and
+its own <code>main</code>, and compares the results with the reference ones. A compiler
+warning, a file with a different name or a <code>main</code> left in the file, and the
+exercise counts as failed.</p>
+</details>
+</div>
+
+<div class="card" id="ex00">
+<h2><span class="ex">ex00</span>ft_strcpy</h2>
+<div class="meta"><span>Prototype: <b>char *ft_strcpy(char *dest, char *src)</b></span></div>
+<p>Copy the string <code>src</code> into <code>dest</code>, including the final <a href="#g-cadena"><code>\0</code></a>,
+and return <code>dest</code>.</p>
+<pre><code>char	*ft_strcpy(char *dest, char *src)
+{
+	int	i;
+
+	i = 0;
+	while (src[i])
+	{
+		dest[i] = src[i];
+		i++;
+	}
+	dest[i] = '\0';
+	return (dest);
+}</code></pre>
+<p>The loop advances while <code>src[i]</code> is not <code>\0</code> (which in C is 0, that is,
+<em>false</em>). On exit, <code>src[i]</code> is the terminator, so you have to copy it by hand:
+without the line <code>dest[i] = '\0'</code> the copy would not be a valid string, just a string of
+bytes with no end.</p>
+<div class="trasfondo"><b>Concept — the <code>\0</code> is not optional</b>. In C a “string” does
+not store its length anywhere: it is a pointer to the first character, and you know where it ends
+because there is a 0 byte. The whole module depends on this convention. Forgetting to copy the
+terminator is the classic bug that makes the next <code>printf</code> print garbage until it happens
+to run into a 0.</div>
+</div>
+
+<div class="card" id="ex01">
+<h2><span class="ex">ex01</span>ft_strncpy</h2>
+<div class="meta"><span>Prototype: <b>char *ft_strncpy(char *dest, char *src, unsigned int n)</b></span></div>
+<p>Copy at most <code>n</code> characters. If <code>src</code> is shorter than <code>n</code>,
+the rest of <code>dest</code> is filled with <code>\0</code> until <code>n</code> is reached.</p>
+<pre><code>char	*ft_strncpy(char *dest, char *src, unsigned int n)
+{
+	unsigned int	i;
+
+	i = 0;
+	while (i &lt; n &amp;&amp; src[i])
+	{
+		dest[i] = src[i];
+		i++;
+	}
+	while (i &lt; n)
+	{
+		dest[i] = '\0';
+		i++;
+	}
+	return (dest);
+}</code></pre>
+<p>There are two loops: the first copies until <code>src</code> runs out or <code>n</code> is reached;
+the second fills whatever is left with zeros. The subtlety of <code>strncpy</code> —and the reason it
+is a treacherous function in real life— is that it <strong>does not guarantee a <a href="#g-cadena">terminator</a></strong>: if
+<code>src</code> has <code>n</code> characters or more, <code>dest</code> is left without a <code>\0</code>.</p>
+<div class="trasfondo"><b>Concept — the type matters</b>. Here <code>n</code> is
+<a href="#g-unsigned"><code>unsigned int</code></a>, so <code>i</code> is too. Mixing <code>int</code> and
+<code>unsigned</code> in the condition <code>i &lt; n</code> triggers warnings with <code>-Wextra</code>
+(and <code>-Werror</code> turns them into errors). Starting to read the prototypes and respect the
+exact types is part of the exercise.</div>
+</div>
+
+<div class="card" id="ex02">
+<h2><span class="ex">ex02</span>ft_str_is_alpha</h2>
+<div class="meta"><span>Prototype: <b>int ft_str_is_alpha(char *str)</b></span><span><a href="#g-predicado">Empty string → 1</a></span></div>
+<p>Return 1 if <code>str</code> contains only alphabetic characters (and also for the empty
+string), 0 if anything else appears.</p>
+<pre><code>int	ft_str_is_alpha(char *str)
+{
+	int	i;
+
+	i = 0;
+	while (str[i])
+	{
+		if (str[i] &lt; 'A' || (str[i] &gt; 'Z' &amp;&amp; str[i] &lt; 'a') || str[i] &gt; 'z')
+			return (0);
+		i++;
+	}
+	return (1);
+}</code></pre>
+<p>The condition negates membership of the two <a href="#g-ascii">letter ranges</a>: <code>A</code>–<code>Z</code>
+(65–90) and <code>a</code>–<code>z</code> (97–122). A character is <em>not</em> alphabetic if it is
+below <code>'A'</code>, in the gap between <code>'Z'</code> and <code>'a'</code> (where
+<code>[</code>, <code>\</code>, <code>]</code>... live), or above <code>'z'</code>. The empty
+string never enters the loop, so it returns 1 “for free”.</p>
+<div class="trasfondo"><b>Concept — comparing characters is comparing numbers</b>. Writing
+<code>str[i] &gt;= 'a'</code> works because <a href="#g-char"><code>'a'</code> <em>is</em> 97</a> to the compiler.
+This exercise (and the next five) are the home-made version of the functions
+<code>isalpha</code>, <code>isdigit</code>… from <code>&lt;ctype.h&gt;</code>: predicates that
+answer yes/no by looking at which stretch of ASCII each byte falls in.</div>
+</div>
+
+<div class="card" id="ex03">
+<h2><span class="ex">ex03</span>ft_str_is_numeric</h2>
+<div class="meta"><span>Prototype: <b>int ft_str_is_numeric(char *str)</b></span><span><a href="#g-predicado">Empty string → 1</a></span></div>
+<p>Like the previous one but with digits: 1 if everything is a figure <code>0</code>–<code>9</code>.</p>
+<pre><code>int	ft_str_is_numeric(char *str)
+{
+	int	i;
+
+	i = 0;
+	while (str[i])
+	{
+		if (str[i] &lt; '0' || str[i] &gt; '9')
+			return (0);
+		i++;
+	}
+	return (1);
+}</code></pre>
+<p>Digits occupy a contiguous stretch of <a href="#g-ascii">ASCII</a> (<code>'0'</code>=48 … <code>'9'</code>=57), so
+a single range is enough. Careful: it checks digit <em>characters</em>, not the numeric value; the
+<code>-</code> sign or a decimal point would make it return 0.</p>
+<div class="trasfondo"><b>Concept — the character <code>'0'</code> is not worth 0</b>. It is 48. That
+distance of 48 between the printed digit and its value is the one that will be used in C04 to turn
+text into a number (<code>str[i] - '0'</code>). Here you only validate; there you will make use of it.</div>
+</div>
+
+<div class="card" id="ex04">
+<h2><span class="ex">ex04</span>ft_str_is_lowercase</h2>
+<div class="meta"><span>Prototype: <b>int ft_str_is_lowercase(char *str)</b></span><span><a href="#g-predicado">Empty string → 1</a></span></div>
+<p>1 if all the characters are lowercase <code>a</code>–<code>z</code>.</p>
+<pre><code>int	ft_str_is_lowercase(char *str)
+{
+	int	i;
+
+	i = 0;
+	while (str[i])
+	{
+		if (str[i] &lt; 'a' || str[i] &gt; 'z')
+			return (0);
+		i++;
+	}
+	return (1);
+}</code></pre>
+<p>A single range, <code>a</code>–<code>z</code>. The pattern “walk through and reject at the first
+failure” repeats identically; only the interval changes.</p>
+<div class="trasfondo"><b>Concept — deliberate repetition</b>. The piscine insists on minimal
+variations of the same skeleton on purpose: the aim is for the loop-with-guard to become a reflex, not
+a problem to solve every time.</div>
+</div>
+
+<div class="card" id="ex05">
+<h2><span class="ex">ex05</span>ft_str_is_uppercase</h2>
+<div class="meta"><span>Prototype: <b>int ft_str_is_uppercase(char *str)</b></span><span><a href="#g-predicado">Empty string → 1</a></span></div>
+<p>1 if all the characters are uppercase <code>A</code>–<code>Z</code>.</p>
+<pre><code>int	ft_str_is_uppercase(char *str)
+{
+	int	i;
+
+	i = 0;
+	while (str[i])
+	{
+		if (str[i] &lt; 'A' || str[i] &gt; 'Z')
+			return (0);
+		i++;
+	}
+	return (1);
+}</code></pre>
+<p>Symmetrical to <code>is_lowercase</code>, with the uppercase range.</p>
+<div class="trasfondo"><b>Concept — uppercase before lowercase</b>. In <a href="#g-ascii">ASCII</a> the uppercase letters
+(65–90) come <em>before</em> the lowercase ones (97–122). That is why when sorting strings byte by byte
+<code>"Zoo"</code> ends up before <code>"apple"</code>: it is the logic that will govern
+<code>ft_strcmp</code> in C03.</div>
+</div>
+
+<div class="card" id="ex06">
+<h2><span class="ex">ex06</span>ft_str_is_printable</h2>
+<div class="meta"><span>Prototype: <b>int ft_str_is_printable(char *str)</b></span><span><a href="#g-predicado">Empty string → 1</a></span></div>
+<p>1 if all the characters are printable.</p>
+<pre><code>int	ft_str_is_printable(char *str)
+{
+	int	i;
+
+	i = 0;
+	while (str[i])
+	{
+		if (str[i] &lt; 32 || str[i] &gt; 126)
+			return (0);
+		i++;
+	}
+	return (1);
+}</code></pre>
+<p>The <a href="#g-imprimible">printable</a> range of <a href="#g-ascii">ASCII</a> goes from space (32) to the tilde <code>~</code> (126). Below 32
+are the control characters (tab = 9, newline = 10…), which exist but cannot be “seen”.</p>
+<div class="trasfondo"><b>Concept — there are bytes you cannot see</b>. This 32–126 boundary is the key
+to the last two exercises of the module: in <code>ft_putstr_non_printable</code> and
+<code>ft_print_memory</code> you will have to <em>represent</em> the bytes that fall outside it in
+another way, because sending them raw to the terminal would mess it up or make it beep.</div>
+</div>
+
+<div class="card" id="ex07">
+<h2><span class="ex">ex07</span>ft_strupcase</h2>
+<div class="meta"><span>Prototype: <b>char *ft_strupcase(char *str)</b></span><span>Returns str</span></div>
+<p>Turn every letter into uppercase, modifying the string in place.</p>
+<pre><code>char	*ft_strupcase(char *str)
+{
+	int	i;
+
+	i = 0;
+	while (str[i])
+	{
+		if (str[i] &gt;= 'a' &amp;&amp; str[i] &lt;= 'z')
+			str[i] = str[i] - 32;
+		i++;
+	}
+	return (str);
+}</code></pre>
+<p><a href="#g-ascii">ASCII</a> arithmetic in action: a lowercase letter is exactly <a href="#g-caja">32 positions</a> above its
+uppercase one (<code>'a'</code>−<code>'A'</code> = 97−65 = 32), so subtracting 32 converts it. The
+characters that are not lowercase are left untouched.</p>
+<div class="trasfondo"><b>Concept — modifying “<a href="#g-in-place">in place</a>”</b>. The function does not create a copy:
+it writes over the same <code>str</code> it received. This is only legal if the caller passed
+writable memory (an array, not a <a href="#g-literal">literal</a> such as <code>"..."</code>, which is read-only). Understanding the
+difference avoids the module's most common <em>segfault</em>.</div>
+</div>
+
+<div class="card" id="ex08">
+<h2><span class="ex">ex08</span>ft_strlowcase</h2>
+<div class="meta"><span>Prototype: <b>char *ft_strlowcase(char *str)</b></span><span>Returns str</span></div>
+<p>The inverse: every letter to lowercase.</p>
+<pre><code>char	*ft_strlowcase(char *str)
+{
+	int	i;
+
+	i = 0;
+	while (str[i])
+	{
+		if (str[i] &gt;= 'A' &amp;&amp; str[i] &lt;= 'Z')
+			str[i] = str[i] + 32;
+		i++;
+	}
+	return (str);
+}</code></pre>
+<p>Now <a href="#g-caja">32</a> is added to the uppercase letters. Same idea, opposite sign.</p>
+<div class="trasfondo"><b>Concept — why +32 and not a table?</b>. You could map each letter
+with a translation table, but the <code>+32</code> shows that the <a href="#g-ascii">ASCII</a> encoding is not
+arbitrary: uppercase and lowercase were designed a power of two apart (32 = bit 5),
+precisely so that changing case would be a single-bit operation.</div>
+</div>
+
+<div class="card" id="ex09">
+<h2><span class="ex">ex09</span>ft_strcapitalize</h2>
+<div class="meta"><span>Prototype: <b>char *ft_strcapitalize(char *str)</b></span><span>Returns str</span></div>
+<p>Capitalise the first letter of each word and lowercase the rest. A “word” is a
+sequence of alphanumeric characters.</p>
+<pre><code>static int	ft_is_alnum(char c)
+{
+	if (c &gt;= '0' &amp;&amp; c &lt;= '9')
+		return (1);
+	if (c &gt;= 'a' &amp;&amp; c &lt;= 'z')
+		return (1);
+	if (c &gt;= 'A' &amp;&amp; c &lt;= 'Z')
+		return (1);
+	return (0);
+}
+
+char	*ft_strcapitalize(char *str)
+{
+	int	i;
+
+	i = 0;
+	while (str[i])
+	{
+		if (i != 0 &amp;&amp; ft_is_alnum(str[i - 1]))
+		{
+			if (str[i] &gt;= 'A' &amp;&amp; str[i] &lt;= 'Z')
+				str[i] = str[i] + 32;
+		}
+		else if (str[i] &gt;= 'a' &amp;&amp; str[i] &lt;= 'z')
+			str[i] = str[i] - 32;
+		i++;
+	}
+	return (str);
+}</code></pre>
+<p>The key is detecting the <strong>start of a word</strong>: a character starts a word if it is the
+first one in the string or if the <em>previous</em> one is not alphanumeric. In that case it is forced
+to uppercase; in any other, to lowercase. With the input <code>42mots</code>, the <code>4</code> opens a
+word but is not a letter (it stays as it is), and the <code>m</code> is no longer a start (the
+<code>2</code> before it is alphanumeric), so it stays lowercase: <code>42mots</code>. The helper
+<code>ft_is_alnum</code> is declared <a href="#g-static"><code>static</code></a> because it is not part of
+the submission.</p>
+<div class="trasfondo"><b>Concept — the state is in the neighbour</b>. Here it is no longer enough to look at the
+current character: the decision depends on the <em>context</em> (what came just before). It is the first
+exercise of the module with a touch of <a href="#g-estado">state machine</a>, and it anticipates more serious parsers where “where
+I am” matters as much as “what I read”.</div>
+</div>
+
+<div class="card" id="ex10">
+<h2><span class="ex">ex10</span>ft_strlcpy</h2>
+<div class="meta"><span>Prototype: <b>unsigned int ft_strlcpy(char *dest, char *src, unsigned int size)</b></span></div>
+<p>BSD's “safe” copy: it copies at most <code>size − 1</code> characters, <strong>always</strong>
+writes <a href="#g-cadena"><code>\0</code></a> (if <code>size &gt; 0</code>) and returns the length of <code>src</code>.</p>
+<pre><code>unsigned int	ft_strlcpy(char *dest, char *src, unsigned int size)
+{
+	unsigned int	i;
+	unsigned int	len;
+
+	len = 0;
+	while (src[len])
+		len++;
+	i = 0;
+	while (i + 1 &lt; size &amp;&amp; src[i])
+	{
+		dest[i] = src[i];
+		i++;
+	}
+	if (size &gt; 0)
+		dest[i] = '\0';
+	return (len);
+}</code></pre>
+<p>First the whole of <code>src</code> is measured (that is the value to return, whatever happens with
+the copy). Then it is copied, always leaving a slot for the terminator: the guard <code>i + 1 &lt;
+size</code> reserves the last position. Returning the <em>real</em> length of <code>src</code>
+—even if it does not fit— is what lets the caller detect that there was <a href="#g-truncar">truncation</a>
+(<code>return value &gt;= size</code>).</p>
+<div class="trasfondo"><b>Concept — <a href="#g-buffer-overflow">buffer overflows</a></b>. <code>strcpy</code> does not know the
+size of the destination: if <code>src</code> is longer, it writes outside and corrupts memory (the
+basis of countless vulnerabilities). <code>strlcpy</code> was born for that: it receives <code>size</code>
+and never exceeds it. Reimplementing it is your first contact with memory safety, a theme that runs
+through all of C.</div>
+</div>
+
+<div class="card" id="ex11">
+<h2><span class="ex">ex11</span>ft_putstr_non_printable</h2>
+<div class="meta"><span>Prototype: <b>void ft_putstr_non_printable(char *str)</b></span><span>Authorised: write</span></div>
+<p>Print the string, but showing the <a href="#g-imprimible">non-printable</a> characters as <code>\</code> followed by their
+<a href="#g-hex">hexadecimal</a> code in lowercase and two digits. So a newline (<code>0x0a</code>) appears as
+<code>\0a</code>.</p>
+<pre><code>void	ft_putstr_non_printable(char *str)
+{
+	char	*hex;
+	int		i;
+
+	hex = "0123456789abcdef";
+	i = 0;
+	while (str[i])
+	{
+		if (str[i] &gt;= 32 &amp;&amp; str[i] &lt;= 126)
+			write(1, &amp;str[i], 1);
+		else
+		{
+			write(1, "\\", 1);
+			write(1, &amp;hex[(unsigned char)str[i] / 16], 1);
+			write(1, &amp;hex[(unsigned char)str[i] % 16], 1);
+		}
+		i++;
+	}
+}</code></pre>
+<p>To convert a byte to hexadecimal you split it into two 4-bit “nibbles”: the high figure is
+<code>byte / 16</code> and the low one <code>byte % 16</code>, and each indexes the table
+<code>"0123456789abcdef"</code>. The <a href="#g-signo"><code>(unsigned char)</code></a> is crucial: without it, a byte with the
+high bit set (value &gt; 127) would be interpreted as a negative <code>char</code> and the divisions
+would give negative indices.</p>
+<div class="trasfondo"><b>Concept — hexadecimal as the language of bytes</b>. A byte is 8 bits =
+exactly two hex digits (00–ff). That is why memory dumps, web colours and hashes are written
+in hex: it is the most compact notation that maps each half of a byte cleanly. This
+exercise is the dress rehearsal for the next one.</div>
+</div>
+
+<div class="card" id="ex12">
+<h2><span class="ex">ex12</span>ft_print_memory</h2>
+<div class="meta"><span>Prototype: <b>void *ft_print_memory(void *addr, unsigned int size)</b></span><span>Authorised: write</span></div>
+<p>Dump a region of memory in three columns, in the style of a hex editor: the address in
+<a href="#g-hex">hex</a>, the content in hex (grouped two bytes at a time, padded with spaces if the line is left
+half-filled) and the content as text (the <a href="#g-imprimible">non-printable</a> ones are replaced by <code>.</code>). Sixteen
+bytes per line; if <code>size</code> is 0 nothing is printed. It returns <code>addr</code>.</p>
+<pre><code>$&gt; ./ft_print_memory
+000000010a161f40: 426f 6e6a 6f75 7220 6c65 7320 616d 696e Bonjour les amin
+000000010a161f50: 6368 6573 090a 0963 0720 6573 7420 666f ches...c. est fo
+...</code></pre>
+<p>The function is split into three <a href="#g-static"><code>static</code></a> helpers (address, hex column, text
+column) plus the main loop, which advances 16 bytes at a time. The core is the hex column, which decides
+at each position whether there is a byte to print or whether to pad with spaces so that the text
+column always stays aligned:</p>
+<pre><code>static void	ft_hexline(unsigned char *p, unsigned int start, unsigned int size)
+{
+	char	*h;
+	int		j;
+
+	h = "0123456789abcdef";
+	j = 0;
+	while (j &lt; 16)
+	{
+		if (start + j &lt; size)
+		{
+			write(1, &amp;h[p[start + j] / 16], 1);
+			write(1, &amp;h[p[start + j] % 16], 1);
+		}
+		else
+			write(1, "  ", 2);
+		if (j % 2 == 1)
+			write(1, " ", 1);
+		j++;
+	}
+}</code></pre>
+<p>The <code>if (j % 2 == 1)</code> inserts a space after every two bytes, and the <code>else</code> with
+two spaces fills the positions that no longer exist on the last line: that way, even if the row is
+incomplete, the text column always starts at the same column. The address is printed with a
+loop that extracts the 16 hex digits of an <code>unsigned long</code>, and the text column reuses the
+32–126 boundary of <code>ft_str_is_printable</code>.</p>
+<div class="trasfondo"><b>Concept — memory is an array of bytes, full stop</b>. A
+<a href="#g-void-ptr"><code>void *</code></a> is “an address, with no type”. By <a href="#g-cast">casting it</a> to <code>unsigned char *</code> we
+tell the compiler “treat it as raw bytes” and we can walk through it like any array. This is
+literally what <code>gdb</code>, <code>xxd</code> or a debugger do: there are no variables or
+types down there, only bytes at consecutive addresses. Seeing a <code>struct</code> or an
+<code>int</code> “naked” in hex is the moment memory stops being abstract.</div>
+</div>
+
+<div class="card" id="preguntas">
+<h2><span class="ex">?</span>Likely evaluation questions</h2>
+<p>What your evaluator is likely to ask about C02, with a short answer and the link to where it
+is explained. They are grouped into: copies, characters, and testing and submission. Before looking
+at the answer, try answering yourself.</p>
+
+<h3>Copies</h3>
+<details id="q-terminador">
+<summary>In <code>ft_strcpy</code>, why do you copy the <code>'\0'</code> outside the loop?</summary>
+<p>Because the loop stops right when it reaches it: <code>while (src[i])</code> is false when
+<code>src[i]</code> is 0. Without <code>dest[i] = '\0'</code>, <code>dest</code> would not end and
+whoever read it would carry on until finding a 0 by chance. → <a href="#g-cadena">terminator</a>,
+<a href="#ex00">ex00</a></p>
+</details>
+<details id="q-strncpy">
+<summary>Does <code>ft_strncpy</code> always leave a terminated string?</summary>
+<p>No, and neither does the real one. If <code>src</code> has <code>n</code> characters or more, it
+copies <code>n</code> and writes no terminator: <code>ft_strncpy(e, "Good night", 4)</code> leaves
+<code>Good</code> with no 0 after it. If <code>src</code> is shorter, it fills with zeros up to
+<code>n</code>. → <a href="#ex01">ex01</a></p>
+</details>
+<details id="q-strlcpy-ret">
+<summary>What does <code>ft_strlcpy</code> return and what is it for?</summary>
+<p>The length of <code>src</code>, whether it fitted or not. If it is <code>&gt;= size</code>, the copy
+was cut. <code>ft_strlcpy(d, "Good night", 6)</code> leaves <code>"Good "</code> and returns 10.
+→ <a href="#g-truncar">truncating</a>, <a href="#ex10">ex10</a></p>
+</details>
+<details id="q-strlcpy0">
+<summary>And if <code>size</code> is 0?</summary>
+<p>Nothing is written to <code>dest</code>, not even the terminator (there is no room), and the
+length of <code>src</code> is returned. The guard <code>i + 1 &lt; size</code> prevents copying and the
+<code>if (size &gt; 0)</code> prevents writing the 0. → <a href="#ex10">ex10</a></p>
+</details>
+<details id="q-orden-cond">
+<summary>Does the order matter in <code>i &lt; n &amp;&amp; src[i]</code>?</summary>
+<p>Yes. <code>&amp;&amp;</code> stops at the first false condition, so checking the limit
+first avoids reading <code>src[n]</code>, which may not exist. With <code>n</code> = 0
+<code>src</code> is not read at all. → <a href="#g-cortocircuito">short circuit</a></p>
+</details>
+
+<h3>Characters</h3>
+<details id="q-vacia">
+<summary>Why does <code>ft_str_is_alpha("")</code> return 1?</summary>
+<p>Because the subject asks for it, and it makes sense: “all the characters are letters” is true if
+there is none that is not. In the code it comes out without a special case: you do not enter the loop
+and you reach the <code>return (1)</code>. → <a href="#g-predicado">vacuous truth</a></p>
+</details>
+<details id="q-32">
+<summary>Why do you add or subtract 32?</summary>
+<p>Because in ASCII each lowercase letter is 32 positions above its uppercase one
+(<code>'a'</code> 97, <code>'A'</code> 65). First you check that it is a letter; if not, it is left as
+it is. Writing <code>'a' - 'A'</code> instead of 32 is the same. → <a href="#g-caja">distance of
+32</a>, <a href="#ex07">ex07</a></p>
+</details>
+<details id="q-capitalize">
+<summary>What does your <code>ft_strcapitalize</code> do with <code>42mots</code> and with <code>quarante-deux</code>?</summary>
+<p>A character starts a word if the previous one is not alphanumeric. <code>42mots</code> stays the
+same: the <code>m</code> comes after a <code>2</code>. <code>quarante-deux</code> gives
+<code>Quarante-Deux</code>, because the hyphen cuts the word. And whatever does not start a word is
+lowercased: <code>HELLO</code> gives <code>Hello</code>. → <a href="#ex09">ex09</a></p>
+</details>
+<details id="q-unsigned-char">
+<summary>What is the <code>(unsigned char)</code> in <code>ft_putstr_non_printable</code> for?</summary>
+<p>On 42's PCs <code>char</code> is signed, and a byte above 127 is negative: the é in
+<code>café</code> is the bytes <code>0xc3</code> and <code>0xa9</code>, which as <code>char</code>
+are -61 and -87. Without the cast, <code>/ 16</code> and <code>% 16</code> would give negative indices
+into the hex table. With it you get <code>caf\c3\a9</code>. → <a href="#g-signo">signed char</a>,
+<a href="#ex11">ex11</a></p>
+</details>
+<details id="q-print-memory">
+<summary>In <code>ft_print_memory</code>, why do you pad the last line with spaces?</summary>
+<p>So that the text column always starts at the same column. Each missing byte takes two
+spaces, and the space every two bytes is still inserted. → <a href="#ex12">ex12</a></p>
+</details>
+
+<h3>Testing and submission</h3>
+<details id="q-literal">
+<summary>Your test <code>main</code> for <code>ft_strupcase</code> segfaults. Why?</summary>
+<p>You are almost certainly passing it a literal: <code>ft_strupcase("hello")</code> or
+<code>char *s = "hello"</code>. Literals are read-only. You have to use an array,
+<code>char s[] = "hello";</code>. → <a href="#g-literal">literal</a></p>
+</details>
+<details id="q-static">
+<summary>Why is <code>ft_is_alnum</code> <code>static</code>? Are you allowed to add functions?</summary>
+<p>Yes, you can add functions to the file, as long as they comply with the Norm. They are declared
+<code>static</code> so that they do not leave the file: if the Moulinette links with another function
+of the same name, there is no clash. → <a href="#g-static">static</a>, <a href="#g-norma">the Norm</a></p>
+</details>
+</div>
+
+<footer>42.zenidx.com — C 02 · <a href="005_c03.html">continue with C 03 →</a></footer>
+</div>
+<script src="../../toc.js?v=20261226" defer></script>
+</body>
+</html>

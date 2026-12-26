@@ -4,17 +4,20 @@
   var toc = document.querySelector('.toc');
   if (!toc) return;
   document.body.classList.add('has-toc');
+  var EN = document.documentElement.lang === 'en';
+  var T = EN ? { idx: '☰ Contents', open: 'Open the contents', close: '✕ Close' }
+             : { idx: '☰ Índice', open: 'Abrir el índice', close: '✕ Cerrar' };
 
   var btn = document.createElement('button');
   btn.className = 'toc-btn';
   btn.type = 'button';
-  btn.textContent = '☰ Índice';
-  btn.setAttribute('aria-label', 'Abrir el índice');
+  btn.textContent = T.idx;
+  btn.setAttribute('aria-label', T.open);
   document.body.appendChild(btn);
-  function close() { document.body.classList.remove('toc-open'); btn.textContent = '☰ Índice'; }
+  function close() { document.body.classList.remove('toc-open'); btn.textContent = T.idx; }
   btn.addEventListener('click', function () {
     var open = document.body.classList.toggle('toc-open');
-    btn.textContent = open ? '✕ Cerrar' : '☰ Índice';
+    btn.textContent = open ? T.close : T.idx;
   });
   toc.addEventListener('click', function (e) { if (e.target.closest('a')) close(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });

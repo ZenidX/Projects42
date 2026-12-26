@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAG against the machine — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../../index.html">Home</a>
+      <a href="../../index.html#piscine">Piscine</a>
+      <a href="../../index.html#cursus" class="active">Cursus</a>
+      <a href="../../outercore.html">Outer core</a>
+      <a href="../../galaxia.html">Galaxy</a>
+      <a href="../../zen.html">Zen system</a>
+      <a class="lang" href="../../../cursus/M4/402_RAG_against_the_machine.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>Cursus — RAG against the machine <span class="tag pend">pending</span></h1>
+<p class="sub">“Will you answer my questions?”: a <em>Retrieval-Augmented
+Generation</em> system that indexes the vLLM code, finds the fragments that answer a question
+and has a small, local model reply based on them. A <strong>rank
+04</strong> project.</p>
+
+<ul class="toc">
+  <li><a href="#pide">What it asks for</a></li>
+  <li><a href="#indexar">Indexing the code</a></li>
+  <li><a href="#recuperar">Retrieving</a></li>
+  <li><a href="#generar">Generating the answer</a></li>
+  <li><a href="#modelos">Data models and output</a></li>
+  <li><a href="#cli">The CLI and the full flow</a></li>
+  <li><a href="#evaluacion">Evaluation: recall@k</a></li>
+  <li><a href="#bonus">Bonus</a></li>
+  <li><a href="#delicados">Pitfalls</a></li>
+  <li><a href="#fuente">Source</a></li>
+</ul>
+
+<div class="trasfondo"><b>Where it comes from</b> — A language model is frozen on the day its
+training ended: it knows nothing about last month's library or your private code, and if you
+ask, it either says nothing or makes something up with total confidence (the famous <em>hallucinations</em>).
+Retraining it every time is hugely expensive, so you cheat: instead of packing more knowledge into it,
+you give it access to an external source at the moment of answering, just as you don't know the whole
+manual by heart but you know which page to open. The term RAG comes from a 2020 Facebook AI paper
+(Lewis et al., <em>Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</em>), but
+the search part is much older: it is the classic information retrieval of search
+engines. The name is a play on the band Rage Against the Machine.<br><br>
+In 42next this project follows <a href="../M3/301_Call_Me_Maybe.html">Call Me Maybe</a> (rank 03), where you saw function
+calling with a language model. The subject splits RAG into four stages, each one feeding
+the next: <b>indexing</b> (organising the data so it can be searched), <b>retrieval</b> (matching
+the question against the index and pulling out the most relevant fragments), <b>augmentation</b> (filtering them and
+putting them in the model's context window) and <b>generation</b> (reading that context and producing the
+answer).</div>
+
+<div class="card" id="pide">
+<h2><span class="ex">00</span>What it asks for</h2>
+<div class="meta"><span>Rank: <b>04</b></span><span>Language: <b>Python ≥ 3.10</b></span><span>Team: <b>not stated in the subject</b> (the public repos are solo)</span><span>Subject version: <b>2.0</b></span></div>
+<p>A RAG system that answers questions about a codebase: ingest the
+<strong>vLLM</strong> repository (version 0.10.1, attached to the subject) into an index, retrieve the fragments
+most relevant to a question, generate an answer with <strong>Qwen/Qwen3-0.6B</strong> and
+measure retrieval quality with <strong>recall@k</strong>. You are judged on whether it finds the
+right locations and whether the answers are grounded in them.</p>
+<p>The common rules of the 42next Python projects (flake8, mypy, docstrings, handled
+exceptions, a Makefile with <code>install</code>, <code>run</code>, <code>debug</code>,
+<code>clean</code>, <code>lint</code>) and, on top of them, some specific to this project:</p>
+<ul>
+  <li>the data models passed from one stage to the next, with <strong>pydantic</strong> (not needed for
+  service classes — indexer, retriever…);</li>
+  <li><strong>uv</strong> as project manager: the evaluator and the Moulinette only run
+  <code>uv sync</code>;</li>
+  <li>a CLI built with <strong>Python Fire</strong> and progress bars with <strong>tqdm</strong>;</li>
+  <li>the Qwen/Qwen3-0.6B model by default; others may be used as long as everything still works with
+  it. Otherwise, any library.</li>
+</ul>
+</div>
+
+<div class="card" id="indexar">
+<h2><span class="ex">01</span>Indexing the code</h2>
+<p>Read the vLLM files you consider useful, split them into <em>chunks</em> and store
+in <code>data/processed/</code> an index that can be queried in milliseconds. Indexing the whole
+corpus: <strong>5 minutes at most</strong>.</p>
+<ul>
+  <li>Two different chunking strategies: one for Python code and another for Markdown/text.</li>
+  <li>At least one of the two classic lexical methods: <strong>TF-IDF</strong> or
+  <strong>BM25</strong> (you can add whatever you like on top).</li>
+  <li>Chunk size configurable with <code>--max_chunk_size</code>, with a default and a maximum of
+  <strong>2000 characters</strong>: the Moulinette rejects any longer source, and a single one
+  invalidates the whole output.</li>
+</ul>
+<p>An idea of what TF-IDF measures, in its most basic form (BM25 refines it with term frequency
+saturation and document length normalisation):</p>
+<pre><code>tf(t, d)  = how many times term t appears in fragment d
+idf(t)    = log(N / number of fragments containing t)
+weight    = tf · idf     → high if t is frequent in d and rare elsewhere</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — Classic information retrieval. The
+idea of IDF is due to Karen Spärck Jones (1972): a word that appears in every document
+distinguishes none of them. BM25 came out of the Okapi system at City University London (Robertson,
+Spärck Jones and others, 1990s) and is still the basis of many search engines. Chunking is the
+other half: a Python file and a Markdown page don't break at the same places, and a
+fragment cut halfway through a function or a section loses its meaning. The subject warns of
+something else: questions and code rarely use the same words (a question paraphrases or
+quotes a literal identifier), and what you store when indexing decides what you will be able to find
+later.</div>
+</div>
+
+<div class="card" id="recuperar">
+<h2><span class="ex">02</span>Retrieving</h2>
+<p>Given a question, return the <em>top-k</em> most relevant fragments. Each result is a
+location: a <code>file_path</code> and the character range it covers
+(<code>first_character_index</code>, <code>last_character_index</code>), at most 2000
+characters. The path must match the corpus path exactly (for example
+<code>data/raw/vllm-0.10.1/docs/features/lora.md</code>): it is compared literally.</p>
+<p>It has to work for a single question and in batch over a JSON dataset of questions.
+Minimums: <strong>80 % recall@5</strong> on documentation questions and
+<strong>50 %</strong> on code questions; and <strong>90 seconds at most for 200
+questions</strong>.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That search is a ranking problem,
+not an exact-match one, and that it has to be measured: the thresholds are fixed and checked by
+a program, not by an impression. Storing the offsets of each chunk in the original file
+(not just its text) is what lets you cite the source.</div>
+</div>
+
+<div class="card" id="generar">
+<h2><span class="ex">03</span>Generating the answer</h2>
+<p>With the retrieved fragments, generate a natural-language answer with Qwen3-0.6B,
+passing it the context within its token budget and producing structured JSON according to the
+pydantic models. A satisfactory answer is coherent, is grounded in the retrieved sources without
+serious hallucinations and answers what was asked.</p>
+<p>The subject acknowledges that a 0.6-billion-parameter model has limited
+reasoning: those criteria are the goal, not a strict pass/fail. Grading prioritises retrieval
+quality, grounding the answer in the context and the <em>prompt</em>
+strategy, ahead of perfect wording.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — How to use a language model from
+code: tokens, context window, prompt template, and why the context you give it matters
+more than the model. Retrieve too little and the answer is missing; retrieve too much and you drown it in
+noise and blow your budget. And all of it on CPU, locally, with no external API.</div>
+</div>
+
+<div class="card" id="modelos">
+<h2><span class="ex">04</span>Data models and output</h2>
+<p>The subject gives the pydantic models that validate what passes between stages (they can be extended with
+new fields or models): <code>MinimalSource</code> (a location), <code>UnansweredQuestion</code>
+and <code>AnsweredQuestion</code>, <code>RagDataset</code>, <code>MinimalSearchResults</code> and
+<code>MinimalAnswer</code>, and the containers <code>StudentSearchResults</code> and
+<code>StudentSearchResultsAndAnswer</code> (a list of results plus the <code>k</code> used). Each
+command writes a JSON file that conforms to one of them.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — Data contracts between components.
+pydantic turns Python type annotations, which normally only mypy looks at, into
+real validation at runtime: if a JSON file doesn't fit the model, you find out when you load it and
+not three stages later. It is the same idea as the Moulinette's strict format: if the output doesn't
+validate, it isn't scored.</div>
+</div>
+
+<div class="card" id="cli">
+<h2><span class="ex">05</span>The CLI and the full flow</h2>
+<p>Everything is invoked as <code>uv run python -m src &lt;command&gt;</code>. Mandatory commands:</p>
+<table>
+  <tr><th>command</th><th>what it does</th></tr>
+  <tr><td><code>index</code></td><td>ingests <code>data/raw/</code> and builds the index in <code>data/processed/</code></td></tr>
+  <tr><td><code>search</code></td><td>top-k sources for a question</td></tr>
+  <tr><td><code>search_dataset</code></td><td>search over a whole dataset → <code>StudentSearchResults</code> JSON</td></tr>
+  <tr><td><code>answer</code></td><td>answers a question using the retrieved context</td></tr>
+  <tr><td><code>answer_dataset</code></td><td>answers for a dataset → <code>StudentSearchResultsAndAnswer</code> JSON</td></tr>
+  <tr><td><code>evaluate</code></td><td>your own recall@k against a dataset with answers, for iterating</td></tr>
+</table>
+<p>No path may be hard-coded: they are all arguments. The CLI is tested with degenerate
+inputs (empty or meaningless question, <code>k=0</code>, files that don't exist, malformed
+JSON) and must never end in a traceback. During the defense the chain
+<em>index → search_dataset → moulinette</em> is run automatically with reference scripts, so you
+have to respect the repo structure fixed by the subject (<code>src/</code>,
+<code>pyproject.toml</code> and <code>uv.lock</code> at the root, <code>data/raw/</code>,
+<code>data/processed/</code>, <code>data/datasets/…</code>, <code>data/output/…</code>). The
+official grade is computed by the Moulinette executable provided with the project; your code
+may not import or call it.</p>
+<p>Large data, model weights and generated output don't go in the repo: the evaluator generates them.
+The subject warns that the deep learning stack and the weights can take up several gigabytes.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — To build something that another program is going to
+run without you there: a fixed interface, configurable paths, an environment reproducible with
+<code>uv.lock</code>. Fire generates the CLI from functions and their arguments, so the
+shape of your code <em>is</em> the interface.</div>
+</div>
+
+<div class="card" id="evaluacion">
+<h2><span class="ex">06</span>Evaluation: recall@k</h2>
+<p>For each question, recall@k is the fraction of its correct sources that appear among your
+first <em>k</em> results. A source counts as found if one of your results is in
+the same file and overlaps its character range with an IoU (intersection over union) of at least
+0.05 — the bar is low: a chunk covering the right area is enough. A result in another
+file never counts, hence the need for an exact path. Minimum performance: index in 5 minutes
+or less, 200 questions in 90 seconds or less, recall@5 of 80 % (docs) and 50 % (code).</p>
+<p>The README in English must include, besides the usual content: system architecture, chunking
+strategy, retrieval method, performance analysis (recall@k), design decisions,
+challenges and usage examples.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — Information retrieval metrics
+(recall, precision, IoU) and how to iterate with them: change the chunk size or the chunking and measure the
+effect, which is exactly what the subject asks you to document. Improving “by eye” won't do when there is
+a number.</div>
+</div>
+
+<div class="card" id="bonus">
+<h2><span class="ex">+</span>Bonus</h2>
+<p>Five of them, one point each, all on CPU, and they are only looked at if the whole mandatory part passes:</p>
+<ol>
+  <li><b>Semantic embeddings</b>: a vector index with a lightweight model (such as
+  all-MiniLM-L6-v2) alongside the lexical one.</li>
+  <li><b>Hybrid retrieval</b>: combine the lexical and semantic rankings into a single list.</li>
+  <li><b>Incremental indexing</b>: reindex only the file that changes.</li>
+  <li><b>Caching</b> of the index and of queries.</li>
+  <li><b>Local HTTP API</b> to query and answer without the CLI.</li>
+</ol>
+<div class="trasfondo"><b>What it forces you to learn</b> — Embeddings solve what the
+lexical approach can't: finding fragments that say the same thing in other words, because they compare
+meanings as vectors rather than words. Hybrid search is what most real RAG
+systems use today.</div>
+</div>
+
+<div class="card" id="delicados">
+<h2><span class="ex">!</span>Pitfalls</h2>
+<ul>
+  <li>A single source longer than 2000 characters invalidates the <em>whole</em> output.</li>
+  <li>Paths with a different prefix (absolute, relative to another directory): they never count.</li>
+  <li>Character indices shifted during chunking (line breaks, encoding, stripped
+  whitespace).</li>
+  <li>Writing all results to the same directory: the public datasets share a file
+  name and overwrite each other; you have to separate them by dataset.</li>
+  <li>Paths hard-coded instead of passed as CLI arguments.</li>
+  <li>Odd inputs (<code>k=0</code>, empty question, broken JSON) that end in a traceback.</li>
+  <li>Disk space and installation time for the model and its dependencies on a 42
+  workstation.</li>
+</ul>
+</div>
+
+<div class="card" id="fuente">
+<h2><span class="ex">src</span>Source</h2>
+<p>The subject is not downloaded into the pack. The subject PDF (v2.0) uploaded to a
+student's public repository was read, along with the README of the project's Moulinette, and
+cross-checked with other public repos of the same project (milestone 4 of the new common core), which
+describe the same thing: vLLM, Qwen3-0.6B, BM25/TF-IDF, recall@k.</p>
+<ul>
+  <li><a href="https://github.com/SaraFreitas-dev/RAG-against-the-machine/blob/main/assets/subjects/RAG.pdf">github.com/SaraFreitas-dev/RAG-against-the-machine — assets/subjects/RAG.pdf (v2.0)</a></li>
+  <li><a href="https://github.com/JulesMattioni/rag_against_the_machine">github.com/JulesMattioni/rag_against_the_machine</a> ·
+  <a href="https://github.com/69Nesta/42-RAG-Against-The-Machine">github.com/69Nesta/42-RAG-Against-The-Machine</a></li>
+  <li><a href="https://arxiv.org/abs/2005.11401">Lewis et al. (2020), Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a></li>
+</ul>
+<p>The official subject is on the project page on the intra (slug
+<code>rag-against-the-machine</code>).</p>
+</div>
+
+<footer>42.zenidx.com — RAG against the machine · <a href="../../index.html#cursus">← back to the cursus</a></footer>
+</div>
+<script src="../../../toc.js?v=20261226" defer></script>
+</body>
+</html>

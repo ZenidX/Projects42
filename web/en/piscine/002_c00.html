@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C 00 — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../index.html">Home</a>
+      <a href="../index.html#piscine" class="active">Piscine</a>
+      <a href="../index.html#cursus">Cursus</a>
+      <a href="../outercore.html">Outer core</a>
+      <a href="../galaxia.html">Galaxy</a>
+      <a href="../zen.html">Zen system</a>
+      <a class="lang" href="../../piscine/002_c00.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>C Piscine — C 00</h1>
+<p class="sub">First C module. A single authorised function in the whole module:
+<code>write</code>. Nine exercises that go from printing a character to generating combinatorics
+with recursion — all built from a single byte.</p>
+
+<ul class="toc">
+  <li><a href="#glosario">G — Theory glossary</a></li>
+  <li><a href="#ex00">ex00 — ft_putchar</a></li>
+  <li><a href="#ex01">ex01 — ft_print_alphabet</a></li>
+  <li><a href="#ex02">ex02 — ft_print_reverse_alphabet</a></li>
+  <li><a href="#ex03">ex03 — ft_print_numbers</a></li>
+  <li><a href="#ex04">ex04 — ft_is_negative</a></li>
+  <li><a href="#ex05">ex05 — ft_print_comb</a></li>
+  <li><a href="#ex06">ex06 — ft_print_comb2</a></li>
+  <li><a href="#ex07">ex07 — ft_putnbr</a></li>
+  <li><a href="#ex08">ex08 — ft_print_combn</a></li>
+  <li><a href="#preguntas">? — Likely questions</a></li>
+</ul>
+
+<div class="trasfondo"><b>Why only write</b> — This is the teaching decision that defines the
+module. <code>printf</code> is a huge standard library function that formats,
+buffers and hides everything interesting. <code>write(fd, buf, n)</code> is the bare system
+call: "kernel, write these n bytes from this address to this descriptor".
+By taking printf away from you, 42 forces you to discover that <em>everything else gets built</em>: printing
+a number, an alphabet or a table is always, in the end, pushing bytes one by one down
+descriptor 1 (stdout). When you reimplement putnbr in C04 and write your own
+printf in the cursus, this will be the only basic building block. (The subject's prologue — the "noodle
+jam" by Pierre Dac, a French humorist — is pure intentional absurdity: two pages of an impossible
+recipe that end in "C is really worth it".)</div>
+
+<div class="card" id="glosario">
+<h2><span class="ex">G</span>Theory glossary</h2>
+<p>C 00 is your first contact with C, so almost everything is new: what compiling is, what a
+function is, why a character is a number, what <code>write</code> does with an
+<code>&amp;</code>, why <code>-2147483648</code> causes trouble. Each idea is explained here
+from scratch, with an example taken from the module itself (the outputs have been run). In the rest of
+the page, the first time one of these terms appears in each card it carries a link to its
+entry.</p>
+
+<h3>Compiling and submitting</h3>
+<details id="g-compilar">
+<summary>Compiling, <code>cc</code> and the <code>-Wall -Wextra -Werror</code> flags</summary>
+<p>The computer does not run C: it runs machine code. <em>Compiling</em> means translating your
+<code>.c</code> files into an executable, and the compiler does it, which at 42 is invoked with
+<code>cc</code>. <code>cc main.c ft_putchar.c</code> produces an <code>a.out</code> that you can then
+run with <code>./a.out</code>.</p>
+<p>The flags the subject asks for turn on <em>warnings</em>: <code>-Wall</code> and
+<code>-Wextra</code> enable most of them (unused variable, suspicious comparison, undeclared
+function…), and <code>-Werror</code> turns every warning into an error, so code with warnings does not
+even compile. The Moulinette compiles like this: one warning means a zero.</p>
+</details>
+<details id="g-main">
+<summary><code>main</code>: function versus program</summary>
+<p>A C program always starts at the <code>main</code> function. C 00 does not ask for
+programs but for <em>functions</em>: you submit only <code>ft_putchar.c</code>, with no
+<code>main</code>, and the Moulinette compiles it together with its own test <code>main</code>. If
+yours has one too, there are two <code>main</code> functions and linking fails
+(<code>multiple definition of `main'</code>). To test, write the <code>main</code> in another
+file that you do not submit, or leave it commented out, as the subject allows.</p>
+</details>
+<details id="g-norma">
+<summary>The Norm and <code>norminette</code></summary>
+<p>The Norm is 42's style rulebook and it is mandatory: if it is not met, the grade is 0 even if
+the code works. Some rules already noticeable in C 00: no <code>for</code> (only
+<code>while</code>), at most 25 lines per function and 5 functions per file, at most
+5 variables per function, declared at the top and separated from the rest by a blank line,
+indentation with tabs, and the 42 header (the comment box with your login) at the top
+of every file.</p>
+<p><code>norminette</code> is the program that checks a good part of those rules. In this module
+it is run with <code>-R CheckForbiddenSourceHeader</code>, as the Moulinette will. It does not
+check everything: your evaluator may find faults that norminette does not see.</p>
+</details>
+<details id="g-moulinette">
+<summary>Moulinette</summary>
+<p>42's automatic grader (in French, a food mill). After the peer evaluation,
+it compiles your functions with its own <code>main</code>, calls them with its test cases and compares the output
+byte by byte. There is no arguing with it. It grades in order: if an exercise fails, the following ones do not
+count even if they are correct.</p>
+</details>
+<details id="g-include">
+<summary><code>#include</code> and <code>&lt;unistd.h&gt;</code></summary>
+<p>To use a function, the compiler has to know its prototype beforehand. Those of the system
+library are declared in <em>headers</em> (<code>.h</code> files), and
+<code>#include &lt;unistd.h&gt;</code> pastes those declarations at the top of your file.
+<code>write</code> is in <code>unistd.h</code>. Without the include, <code>-Wall -Werror</code> gives an error
+for using an undeclared function.</p>
+</details>
+
+<h3>C basics</h3>
+<details id="g-funcion">
+<summary>Function, prototype and <code>void</code></summary>
+<p>A function is a named piece of code that takes parameters and may return a value.
+Its <em>prototype</em> is the first line: return type, name and parameters. The subject fixes
+it, and the Moulinette will only be able to call your function if it matches exactly:</p>
+<pre><code>void	ft_is_negative(int n);</code></pre>
+<p><code>void</code> as a return type means "returns nothing" (all the ones in C 00 only
+print), and between the parentheses, as in <code>ft_print_alphabet(void)</code>, "takes
+nothing".</p>
+</details>
+<details id="g-tipo">
+<summary>Types: <code>char</code>, <code>int</code> and <code>long</code></summary>
+<p>Every variable has a type that says how many bytes it takes and which values fit. On a
+64-bit Linux machine like the ones at 42, <code>sizeof</code> gives 1 for <code>char</code>, 4 for
+<code>int</code> and 8 for <code>long</code>. A <code>char</code> is an 8-bit number (from −128 to
+127); an <code>int</code>, 32 bits, goes from −2147483648 to 2147483647; a <code>long</code> reaches
+about 9.2 quintillion.</p>
+<p>When mixing types, C converts the small one to the big one without warning: in
+<code>n = nb;</code> in ft_putnbr, the <code>int</code> is copied into a <code>long</code> without losing
+anything. The size of <code>long</code> depends on the system (on Windows it is 4 bytes), but at 42 you
+work on Linux or macOS, where it is 8.</p>
+</details>
+<details id="g-ascii">
+<summary>ASCII: characters are numbers</summary>
+<p>The computer does not store letters: it stores numbers, and a table says which character corresponds to each
+one. The basic table is ASCII (1963): 128 codes in which <code>'0'</code>–<code>'9'</code>
+go from 48 to 57, <code>'A'</code>–<code>'Z'</code> from 65 to 90 and <code>'a'</code>–<code>'z'</code>
+from 97 to 122, always consecutive and in order. That is why you can count with letters:</p>
+<pre><code>printf("%d %d %d %c\n", 'a', 'z', '0', 'a' + 1);
+97 122 48 b</code></pre>
+<p>That is where ex01–ex03 come from (a counter going from <code>'a'</code> to <code>'z'</code>) and the
+trick in ex06 and ex07: a digit d becomes its character with <code>d + '0'</code>
+(3 + 48 = 51, which is <code>'3'</code>).</p>
+</details>
+<details id="g-literal">
+<summary>Character literal <code>'N'</code> versus string <code>"N"</code></summary>
+<p>With single quotes, <code>'N'</code> is a single number, 78. With double quotes, <code>"N"</code> is
+a <em>string</em>: a chunk of memory with the bytes <code>N</code> and <code>\0</code> (the
+terminator), and what the expression evaluates to is the <em>address</em> of that chunk. That is why in ex04
+<code>write(1, "N", 1)</code> works without <code>&amp;</code>: the string is already an address. With
+<code>write(1, 'N', 1)</code> you would pass it the number 78 as if it were an address (the
+compiler warns and, with <code>-Werror</code>, does not compile).</p>
+</details>
+<details id="g-bucle">
+<summary><code>while</code> loop: start, condition and step</summary>
+<p><code>while (condition) { … }</code> repeats the block as long as the condition is true, and
+checks it before each iteration. Every counter loop has three pieces: the initial value (before
+the <code>while</code>), the stop condition and the step (at the end of the block). In ex01:</p>
+<pre><code>c = 'a';             // start
+while (c &lt;= 'z')     // condition
+{
+	write(1, &amp;c, 1);
+	c++;                 // step
+}</code></pre>
+<p>If the step is missing, the loop never ends. If the condition is <code>&lt;</code> instead of
+<code>&lt;=</code>, the last letter is missing. The Norm forbids <code>for</code>, which puts all three
+pieces on one line.</p>
+</details>
+<details id="g-static">
+<summary><code>static</code> function (helper function)</summary>
+<p>A function marked <code>static</code> only exists inside its file: nobody outside can
+call it and its name does not clash with an identical one in another file. It is the right choice for helper
+functions, those that only serve the requested function. In the repo these are
+<code>ft_print_trio</code> (ex05), <code>ft_print_pair</code> (ex06), <code>ft_print_tab</code> and
+<code>ft_rec</code> (ex08). Splitting the code this way also helps to stay within the Norm's limit of 25 lines
+per function.</p>
+</details>
+<details id="g-array">
+<summary>Array</summary>
+<p>A row of variables of the same type, contiguous in memory, accessed by position
+starting at 0. <code>char s[5];</code> is five <code>char</code>s, from <code>s[0]</code> to
+<code>s[4]</code>; <code>s[5]</code> is already outside and writing there is a serious error. In ex06,
+<code>s</code> holds the 5 characters of <code>"00 01"</code> to print them with a single
+<code>write</code>; in ex08, <code>int tab[10]</code> holds the digits of the combination being
+built.</p>
+</details>
+
+<h3>Memory and output</h3>
+<details id="g-write">
+<summary><code>write</code> and system calls</summary>
+<p>A <em>system call</em> is asking something directly of the core of the operating system
+(the <em>kernel</em>), which is the only one that can touch the screen, the disks or the network.
+<code>write</code> is the one for writing:</p>
+<pre><code>ssize_t	write(int fd, const void *buf, size_t count);</code></pre>
+<p>"Write <code>count</code> bytes, starting at address <code>buf</code>, to
+descriptor <code>fd</code>". It returns how many bytes it wrote, or −1 if it fails; in C 00 nobody
+looks at that value. It knows nothing about numbers or formats: <code>printf</code>, which does format, is
+built on top of it, and that is why you cannot use it here.</p>
+</details>
+<details id="g-fd">
+<summary>File descriptor (fd)</summary>
+<p>A small number a program uses to refer to something open: a file, the terminal,
+a pipe. Every program starts with three: 0 is standard input (stdin), 1 standard
+output (stdout) and 2 error output (stderr). The <code>1</code> in
+<code>write(1, &amp;c, 1)</code> is stdout, which is what the Moulinette captures and compares.</p>
+</details>
+<details id="g-puntero">
+<summary>Memory address, <code>&amp;</code> and pointer</summary>
+<p>Every variable lives somewhere in memory, and that place has a number, its
+<em>address</em>. <code>&amp;c</code> is the address of <code>c</code>. A <em>pointer</em> is
+a variable that holds an address. <code>write</code> does not receive the character but where it is,
+so that it can write one or a thousand consecutive bytes with the same call: <code>write(1, &amp;c, 1)</code>
+means "the byte found where <code>c</code> lives". In ex06 no <code>&amp;</code> is needed because the
+name of an array, <code>s</code>, already evaluates to the address of its first element.</p>
+</details>
+
+<h3>Numbers</h3>
+<details id="g-division">
+<summary>Integer division and modulo (<code>/</code> and <code>%</code>)</summary>
+<p>Between integers, <code>/</code> gives the quotient without decimals (truncated towards zero: 7 / 2 = 3 and
+−7 / 2 = −3) and <code>%</code> the remainder (7 % 2 = 1). With 10 they let you separate the digits of a
+number: <code>42 / 10</code> is 4 (what is left after removing the last digit) and
+<code>42 % 10</code> is 2 (the last digit). ex06 uses it to write two-digit numbers and
+ft_putnbr, for any length. Watch out with negatives: <code>-7 % 10</code> is −7, not 3.</p>
+</details>
+<details id="g-complemento">
+<summary>Two's complement and the range of <code>int</code></summary>
+<p>It is how the machine stores signed integers. With 32 bits there are 2³² combinations; the half
+with the top bit set to 1 are the negatives. Since 0 takes up one of the "positive" ones, the range is
+asymmetric: from −2147483648 (<code>INT_MIN</code>) to 2147483647 (<code>INT_MAX</code>). There is one
+more negative than positives, so <code>INT_MIN</code> has no opposite within an
+<code>int</code>: 2147483648 does not fit. It is the case the ex07 subject explicitly asks for
+("any possible value of an int").</p>
+</details>
+<details id="g-overflow">
+<summary>Overflow and undefined behaviour</summary>
+<p>An <em>overflow</em> is an operation whose result does not fit in the type. With signed
+integers, C does not say what happens: it is <em>undefined behaviour</em>, and the program may produce
+anything. A putnbr that negates within the <code>int</code>, with <code>nb = -nb</code>,
+triggers it with <code>INT_MIN</code>. Compiled here, it prints <code>-(</code>: the negation leaves the
+number negative, <code>nb % 10</code> is −8 and <code>'0' - 8</code> is the character
+<code>(</code>. With <code>-fsanitize=undefined</code> the program itself reports it:</p>
+<pre><code>runtime error: negation of -2147483648 cannot be represented in type 'int'</code></pre>
+<p>The repo's ft_putnbr avoids it by first copying into a <code>long</code>, where 2147483648 does
+fit.</p>
+</details>
+
+<h3>Algorithms</h3>
+<details id="g-recursion">
+<summary>Recursion and the call stack</summary>
+<p>A function is <em>recursive</em> when it calls itself with a smaller problem, and
+has a <em>base case</em> where it no longer does. Each pending call stays waiting on
+the <em>call stack</em> with its own variables, and resumes when the inner one finishes.</p>
+<p>In ft_putnbr, for 123: <code>ft_putnbr(123)</code> calls <code>ft_putnbr(12)</code>, which calls
+<code>ft_putnbr(1)</code>. This last one is the base case (1 &lt; 10): it writes <code>1</code> and returns;
+then the call for 12 writes <code>2</code> and the call for 123 writes <code>3</code>. The digits are computed
+from last to first, but printed on the way back, in the right order. Without a base case the stack
+grows until the program crashes (segfault).</p>
+</details>
+<details id="g-combinacion">
+<summary>Combination</summary>
+<p>A way of choosing k elements from a set where order does not matter: 012 and 210 are the same
+combination. To avoid repeating them each one is written in a single order, ascending, which is what
+ex05, ex06 and ex08 ask for. How many there are is the binomial coefficient C(n, k) = n! / (k!·(n−k)!):
+C(10, 3) = 120 triples in ex05, C(100, 2) = 4950 pairs in ex06, and C(10, 2) = 45 for
+<code>ft_print_combn(2)</code>. If order mattered they would be <em>arrangements</em> and there would be
+many more (720 for three distinct digits).</p>
+</details>
+<details id="g-valla">
+<summary>Fencepost problem</summary>
+<p>A 10-metre fence with a post every metre has 11 posts, not 10. In programming it is the
+mistake of counting one too many or one too few (<em>off-by-one</em>), and its most common version in
+the piscine is the separator: 120 combinations take 119 <code>", "</code>, because it goes
+<em>between</em> elements. The ex05 output is 120·3 + 119·2 = 598 bytes long, and the repo produces them.
+The repo's solutions handle it by detecting the last element: <code>789</code>,
+<code>98 99</code>, or in ex08 that the first digit is <code>10 - n</code>.</p>
+</details>
+<details id="g-backtracking">
+<summary>Backtracking</summary>
+<p>A way of going through all the solutions by building them step by step: you pick a value for
+the first position, solve the rest recursively, and on the way back try the next value
+for that position. Each level of the recursion plays the role of one of the nested loops in ex05, so
+it works for any number of positions. In <code>ft_rec</code> in ex08, level
+<code>pos</code> tries the digits from <code>start</code> to 9 and passes the next one
+<code>d + 1</code>, so that only ascending combinations are built. It is the same scheme
+that solves sudokus or the n-queens problem, where a branch is also abandoned as soon as it
+stops being valid.</p>
+</details>
+</div>
+
+<div class="card" id="ex00">
+<h2><span class="ex">ex00</span>ft_putchar</h2>
+<div class="meta"><span>Submission: <b>ft_putchar.c</b></span><span>Authorised: <b>write</b></span></div>
+<pre><code>void	ft_putchar(char c)
+{
+	write(1, &amp;c, 1);
+}</code></pre>
+<p>The subject even gives you the line. What is evaluated is understanding its three arguments:
+<a href="#g-fd">descriptor</a> <code>1</code> (stdout), the <a href="#g-puntero"><em>address</em></a> of the character (<code>&amp;c</code> —
+write does not take values, it takes pointers to memory) and the length in bytes.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — Your first contact with two ideas
+that run through everything: (1) system functions work with <em>memory
+addresses</em>, not values — hence the <code>&amp;</code>; and (2) a <a href="#g-tipo"><code>char</code></a> is not
+"a letter", it is a byte, an 8-bit number. This 1-line function is the atom from which
+all the other screen output of the piscine will come.</div>
+</div>
+
+<div class="card" id="ex01">
+<h2><span class="ex">ex01</span>ft_print_alphabet</h2>
+<div class="meta"><span>Submission: <b>ft_print_alphabet.c</b></span><span>Authorised: <b>write</b></span></div>
+<pre><code>void	ft_print_alphabet(void)
+{
+	char	c;
+
+	c = 'a';
+	while (c &lt;= 'z')
+	{
+		write(1, &amp;c, 1);
+		c++;
+	}
+}</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — That characters <em>are</em>
+numbers and you can do arithmetic with them: <code>'a'</code> is 97 in <a href="#g-ascii">ASCII</a> and
+<code>'a' + 1</code> is <code>'b'</code>. That design — inheriting from the telegraph a table where
+letters are consecutive — is what lets you walk through the alphabet with a counter. It is also
+your first <a href="#g-bucle"><code>while</code></a> loop under the <a href="#g-norma">Norm</a>: 42 forbids <code>for</code> precisely
+so that you see the three pieces of the loop (initialisation, condition, step) separately.</div>
+</div>
+
+<div class="card" id="ex02">
+<h2><span class="ex">ex02</span>ft_print_reverse_alphabet</h2>
+<div class="meta"><span>Submission: <b>ft_print_reverse_alphabet.c</b></span><span>Authorised: <b>write</b></span></div>
+<pre><code>	c = 'z';
+	while (c &gt;= 'a')
+	{
+		write(1, &amp;c, 1);
+		c--;
+	}</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — It looks like the same exercise and that is the
+trap: reversing the direction changes <em>three</em> coordinated things (initial value,
+stop condition, step operator). The classic beginner's mistake is to change two of
+the three. It teaches you to reason about the <a href="#g-bucle">loop</a> as an invariant and not as a copied recipe.</div>
+</div>
+
+<div class="card" id="ex03">
+<h2><span class="ex">ex03</span>ft_print_numbers</h2>
+<div class="meta"><span>Submission: <b>ft_print_numbers.c</b></span><span>Authorised: <b>write</b></span></div>
+<pre><code>	c = '0';
+	while (c &lt;= '9')
+	{
+		write(1, &amp;c, 1);
+		c++;
+	}</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — The difference between the number
+<code>0</code> and the character <code>'0'</code> (which is 48 in <a href="#g-ascii">ASCII</a>). Confusing them is one of
+the most common mistakes in all of C. The <code>digit + '0'</code> ↔
+<code>character - '0'</code> conversion hinted at here will be the central piece of putnbr (ex07) and of
+atoi (C04).</div>
+</div>
+
+<div class="card" id="ex04">
+<h2><span class="ex">ex04</span>ft_is_negative</h2>
+<div class="meta"><span>Submission: <b>ft_is_negative.c</b></span><span>Authorised: <b>write</b></span></div>
+<pre><code>void	ft_is_negative(int n)
+{
+	if (n &lt; 0)
+		write(1, "N", 1);
+	else
+		write(1, "P", 1);
+}</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — Two small but
+deliberate things: (1) reading the specification with a magnifying glass — 0 is "P", and whoever prints "N" for
+zero fails: contracts are followed to the letter, as the <a href="#g-moulinette">Moulinette</a> will; and
+(2) that a <a href="#g-literal">string literal</a> <code>"N"</code> is already a valid memory address for
+write — the first clue that strings in C are pointers.</div>
+</div>
+
+<div class="card" id="ex05">
+<h2><span class="ex">ex05</span>ft_print_comb</h2>
+<div class="meta"><span>Submission: <b>ft_print_comb.c</b></span><span>Authorised: <b>write</b></span></div>
+<p>All the <a href="#g-combinacion">combinations</a> of three different digits in ascending order:
+<code>012, 013, …, 789</code>.</p>
+<pre><code>	a = '0';
+	while (a &lt;= '7')
+	{
+		b = a + 1;
+		while (b &lt;= '8')
+		{
+			c = b + 1;
+			while (c &lt;= '9')
+			{
+				ft_print_trio(a, b, c);
+				c++;
+			}
+			b++;
+		}
+		a++;
+	}</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — Two weighty ideas. First:
+<em>generate by construction, do not filter</em>. The naive solution enumerates 000–999 and discards;
+the good one makes each loop start where the previous one left off (<code>b = a + 1</code>), so
+that only valid combinations are generated — this is how you think in combinatorics and in SQL, in
+<a href="#g-backtracking">backtracking</a>, in everything. Second: the <a href="#g-valla"><em>fencepost problem</em></a>: there is a
+"<code>, </code>" separator <em>between</em> elements, not after each one; detecting the last
+element (789) is the part people really get wrong. It also forces you to decide the limits of
+each loop (why does a stop at '7'?) by reasoning, not by trial and error.</div>
+</div>
+
+<div class="card" id="ex06">
+<h2><span class="ex">ex06</span>ft_print_comb2</h2>
+<div class="meta"><span>Submission: <b>ft_print_comb2.c</b></span><span>Authorised: <b>write</b></span></div>
+<p>Pairs of two-digit numbers: <code>00 01, 00 02, …, 98 99</code>.</p>
+<pre><code>	s[0] = a / 10 + '0';
+	s[1] = a % 10 + '0';
+	s[2] = ' ';
+	s[3] = b / 10 + '0';
+	s[4] = b % 10 + '0';
+	write(1, s, 5);</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — The positional decomposition of a
+number: <code>n / 10</code> gives the tens and <code>n % 10</code> the units. Integer
+division and <a href="#g-division">modulo</a> are the two tools with which a number "turns into" its
+digits — putnbr (ex07) generalises this to any length. As a bonus: composing a 5-byte <a href="#g-array">buffer</a>
+and doing a single write shows that output does not have to go character by
+character.</div>
+</div>
+
+<div class="card" id="ex07">
+<h2><span class="ex">ex07</span>ft_putnbr</h2>
+<div class="meta"><span>Submission: <b>ft_putnbr.c</b></span><span>Authorised: <b>write</b></span></div>
+<p>Print any <code>int</code>, including <code>-2147483648</code>.</p>
+<pre><code>void	ft_putnbr(int nb)
+{
+	char	c;
+	long	n;
+
+	n = nb;
+	if (n &lt; 0)
+	{
+		write(1, "-", 1);
+		n = -n;
+	}
+	if (n &gt;= 10)
+		ft_putnbr(n / 10);
+	c = n % 10 + '0';
+	write(1, &amp;c, 1);
+}</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — The module's ambush exercise,
+with two lessons. (1) <a href="#g-recursion"><em>Recursion out of necessity</em></a>: the digits are obtained from last
+to first (n%10), but printed from first to last — the recursive call stack
+reverses the order for free. (2) <a href="#g-complemento"><em>Two's complement</em></a>: in 32 bits the range is
+[-2147483648, 2147483647] — asymmetric. <code>-INT_MIN</code> does not fit in an int: it is
+<a href="#g-overflow">undefined behaviour</a> and the classic segfault/garbage value of bad solutions. Going
+through <a href="#g-tipo"><code>long</code></a> before negating is acknowledging how the machine represents integers.
+It is the first time the piscine punishes you for not knowing the limits of the hardware.</div>
+</div>
+
+<div class="card" id="ex08">
+<h2><span class="ex">ex08</span>ft_print_combn</h2>
+<div class="meta"><span>Submission: <b>ft_print_combn.c</b></span><span>Authorised: <b>write</b></span></div>
+<p>Like ex05 but with n digits (0 &lt; n &lt; 10).</p>
+<pre><code>static void	ft_rec(int *tab, int pos, int n, int start)
+{
+	int	d;
+
+	if (pos == n)
+	{
+		ft_print_tab(tab, n);
+		return ;
+	}
+	d = start;
+	while (d &lt;= 9)
+	{
+		tab[pos] = d;
+		ft_rec(tab, pos + 1, n, d + 1);
+		d++;
+	}
+}</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — The generalisation that breaks the
+previous scheme: in ex05 you nested 3 loops by hand, but you cannot write "n loops". The
+answer is that <a href="#g-recursion"><em>recursion is a loop of variable depth</em></a>: each level of the
+call is one of the nested loops, and the <a href="#g-array">array</a> <code>tab</code> acts as shared state.
+This is <a href="#g-backtracking">backtracking</a> in miniature — the same skeleton used to solve sudokus,
+n-queens or any "try all the valid options". It closes the module by connecting ex05
+(enumeration by construction) with ex07 (recursion).</div>
+</div>
+
+<div class="card" id="preguntas">
+<h2><span class="ex">?</span>Likely evaluation questions</h2>
+<p>What your evaluator is likely to ask, with a short answer and a link to where it is
+explained. In C 00 the usual thing is to be asked to compile with a test <code>main</code> in front of
+them and explain every line, so have that <code>main</code> ready outside the repo. They are
+grouped into: <code>write</code> and characters, the exercises, edge cases and rules. Before looking
+at the answer, try answering yourself.</p>
+
+<h3><code>write</code> and characters</h3>
+<details id="q-ampersand">
+<summary>Why <code>&amp;c</code> and not <code>c</code> in <code>write</code>?</summary>
+<p>Because <code>write</code> does not receive the value to be written but the address where
+it starts, and how many bytes to read from there. <code>&amp;c</code> is the address of <code>c</code>.
+With <code>write(1, c, 1)</code> the character's number would be used as an address: with
+<code>-Wall -Wextra -Werror</code> it does not even compile. → <a href="#g-puntero">pointer</a>,
+<a href="#ex00">ex00</a></p>
+</details>
+<details id="q-cero-char">
+<summary>What is the difference between <code>0</code> and <code>'0'</code>?</summary>
+<p><code>0</code> is the number zero; <code>'0'</code> is the character that looks like a zero, whose
+ASCII code is 48. Writing byte 0 shows nothing on screen. That is why ex03 counts from
+<code>'0'</code> to <code>'9'</code>, and to print a digit d you write <code>d + '0'</code>.
+→ <a href="#g-ascii">ASCII</a>, <a href="#ex03">ex03</a></p>
+</details>
+
+<h3>The exercises</h3>
+<details id="q-cero">
+<summary>What does <code>ft_is_negative(0)</code> print?</summary>
+<p><code>P</code>. The subject says that zero counts as positive or null, and the code only
+prints <code>N</code> if <code>n &lt; 0</code>. Tested: <code>0</code>, <code>-1</code> and
+<code>5</code> give <code>PNP</code>. → <a href="#ex04">ex04</a></p>
+</details>
+<details id="q-limites">
+<summary>In ft_print_comb, why does the first loop stop at <code>'7'</code>?</summary>
+<p>Because two larger digits have to fit after it: if <code>a</code> were <code>'8'</code>,
+<code>b</code> would be <code>'9'</code> and there would be nothing left for <code>c</code>. For the same reason
+<code>b</code> stops at <code>'8'</code>. Each loop starts at the previous one plus one, so a digit is never
+repeated and an unordered triple never comes out: 120 combinations, without filtering any.
+→ <a href="#g-combinacion">combination</a>, <a href="#ex05">ex05</a></p>
+</details>
+<details id="q-coma">
+<summary>How do you avoid the comma after the last combination?</summary>
+<p>By detecting the last one: <code>ft_print_trio</code> does not write <code>", "</code> if the triple is
+<code>789</code>, <code>ft_print_pair</code> if the pair is <code>98 99</code>, and
+<code>ft_print_tab</code> if the first digit is <code>10 - n</code>, because the last combination
+of n digits always starts there (89, 789, 6789…). → <a href="#g-valla">fencepost problem</a>,
+<a href="#ex05">ex05</a>, <a href="#ex08">ex08</a></p>
+</details>
+<details id="q-recursion">
+<summary>Why is ft_putnbr recursive?</summary>
+<p>Because <code>% 10</code> extracts the digits from last to first and they have to be printed the other
+way round. The recursion first calls with <code>n / 10</code> and writes its digit on the way back, so the
+digits come out in order with no need for an array. The depth is at most 10 calls, one
+per digit. → <a href="#g-recursion">recursion</a>, <a href="#ex07">ex07</a></p>
+</details>
+
+<h3>Edge cases</h3>
+<details id="q-intmin">
+<summary>Does ft_putnbr work with <code>-2147483648</code>?</summary>
+<p>Yes: the test tries it and it gives <code>-2147483648</code>. The trick is to copy <code>nb</code> into a
+<code>long</code> before changing its sign, because 2147483648 does not fit in an <code>int</code>.
+A putnbr that does <code>nb = -nb</code> with <code>int</code> prints <code>-(</code> here.
+→ <a href="#g-complemento">two's complement</a>, <a href="#g-overflow">overflow</a>,
+<a href="#ex07">ex07</a></p>
+</details>
+<details id="q-combn-n">
+<summary>What does ft_print_combn do with n out of range?</summary>
+<p>The subject guarantees <code>0 &lt; n &lt; 10</code>, so it is not required. With
+<code>n = 10</code> it prints <code>0123456789</code>. With <code>n = 0</code> it prints
+<code>", "</code>: it goes straight into the base case and <code>ft_print_tab</code> reads
+<code>tab[0]</code> without anyone having given it a value. It does not hang or crash, but if you are
+asked, that is the honest answer. → <a href="#ex08">ex08</a></p>
+</details>
+
+<h3>Rules: the Norm, Moulinette and authorised functions</h3>
+<details id="q-printf">
+<summary>Can I use <code>printf</code>?</summary>
+<p>Not in what you submit: the only authorised function in all of C 00 is <code>write</code>, and using
+another one means a zero. In the test <code>main</code>, which is not submitted, it does not matter.
+→ <a href="#g-write">write</a></p>
+</details>
+<details id="q-main">
+<summary>Why don't you submit a <code>main</code>?</summary>
+<p>Because functions are asked for, not programs, and the Moulinette compiles them with its own
+<code>main</code>. If yours has one too, linking fails with
+<code>multiple definition of `main'</code>. → <a href="#g-main">main</a></p>
+</details>
+<details id="q-norma">
+<summary>Norminette says OK. Does it already comply with the Norm?</summary>
+<p>Not necessarily: norminette does not check every rule, and your evaluator also reviews the
+Norm. In the repo all nine files pass <code>norminette -R CheckForbiddenSourceHeader</code>,
+use only <code>while</code>, have the 42 header and the helper functions are
+<code>static</code>. → <a href="#g-norma">Norm</a>, <a href="#g-static">static</a></p>
+</details>
+</div>
+
+<footer>42.zenidx.com — C 00 · <a href="003_c01.html">continue with C 01 →</a></footer>
+</div>
+<script src="../../toc.js?v=20261226" defer></script>
+</body>
+</html>

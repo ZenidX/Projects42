@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Module 07 — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../../index.html">Home</a>
+      <a href="../../index.html#piscine">Piscine</a>
+      <a href="../../index.html#cursus" class="active">Cursus</a>
+      <a href="../../outercore.html">Outer core</a>
+      <a href="../../galaxia.html">Galaxy</a>
+      <a href="../../zen.html">Zen system</a>
+      <a class="lang" href="../../../cursus/M2/209_Python_Module_07.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>Cursus — Python Module 07 <span class="tag pend">pending</span></h1>
+<p class="sub">“DataDeck”: a creature card game in the style of monster-collecting ones,
+used as an excuse for three design patterns — abstract factory,
+separate capabilities and strategy —. A rank 02 module.</p>
+
+<ul class="toc">
+  <li><a href="#pide">What it asks for</a></li>
+  <li><a href="#ex0">ex0 — Creature Factory</a></li>
+  <li><a href="#ex1">ex1 — Capabilities</a></li>
+  <li><a href="#ex2">ex2 — Abstract Strategy</a></li>
+  <li><a href="#delicados">Pitfalls</a></li>
+  <li><a href="#fuente">Source</a></li>
+</ul>
+
+<div class="trasfondo"><b>Thinking like an architect</b> — So far the Python modules
+taught language tools: classes, inheritance, abstract classes, polymorphism,
+imports. DataDeck makes the leap to how those pieces are <em>combined</em> so that a system
+can handle thousands of different types without becoming unmaintainable. The patterns it uses
+come from <em>Design Patterns: Elements of Reusable Object-Oriented Software</em> (1994), the
+book by the so-called “Gang of Four” (Gamma, Helm, Johnson and Vlissides), which gave names to
+solutions programmers were already repeating over and over. The subject sums it up in its
+prologue with a wink: “Gotta catch ’em all; but sometimes, the real treasure is the skills
+we made along the way”. As a prerequisite it asks you to master inheritance, abstract classes,
+polymorphism and imports, and recommends doing the corresponding projects first. Note:
+<a href="../M2/208_Python_Module_06_bis.html#nexus">Module 06 bis</a> includes a reduced version of
+these same exercises.</div>
+
+<div class="card" id="pide">
+<h2>What it asks for</h2>
+<div class="meta"><span>Rank: <b>02</b></span><span>Python: <b>3.10 or later</b></span><span>Mandatory: <b>flake8</b>, <b>mypy</b> (complete type annotations)</span><span>Forbidden: <b>eval()</b>, <b>exec()</b>, external libraries</span></div>
+<p>Three exercises, each in its own folder <code>ex0/</code>, <code>ex1/</code> and
+<code>ex2/</code>, which must be <em>packages</em>: <code>__init__.py</code> is
+mandatory in each one. The test scripts (<code>battle.py</code>,
+<code>capacitor.py</code>, <code>tournament.py</code>) go at the root of the repository. In
+all of them you may use the built-in functions, the standard types, <code>typing</code> and
+<code>abc</code>. Functions must handle exceptions carefully so as not to cause
+unexpected crashes.</p>
+<p>The exercises build on each other: ex1 uses the ex0 package and ex2 uses
+both.</p>
+</div>
+
+<div class="card" id="ex0">
+<h2><span class="ex">ex0</span>Creature Factory</h2>
+<div class="meta"><span>Submission: <b>battle.py</b>, <b>ex0/</b> as a package</span><span>Authorized: <b>builtins, standard types, typing, abc</b></span></div>
+<p>The basic cards. In <code>ex0/</code>:</p>
+<ul>
+<li>An abstract class <code>Creature</code> with attributes for name and type, an
+abstract method <code>attack</code> and a generic concrete method
+<code>describe</code> that returns a standard message with name and type (“Flameling is a
+Fire type Creature”).</li>
+<li>Four concrete creatures: <code>Flameling</code>, <code>Pyrodon</code>,
+<code>Aquabub</code> and <code>Torragon</code>, each with its own attack message.</li>
+<li>An abstract class <code>CreatureFactory</code> with the abstract methods
+<code>create_base</code> and <code>create_evolved</code>.</li>
+<li>Two concrete factories: <code>FlameFactory</code> (Flameling and Pyrodon) and
+<code>AquaFactory</code> (Aquabub and Torragon).</li>
+<li>The <code>ex0</code> package <em>must not expose</em> the concrete creatures: only
+the factories.</li>
+</ul>
+<p><code>battle.py</code> instantiates both factories, uses a single function that receives a
+factory and checks that it creates the base and the evolved creature and that both describe
+themselves and attack, and another function that receives both factories and makes their base
+creatures fight. You may use other creatures as long as you keep the families and the abstract
+factories.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — The <em>abstract factory</em>
+pattern: an interface for creating families of related objects without naming their
+concrete classes. The client code receives “a factory” and asks it for “the base” or “the
+evolved one”; it neither knows nor cares whether they are fire or water. Changing family means
+changing factory, without touching a line of the rest. The requirement that the package only
+exposes the factories is what makes it real: if the client could import
+<code>Flameling</code> directly, nothing would stop it from bypassing the pattern. That is
+where what you learned about <code>__init__.py</code> as the package's public interface comes
+in.</div>
+</div>
+
+<div class="card" id="ex1">
+<h2><span class="ex">ex1</span>Capabilities</h2>
+<div class="meta"><span>Submission: <b>capacitor.py</b>, <b>ex1/</b> as a package</span><span>Authorized: <b>builtins, standard types, typing, abc</b></span></div>
+<p>Extra capabilities that “maybe one day” won't apply only to creatures, so they are kept
+apart: the capability classes <em>do not inherit</em> from <code>Creature</code>. In
+<code>ex1/</code>, built on top of the ex0 package:</p>
+<ul>
+<li><code>HealCapability</code>, abstract, with the abstract method <code>heal</code> (which
+can take a target if you like).</li>
+<li><code>TransformCapability</code>, abstract, with <code>transform</code> and
+<code>revert</code>. An attribute stores the state persistently and affects what
+<code>attack</code> does in the creatures that have it.</li>
+<li>Everything returns simple strings describing the action, like <code>attack</code>.</li>
+<li><code>Sproutling</code> and <code>Bloomelle</code> inherit from <code>Creature</code> and
+<code>HealCapability</code>, and form a family obtained with
+<code>HealingCreatureFactory</code>.</li>
+<li><code>Shiftling</code> and <code>Morphagon</code> inherit from <code>Creature</code> and
+<code>TransformCapability</code>, with their <code>TransformCreatureFactory</code>.</li>
+<li>Again, the package only exposes factories.</li>
+</ul>
+<p><code>capacitor.py</code> creates the healing factory and, with the base and the evolved
+creature: describe, attack, heal. Then the transforming one: describe, attack, transform,
+attack again and revert. The second attack must show the transformation.</p>
+<p>Multiple inheritance in Python, in general:</p>
+<pre><code>class Duck(Animal, Flyer, Swimmer):
+    ...   # inherits from all three; order matters for method resolution</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — To separate <em>what something is</em>
+from <em>what something can do</em>. If <code>heal</code> were in
+<code>Creature</code>, every creature would have to implement it even if it doesn't heal, and
+nothing that isn't a creature could heal. A capability as a standalone abstract class is what
+Java would call an interface and Python usually calls a
+<em>mixin</em>. It also introduces multiple inheritance and the <em>MRO</em> (method
+resolution order), which Python computes with the C3 algorithm to decide which parent each
+method comes from, and internal state that changes an object's behaviour (an attribute that
+makes the same <code>attack</code> return something else).</div>
+</div>
+
+<div class="card" id="ex2">
+<h2><span class="ex">ex2</span>Abstract Strategy</h2>
+<div class="meta"><span>Submission: <b>tournament.py</b>, <b>ex2/</b> as a package</span><span>Authorized: <b>builtins, standard types, typing, abc</b></span></div>
+<p>Each family behaves differently: the healing one heals after attacking, the transforming
+one transforms, attacks and reverts. A tournament with cards from several families would need
+combat code that knows every capability… or would it? In <code>ex2/</code>:</p>
+<ul>
+<li><code>BattleStrategy</code>, abstract, with <code>act</code> and
+<code>is_valid</code>. <code>is_valid</code> returns a <code>bool</code> saying whether a
+creature is suitable for the strategy; <code>act</code> is what the tournament calls.</li>
+<li>Three concrete strategies: <code>NormalStrategy</code> (any creature, only
+attacks), <code>AggressiveStrategy</code> (creatures that transform: transform, attack,
+revert) and <code>DefensiveStrategy</code> (creatures that heal: attack and heal).</li>
+<li>With an invalid combination, <code>is_valid</code> returns <code>False</code>; if
+<code>act</code> is called anyway, a custom exception with a clear message is raised.</li>
+</ul>
+<p><code>tournament.py</code> creates factories from ex0 and ex1 and the three strategies, and
+defines a single combat function that receives the list of opponents —each one a tuple of
+<code>CreatureFactory</code> and <code>BattleStrategy</code>—, makes each opponent fight all
+the others once, organises each fight according to each creature's strategy and
+handles invalid pairings properly. The subject's example shows three tournaments: a basic
+one, one that is aborted because of an invalid pairing and one with three opponents (three
+fights).</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — The <em>strategy</em> pattern:
+encapsulating each way of behaving in an interchangeable object with a common interface. The
+tournament only knows how to call <code>act</code>; who heals, who transforms or who only
+attacks is decided by the associated strategy. Adding a new capability means adding a
+strategy, not rewriting the tournament. It also forces you to check capabilities at
+runtime (<code>isinstance</code> against the capability's abstract class, not against the
+concrete family), to define your own exception and to generate all the pairings from a list
+without repeating any.</div>
+</div>
+
+<div class="card" id="delicados">
+<h2>Pitfalls</h2>
+<ul>
+<li><strong>Capabilities don't inherit from <code>Creature</code>.</strong> It is an explicit
+requirement, not a suggestion, and the evaluation will ask why.</li>
+<li><strong>Packages only expose factories.</strong> Both <code>ex0</code> and
+<code>ex1</code>; what you put in each <code>__init__.py</code> gets looked at.</li>
+<li><strong>ex1 builds on ex0.</strong> The subject asks you to use the contents of the
+<code>ex0</code> package and build on top of it; if you import it, these are imports between
+sibling packages that work because the scripts are run from the root.</li>
+<li><strong>Transformation state.</strong> The attribute must make the attack
+really change after <code>transform</code> and go back to normal after
+<code>revert</code>.</li>
+<li><strong>Invalid pairings.</strong> <code>is_valid</code> tells the truth without raising
+anything; <code>act</code> with an invalid pairing raises the custom exception, and the
+tournament handles it without crashing (the example aborts the tournament with a message).</li>
+<li><strong>Each opponent against all the others, once.</strong> With three opponents there
+are three fights, not six.</li>
+<li><strong>flake8 and mypy.</strong> With multiple inheritance and abstract classes, mypy is
+strict about the signatures of overridden methods.</li>
+<li><strong>In the evaluation</strong> you may be asked to explain the patterns; the subject
+insists on understanding the concepts, not just the implementation.</li>
+</ul>
+</div>
+
+<div class="card" id="fuente">
+<h2>Source</h2>
+<p>“DataDeck — Abstract Card Architecture”, version 3.0:
+<code>packs/cursus/M2/209_Python_Module_07/en.subject.pdf</code> (text in
+<code>subject.txt</code>). It only exists in English. Intra slug:
+<code>python-module-07</code>.</p>
+</div>
+
+<footer>42.zenidx.com — Python Module 07 · <a href="../../index.html#cursus">← back to the cursus</a></footer>
+</div>
+<script src="../../../toc.js?v=20261226" defer></script>
+</body>
+</html>

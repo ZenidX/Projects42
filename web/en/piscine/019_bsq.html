@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BSQ — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../index.html">Home</a>
+      <a href="../index.html#piscine" class="active">Piscine</a>
+      <a href="../index.html#cursus">Cursus</a>
+      <a href="../outercore.html">Outer core</a>
+      <a href="../galaxia.html">Galaxy</a>
+      <a href="../zen.html">Zen system</a>
+      <a class="lang" href="../../piscine/019_bsq.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>C Piscine — BSQ</h1>
+<p class="sub">The final project of the piscine: <em>Biggest SQuare</em>. Read a map from a
+file, find the largest square with no obstacles and draw it. A complete program, with a
+Makefile, several input files, standard input, strict validation and a Moulinette
+that forgives nothing.</p>
+
+<ul class="toc">
+  <li><a href="#glosario">G — Theory glossary</a></li>
+  <li><a href="#struct">t_map — the program state</a></li>
+  <li><a href="#main">main — one or several maps</a></li>
+  <li><a href="#leer">ft_read_file — reading the map</a></li>
+  <li><a href="#cabecera">ft_parse_header — the first line</a></li>
+  <li><a href="#validar">ft_parse_map and ft_validate_map</a></li>
+  <li><a href="#solver">ft_bsq_isolver — finding the square</a></li>
+  <li><a href="#pintar">ft_print_map — drawing and writing</a></li>
+  <li><a href="#ojo">Watch out: what slips through</a></li>
+  <li><a href="#preguntas">? — Likely questions</a></li>
+</ul>
+
+<div class="trasfondo"><b>The subject</b> — Program <code>bsq</code>; authorised functions
+<code>open</code>, <code>close</code>, <code>read</code>, <code>write</code>,
+<code>malloc</code>, <code>free</code> and <code>exit</code>. The first line of the map carries the
+number of lines and, as its <em>last three</em> characters, the empty character, the
+obstacle character and the full character. The program replaces empty ones with full ones to draw the largest possible
+square; on a tie, the topmost one and, among those, the leftmost. It accepts 1 to n
+files (with a blank line between outputs) or, with no arguments, a map on standard
+input. Any invalid map is a <code>map error</code>.
+<pre><code>$&gt; cat example_file          $&gt; ./bsq example_file
+9.ox                         .....xxxxxxx...............
+...........................  ....oxxxxxxx...............
+....o......................  .....xxxxxxxo..............
+............o..............  .....xxxxxxx...............
+...........................  ....oxxxxxxx...............
+....o......................  .....xxxxxxx...o...........
+...............o...........  .....xxxxxxx...............
+...........................  ......o..............o.....
+......o..............o.....  ..o.......o................
+..o.......o................</code></pre>
+Unlike the rushes, this one is graded by the Moulinette. The code is in
+<code>packs/piscine/019_bsq/repo/</code> and the output above is the program's, exactly
+as is.</div>
+
+<div class="card" id="glosario">
+<h2><span class="ex">G</span>Theory glossary</h2>
+<p>BSQ is the first complete program of the piscine, and this page uses words about how C talks to
+the system, how memory is managed and how the cost of an algorithm is measured. Here each
+one is explained from scratch with an example taken from BSQ itself. In the rest of the page, the
+first time one of these terms appears in each card it carries a link to its entry.</p>
+
+<h3>Reading, writing and storing the map</h3>
+<details id="g-fd">
+<summary>File descriptor, standard input and output</summary>
+<p>A <em>descriptor</em> is the number the system uses to identify a file opened by the
+program. <code>open</code> returns a new one (or -1 if it fails) and from then on <code>read</code>,
+<code>write</code> and <code>close</code> work with that number, not with the name. Every process
+is born with three already open: 0 is <em>standard input</em> (stdin), 1 is <em>standard
+output</em> (stdout) and 2 is <em>standard error</em> (stderr).</p>
+<p>BSQ takes advantage of the fact that reading doesn't care where the descriptor comes from: with no arguments it calls
+<code>ft_map_from_fd(0)</code>, so <code>./bsq &lt; map</code> and <code>cat map | ./bsq</code>
+work with the same code as a file; with arguments, <code>ft_read_map</code> only adds the
+<code>open</code> and the <code>close</code>. Everything it writes, including <code>map error</code>, goes
+to 1.</p>
+</details>
+<details id="g-syscall">
+<summary>System call</summary>
+<p>A function that doesn't do the work itself but asks the operating system kernel to
+do it: <code>open</code>, <code>read</code>, <code>write</code> and <code>close</code> are system calls.
+Each call means switching from the program to the kernel and back, so it has a noticeable
+fixed cost even if it moves a single byte.</p>
+<p>That is why <code>ft_print_map</code> writes each row in one go: according to the comment in the code,
+on a 300×300 map that is 600 <code>write</code> calls (row and newline) instead of 90 000, one per
+cell.</p>
+</details>
+<details id="g-buffer">
+<summary>Buffer</summary>
+<p>A fixed-size area of memory where data is left in transit, between whoever produces it and
+whoever uses it. <code>read(fd, buf, n)</code> fills at most <code>n</code> bytes and returns
+how many it actually read: 0 at end of file, -1 if there is an error.</p>
+<p><code>ft_read_file</code> uses <code>char buffer[256]</code> and reads at most 255 bytes, to
+leave room for the <code>'\0'</code> it puts in <code>buffer[n]</code> before appending the chunk with
+<code>ft_strfreecat</code>.</p>
+</details>
+<details id="g-terminador">
+<summary>Null terminator</summary>
+<p>In C a string is a row of <code>char</code> ending in the byte <code>'\0'</code>. The
+length is not stored: you know where the end is because the zero is there, and every allocation needs one byte more
+than the visible characters.</p>
+<p><code>ft_strfreecat</code> allocates <code>ft_strlen(s1) + ft_strlen(s2) + 1</code> because of that
+byte, and <code>ft_strifcpy</code>, <code>fin - ini + 1</code>. <code>read</code> doesn't put the zero:
+<code>ft_read_file</code> adds it by hand.</p>
+</details>
+<details id="g-malloc">
+<summary>Dynamic memory: <code>malloc</code> and <code>free</code></summary>
+<p><code>malloc(n)</code> asks the system for a block of <code>n</code> bytes that lives until
+someone gives it back with <code>free</code>; if there is no memory, it returns <code>NULL</code>. It is
+needed when the size isn't known at compile time, like that of a map coming from a file.</p>
+<p>In BSQ each row of the map is a block, the array of rows is another and the <code>t_map</code> is one
+more. The string holding the whole file keeps being rebuilt: <code>ft_strfreecat</code> allocates a
+new one, copies and calls <code>free</code> on the previous one.</p>
+</details>
+<details id="g-fuga">
+<summary>Memory leak and valgrind</summary>
+<p>A <em>memory leak</em> (<em>leak</em>) is memory allocated with <code>malloc</code> that can no longer
+be freed because no pointer to it remains. Valgrind runs the program watching
+every allocation and every free, and at the end reports what was left unfreed.</p>
+<p>In BSQ every error path goes through <code>ft_parse_error</code>, which frees the split and the
+structure. With <code>valgrind --leak-check=full</code>, both a valid map followed by a file
+that doesn't exist and a map with uneven rows end in “All heap blocks were freed -- no leaks
+are possible”.</p>
+</details>
+<details id="g-centinela">
+<summary>Sentinel (the final <code>NULL</code> of an array)</summary>
+<p>A special value that marks the end of a sequence, so you don't have to store its length
+separately. <code>'\0'</code> is the sentinel of strings; in an array of pointers you use
+<code>NULL</code>.</p>
+<p><code>ft_split</code> returns a <code>char **</code> ending in <code>NULL</code>, and
+<code>ft_arrlen</code> and <code>ft_free_split</code> walk it up to there. That is why BSQ checks
+that there are exactly <code>height + 1</code> lines before validating: if some were missing, the loop up to
+<code>map[height]</code> would read the <code>NULL</code> and carry on past the array.</p>
+</details>
+<details id="g-split">
+<summary>Split (breaking up a string)</summary>
+<p>Breaking a string into pieces using some separator characters, and returning the pieces in an
+array. The piscine version (C 07) merges consecutive separators: between two adjacent
+separators you don't get an empty piece, you get nothing.</p>
+<p><code>ft_split(map_str, "\n")</code> turns the file into lines: <code>map[0]</code> is the
+header and the rest are the rows. Merging consecutive <code>'\n'</code> is convenient, but it means
+an empty line in the middle of the map disappears instead of causing an error.</p>
+</details>
+<details id="g-cabecera">
+<summary>Header (of the map)</summary>
+<p>The first line of a file when it isn't data but a description of what follows. It is a
+very common pattern in file formats: first you are told how to read and then comes the
+data.</p>
+<p>In BSQ the header <code>9.ox</code> says: 9 rows, <code>'.'</code> empty, <code>'o'</code>
+obstacle and <code>'x'</code> full. The symbols are recognised by their <em>position</em> (the last three
+characters), not by not being digits.</p>
+</details>
+<details id="g-ascii">
+<summary>ASCII and printable characters</summary>
+<p>ASCII assigns a number from 0 to 127 to each character. From 32 (the space) to 126 (<code>~</code>)
+they are <em>printable</em>: they show up on screen. Below 32 are the control characters
+(<code>'\n'</code> is 10, tab is 9) and 127 is DEL.</p>
+<p><code>ft_check_obj</code> requires the three symbols to be between 32 and 126 and to be distinct.
+The subject reminds you that the space and digits are printable too, so
+<code>2 #x</code> (empty being the space) is a valid header.</p>
+</details>
+
+<h3>The algorithm and its cost</h3>
+<details id="g-fuerza-bruta">
+<summary>Brute force</summary>
+<p>Solving a problem by trying every possibility, with no idea at all for ruling out
+candidates. It is easy to write and to prove correct, but the cost blows up.</p>
+<p>In BSQ, pure brute force would be: for every cell and every possible side length, check the whole
+square from scratch. <code>ft_bsq_isolver</code> starts from that idea (every empty cell is a
+possible top-left corner) but doesn't apply it blindly: it prunes it.</p>
+</details>
+<details id="g-poda">
+<summary>Pruning</summary>
+<p>Discarding candidates without examining them, because you know beforehand that they can't improve on the
+best solution found. It is what turns brute force into something usable.</p>
+<p><code>ft_bsq_isolver</code> prunes twice: it starts trying from the record + 1 (a square of equal
+or smaller size would be no use) and, if a square has an obstacle, it gives up on that corner (all the
+larger ones from there would have it too). <code>ft_validate_sq</code> signals this by setting
+<code>*tmp = -1</code>.</p>
+</details>
+<details id="g-cuadratico">
+<summary>Quadratic cost</summary>
+<p>A cost that grows with the square of the input size: twice the data, four times the
+work. It usually comes from repeating, for each new element, work proportional to everything
+before it. It is written O(n²).</p>
+<p>BSQ's reading is like that: every <code>ft_strfreecat</code> copies everything accumulated so far to add 255
+bytes. With a 1 MB file that is about 4000 reads and, on average, half a megabyte copied on each
+one: about 2000 million bytes copied to read one million.</p>
+</details>
+<details id="g-pd">
+<summary>Dynamic programming</summary>
+<p>Solving a problem by storing the solutions of small subproblems and building those of the
+large ones from them, instead of recomputing them. It is the classic solution to BSQ, although this code
+doesn't use it.</p>
+<p>The idea: for each cell, the side of the largest square that <em>ends</em> at it (bottom-right
+corner) is 0 if it is an obstacle, and otherwise 1 + the minimum of the ones above, to the left and
+above-left. With the map</p>
+<pre><code>.....        1 1 1 1 1
+..o..        1 2 0 1 2
+.....        1 2 1 1 2
+.....        1 2 2 2 2</code></pre>
+<p>the maximum is 2, and the first one in reading order falls on the second row, second column: the
+square of rows 1–2 and columns 1–2, the same one BSQ draws (<code>xx...</code> /
+<code>xxo..</code>). A single pass, cost proportional to the number of cells.</p>
+</details>
+<details id="g-desempate">
+<summary>Tie-breaking by traversal order</summary>
+<p>When several solutions are equally good, the rule that picks one. If the traversal already visits
+the candidates in order of preference, it is enough to keep the first one: there is no need to
+compare positions.</p>
+<p>BSQ goes row by row and, within each row, from left to right, and only changes the record with
+<code>map-&gt;sq[2] &lt; *tmp</code> (strictly less). A square of the same size found
+later is further down or further right, and never replaces the first.</p>
+</details>
+<details id="g-valla">
+<summary>Fence post problem (<em>fencepost</em>)</summary>
+<p>A fence with 10 sections needs 11 posts: the separators are one fewer (or one more)
+than the things they separate. It is the source of the most common “off-by-one” errors.</p>
+<p>With several files, BSQ puts a blank line <em>between</em> outputs: with 3 maps, 2 lines.
+That is why <code>main</code> writes the newline before every map except the first
+(<code>if (i &gt; 1)</code>), and not after each one.</p>
+</details>
+
+<h3>C, compilation and 42 rules</h3>
+<details id="g-struct">
+<summary>Struct and typedef</summary>
+<p>A <code>struct</code> groups several variables under one name; <code>typedef</code> gives it an
+alias so you don't have to write <code>struct s_map</code> every time. With a pointer to the structure, the
+fields are read with <code>-&gt;</code>: <code>map-&gt;height</code> is <code>(*map).height</code>.</p>
+<p><code>t_map</code> gathers the symbols, the rows, the width, the height and the best square. That way
+each function receives a single parameter with the whole state.</p>
+</details>
+<details id="g-array-param">
+<summary>Arrays as parameters</summary>
+<p>In C an array is not passed whole to a function: the address of its first element is passed. That
+is why writing <code>int i[2]</code> in a parameter is the same as <code>int *i</code>, and the
+function can read and change the caller's array.</p>
+<p><code>ft_validate_sq(t_map *map, int i[2], int *tmp)</code> receives the row and column in
+<code>i</code> and the side by pointer, so it can return the −1. Using arrays of two integers
+(<code>i[2]</code>, <code>j[2]</code>) is also a trick to stay within the Norm's limit of five variables
+per function.</p>
+</details>
+<details id="g-atoi">
+<summary>atoi</summary>
+<p>It converts the beginning of a string into an integer: it skips spaces, reads an optional sign and
+accumulates digits up to the first character that isn't one. It decides on its own where to stop.</p>
+<p>BSQ uses its own <code>ft_atoi</code> on the whole header. With <code>9.ox</code> it stops at
+the <code>'.'</code> and gives 9; with <code>21ox</code> (2 rows, empty <code>'1'</code>) it carries on through the
+<code>'1'</code> and gives 21.</p>
+</details>
+<details id="g-desbordamiento">
+<summary>Integer overflow</summary>
+<p>A 32-bit <code>int</code> goes from −2 147 483 648 to 2 147 483 647. If a signed operation
+leaves that range, the result is undefined behaviour: in practice it usually wraps around
+and you get a meaningless number.</p>
+<p><code>ft_atoi</code> doesn't check it: a header with an 11-digit number overflows inside
+<code>r * 10</code>. The subject says the height can be “any valid int value”, so
+a larger height doesn't have to work, but there is no explicit check either.</p>
+</details>
+<details id="g-makefile">
+<summary>Makefile and relink</summary>
+<p><code>make</code> reads the rules in the Makefile (target, dependencies and commands) and only rebuilds
+what is older than what it depends on. <em>Relinking</em> means linking the
+executable again when nothing has changed, and the subject forbids it.</p>
+<p>In BSQ, a second <code>make</code> replies <code>make: Nothing to be done for 'all'.</code>
+Since the pattern rule is <code>%.o: %.c bsq.h</code>, touching <code>bsq.h</code> recompiles all the
+objects and links again, which is the right thing.</p>
+</details>
+<details id="g-norma">
+<summary>The Norm and norminette</summary>
+<p>The Norm is 42's mandatory style: functions of at most 25 lines, four parameters and
+five variables per function, no <code>for</code> or <code>switch</code>, the 42 header in every
+file… <code>norminette</code> is the program that checks it, and one error means a 0.</p>
+<p>All of BSQ's <code>.c</code> files and the <code>.h</code> pass <code>norminette</code> with no errors.
+The Norm explains several decisions in the code, such as the <code>t_map</code> that carries everything or the
+indexes in <code>i[2]</code> arrays.</p>
+</details>
+<details id="g-moulinette">
+<summary>Moulinette</summary>
+<p>42's automatic grader: it compiles the submission with <code>cc -Wall -Wextra -Werror</code>, runs it
+through the norminette and tests it against its own tests. There is no arguing with it: a failure is
+a failure.</p>
+<p>Unlike the rushes, BSQ is graded by the Moulinette, and the subject warns that it is “very
+strict and meticulous”. There is also a defense, in which every member of the group has to understand
+the whole project.</p>
+</details>
+</div>
+
+<div class="card" id="struct">
+<h2><span class="ex">bsq.h</span>t_map</h2>
+<div class="meta"><span>Submission: <b>bsq.h</b></span><span>Authorised: <b>open, close, read, write, malloc, free, exit</b></span></div>
+<p>Everything known about a map travels in a single <a href="#g-struct">structure</a>. Two decisions worth
+keeping in mind to read the rest: <code>map[0]</code> is the <a href="#g-cabecera"><em>header</em></a> (the rows
+go from <code>map[1]</code> to <code>map[height]</code>), and the best square is stored as
+row, column and side in <code>sq[3]</code>.</p>
+<pre><code>/*
+** obj[0] empty, obj[1] obstacle, obj[2] full (the order in the header).
+** map[0] is the header: the map rows go from map[1] to map[height].
+** sq[0] row, sq[1] column, sq[2] side of the largest square found.
+*/
+typedef struct s_map
+{
+	char	obj[3];
+	char	**map;
+	int		width;
+	int		height;
+	int		sq[3];
+}	t_map;</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — To design the state before the
+functions. With a well-designed structure, each function receives a <code>t_map *</code> and the
+<a href="#g-norma">Norm</a> (at most four parameters) stops being a problem. Leaving the header in
+<code>map[0]</code> avoids copying the map, in exchange for every row index starting at
+1.</div>
+</div>
+
+<div class="card" id="main">
+<h2><span class="ex">main</span>main and ft_run_map</h2>
+<div class="meta"><span>Submission: <b>bsq.c</b></span><span>Authorised: <b>write</b></span></div>
+<p><code>ft_run_map</code> handles one map from start to finish: if <code>NULL</code> arrives (it couldn't
+be read or isn't valid) it only writes the error; otherwise, it solves, draws and frees.
+<code>main</code> decides where the maps come from.</p>
+<pre><code>	if (argc &lt; 2)
+	{
+		ft_run_map(ft_map_from_fd(0));
+		return (0);
+	}
+	i = 1;
+	while (i &lt; argc)
+	{
+		if (i &gt; 1)
+			ft_putstr("\n");
+		ft_run_map(ft_read_map(argv[i]));
+		i++;
+	}</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — <a href="#g-valla">The fencepost problem</a> again
+(C00): the blank line goes <em>between</em> outputs, so it is written before every map
+except the first. And that each map is independent: a file that doesn't exist in the middle of the
+list gives its <code>map error</code> and the program carries on with the next one.</div>
+</div>
+
+<div class="card" id="leer">
+<h2><span class="ex">read</span>ft_read_file, ft_map_from_fd and ft_read_map</h2>
+<div class="meta"><span>Submission: <b>ft_read_file_map.c</b>, <b>ft_str_utils.c</b></span><span>Authorised: <b>open, read, close, malloc, free</b></span></div>
+<p>Reading is the same idea as in Rush 02 (in fact <code>ft_split.c</code> is identical):
+read in <a href="#g-buffer">255-byte chunks</a> and join them with <code>ft_strfreecat</code>, which returns a
+new block and frees the previous one. Reading is split into two levels so that <a href="#g-fd">standard input</a>
+and files share code: <code>ft_map_from_fd</code> works with any descriptor, and
+<code>ft_read_map</code> only adds the <code>open</code> and the <code>close</code>.</p>
+<pre><code>	map_str = ft_strifcpy("", 0, 0);
+	n = read(fd, buffer, sizeof(buffer) - 1);
+	while (n &gt; 0)
+	{
+		buffer[n] = '\0';
+		map_str = ft_strfreecat(map_str, buffer);
+		if (!map_str)
+			return (0);
+		n = read(fd, buffer, sizeof(buffer) - 1);
+	}</code></pre>
+<p>Watch out: each iteration copies <em>everything</em> accumulated so far to add 255 bytes, so the cost
+<a href="#g-cuadratico">grows with the square</a> of the file size. On a 1000×1000 map generated with the script from the
+subject (1 MB, about 4000 reads), the program takes about 6 seconds, and practically all
+of that time is the reading: the same map with one line too many, which is rejected right after
+reading it, takes just as long.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That input doesn't always fit in
+a fixed buffer and you have to <a href="#g-malloc">grow on demand</a>. And that growing 255 bytes at a time while copying everything
+each time is quadratic: with the Rush 02 dictionary you don't notice; with a one-megabyte map,
+you do. BSQ is the first project where performance is visible without measuring.</div>
+</div>
+
+<div class="card" id="cabecera">
+<h2><span class="ex">header</span>ft_parse_header and ft_check_obj</h2>
+<div class="meta"><span>Submission: <b>ft_parse_header.c</b></span><span>Authorised: <b>none</b></span></div>
+<p>The last three characters of the <a href="#g-cabecera">first line</a> are empty, obstacle and full; everything
+before them has to be digits. <code>ft_check_obj</code> requires all three to be <a href="#g-ascii">printable</a>
+(32 to 126) and different from each other, and <code>ft_is_pos</code> turns a height of 0 or a negative one
+into 0, which means “not valid”.</p>
+<pre><code>	h = map-&gt;map[0];
+	len = ft_strlen(h);
+	if (len &lt; 4 || !ft_only_digits(h, len - 3))
+		return (0);
+	map-&gt;obj[0] = h[len - 3];
+	map-&gt;obj[1] = h[len - 2];
+	map-&gt;obj[2] = h[len - 1];
+	if (!ft_check_obj(map))
+		return (0);
+	map-&gt;height = ft_is_pos(ft_atoi(h));
+	return (map-&gt;height != 0);</code></pre>
+<p>Watch out: <code>ft_only_digits</code> looks only at the first <code>len - 3</code> characters, but
+<a href="#g-atoi"><code>ft_atoi(h)</code></a> reads the <em>whole</em> header as long as there are digits. The subject
+reminds you that a digit is a valid character for the map: with the header
+<code>21ox</code> (2 lines, empty <code>'1'</code>), <code>ft_atoi</code> reads 21 and the map comes out
+as <code>map error</code>. It would be enough not to let the conversion go past
+<code>len - 3</code>.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — To parse from right to left
+when the format calls for it: the symbols are not recognised by being “non-digits”, but by their
+position at the end. And to be wary of reusing a function (<code>ft_atoi</code>) whose
+contract doesn't quite match what you need: atoi decides on its own where to stop.</div>
+</div>
+
+<div class="card" id="validar">
+<h2><span class="ex">validate</span>ft_parse_map and ft_validate_map</h2>
+<div class="meta"><span>Submission: <b>ft_parse_map.c</b>, <b>ft_split.c</b></span><span>Authorised: <b>malloc</b>, <b>free</b></span></div>
+<p>The file <a href="#g-split">is split on <code>'\n'</code></a>; the header has to be valid and the number of
+lines has to match exactly what was promised. That count, as the comment in the code itself
+explains, protects two things: that <code>ft_validate_map</code> doesn't <a href="#g-centinela">run off the array</a>
+if lines are missing and that extra lines are not accepted.</p>
+<pre><code>	map-&gt;map = ft_split(map_str, "\n");
+	if (!map-&gt;map || ft_arrlen(map-&gt;map) &lt; 2)
+		return (ft_parse_error(map));
+	if (!ft_parse_header(map))
+		return (ft_parse_error(map));
+	if (ft_arrlen(map-&gt;map) != map-&gt;height + 1)
+		return (ft_parse_error(map));
+	return (ft_validate_map(map));</code></pre>
+<p>After that, all the rows must be as long as the first and contain only empty or
+obstacle characters. The “full” character inside the map is also an error: the program is the one that puts it there.</p>
+<pre><code>		if (ft_strlen(map-&gt;map[i]) != map-&gt;width)
+			return (ft_parse_error(map));
+		j = 0;
+		while (j &lt; map-&gt;width)
+		{
+			if (!ft_is_map(map-&gt;map[i][j], map))
+				return (ft_parse_error(map));
+			j++;
+		}</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — That half of the BSQ grade is
+invalid maps. The <a href="#g-moulinette">Moulinette</a> tries odd headers, uneven lines, strange characters and
+empty files, and each one has to end in <code>map error</code> <a href="#g-fuga">without leaks</a>: that is why every
+error path goes through <code>ft_parse_error</code>, which frees the split and the structure.</div>
+</div>
+
+<div class="card" id="solver">
+<h2><span class="ex">key</span>ft_bsq_isolver and ft_validate_sq</h2>
+<div class="meta"><span>Submission: <b>ft_bsq_isolver.c</b></span><span>Authorised: <b>none</b></span></div>
+<p>The algorithm goes through the map from top to bottom and from left to right. On each empty cell
+it tries to grow a square with that cell as its top-left corner, but not from
+1: it starts at <em>the best side found so far plus one</em>. A square of equal or
+smaller size would be no use at all.</p>
+<pre><code>			if (map-&gt;map[i[0]][i[1]] == map-&gt;obj[0])
+			{
+				tmp = map-&gt;sq[2];
+				while (tmp != -1
+					&amp;&amp; tmp &lt;= map-&gt;height - i[0]
+					&amp;&amp; tmp &lt; map-&gt;width - i[1])
+				{
+					tmp++;
+					ft_validate_sq(map, i, &amp;tmp);
+				}
+			}</code></pre>
+<p><code>ft_validate_sq</code> walks the square of side <code>tmp</code>. If it finds an
+obstacle, it sets <code>tmp</code> to −1, which cuts short its own loops and the outer
+<code>while</code> (if a square has an obstacle, so do all the larger ones from that
+corner). Otherwise, and if it beats the record, it is stored.</p>
+<pre><code>			if (map-&gt;map[i[0] + j[0]][i[1] + j[1]] == map-&gt;obj[1])
+				*tmp = -1;
+	...
+	if (map-&gt;sq[2] &lt; *tmp)
+	{
+		map-&gt;sq[0] = i[0];
+		map-&gt;sq[1] = i[1];
+		map-&gt;sq[2] = *tmp;
+	}</code></pre>
+<p>The subject's <a href="#g-desempate">tie-break</a> comes for free: since the map is traversed in reading order and the record is only
+replaced with a strict <code>&lt;</code>, a square of the same size found later
+(further down or further right) never replaces the first. The <code>while</code> limits
+guarantee that the square doesn't stick out at the bottom or on the right.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — To reason about cost. Checking
+every cell with every size <a href="#g-fuerza-bruta">from scratch would be unworkable</a>; this solution <a href="#g-poda">prunes in two ways</a>
+(starting at the record + 1 and giving up at the first obstacle). Even so, each empty cell checks
+a square of (record + 1)² cells, so the cost depends on how big the answer is.
+On the 1000×1000 test maps with obstacles the search is fast; the slow part is reading. And
+the tie-break shows that the traversal order can satisfy a rule of the subject without a single
+extra line of code.</div>
+</div>
+
+<div class="card" id="pintar">
+<h2><span class="ex">output</span>ft_fill_sq and ft_print_map</h2>
+<div class="meta"><span>Submission: <b>ft_print_map.c</b></span><span>Authorised: <b>write</b></span></div>
+<p>The square is drawn onto the map itself (no copy needed) and each row is written in one go, instead
+of character by character. If no square is possible (all obstacles), the side is 0, the
+loops don't execute and the map comes out as is.</p>
+<pre><code>	ft_fill_sq(map);
+	i = 1;
+	while (i &lt;= map-&gt;height)
+	{
+		ft_putstr(map-&gt;map[i]);
+		ft_putstr("\n");
+		i++;
+	}</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — That <code>write</code> is a <a href="#g-syscall">system
+call</a> and each one has a cost. The comment in the code quantifies it: on a 300×300 map, 600
+calls instead of 90 000. It is the same lesson as <code>ft_print_comb2</code> (C00) assembling
+a 5-byte buffer, on a different scale.</div>
+</div>
+
+<div class="card" id="ojo">
+<h2><span class="ex">watch out</span>What slips through</h2>
+<div class="meta"><span>Tested: <b>compiled and run as is</b></span></div>
+<ul>
+<li><b>Header with digits as a symbol.</b> See <a href="#cabecera">the header</a>:
+<code>21ox</code> gives <code>map error</code> on a valid map.</li>
+<li><b>Empty lines.</b> <a href="#g-split"><code>ft_split</code> merges</a> consecutive <code>'\n'</code>, so an
+empty line disappears instead of causing an error. <code>1.ox</code> followed by an empty line and by
+<code>...</code> is accepted as a one-line map.</li>
+<li><b>Final newline.</b> For the same reason, a map whose last line doesn't end in
+<code>'\n'</code> is accepted, although the subject says the lines are separated by line
+breaks.</li>
+<li><b><a href="#g-cuadratico">Quadratic reading</a>.</b> See <a href="#leer">reading</a>: about 6 s for 1 MB.</li>
+<li><b>Error output.</b> <code>map error</code> goes to <a href="#g-fd">standard output</a>. This subject doesn't say
+which descriptor it must go to; it is worth checking what the <a href="#g-moulinette">Moulinette</a> expects.</li>
+</ul>
+<div class="trasfondo"><b>What it forces you to learn</b> — That in a project with a Moulinette
+edge cases are not an extra: they are the exam. A split that “cleans up” empty lines is
+convenient for parsing, but it erases exactly the information needed to reject a
+malformed map.</div>
+</div>
+
+<div class="card" id="preguntas">
+<h2><span class="ex">?</span>Likely evaluation questions</h2>
+<p>What your evaluator is likely to ask, with a short answer and a link to the section
+where it is explained in depth. They are grouped into: the algorithm, input and errors, memory and
+submission, and weak points. Before looking at the answer, try answering yourself.</p>
+
+<h3>The algorithm</h3>
+<details id="q-algoritmo">
+<summary>Explain how you find the square.</summary>
+<p>I go through the map in reading order. Each empty cell is a possible top-left
+corner: from it I try squares starting at the record + 1 and keep growing as long as I
+don't go off the map. If a square has an obstacle, I give up on that corner; if not and it beats the
+record, I store row, column and side in <code>sq[3]</code>. → <a href="#solver">ft_bsq_isolver</a></p>
+</details>
+<details id="q-desempate">
+<summary>If there are two equally large squares, which one do you draw and where is that code?</summary>
+<p>The topmost one and, among those, the leftmost, as the subject asks. There is no
+specific code: it comes from the traversal order and from the record only being changed with a
+strict <code>&lt;</code>, so a tie found later never replaces the first one.
+→ <a href="#solver">ft_bsq_isolver</a></p>
+</details>
+<details id="q-coste">
+<summary>Is it fast? Do you know another way of doing it?</summary>
+<p>The search prunes quite a lot (record + 1 and cut-off at the first obstacle), and on 1000×1000 maps with
+obstacles it is fast; the slow part is reading. The classic alternative is dynamic programming:
+the side of the square ending at each cell is 1 + the minimum of its three neighbours above and to the
+left, in a single pass. → <a href="#solver">ft_bsq_isolver</a>,
+<a href="#g-pd">dynamic programming</a></p>
+</details>
+
+<h3>Input and errors</h3>
+<details id="q-invalido">
+<summary>Which maps give <code>map error</code>?</summary>
+<p>A header of fewer than 4 characters, with something other than digits before the symbols, with
+non-printable or repeated symbols, or with height 0; a number of lines different from the one in the
+header; rows of different widths; characters that are not empty or obstacle (including the
+full one); a file that is empty or can't be opened. → <a href="#cabecera">the header</a>,
+<a href="#validar">validation</a></p>
+</details>
+<details id="q-stdin">
+<summary>What does it do with no arguments? And with several files, if one doesn't exist?</summary>
+<p>With no arguments it reads a single map from descriptor 0, so <code>./bsq &lt; map</code> or
+<code>cat map | ./bsq</code> both work. With several, each file is handled separately with a blank line
+between outputs: the one that doesn't exist prints its <code>map error</code> and the program carries on with the
+next one. → <a href="#main">main</a>, <a href="#leer">reading</a></p>
+</details>
+<details id="q-limites">
+<summary>How do you know the square doesn't go off the map?</summary>
+<p>Because of the <code>while</code> conditions: before growing, <code>tmp &lt;= height - i[0]</code>
+and <code>tmp &lt; width - i[1]</code>, so after the <code>tmp++</code> the square reaches at most
+the last row and the last column. And the map is already validated: all rows are
+<code>width</code> long and there are exactly <code>height</code> of them. → <a href="#solver">ft_bsq_isolver</a></p>
+</details>
+
+<h3>Memory and submission</h3>
+<details id="q-leaks">
+<summary>Are there leaks, including when the map is invalid?</summary>
+<p>No. Every parsing error goes through <code>ft_parse_error</code>, which frees the split and the
+structure, and valid maps are freed in <code>ft_run_map</code> after being drawn. Valgrind reports no
+leaks either with a valid map followed by a file that doesn't exist or with a map with uneven rows.
+→ <a href="#validar">validation</a>, <a href="#g-fuga">leaks</a></p>
+</details>
+<details id="q-relink">
+<summary>Does your Makefile relink? And if I change <code>bsq.h</code>?</summary>
+<p>No: a second <code>make</code> says <code>Nothing to be done for 'all'</code>. Since each
+<code>.o</code> depends on its <code>.c</code> and on <code>bsq.h</code>, touching the header recompiles
+everything, which is what should happen. It has <code>all</code>, <code>clean</code>, <code>fclean</code>,
+<code>re</code> and <code>.PHONY</code>. → <a href="#g-makefile">Makefile and relink</a></p>
+</details>
+<details id="q-funciones">
+<summary>Do you use any unauthorised function? Does it pass the norminette?</summary>
+<p>No. The executable only imports <code>open</code>, <code>close</code>, <code>read</code>,
+<code>write</code>, <code>malloc</code> and <code>free</code> (<code>nm -u bsq</code> confirms it);
+<code>ft_atoi</code>, <code>ft_split</code> and <code>ft_strlen</code> are our own. All files
+pass the norminette. → <a href="#struct">t_map</a>, <a href="#g-norma">the Norm</a></p>
+</details>
+
+<h3>Weak points (better have the answer ready)</h3>
+<details id="q-digito">
+<summary>Does a map work if its empty character is a digit?</summary>
+<p>No. With the header <code>21ox</code> (2 rows, empty <code>'1'</code>), <code>ft_atoi</code> reads
+21 and the map comes out as <code>map error</code>. The digit check only looks at the first
+<code>len - 3</code> characters, but the conversion doesn't stop there. → <a href="#cabecera">the
+header</a></p>
+</details>
+<details id="q-vacias">
+<summary>What happens with an empty line in the middle of the map?</summary>
+<p>It is accepted: <code>ft_split</code> merges consecutive <code>'\n'</code> and the line disappears.
+<code>1.ox</code>, an empty line and <code>...</code> is solved as a one-row map. The same
+goes for a map whose last line doesn't end in <code>'\n'</code>. → <a href="#ojo">what slips
+through</a></p>
+</details>
+<details id="q-lento">
+<summary>Why does it take a few seconds with a large map?</summary>
+<p>Because of the reading, not the search: each 255-byte chunk is appended by copying everything read up to
+then, and that is quadratic in the file size. It would be fixed by reading much
+larger chunks or by doubling the allocation every time it fills up. → <a href="#leer">reading</a></p>
+</details>
+
+<h3>About the work</h3>
+<details id="q-grupo">
+<summary>It's a group project: what did each of you do?</summary>
+<p>You have to prepare this one yourself. The subject warns that every member of the group must
+understand the whole project and that this will be checked in the defense, so anyone may have to
+explain the reading, the validation or the algorithm. A likely live change: accepting digits
+as symbols or rejecting empty lines.</p>
+</details>
+</div>
+
+<footer>42.zenidx.com — BSQ · end of the piscine · <a href="../index.html#cursus">continue with the cursus →</a></footer>
+</div>
+<script src="../../toc.js?v=20261226" defer></script>
+</body>
+</html>

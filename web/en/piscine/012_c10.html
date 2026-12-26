@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C 10 — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../index.html">Home</a>
+      <a href="../index.html#piscine" class="active">Piscine</a>
+      <a href="../index.html#cursus">Cursus</a>
+      <a href="../outercore.html">Outer core</a>
+      <a href="../galaxia.html">Galaxy</a>
+      <a href="../zen.html">Zen system</a>
+      <a class="lang" href="../../piscine/012_c10.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>C Piscine — C 10</h1>
+<p class="sub">The module about <strong>files and system calls</strong>. You reimplement
+Unix utilities (<code>cat</code>, <code>tail</code>, <code>hexdump</code>) using only
+<code>open</code>, <code>read</code>, <code>write</code> and <code>close</code>. You learn what a
+file descriptor is, and how errors and exit codes are handled. 4 exercises
+(ex00–ex03).</p>
+
+<ul class="toc">
+  <li><a href="#glosario">G — Theory glossary</a></li>
+  <li><a href="#ex00">ex00 — display_file</a></li>
+  <li><a href="#ex01">ex01 — cat</a></li>
+  <li><a href="#ex02">ex02 — tail</a></li>
+  <li><a href="#ex03">ex03 — hexdump</a></li>
+  <li><a href="#preguntas">? — Likely questions</a></li>
+</ul>
+
+<div class="trasfondo"><b>The introduction</b> — The subject opens with a round of absurd
+questions taken from <em>What If?</em> by Randall Munroe (the author of xkcd): from dropping
+a steak from so high that it cooks on the way down, to when Internet bandwidth will overtake
+that of a FedEx van loaded with disks. The last question — what would happen if every
+driving licence candidate answered at random — is a nod to automatic evaluation: the Moulinette
+doesn't answer at random, it compares byte by byte.</div>
+
+<div class="card" id="glosario">
+<h2><span class="ex">G</span>Theory glossary</h2>
+<p>C 10 is the first time your program talks directly to the operating system: it opens
+files, reads bytes and writes errors. The words come from Unix and from the way data is stored.
+Here is each one explained from scratch with an example taken from the module itself. In the rest of the
+page, the first time one of these terms appears in each card it carries a link to its entry.
+The sample outputs are those of the system commands (<code>cat</code>, <code>tail</code>,
+<code>hexdump</code>) that the exercises have to imitate, run on Linux.</p>
+
+<h3>Talking to the system</h3>
+<details id="g-syscall">
+<summary>System call (syscall)</summary>
+<p>A program cannot touch the disk or the screen on its own: it asks the operating system
+<em>kernel</em>, which is the one that controls the hardware and decides whether you have
+permission. Each of those requests is a <em>system call</em>. <code>open</code>,
+<code>read</code>, <code>write</code> and <code>close</code> are thin wrappers around the syscalls of the
+same name.</p>
+<p>By contrast, <code>printf</code> or <code>fopen</code> are C library functions that,
+underneath, end up calling <code>write</code> or <code>open</code>. In C 10 only the
+low-level ones are allowed, so you do yourself what the library does for you.</p>
+</details>
+<details id="g-fd">
+<summary>File descriptor (fd)</summary>
+<p>A small integer that identifies something your process has open. <code>open</code> returns it and
+<code>read</code>, <code>write</code> and <code>close</code> take it: they don't work with file
+names but with that number. The kernel always hands out the lowest free one, so the first
+<code>open</code> in a program that hasn't closed anything usually gives 3.</p>
+<p>Each process has a limit on the number of descriptors open at once (<code>ulimit -n</code> tells you).
+An <code>ft_cat</code> given hundreds of files that never called <code>close</code> would end up
+getting <code>-1</code> from <code>open</code> even though the files exist.</p>
+</details>
+<details id="g-std">
+<summary>Standard input, standard output and standard error (0, 1, 2)</summary>
+<p>Three descriptors that every program receives already open: <code>0</code> is standard input
+(<em>stdin</em>, normally the keyboard), <code>1</code> standard output (<em>stdout</em>, the
+screen) and <code>2</code> standard error (<em>stderr</em>, also the screen). Results are kept
+apart from warnings so that they can be redirected separately.</p>
+<p>In C 10: <code>ft_display_file</code> writes the file to 1 and <code>File name missing.</code>
+to 2; <code>ft_cat</code> with no arguments reads from 0 until end of file (on the keyboard,
+<kbd>Ctrl</kbd>+<kbd>D</kbd>).</p>
+</details>
+<details id="g-redireccion">
+<summary>Redirection and pipes (<code>&gt;</code>, <code>2&gt;</code>, <code>|</code>)</summary>
+<p>The shell can change where the descriptors point before starting the program:
+<code>&gt; f</code> puts 1 on the file <code>f</code>, <code>2&gt; f</code> does the same with
+2, <code>&lt; f</code> puts 0 on <code>f</code> and <code>a | b</code> connects 1 of
+<code>a</code> to 0 of <code>b</code>. The program never notices: it keeps writing to “1”.</p>
+<p>That is why it matters to write each thing to its own descriptor. With <code>./ft_cat a nofile &gt; all</code>,
+the contents of <code>a</code> go to the file and the error for <code>nofile</code> shows on screen; if
+you had written it to 1, it would end up mixed into <code>all</code>.</p>
+</details>
+<details id="g-open">
+<summary><code>open</code> and <code>O_RDONLY</code></summary>
+<p><code>open(path, mode)</code> opens a file and returns its descriptor, or <code>-1</code> if it
+can't (it doesn't exist, there is no permission, it is a directory and you ask to write…). <code>O_RDONLY</code> is the
+“read only” mode, a constant from <code>&lt;fcntl.h&gt;</code>. Checking for <code>-1</code> is
+mandatory: a <code>read</code> on <code>-1</code> reads nothing and fails.</p>
+<p>That <code>-1</code> is what makes <code>ft_display_file</code> say <code>Cannot read
+file.</code>, and what produces the <code>strerror(errno)</code> message in <code>ft_cat</code>.</p>
+</details>
+<details id="g-read">
+<summary><code>read</code>, end of file and partial reads</summary>
+<p><code>read(fd, buf, n)</code> copies <em>at most</em> n bytes into the buffer and returns how many
+it actually copied: <code>0</code> means end of file and <code>-1</code>, an error. Each call carries on
+where the previous one stopped, because the descriptor remembers the position.</p>
+<p>Returning fewer than n is normal: the last read of a file, or any read from the
+terminal or a pipe. That is why you read in a loop until you get 0 and write only what you read,
+<code>write(1, buf, n)</code> with the returned <code>n</code> and not with the buffer size. If you
+wrote the whole buffer, the last iteration would spit out junk left over from the previous one.</p>
+</details>
+<details id="g-buffer">
+<summary>Fixed-size buffer and the stack</summary>
+<p>A <em>buffer</em> is an area of memory where you park data in transit, between reading it and
+writing it. “Fixed-size” means an array declared with its size, like
+<code>char buf[4096];</code>, without <code>malloc</code>. The file can be any size: it is processed
+in chunks of that size.</p>
+<p>That local array lives on the <em>stack</em>, which has a limited size (on Linux it is usually
+8 MB; you can see it with <code>ulimit -s</code>, in KB). That is why the ex01 subject limits the buffer to “a little
+less than about 30 ko” and suggests testing it with <code>ulimit</code>: with a small stack, a large
+buffer makes the program die on entering the function.</p>
+</details>
+<details id="g-errno">
+<summary><code>errno</code> and <code>strerror</code></summary>
+<p>When a system call fails, it returns <code>-1</code> and leaves in the global variable
+<code>errno</code> (from <code>&lt;errno.h&gt;</code>) a number that says why: <code>ENOENT</code>
+(does not exist), <code>EACCES</code> (no permission), <code>EISDIR</code> (it is a directory).
+<code>strerror(errno)</code> returns the text for that number.</p>
+<p>That is how <code>cat</code>'s message is built. The real one, with a file that doesn't exist:</p>
+<pre><code>$ cat nofile
+cat: nofile: No such file or directory</code></pre>
+<p>You have to read <code>errno</code> right after the failure: the next call that fails
+overwrites it, and one that succeeds need not reset it to 0.</p>
+</details>
+<details id="g-basename">
+<summary><code>basename</code></summary>
+<p>Returns the last component of a path: from <code>/home/me/ex01/ft_cat</code>, or from
+<code>./ft_cat</code>, it returns <code>ft_cat</code>. It is applied to <code>argv[0]</code>, which is the
+name the program was launched with, so that the error message starts with
+<code>ft_cat:</code> just as <code>cat</code>'s starts with <code>cat:</code>, however it is
+launched. It is in <code>&lt;libgen.h&gt;</code>.</p>
+</details>
+<details id="g-codigo-salida">
+<summary>Exit status</summary>
+<p>The number a program returns when it finishes: the <code>return</code> of <code>main</code>. 0
+means it went well and any other value, that something failed. The shell stores it in
+<code>$?</code> and it is used by <code>&amp;&amp;</code>, <code>||</code> and scripts.</p>
+<p><code>cat</code> carries on with the other files even if one fails, but at the end it returns 1:</p>
+<pre><code>$ cat nofile; echo $?
+cat: nofile: No such file or directory
+1</code></pre>
+</details>
+<details id="g-argc">
+<summary><code>argc</code> and <code>argv</code></summary>
+<p>The parameters of <code>main</code>: <code>argc</code> is how many words there are on the command
+line, counting the program name, and <code>argv</code> an array with them, terminated by
+<code>NULL</code>. <code>./ft_display_file text</code> gives <code>argc == 2</code>,
+<code>argv[0] == "./ft_display_file"</code> and <code>argv[1] == "text"</code>.</p>
+<p>ex00 decides its errors by looking only at <code>argc</code>: 1 is “name missing”, more than 2 is
+“too many arguments”. In ex02, <code>-c</code> and the number also arrive as elements of
+<code>argv</code>, and telling them apart from the file names is part of the exercise.</p>
+</details>
+
+<h3>Bytes</h3>
+<details id="g-byte">
+<summary>Byte and hexadecimal</summary>
+<p>A <em>byte</em> is 8 bits, a number from 0 to 255; a file is a row of bytes, whether it is text or
+not. <em>Hexadecimal</em> writes numbers in base 16, with digits 0–9 and a–f: each digit is 4
+bits, so a byte is always two digits, from <code>00</code> to <code>ff</code>.</p>
+<p>In ASCII, <code>H</code> is 72, which in hexadecimal is <code>48</code>, and <code>e</code> is 101,
+<code>65</code>. That is what <code>hexdump -C</code> shows, byte by byte with the text alongside:</p>
+<pre><code>00000000  48 65 6c 6c 6f 20 77 6f  72 6c 64 21              |Hello world!|
+0000000c</code></pre>
+</details>
+<details id="g-offset">
+<summary>Offset</summary>
+<p>The position of a byte counted from the beginning of the file, starting at 0. <code>hexdump</code>
+prints it in hexadecimal at the start of each line: the first is <code>0000000</code>, the second
+<code>0000010</code> (16 in decimal) and so on. The last line is just an offset: that of the byte that
+would come after the last one, that is, the size of the file. <code>Hello world!</code> has 12
+bytes and ends at <code>000000c</code>.</p>
+<p><code>tail -c N</code> is a matter of offsets: you have to write from offset
+<code>size − N</code> to the end.</p>
+</details>
+<details id="g-endianness">
+<summary>Endianness: little-endian</summary>
+<p>When a number takes up several bytes, you have to decide in what order they are stored. In
+<em>little-endian</em>, used by x86 machines and most ARM ones, the least significant byte goes
+first; in <em>big-endian</em>, the most significant one. The 16-bit number <code>0x6548</code> is
+stored as <code>48 65</code> in little-endian.</p>
+<p><code>hexdump</code>'s default format reads bytes two at a time as 16-bit numbers
+and writes them in hexadecimal, so the bytes <code>48 65</code> (“He”) come out as
+<code>6548</code>. A lone byte at the end is padded with a <code>00</code> as the high byte:
+<code>abcde</code> comes out as <code>6261 6463 0065</code>.</p>
+</details>
+<details id="g-repeticion">
+<summary>Repeated lines: <code>hexdump</code>'s <code>*</code></summary>
+<p>If several consecutive 16-byte lines are identical to the previous one, <code>hexdump</code> doesn't
+repeat them: it writes a single line with <code>*</code> and continues at the next one that changes. With 48 letters
+<code>a</code>:</p>
+<pre><code>0000000 6161 6161 6161 6161 6161 6161 6161 6161
+*
+0000030</code></pre>
+<p>To match the original, <code>ft_hexdump</code> has to remember the last line it
+wrote and compare each new line with it.</p>
+</details>
+</div>
+
+<div class="card" id="ex00">
+<h2><span class="ex">ex00</span>display_file</h2>
+<div class="meta"><span>Deliverable: <b>Makefile</b> + program</span><span>Functions: <b>open, read, write, close</b></span></div>
+<p>A program <code>ft_display_file</code> that dumps to <a href="#g-std">standard output</a> the contents of the file
+it is given. No <code>malloc</code>: a <a href="#g-buffer">fixed-size buffer</a>. And with the exact errors the
+subject asks for:</p>
+<pre><code>fd = open(argv[1], O_RDONLY);
+if (fd &lt; 0)
+{
+	ft_putstr_fd("Cannot read file.\n", 2);
+	return (1);
+}
+while ((n = read(fd, buf, 4096)) &gt; 0)
+	write(1, buf, n);
+close(fd);</code></pre>
+<p>With no <a href="#g-argc">arguments</a> it prints <code>File name missing.</code>; with too many,
+<code>Too many arguments.</code>; if the file cannot be read, <code>Cannot read file.</code> —
+all of them to standard error and with a newline.</p>
+<div class="trasfondo"><b>File descriptors and syscalls</b> — A <a href="#g-fd"><em>file descriptor</em></a>
+(fd) is a plain integer the kernel uses to identify something open: a file, the terminal, a
+socket. Three are always open at startup: <code>0</code> is standard input,
+<code>1</code> standard output, <code>2</code> standard error. <a href="#g-open"><code>open</code></a> returns a
+new fd (or <code>-1</code> if it fails); <a href="#g-read"><code>read</code></a> copies bytes from the fd into a buffer and returns
+how many it read (<code>0</code> = end of file); <code>write</code> dumps them to another fd;
+<code>close</code> releases the descriptor. These are <a href="#g-syscall"><strong>system calls</strong></a>: they are not
+handled by your program but by the operating system kernel. Here, for the first time, there is no
+<code>printf</code> and no automatic buffering: you talk to the disk directly, in chunks of a
+fixed buffer, which is how everything works underneath.</div>
+</div>
+
+<div class="card" id="ex01">
+<h2><span class="ex">ex01</span>cat</h2>
+<div class="meta"><span>Deliverable: <b>Makefile</b> + program</span><span>Functions: <b>open, read, write, close, strerror, basename</b></span></div>
+<p>An <code>ft_cat</code> that does the same as the system <code>cat</code>: it concatenates the
+files it is given (or reads from <a href="#g-std">standard input</a> if there are none) and, when a file
+fails, prints an error in <code>cat</code>'s format and carries on with the rest.</p>
+<pre><code>ft_cat: nofile: No such file or directory</code></pre>
+<p>The message is built with <a href="#g-basename"><code>basename(argv[0])</code></a> (the program name),
+<a href="#g-errno"><code>strerror(errno)</code></a> (the description of the system error) and is written to standard
+error. The <a href="#g-codigo-salida">exit status</a> is <code>1</code> if any file failed.</p>
+<div class="trasfondo"><b><code>stderr</code> vs <code>stdout</code>, <code>errno</code> and exit
+statuses</b> — The reason for having <em>two</em> separate outputs is being able to <a href="#g-redireccion">redirect</a> the result
+without mixing it with the warnings: <code>ft_cat *.txt &gt; all.txt</code> sends the contents to the file
+(fd 1) while errors keep showing on screen (fd 2). <code>errno</code> is a
+global variable that the system sets when a call fails (for instance, "does not exist"); it is not readable
+on its own, so <code>strerror(errno)</code> turns it into text. <code>basename</code> trims
+the program path down to just its name, so that the error says <code>ft_cat:</code> and not the whole
+path. And the <strong>exit status</strong> (the <code>return</code> of <code>main</code>) is the
+channel through which a program tells the shell whether it went well (<code>0</code>) or badly (non
+zero): that is what the <code>&amp;&amp;</code> from the shell module chain on.</div>
+</div>
+
+<div class="card" id="ex02">
+<h2><span class="ex">ex02</span>tail</h2>
+<div class="meta"><span>Deliverable: <b>Makefile</b> + program</span><span>Functions: <b>+ malloc, free</b></span></div>
+<p>An <code>ft_tail</code> that replicates <code>tail</code>, handling only the <code>-c</code> option
+(the last N bytes). With several files, it puts the <code>==&gt; name &lt;==</code> header first,
+like the real <code>tail</code>.</p>
+<pre><code>$ ft_tail -c 5 file
+$ ft_tail -c 3 a b
+==&gt; a <span></span>&lt;==
+...
+==&gt; b <span></span>&lt;==
+...</code></pre>
+<p>The solution first measures the file size by reading all of it, works out how many bytes to skip
+(<code>size − N</code>), and on a second pass writes only the tail. It accepts the option attached
+(<code>-c5</code>) or separate (<code>-c 5</code>).</p>
+<div class="trasfondo"><b>Buffers and the "last N" problem</b> — <code>tail</code> has an
+underlying difficulty: to give the <em>last</em> bytes you have to reach the end first, and a
+file is read from start to finish. Without being able to jump straight there (no
+<code>lseek</code> here), the way is to read in blocks with a <a href="#g-buffer">fixed buffer</a> while keeping count of the <a href="#g-offset">position</a>,
+and start writing only once you cross the <code>size − N</code> threshold. It is the first exercise
+that forces you to reason about <em>how much</em> has been read and not just <em>what</em>: the buffer is not the
+whole file, it is a window that slides along. That <a href="#g-read"><code>read</code></a> can return fewer
+bytes than requested (so you have to call it in a loop) is the lesson carried over from ex00.</div>
+</div>
+
+<div class="card" id="ex03">
+<h2><span class="ex">ex03</span>hexdump</h2>
+<div class="meta"><span>Deliverable: <b>Makefile</b> + program</span><span>Functions: <b>+ malloc, free</b></span></div>
+<p>An <code>ft_hexdump</code> that reproduces the system <code>hexdump</code> (default
+format, no options): the <a href="#g-offset">offset</a> in <a href="#g-byte">hexadecimal</a> and, for every 16 bytes, groups of two bytes
+in hexadecimal.</p>
+<pre><code>$ ft_hexdump greeting.txt
+0000000 6548 6c6c 206f 6f77 6c72 2164
+000000c</code></pre>
+<div class="trasfondo"><b>Bytes, endianness and matching to the byte</b> — <code>hexdump</code>'s default
+format hides a revealing detail: each group is <em>two</em> bytes read as a
+16-bit number, and since the machine is <a href="#g-endianness"><strong>little-endian</strong></a> (the least significant byte
+comes first in memory), the two bytes come out in reverse order. That is why "He" (bytes
+<code>48 65</code>) is printed as <code>6548</code>: the program reads the pair and shows it as a
+word, high byte first. A lone byte at the end is padded with <code>00</code>. The
+offset is in hexadecimal, and the final line gives the total number of bytes. Reproducing this
+<em>exactly</em> — including the space padding of the last line so that it stays aligned —
+is what makes the output match the real tool byte for byte: the underlying lesson is
+that a file is not "text", it is a sequence of bytes, and seeing those raw bytes is what
+lets you understand formats, headers and the "magic numbers" of Shell 00's <code>ft_magic</code>.</div>
+</div>
+
+<div class="card" id="preguntas">
+<h2><span class="ex">?</span>Likely evaluation questions</h2>
+<p>What your evaluator is likely to ask, with a short answer and a link to the section
+where it is explained in depth. They are grouped into: descriptors and reading, errors, and
+<code>tail</code> and <code>hexdump</code>. The quickest way to check your programs during the
+evaluation is to compare them with the system command: <code>diff &lt;(./ft_tail -c 5 f) &lt;(tail -c 5 f)</code>.
+Before looking at the answer, try answering it yourself.</p>
+
+<h3>Descriptors and reading</h3>
+<details id="q-fd">
+<summary>What is a file descriptor and what are 0, 1 and 2?</summary>
+<p>An integer the kernel uses to identify something the process has open; <code>open</code> gives it and
+<code>read</code>/<code>write</code>/<code>close</code> use it. 0 is standard input, 1
+standard output and 2 standard error, already open at startup. The first <code>open</code> usually
+returns 3. → <a href="#g-fd">descriptor</a>, <a href="#g-std">0, 1 and 2</a></p>
+</details>
+<details id="q-bucle">
+<summary>Why does <code>read</code> go in a loop and why do you write <code>n</code> bytes and not the whole buffer?</summary>
+<p>Because the file can be bigger than the buffer and <code>read</code> returns at most what
+fits: you repeat until it returns 0. And because it can return less than requested, especially on the
+last iteration; writing the whole buffer would spit out leftovers from the previous one.
+→ <a href="#ex00">ex00</a>, <a href="#g-read">read</a></p>
+</details>
+<details id="q-buffer">
+<summary>Why a fixed-size buffer, and what size?</summary>
+<p>Because <code>malloc</code> is forbidden in ex00 and ex01 and the subject asks for a fixed-size
+array, under about 30 KB in ex01. It is a local array, so it lives on the stack: with a small stack
+limit (<code>ulimit -s</code>), a buffer that is too big kills the program. With 1 MB and
+<code>ulimit -s 512</code>, it exits with 139 (segmentation violation signal). A size like 4096 is
+more than fine. → <a href="#g-buffer">buffer</a></p>
+</details>
+<details id="q-stdin">
+<summary>What does your <code>ft_cat</code> do with no arguments?</summary>
+<p>The same as <code>cat</code>: read from standard input (fd 0) and copy it to the output until
+end of file, which in the terminal you send with <kbd>Ctrl</kbd>+<kbd>D</kbd>. You can also test it with
+a pipe: <code>echo hello | ./ft_cat</code>. → <a href="#ex01">ex01</a></p>
+</details>
+<details id="q-close">
+<summary>Why do you close each file?</summary>
+<p>Because each process has a maximum number of descriptors open at once. An
+<code>ft_cat</code> that opened many files without <code>close</code> would end up getting
+<code>-1</code> from <code>open</code> for files that exist. → <a href="#g-fd">descriptor</a></p>
+</details>
+
+<h3>Errors</h3>
+<details id="q-stderr">
+<summary>Why do errors go to output 2?</summary>
+<p>So that redirecting the result doesn't take the errors with it: with <code>./ft_cat a nofile &gt; all</code>
+the contents go to the file and you still see the error. The subject demands it (“on the output
+reserved for them”).
+→ <a href="#ex01">ex01</a>, <a href="#g-redireccion">redirection</a></p>
+</details>
+<details id="q-mensaje">
+<summary>How do you build the message <code>ft_cat: nofile: No such file or directory</code>?</summary>
+<p>Three pieces to fd 2: <code>basename(argv[0])</code>, the file name as it was passed and
+<code>strerror(errno)</code>, read right after the <code>open</code> that failed, separated by
+<code>": "</code> and with a newline. It is <code>cat</code>'s format, which gives
+<code>cat: nofile: No such file or directory</code>. → <a href="#g-errno">errno</a>,
+<a href="#g-basename">basename</a></p>
+</details>
+<details id="q-salida">
+<summary>If a file fails, what does <code>ft_cat</code> return, and does it carry on with the others?</summary>
+<p>It carries on with the others and returns 1 at the end, like <code>cat</code>: <code>cat nofile; echo $?</code>
+prints the error and <code>1</code>. It returns 0 only if everything went well.
+→ <a href="#g-codigo-salida">exit status</a></p>
+</details>
+
+<h3>tail and hexdump</h3>
+<details id="q-tail-grande">
+<summary>What does <code>ft_tail -c N</code> do if the file has fewer than N bytes? And with several files?</summary>
+<p>If N is larger than the size, it outputs the whole file (<code>tail -c 100</code> on a
+3-byte file gives all 3). With several files, before each one it writes <code>==&gt; name &lt;==</code>
+and separates one block from the next with a blank line; a file that doesn't exist gives an error on
+output 2 and the rest carry on. → <a href="#ex02">ex02</a>, <a href="#g-offset">offset</a></p>
+</details>
+<details id="q-endian">
+<summary>Why does <code>hexdump</code> show <code>6548</code> for “He” and not <code>4865</code>?</summary>
+<p>Because the default format reads bytes two at a time as 16-bit integers, and the machine is
+little-endian: the first byte (<code>48</code>, the H) is the low-order one and is written on the right.
+<code>hexdump -C</code> does show the bytes in order, <code>48 65</code>.
+→ <a href="#ex03">ex03</a>, <a href="#g-endianness">little-endian</a></p>
+</details>
+<details id="q-hexdump-casos">
+<summary>What special cases does <code>hexdump</code>'s output have?</summary>
+<p>Three that you have to imitate to the byte: an odd number of bytes pads the last group with
+<code>00</code> (<code>abcde</code> ends in <code>0065</code>); identical consecutive lines are
+replaced by a <code>*</code>; and the last line is just the final offset, the size in
+hexadecimal (<code>000000c</code> for 12 bytes). An empty file prints nothing.
+→ <a href="#g-repeticion">repeated lines</a>, <a href="#g-offset">offset</a></p>
+</details>
+</div>
+
+<footer>42.zenidx.com — C 10 · <a href="013_c11.html">continue with C 11 →</a></footer>
+</div>
+<script src="../../toc.js?v=20261226" defer></script>
+</body>
+</html>

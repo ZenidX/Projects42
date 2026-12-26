@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>42.zenidx.com — 42 Barcelona, explained</title>
+<link rel="stylesheet" href="../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="index.html" class="active">Home</a>
+      <a href="#piscine">Piscine</a>
+      <a href="#cursus">Cursus</a>
+      <a href="outercore.html">Outer core</a>
+      <a href="galaxia.html">Galaxy</a>
+      <a href="zen.html">Zen system</a>
+      <a class="lang" href="../index.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>42 Barcelona, explained</h1>
+<p class="sub">The piscine and the cursus at 42 Barcelona (account <code>xalara</code>): every
+project solved, explained and with its background. Jump to the <a href="#piscine">piscine</a>
+or the <a href="#cursus">cursus</a>.</p>
+
+<div class="grid">
+  <a class="mod" href="galaxia.html">
+    <div class="t">Galaxy ✦</div>
+    <div class="d">All the projects on one map: the piscine at the centre and each cursus rank in its own orbit, showing what is done, what is in progress and what is pending.</div>
+  </a>
+  <a class="mod" href="zen.html">
+    <div class="t">Zen system</div>
+    <div class="d">How the work gets done: packs, panes that watch the Norm and the tests, home-made testers, the master libft and submissions to vogsphere.</div>
+  </a>
+</div>
+
+<ul class="toc">
+  <li><a href="#que-es-42">What is 42</a></li>
+  <li><a href="#que-es-la-piscine">What is the piscine</a></li>
+  <li><a href="#piscine">The piscine, module by module</a></li>
+  <li><a href="#cursus">The cursus</a></li>
+  <li><a href="#rank0">Rank 00 · getting started</a></li>
+  <li><a href="#rank1">Rank 01 · C fundamentals</a></li>
+  <li><a href="#rank2">Rank 02 · Python and systems</a></li>
+  <li><a href="#rank3">Rank 03 · concurrency, graphs and AI</a></li>
+  <li><a href="#rank4">Rank 04 · networks, games and RAG</a></li>
+  <li><a href="#rank5">Rank 05 · containers, servers and agents</a></li>
+  <li><a href="#rank6">Rank 06 · transcendence</a></li>
+  <li><a href="#outercore">The outer core</a></li>
+  <li><a href="#sobre">About these solutions</a></li>
+</ul>
+
+<h2 id="que-es-42">What is 42</h2>
+<p><strong>42</strong> is a programming school founded in Paris in 2013 by Xavier Niel
+(founder of Free/Iliad). Its model breaks with traditional teaching on three fronts:
+it is <strong>free</strong>, it has <strong>no teachers and no classes</strong>, and it runs on
+<strong>peer-to-peer learning</strong>: you grade projects and
+other students grade yours, face to face. The curriculum is gamified — projects,
+levels, achievements — and everyone moves at their own pace.</p>
+<p>Today the network has dozens of campuses around the world. <strong>42 Barcelona</strong> opened in 2022,
+backed by Fundación Telefónica together with Barcelona Activa, in the Parc Tecnològic de Nou Barris.</p>
+
+<div class="trasfondo"><b>Why "42"?</b> — It is the ultimate geek reference: in
+Douglas Adams' <em>The Hitchhiker's Guide to the Galaxy</em>, a supercomputer spends
+7.5 million years computing the "answer to the ultimate question of life, the universe and
+everything". The answer is <strong>42</strong>; the problem is that nobody knows what exactly the
+question was. The whole school is sprinkled with nods to the novel, as you will see below.</div>
+
+<h2 id="que-es-la-piscine">What is the piscine</h2>
+<p>The <strong>piscine</strong> ("swimming pool" in French) is 42's selection process: about
+4 intensive weeks on campus, with no prior requirements — you don't need to know how to program, or
+have a degree or a CV. They throw you into the pool and you either swim or you swim. Day after day you solve
+<strong>shell</strong> modules (the Unix terminal) and <strong>C</strong> modules, on Fridays there is an exam with no
+internet or notes, and at weekends <em>rushes</em> (group projects). At the end, the
+campus uses all of that to decide who gets into the cursus.</p>
+<p>Evaluation stands on two legs:</p>
+<ul>
+  <li><strong>Peer evaluation</strong>: you defend your code in front of other pisciners, who
+  question you until they are sure you understand what you submitted.</li>
+  <li>The <strong>Moulinette</strong>: 42's automatic grader. In French, a "moulinette" is a
+  hand-cranked food mill — the machine that grinds up your submission. That is literal: it checks file
+  names, permissions, output byte by byte. One extra space means a zero.</li>
+</ul>
+
+<div class="trasfondo"><b>House vocabulary</b> — Submissions go through git to
+<strong>Vogsphere</strong>, the school's server: in Adams' novel, Vogsphere is the
+home planet of the Vogons, the ruthless bureaucrats of the galaxy — the perfect name for the
+machine that decides whether your submission counts. Students' programs carry the
+<code>ft_</code> prefix (<em>forty-two</em>), and the campus is organised into <em>clusters</em> of iMacs.</div>
+
+<h2 id="piscine">The piscine, module by module</h2>
+<p>The piscine starts with two <strong>shell</strong> modules (living in the terminal: permissions,
+git, pipes) and continues with fourteen <strong>C</strong> modules, from C 00 to C 13, which build the language
+concept by concept: first a single <code>write</code>, then pointers, strings, dynamic
+memory, the preprocessor, libraries, function pointers, lists and trees. Each page
+documents the module exercise by exercise with its solution and its <strong>background</strong>: which
+new concept each one forces you to learn and why the language (or Unix) is the way it is —
+which is exactly what the piscine sequence is designed to teach.</p>
+<p>Weekends are for the <strong>rushes</strong>, 48-hour group projects with
+teammates you don't get to choose, and the piscine ends with <strong>BSQ</strong>, the final project:
+finding the largest square in a map, reading real files and without leaking memory.</p>
+
+<div class="grid">
+  <a class="mod" href="piscine/000_shell00.html">
+    <div class="t">Shell 00</div>
+    <div class="d">Files and permissions, tar, SSH, ls, git, diff/patch, find and magic files.</div>
+  </a>
+  <a class="mod" href="piscine/001_shell01.html">
+    <div class="t">Shell 01</div>
+    <div class="d">Pipes and filters: groups, find, MACs, impossible quoting, awk/sed, odd bases.</div>
+  </a>
+  <a class="mod" href="piscine/002_c00.html">
+    <div class="t">C 00</div>
+    <div class="d">Only <code>write</code>: loops, ASCII, combinations, recursion and INT_MIN.</div>
+  </a>
+  <a class="mod" href="piscine/003_c01.html">
+    <div class="t">C 01</div>
+    <div class="d">Pointers: addresses, swap, output parameters, arrays and your first sort.</div>
+  </a>
+  <a class="mod" href="piscine/004_c02.html">
+    <div class="t">C 02</div>
+    <div class="d">Strings and ASCII: is_alpha and friends, uppercase, strlcpy, non-printables.</div>
+  </a>
+  <a class="mod" href="piscine/005_c03.html">
+    <div class="t">C 03</div>
+    <div class="d">Comparing and concatenating: strcmp, strncmp, strcat, strstr — the libc contract.</div>
+  </a>
+  <a class="mod" href="piscine/006_c04.html">
+    <div class="t">C 04</div>
+    <div class="d">Numbers and text: putnbr, atoi and arbitrary numeric bases.</div>
+  </a>
+  <a class="mod" href="piscine/007_c05.html">
+    <div class="t">C 05</div>
+    <div class="d">Recursion vs iteration: factorial, powers, fibonacci, sqrt, primes.</div>
+  </a>
+  <a class="mod" href="piscine/008_c06.html">
+    <div class="t">C 06</div>
+    <div class="d">argc/argv: who calls main and what it gets passed.</div>
+  </a>
+  <a class="mod" href="piscine/009_c07.html">
+    <div class="t">C 07</div>
+    <div class="d">The heap: malloc, strdup, ranges, join, split — and who frees what.</div>
+  </a>
+  <a class="mod" href="piscine/010_c08.html">
+    <div class="t">C 08</div>
+    <div class="d">The preprocessor: headers, include guards, macros, structs.</div>
+  </a>
+  <a class="mod" href="piscine/011_c09.html">
+    <div class="t">C 09</div>
+    <div class="d">Libraries and Makefile: compiling for real, linking, not relinking.</div>
+  </a>
+  <a class="mod" href="piscine/012_c10.html">
+    <div class="t">C 10</div>
+    <div class="d">Programs with files: open/read/close, stderr and exit codes.</div>
+  </a>
+  <a class="mod" href="piscine/013_c11.html">
+    <div class="t">C 11</div>
+    <div class="d">Function pointers: callbacks, map/filter in C and genericity with void*.</div>
+  </a>
+  <a class="mod" href="piscine/014_c12.html">
+    <div class="t">C 12</div>
+    <div class="d">Linked lists: the first data structure you build from start to finish.</div>
+  </a>
+  <a class="mod" href="piscine/015_c13.html">
+    <div class="t">C 13</div>
+    <div class="d">Binary trees: structural recursion and traversals.</div>
+  </a>
+  <a class="mod" href="piscine/016_rush00.html">
+    <div class="t">Rush 00</div>
+    <div class="d">First group rush: drawing a rectangle with write and the order of the ifs.</div>
+  </a>
+  <a class="mod" href="piscine/017_rush01.html">
+    <div class="t">Rush 01</div>
+    <div class="d">Skyscrapers: permutations numbered with factorials and row-by-row backtracking.</div>
+  </a>
+  <a class="mod" href="piscine/018_rush02.html">
+    <div class="t">Rush 02</div>
+    <div class="d">Numbers into words with a dictionary: reading files, parsing and digits as text.</div>
+  </a>
+  <a class="mod" href="piscine/019_bsq.html">
+    <div class="t">BSQ</div>
+    <div class="d">Final project: the largest square in a map, strict validation and Moulinette.</div>
+  </a>
+</div>
+
+<h2 id="cursus">The cursus</h2>
+<p>Whoever passes the piscine joins the <strong>42cursus</strong>, the <em>common core</em>: about
+two years of projects that are no longer submitted day by day but at your own pace, each with its
+peer evaluation and its Moulinette. The cursus is organised into <strong>ranks</strong>
+(00 to 06): each rank is a group of projects you have to finish, closed off by an exam,
+before you can move on to the next.</p>
+<p>This account follows <strong>42next</strong>, the new common core path. It keeps the
+C foundations of the classic cursus (Libft, ft_printf, get_next_line) and then turns towards Python,
+systems, AI and networks instead of the graphics and shell of the old path. Some projects
+exist in both versions: 42next's push_swap, for instance, is done in pairs and asks for
+four sorting strategies and a disorder index.</p>
+
+<div class="trasfondo"><b>The library that goes with you</b> — The first cursus project
+consists of rewriting half of libc in your own library, <code>libft</code>. The system
+libc functions are forbidden almost everywhere, so libft becomes your
+toolbox: ft_printf links against it, push_swap keeps its stacks in its <code>t_list</code> lists, and
+every project adds some piece to it. That is why it is worth writing it well.</div>
+
+<!-- cursus:begin (generated) -->
+<h3 id="rank0">Rank 00 · getting started</h3>
+<div class="grid">
+  <a class="mod" href="cursus/M0/000_C-piscine-reloaded.html">
+    <div class="t">C-piscine-reloaded</div>
+    <div class="d">A review of the piscine in 28 exercises: shell, pointers, malloc, structs, Makefile and open/read.</div>
+  </a>
+  <a class="mod" href="cursus/M0/001_Libft.html">
+    <div class="t">Libft</div>
+    <div class="d">43 functions by hand: libc, memmove, split, itoa with INT_MIN, t_list and libft.a.</div>
+  </a>
+</div>
+<h3 id="rank1">Rank 01 · C fundamentals</h3>
+<div class="grid">
+  <a class="mod" href="cursus/M1/100_ft_printf.html">
+    <div class="t">ft printf</div>
+    <div class="d">Variadic functions: va_arg, type promotion, cspdiuxX%, bases and a libft inside.</div>
+  </a>
+  <a class="mod" href="cursus/M1/101_get_next_line.html">
+    <div class="t">get next line</div>
+    <div class="d">Static variables: reading in chunks with BUFFER_SIZE, keeping the leftover, EOF, leaks and multiple fds.</div>
+  </a>
+  <a class="mod" href="cursus/M1/102_push_swap.html">
+    <div class="t">push swap</div>
+    <div class="d">Two stacks and 11 moves: ranks, disorder, selection, chunks, radix and adaptive LIS.</div>
+  </a>
+  <a class="mod" href="cursus/M1/103_Exam_atonement.html">
+    <div class="t">Exam atonement <span class="tag pend">pending</span></div>
+    <div class="d">The second chance at rank 01 for anyone without the Libft exam quest.</div>
+  </a>
+</div>
+<h3 id="rank2">Rank 02 · Python and systems</h3>
+<p><b>Where it stands:</b> Python modules 00 to 04 are submitted and the current one is
+<a href="cursus/M2/207_Python_Module_05_bis.html">Python Module 05 bis</a>.</p>
+<div class="trasfondo"><b>Two routes over the same stretch</b> — Between Module 04 and Module 09
+the intra offers two paths, and following one is enough. The <strong>classic route</strong> is
+four modules: 05 (Code Nexus, polymorphism), 06 (The Codex, imports), 07 (DataDeck, design
+patterns) and 08 (The Matrix, virtual environments and dependencies). The <strong>bis
+route</strong> compresses the same into two: <a href="cursus/M2/207_Python_Module_05_bis.html">05 bis</a>
+(another “The Codex”: environments, dependencies, configuration and imports) and
+<a href="cursus/M2/208_Python_Module_06_bis.html">06 bis</a> (another “Code Nexus”: polymorphism,
+factories and strategies). This account follows the bis route; the classic route pages
+stay as an explanation of the subject, with no code.</div>
+<div class="grid">
+  <a class="mod" href="cursus/M2/200_Born2beroot.html">
+    <div class="t">Born2beroot <span class="tag pend">pending</span></div>
+    <div class="d">Your first server: a VM with no graphical environment, encrypted LVM, SSH, firewall, sudo and monitoring.sh.</div>
+  </a>
+  <a class="mod" href="cursus/M2/201_A-Maze-ing.html">
+    <div class="t">A-Maze-ing</div>
+    <div class="d">Mazes in Python: backtracker and Prim, a dead-end-free Pac-Man board, BFS, hexadecimal and a pip package.</div>
+  </a>
+  <a class="mod" href="cursus/M2/202_Python_Module_00.html">
+    <div class="t">Python Module 00</div>
+    <div class="d">First Python after C: print, input, int(), if, for versus recursion and types with mypy.</div>
+  </a>
+  <a class="mod" href="cursus/M2/203_Python_Module_01.html">
+    <div class="t">Python Module 01</div>
+    <div class="d">From script to classes: __main__, Plant, constructor, encapsulation, inheritance and static and class methods.</div>
+  </a>
+  <a class="mod" href="cursus/M2/204_Python_Module_02.html">
+    <div class="t">Python Module 02</div>
+    <div class="d">Exceptions: try/except, raise, several types at once, custom errors and finally.</div>
+  </a>
+  <a class="mod" href="cursus/M2/205_Python_Module_03.html">
+    <div class="t">Python Module 03</div>
+    <div class="d">Collections: argv, lists, tuples, sets, dictionaries, generators and comprehensions.</div>
+  </a>
+  <a class="mod" href="cursus/M2/206_Python_Module_04.html">
+    <div class="t">Python Module 04</div>
+    <div class="d">Files: open, reading and writing, stdin/stdout/stderr and the with statement.</div>
+  </a>
+  <a class="mod" href="cursus/M2/207_Python_Module_05.html">
+    <div class="t">Python Module 05 <span class="tag pend">classic route</span></div>
+    <div class="d">Code Nexus: abstract classes, method overriding and polymorphism. Not being done: 05 bis instead.</div>
+  </a>
+  <a class="mod" href="cursus/M2/207_Python_Module_05_bis.html">
+    <div class="t">Python Module 05 bis <span class="tag">in progress</span></div>
+    <div class="d">Bis route. The Codex: virtual environments, pip and Poetry, secrets in .env, packages and imports.</div>
+  </a>
+  <a class="mod" href="cursus/M2/208_Python_Module_06.html">
+    <div class="t">Python Module 06 <span class="tag pend">classic route</span></div>
+    <div class="d">The Codex: the import system, packages, __init__.py, absolute and relative paths, circular imports.</div>
+  </a>
+  <a class="mod" href="cursus/M2/208_Python_Module_06_bis.html">
+    <div class="t">Python Module 06 bis <span class="tag pend">pending</span></div>
+    <div class="d">Bis route. Code Nexus: ABC, polymorphism, Protocol, abstract factory and strategy.</div>
+  </a>
+  <a class="mod" href="cursus/M2/209_Python_Module_07.html">
+    <div class="t">Python Module 07 <span class="tag pend">classic route</span></div>
+    <div class="d">Creature cards: abstract factory, capabilities as mixins and the strategy pattern.</div>
+  </a>
+  <a class="mod" href="cursus/M2/210_Python_Module_08.html">
+    <div class="t">Python Module 08 <span class="tag pend">classic route</span></div>
+    <div class="d">Virtual environments, pip versus Poetry, numpy/pandas/matplotlib and secrets in .env.</div>
+  </a>
+  <a class="mod" href="cursus/M2/211_Python_Module_09.html">
+    <div class="t">Python Module 09 <span class="tag pend">pending</span></div>
+    <div class="d">Pydantic 2: BaseModel, Field, model_validator, enums, nested models and venv.</div>
+  </a>
+  <a class="mod" href="cursus/M2/212_Python_Module_10.html">
+    <div class="t">Python Module 10 <span class="tag pend">pending</span></div>
+    <div class="d">Lambdas, higher-order functions, closures with nonlocal, functools and decorators with wraps.</div>
+  </a>
+  <a class="mod" href="cursus/M2/213_Exam_Rank_02.html">
+    <div class="t">Exam Rank 02 <span class="tag pend">pending</span></div>
+    <div class="d">The exam that closes rank 02: examshell, no internet, by levels.</div>
+  </a>
+</div>
+<h3 id="rank3">Rank 03 · concurrency, graphs and AI</h3>
+<div class="grid">
+  <a class="mod" href="cursus/M3/300_Codexion.html">
+    <div class="t">Codexion <span class="tag pend">pending</span></div>
+    <div class="d">Threads and mutexes in C: shared dongles, cooldown, fifo/edf scheduler and burnout.</div>
+  </a>
+  <a class="mod" href="cursus/M3/301_Call_Me_Maybe.html">
+    <div class="t">Call Me Maybe <span class="tag pend">pending</span></div>
+    <div class="d">Function calling with a small LLM: 100 % valid JSON with constrained decoding.</div>
+  </a>
+  <a class="mod" href="cursus/M3/302_Fly-in.html">
+    <div class="t">Fly-in <span class="tag pend">pending</span></div>
+    <div class="d">Drones on a graph with capacities: routes, turns and waits without graph libraries.</div>
+  </a>
+  <a class="mod" href="cursus/M3/303_Exam_Rank_03.html">
+    <div class="t">Exam Rank 03 <span class="tag pend">pending</span></div>
+    <div class="d">The 42next rank 03 exam. Format not confirmed yet; provisional page.</div>
+  </a>
+</div>
+<h3 id="rank4">Rank 04 · networks, games and RAG</h3>
+<div class="grid">
+  <a class="mod" href="cursus/M4/400_NetPractice.html">
+    <div class="t">NetPractice <span class="tag pend">pending</span></div>
+    <div class="d">IPv4 by hand: masks, CIDR, gateways and routes in 10 simulated networks.</div>
+  </a>
+  <a class="mod" href="cursus/M4/401_Pac-Man.html">
+    <div class="t">Pac-Man <span class="tag pend">pending</span></div>
+    <div class="d">Pac-Man in Python: someone else's A-Maze-ing maze, ghosts, high scores and publishing.</div>
+  </a>
+  <a class="mod" href="cursus/M4/402_RAG_against_the_machine.html">
+    <div class="t">RAG against the machine <span class="tag pend">pending</span></div>
+    <div class="d">RAG over the vLLM codebase: chunking, BM25/TF-IDF, Qwen3-0.6B and recall@k.</div>
+  </a>
+  <a class="mod" href="cursus/M4/403_Exam_Rank_04.html">
+    <div class="t">Exam Rank 04 <span class="tag pend">pending</span></div>
+    <div class="d">The rank 04 exam in 42next: format to be confirmed, provisional page.</div>
+  </a>
+</div>
+<h3 id="rank5">Rank 05 · containers, servers and agents</h3>
+<div class="grid">
+  <a class="mod" href="cursus/M5/500_Inception.html">
+    <div class="t">Inception <span class="tag pend">pending</span></div>
+    <div class="d">NGINX with TLS, WordPress and MariaDB in your own containers with docker compose inside a VM.</div>
+  </a>
+  <a class="mod" href="cursus/M5/501_Agent_Smith.html">
+    <div class="t">Agent Smith <span class="tag pend">pending</span></div>
+    <div class="d">A hand-built LLM agent: think-code-observe loop, sandbox, MCP, MBPP and SWE-bench.</div>
+  </a>
+  <a class="mod" href="cursus/M5/502_The_Answer_Protocol.html">
+    <div class="t">The Answer Protocol <span class="tag pend">pending</span></div>
+    <div class="d">Multiplayer MUD: TCP server, CLI client and GUI following your own RFC. In a group.</div>
+  </a>
+  <a class="mod" href="cursus/M5/503_tree_nity.html">
+    <div class="t">tree nity <span class="tag pend">pending</span></div>
+    <div class="d">A Kafka-style message queue: topics, offsets, Unix IPC, your own hashmap and trie.</div>
+  </a>
+  <a class="mod" href="cursus/M5/504_Exam_Rank_05.html">
+    <div class="t">Exam Rank 05 <span class="tag pend">pending</span></div>
+    <div class="d">The 42next rank 05 exam: format not confirmed yet; provisional page.</div>
+  </a>
+</div>
+<h3 id="rank6">Rank 06 · transcendence</h3>
+<div class="grid">
+  <a class="mod" href="cursus/M6/600_ft_transcendence.html">
+    <div class="t">ft transcendence <span class="tag pend">pending</span></div>
+    <div class="d">Full-stack web app in a team of 4–5: your own idea, HTTPS, Docker and 14 module points.</div>
+  </a>
+  <a class="mod" href="cursus/M6/601_ft_resume.html">
+    <div class="t">ft resume <span class="tag pend">pending</span></div>
+    <div class="d">In pairs: interview your partner, write their CV as a PDF and defend it in front of the client.</div>
+  </a>
+  <a class="mod" href="cursus/M6/602_Exam_Rank_06.html">
+    <div class="t">Exam Rank 06 <span class="tag pend">pending</span></div>
+    <div class="d">Last exam of the common core: 42next format still to be confirmed; provisional page.</div>
+  </a>
+</div>
+<!-- cursus:end -->
+
+<h2 id="outercore">The outer core</h2>
+<p>Once you validate the common core, the <strong>outer core</strong> opens up: 146
+specialisation projects spread across nine branches, which can be taken in any order. Within
+each branch there are chains (snow-crash before rainfall, the kfs ones one after another). None
+of them has been started yet: the <a href="outercore.html">outer core page</a> lists them all with their
+duration and requirements, and the <a href="galaxia.html">galaxy</a> draws them as the outer
+ring.</p>
+<div class="grid">
+  <a class="mod" href="outercore.html#algo">
+    <div class="t">Algorithms, AI and data <span class="tag pend">22</span></div>
+    <div class="d">Search algorithms, machine learning, computer vision, data and quantum computing.</div>
+  </a>
+  <a class="mod" href="outercore.html#seguridad">
+    <div class="t">Security <span class="tag pend">19</span></div>
+    <div class="d">Binary exploitation, reverse engineering, lab malware, forensics and pentesting.</div>
+  </a>
+  <a class="mod" href="outercore.html#devops">
+    <div class="t">DevOps and networks <span class="tag pend">14</span></div>
+    <div class="d">Networking from the socket up (ping, traceroute, nmap), Kubernetes, cloud, BGP, Active Directory and observability.</div>
+  </a>
+  <a class="mod" href="outercore.html#web">
+    <div class="t">Web and mobile <span class="tag pend">16</span></div>
+    <div class="d">Websites from zero to full stack, mobile apps, framework piscines and web3.</div>
+  </a>
+  <a class="mod" href="outercore.html#sistema">
+    <div class="t">System and kernel <span class="tag pend">26</span></div>
+    <div class="d">malloc, nm, strace, ft_ls, 42sh, Linux kernel modules and a kernel of your own (kfs).</div>
+  </a>
+  <a class="mod" href="outercore.html#graficos">
+    <div class="t">Graphics and video games <span class="tag pend">18</span></div>
+    <div class="d">OpenGL, engines, ray tracing, voxels, Unity and online games.</div>
+  </a>
+  <a class="mod" href="outercore.html#cripto">
+    <div class="t">Cryptography and maths <span class="tag pend">9</span></div>
+    <div class="d">Linear and Boolean algebra, automata, cryptography (ft_ssl) and Kalman filters.</div>
+  </a>
+  <a class="mod" href="outercore.html#desarrollo">
+    <div class="t">Development <span class="tag pend">17</span></div>
+    <div class="d">Compilers (ft_lex, ft_yacc, cc1), virtual machines, Java, OCaml and advanced C++.</div>
+  </a>
+  <a class="mod" href="outercore.html#pro">
+    <div class="t">Professional experience <span class="tag pend">5</span></div>
+    <div class="d">Internships, part-time work and startups: the step from campus to company.</div>
+  </a>
+</div>
+
+<h2 id="sobre">About these solutions</h2>
+<p>The solutions published here belong to the <code>xalara</code> account at 42 Barcelona.
+The piscine ones are <strong>solved and verified</strong>: each exercise was tested on a real Linux
+(Ubuntu/WSL) against what the subject asks for — exact permissions and dates in the tar files, output
+compared with <code>cat -e</code>, positives and negatives in the magic file, and independent
+arithmetic verification in the bases exercise. The original subjects (v5.0 and v8.1, in
+Spanish) explicitly ask you not to delegate your reasoning to an AI during the piscine; this site
+is the opposite of a shortcut: every solution comes with an explanation of why it works,
+which is exactly what peer evaluation is going to demand of you.</p>
+<p>The cursus pages follow the same idea, but with bigger projects: instead of going
+exercise by exercise, they walk through the code layer by layer, in the order it is best understood.
+Projects marked <span class="tag">in progress</span> are extended as they get
+finished.</p>
+
+<footer>42.zenidx.com — ZenidX. The subjects belong to 42; the solutions and explanations
+are my own.</footer>
+</div>
+<script src="../toc.js?v=20261226" defer></script>
+</body>
+</html>

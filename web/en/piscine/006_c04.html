@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C 04 — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../index.html">Home</a>
+      <a href="../index.html#piscine" class="active">Piscine</a>
+      <a href="../index.html#cursus">Cursus</a>
+      <a href="../outercore.html">Outer core</a>
+      <a href="../galaxia.html">Galaxy</a>
+      <a href="../zen.html">Zen system</a>
+      <a class="lang" href="../../piscine/006_c04.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>C Piscine — C 04</h1>
+<p class="sub">The bridge between text and numbers. You write <code>ft_strlen</code>,
+<code>ft_putstr</code>, <code>ft_putnbr</code>, <code>ft_atoi</code> and their versions in an
+arbitrary base. 6 exercises (ex00–ex05).</p>
+
+<div class="trasfondo"><b>Numbers, bases and representation</b> — The theme of the module. An
+<code>int</code> in memory is a <a href="#g-complemento-dos">bit pattern</a>; “42” is only <em>one way of writing it</em> in
+<a href="#g-base">base 10</a>. The same quantity is <code>101010</code> in <a href="#g-binario">binary</a>, <code>2a</code> in hexadecimal or
+<code>52</code> in octal: the notation changes, not the value. Converting text→number (<code>atoi</code>)
+and number→text (<code>putnbr</code>) means translating between those representations, and doing it <em>in
+any base</em> forces you to understand positional notation at its root: each digit is worth its symbol times
+the base raised to its position. This module is also the first contact with the limits of
+<code>int</code> —<a href="#g-overflow"><em>overflow</em></a>— and with the most poisonous case in all of C: <a href="#g-int-min"><code>INT_MIN</code></a>,
+the negative that has no positive.</p></div>
+
+<ul class="toc">
+  <li><a href="#glosario">G — Theory glossary</a></li>
+  <li><a href="#ex00">ex00 — ft_strlen</a></li>
+  <li><a href="#ex01">ex01 — ft_putstr</a></li>
+  <li><a href="#ex02">ex02 — ft_putnbr</a></li>
+  <li><a href="#ex03">ex03 — ft_atoi</a></li>
+  <li><a href="#ex04">ex04 — ft_putnbr_base</a></li>
+  <li><a href="#ex05">ex05 — ft_atoi_base</a></li>
+  <li><a href="#preguntas">? — Likely questions</a></li>
+</ul>
+
+<div class="card" id="glosario">
+<h2><span class="ex">G</span>Theory glossary</h2>
+<p>C 04 translates between text and numbers, and for that you need to know how a number is written in a
+base, how the machine stores it and where its limits are. Here each idea is explained from scratch,
+with an example taken from the module itself. In the rest of the page, the first time one of
+these terms shows up in each card it carries a link to its entry.</p>
+
+<h3>Text and output</h3>
+<details id="g-cadena">
+<summary>C string and null terminator (<code>\0</code>)</summary>
+<p>A string in C is a row of <code>char</code>s next to each other in memory ending in a byte with
+value 0, the <em>null terminator</em> (<code>'\0'</code>). The length isn't stored anywhere:
+to know it you have to count up to that 0. <code>"42"</code> takes 3 bytes: <code>'4'</code>,
+<code>'2'</code> and <code>'\0'</code>.</p>
+<p><code>ft_strlen</code> is exactly that count, and <code>ft_putstr</code> uses the same
+condition, <code>while (str[i])</code>, to know when to stop writing.</p>
+</details>
+<details id="g-write">
+<summary><code>write</code>, file descriptors, stdout and stderr</summary>
+<p><code>write(fd, address, n)</code> writes <code>n</code> bytes starting at a memory
+address to the destination <code>fd</code>. The <code>fd</code> (<em>file descriptor</em>) is a
+small number that identifies an open destination: every program starts with 0 (standard input,
+stdin), 1 (standard output, stdout) and 2 (error output, stderr). It is declared in
+<code>&lt;unistd.h&gt;</code>.</p>
+<p>In C 04 it is always <code>write(1, &amp;c, 1)</code>: one byte at a time to stdout. That is why
+<code>ft_putnbr</code> can't write the number <code>4</code> directly: it has to hold the
+character <code>'4'</code> in a variable and pass its address.</p>
+</details>
+<details id="g-syscall">
+<summary>System call (<em>syscall</em>)</summary>
+<p>A program can't touch the screen or the disk on its own: it asks the operating system
+core (the <em>kernel</em>) through a system call. <code>write</code> is an almost
+direct wrapper around the syscall of the same name. <code>printf</code>, on the other hand, is a library
+function: it formats the text, stores it in a buffer and eventually ends up calling
+<code>write</code>.</p>
+<p>Each syscall costs far more than a normal function, so writing byte by byte, as
+<code>ft_putstr</code> does, is slow. For the piscine it doesn't matter; it will later on.</p>
+</details>
+<details id="g-ascii">
+<summary>ASCII and the <code>'0'</code> trick</summary>
+<p>To the computer each character is a number according to the ASCII table: <code>'0'</code> is 48,
+<code>'1'</code> is 49… up to <code>'9'</code>, 57. Since the digits are consecutive, the value of a
+written digit is <code>c - '0'</code>, and the character for a value from 0 to 9 is <code>v + '0'</code>.</p>
+<p><code>ft_atoi</code> uses the former (<code>str[i] - '0'</code>) and <code>ft_putnbr</code> the latter
+(<code>n % 10 + '0'</code>). In the base versions this no longer works: the symbols of
+<code>"0123456789ABCDEF"</code> are not consecutive in ASCII (<code>'9'</code> is 57 and
+<code>'A'</code>, 65), so the value comes from the position in the base string.</p>
+</details>
+<details id="g-isspace">
+<summary>Whitespace (<code>isspace</code>)</summary>
+<p>For the C library six characters are “whitespace”: the space (32) and five control ones, from 9
+to 13: tab <code>\t</code>, newline <code>\n</code>, vertical tab
+<code>\v</code>, form feed <code>\f</code> and carriage return <code>\r</code>. These are what
+returns true in <code>isspace</code>.</p>
+<p>The real <code>atoi</code> skips all of them at the start, which is why
+<code>ft_atoi</code> begins with <code>while (str[i] == ' ' || (str[i] &gt;= 9 &amp;&amp; str[i]
+&lt;= 13))</code>.</p>
+</details>
+
+<h3>Numbers and their representation</h3>
+<details id="g-base">
+<summary>Positional notation and base</summary>
+<p>In positional notation, each digit is worth its symbol multiplied by the base raised to its
+position, counting from the right and from 0. In base 10, <code>423</code> is
+4·10² + 2·10¹ + 3·10⁰. The base is how many distinct symbols there are; with base b, digits go from 0 to
+b − 1.</p>
+<p>Extracting the digits is doing the opposite: <code>n % b</code> is the last digit and
+<code>n / b</code> is the rest of the number without it. 423 % 10 = 3 and 423 / 10 = 42. In
+<code>ft_putnbr_base</code> the base is a string: its length is b, and the symbol for digit d is
+<code>base[d]</code>.</p>
+</details>
+<details id="g-binario">
+<summary>Binary, octal and hexadecimal</summary>
+<p>These are bases 2, 8 and 16, the most used in computing because they fit the bits: one octal
+digit is 3 bits and one hexadecimal digit, 4. In hexadecimal, after 9 come A (10) to F (15).</p>
+<p>42 is <code>101010</code> in binary, <code>52</code> in octal and <code>2a</code> in hexadecimal.
+<code>ft_putnbr_base(42, "01")</code> prints <code>101010</code>, and
+<code>ft_putnbr_base(42, "poneyvif")</code>, an octal base made of letters, prints <code>vn</code>: the
+<code>v</code> is at position 5 and the <code>n</code> at 2. Watch out for the example in the Spanish
+subject, <code>"poneyguay"</code>: it has 9 symbols and a repeated <code>y</code>, so it is neither octal
+nor a valid base, and <code>ft_putnbr_base</code> prints nothing with it.</p>
+</details>
+<details id="g-complemento-dos">
+<summary>Two's complement and the range of <code>int</code></summary>
+<p>An <code>int</code> is 32 bits. To store negatives, almost all machines use
+<em>two's complement</em>: the top bit weighs −2³¹ instead of +2³¹. So the range goes from
+−2147483648 to 2147483647: there is one more negative than positives, because 0 takes one of the “non-negative”
+slots.</p>
+<p>That asymmetry is the cause of all the care taken with the minimum in <code>ft_putnbr</code> and
+<code>ft_putnbr_base</code>: the maximum positive is 2147483647, so 2147483648 doesn't fit.</p>
+</details>
+<details id="g-int-min">
+<summary><code>INT_MIN</code></summary>
+<p>It is the smallest <code>int</code>, −2147483648, defined in <code>&lt;limits.h&gt;</code>. Its
+opposite, 2147483648, doesn't fit in an <code>int</code>, so <code>-nb</code> with
+<code>nb = INT_MIN</code> overflows.</p>
+<p>There are two ways around it, and the module has both: converting to <code>long</code> before
+changing the sign (the code on this page) or handling that value separately, which is what the repo does:
+<code>ft_putnbr</code> writes <code>"-2147483648"</code> as is, and <code>ft_putnbr_base</code>
+computes the first part with <code>-(nbr + b)</code>, which does fit. Both correctly print
+<code>-2147483648</code> and, in hexadecimal, <code>-80000000</code>.</p>
+</details>
+<details id="g-overflow">
+<summary>Going out of range (<em>overflow</em>)</summary>
+<p>It happens when the result of an operation doesn't fit in the type where it is stored. With
+<em>signed</em> integers, such as <code>int</code>, the C standard doesn't say what happens: it is
+<a href="#g-ub">undefined behaviour</a>. In practice it usually “wraps around” to the other end
+of the range, but you can't count on it.</p>
+<p>In <code>ft_atoi("2147483648")</code>, <code>result * 10 + digit</code> goes over the maximum on the
+last digit. On this machine it came out as −2147483648, the same as glibc's <code>atoi</code>, but that is pure
+chance: <code>man atoi</code> doesn't define what it returns when the number doesn't fit.</p>
+</details>
+<details id="g-ub">
+<summary>Undefined behaviour</summary>
+<p>That is what the C standard calls the situations for which it promises nothing: overflowing a signed
+<code>int</code>, reading outside an array, reading through <code>NULL</code>… The program
+may work, produce garbage or die, and it may change with another compiler or with other optimisation
+options. “It works for me” proves nothing.</p>
+<p>That is why you don't “fix” <code>-INT_MIN</code> by checking the result afterwards: you have to avoid
+ever computing it.</p>
+</details>
+<details id="g-long">
+<summary><code>long</code> and widening to a bigger type</summary>
+<p><code>long</code> is an integer that, on 64-bit Linux and macOS, takes 8 bytes and goes up to
+9223372036854775807. (On Windows it takes 4, like <code>int</code>: it isn't universal.) When you assign an
+<code>int</code> to a <code>long</code> (<code>n = nb;</code>) the value is preserved and from then on
+the arithmetic is done with the big type.</p>
+<p>In this page's <code>ft_putnbr</code>, with <code>nb = INT_MIN</code>, <code>n = -n</code> gives
+2147483648, which fits comfortably in a <code>long</code>.</p>
+</details>
+
+<h3>Techniques</h3>
+<details id="g-recursion">
+<summary>Recursion</summary>
+<p>A function is recursive when it calls itself on a smaller problem, and it has a
+<em>base case</em> where it stops calling itself. Each call waits for the next one to finish before
+carrying on with what came after.</p>
+<p><code>ft_putnbr(423)</code> calls <code>ft_putnbr(42)</code>, which calls
+<code>ft_putnbr(4)</code>; this one doesn't call again (4 &lt; 10, the base case), prints <code>4</code> and
+returns. Then the 42 one prints <code>2</code> and the 423 one, <code>3</code>. The digits come out
+left to right even though they are computed right to left. For an <code>int</code> there are at
+most 10 levels in base 10 and 32 in base 2.</p>
+</details>
+<details id="g-acumular">
+<summary>Accumulating by position (Horner's method)</summary>
+<p>To read a number digit by digit from left to right you don't need to know how many digits it has:
+it is enough to multiply what you have so far by the base and add the new digit. Reading <code>"423"</code>: 0·10
++ 4 = 4, 4·10 + 2 = 42, 42·10 + 3 = 423. It is Horner's rule, the way to evaluate a polynomial with
+the fewest multiplications.</p>
+<p><code>ft_atoi</code> does it with 10 (<code>result * 10 + digit</code>) and
+<code>ft_atoi_base</code> with the length of the base. <code>ft_atoi_base("ff",
+"0123456789abcdef")</code>: 0·16 + 15 = 15, 15·16 + 15 = 255.</p>
+</details>
+<details id="g-validar">
+<summary>Validating input</summary>
+<p>Checking that what you are given makes sense before using it. A base with repeated symbols is
+useless (in <code>"0100"</code>, is <code>0</code> worth 0 or 2?), a one-symbol base can't
+write anything but zeros, and one with <code>+</code> or <code>-</code> would clash with the signs.</p>
+<p>Both base exercises validate first and, if the base is no good, do nothing:
+<code>ft_putnbr_base(42, "0+")</code> prints nothing and <code>ft_atoi_base("12", "0")</code> returns
+0.</p>
+</details>
+<details id="g-static">
+<summary><code>static</code> functions</summary>
+<p>A function declared <code>static</code> only exists inside its file: the rest of the program
+doesn't see it. It is meant for helper functions, so that they don't clash with another one of the same name in another
+file.</p>
+<p>The code on this page uses <code>static int ft_base_ok</code>. In the repo,
+<code>ft_base_ok</code> is <code>static</code> neither in ex04 nor in ex05, and linking the two files
+together gcc fails with <code>multiple definition of `ft_base_ok'</code>. The Moulinette compiles each
+exercise separately and doesn't notice, but in a project with several files it would happen.</p>
+</details>
+<details id="g-o-n">
+<summary>Linear cost, O(n)</summary>
+<p>An algorithm is O(n) when its work grows in proportion to the input size n: twice as
+long, twice the time. It is the cost of walking through something once.</p>
+<p><code>ft_strlen</code> is O(n) in the length of the string, because the only way to know it is
+to count up to the <code>\0</code>. That is why calling it in the condition of a loop that walks the same
+string turns an O(n) traversal into O(n²).</p>
+</details>
+
+<h3>The submission</h3>
+<details id="g-moulinette">
+<summary>Moulinette</summary>
+<p>42's automatic grader. It compiles each exercise with <code>cc -Wall -Wextra -Werror</code>
+together with its own <code>main</code>, runs it and compares the result with the expected one. It is very
+strict and there is no arguing with it: one warning, one different output, one <em>segfault</em> or a hang
+and the exercise counts as failed. According to the subject, first your piscine peers grade you
+and then the Moulinette.</p>
+<p>Since it supplies its own <code>main</code>, yours has to be commented out or removed.</p>
+</details>
+<details id="g-norminette">
+<summary>The Norm and norminette</summary>
+<p>The Norm is the mandatory style at 42: functions of at most 25 lines, 5 functions per
+file, no <code>for</code> or <code>switch</code>, declarations at the top…
+<code>norminette</code> checks it; if it fails, the grade is 0 even if the code works.</p>
+<p>Because of the 25 lines, <code>ft_putnbr_base</code> and <code>ft_atoi_base</code> are split into helper
+functions. The subject asks you to run it with <code>-R CheckForbiddenSourceHeader</code>; all six
+files in the repo give <code>OK!</code>.</p>
+</details>
+</div>
+
+<div class="card" id="ex00">
+<h2><span class="ex">ex00</span>ft_strlen</h2>
+<div class="meta"><span>Prototype: <b>int ft_strlen(char *str)</b></span></div>
+<p>Count and return the number of characters in a string.</p>
+<pre><code>int	ft_strlen(char *str)
+{
+	int	i;
+
+	i = 0;
+	while (str[i])
+		i++;
+	return (i);
+}</code></pre>
+<p>You count by advancing up to the <a href="#g-cadena"><code>\0</code></a>. The index where the terminator sits matches the
+length, because we count from 0. It is the most basic operation on strings and it shows up, openly or
+in disguise, in almost every other exercise of the piscine.</p>
+<div class="trasfondo"><b>Concept — measuring costs <a href="#g-o-n">O(n)</a></b>. In C, knowing the length of a string
+isn't free: you have to walk the whole thing every time. That is why writing <code>while (i &lt;
+strlen(s))</code> inside a loop is a classic performance mistake (it walks the string on every
+iteration). Languages like Python or Rust store the length separately precisely to avoid paying this toll.</div>
+</div>
+
+<div class="card" id="ex01">
+<h2><span class="ex">ex01</span>ft_putstr</h2>
+<div class="meta"><span>Prototype: <b>void ft_putstr(char *str)</b></span><span>Allowed: write</span></div>
+<p>Print a string to standard output.</p>
+<pre><code>void	ft_putstr(char *str)
+{
+	int	i;
+
+	i = 0;
+	while (str[i])
+	{
+		write(1, &amp;str[i], 1);
+		i++;
+	}
+}</code></pre>
+<p>It is written character by character with <a href="#g-write"><code>write</code></a> on descriptor 1 (standard output).
+You pass <code>&amp;str[i]</code> because <code>write</code> wants an address and a number of bytes;
+here, one byte at a time.</p>
+<div class="trasfondo"><b>Concept — <code>write</code> is the real output</b>. Without
+<code>printf</code> (which isn't allowed), you have to talk directly to the kernel through the
+<a href="#g-syscall"><em>syscall</em></a> <code>write</code>. <code>1</code> is <code>stdout</code>; <code>2</code>,
+<code>stderr</code>. Everything your program prints ends up, sooner or later, in a call like
+this one: <code>printf</code> is nothing but a comfortable layer on top.</div>
+</div>
+
+<div class="card" id="ex02">
+<h2><span class="ex">ex02</span>ft_putnbr</h2>
+<div class="meta"><span>Prototype: <b>void ft_putnbr(int nb)</b></span><span>Allowed: write</span></div>
+<p>Display an integer, covering the whole range of <code>int</code> (including the minimum).</p>
+<pre><code>void	ft_putnbr(int nb)
+{
+	long	n;
+	char	c;
+
+	n = nb;
+	if (n &lt; 0)
+	{
+		write(1, "-", 1);
+		n = -n;
+	}
+	if (n &gt;= 10)
+		ft_putnbr(n / 10);
+	c = n % 10 + '0';
+	write(1, &amp;c, 1);
+}</code></pre>
+<p><code>nb</code> is copied into a <a href="#g-long"><code>long</code></a> before anything else. <a href="#g-recursion">Recursion</a> prints the digits in
+order: for 423, the call with <code>42</code> happens <em>before</em> printing the <code>3</code>,
+so the hundreds and tens come out first. The digit→character conversion is the
+<a href="#g-ascii"><code>+ '0'</code></a> we saw in C02, now in real use.</p>
+<div class="trasfondo"><b>Concept — <a href="#g-int-min"><code>INT_MIN</code></a>, the cursed number</b>. The range of an
+<code>int</code> is asymmetric: from −2147483648 to +2147483647. The minimum <em>has no</em> representable
+positive, so <code>-n</code> with <code>n = INT_MIN</code> <a href="#g-overflow">overflows</a> (<a href="#g-ub">undefined
+behaviour</a>). The trick of copying into a <code>long</code> —which does have room for 2147483648— dodges the
+trap. Recognising this edge case is a rite of passage: almost everyone fails it the first time.</div>
+</div>
+
+<div class="card" id="ex03">
+<h2><span class="ex">ex03</span>ft_atoi</h2>
+<div class="meta"><span>Prototype: <b>int ft_atoi(char *str)</b></span></div>
+<p>Convert the start of a string into an <code>int</code>: optional leading spaces, a
+run of <code>+</code>/<code>-</code> signs, and then digits up to the first non-numeric character.
+With several <code>-</code>, the result is negative if there is an odd number of them.</p>
+<pre><code>int	ft_atoi(char *str)
+{
+	int	i;
+	int	sign;
+	int	result;
+
+	i = 0;
+	sign = 1;
+	result = 0;
+	while (str[i] == ' ' || (str[i] &gt;= 9 &amp;&amp; str[i] &lt;= 13))
+		i++;
+	while (str[i] == '+' || str[i] == '-')
+	{
+		if (str[i] == '-')
+			sign = -sign;
+		i++;
+	}
+	while (str[i] &gt;= '0' &amp;&amp; str[i] &lt;= '9')
+	{
+		result = result * 10 + (str[i] - '0');
+		i++;
+	}
+	return (result * sign);
+}</code></pre>
+<p>Three clear phases: skip <a href="#g-isspace">whitespace</a> (space 32 and control characters 9–13, which is what
+<code>isspace</code> recognises), process the signs accumulating into <code>sign</code> (each <code>-</code>
+flips it), and <a href="#g-acumular">accumulate</a> digits with <code>result = result * 10 + digit</code>. With the input
+<code>" ---+--+1234ab567"</code> there are five <code>-</code> (odd) → negative, and reading stops at the
+<code>a</code>: you get <code>-1234</code>.</p>
+<div class="trasfondo"><b>Concept — accumulating by position</b>. The heart of it, <code>result * 10 +
+digit</code>, <em>is</em> <a href="#g-base">positional notation</a> in base 10: each new digit pushes the previous ones
+one position to the left (multiply by 10) and the current one is added. Swap the 10 for another base and
+you have ex05. This “shift and add” pattern is the universal machine for reading numbers.</div>
+</div>
+
+<div class="card" id="ex04">
+<h2><span class="ex">ex04</span>ft_putnbr_base</h2>
+<div class="meta"><span>Prototype: <b>void ft_putnbr_base(int nbr, char *base)</b></span><span>Allowed: write</span></div>
+<p>Print <code>nbr</code> in the base described by the string <code>base</code>, which lists its
+symbols (<code>"01"</code> = <a href="#g-binario">binary</a>, <code>"0123456789ABCDEF"</code> = hexadecimal…). If the base is
+invalid —fewer than 2 symbols, with duplicates, or with <code>+</code>/<code>-</code>— nothing is printed.</p>
+<pre><code>static int	ft_base_ok(char *base)
+{
+	int	i;
+	int	j;
+
+	i = 0;
+	while (base[i])
+	{
+		if (base[i] == '+' || base[i] == '-')
+			return (0);
+		j = i + 1;
+		while (base[j])
+		{
+			if (base[i] == base[j])
+				return (0);
+			j++;
+		}
+		i++;
+	}
+	if (i &lt; 2)
+		return (0);
+	return (1);
+}
+
+static void	ft_put_base(long n, char *base, int len)
+{
+	if (n &gt;= len)
+		ft_put_base(n / len, base, len);
+	write(1, &amp;base[n % len], 1);
+}
+
+void	ft_putnbr_base(int nbr, char *base)
+{
+	long	n;
+	int		len;
+
+	if (!ft_base_ok(base))
+		return ;
+	len = ft_baselen(base);
+	n = nbr;
+	if (n &lt; 0)
+	{
+		write(1, "-", 1);
+		n = -n;
+	}
+	ft_put_base(n, base, len);
+}</code></pre>
+<p>First the base is <a href="#g-validar">validated</a>: it rejects signs, duplicates and lengths under 2. The printing is
+the same <a href="#g-recursion">recursion</a> as <code>ft_putnbr</code>, but generalised: instead of dividing by 10 you divide
+by <code>len</code> (the number of symbols), and instead of <code>+ '0'</code> you index
+<code>base[n % len]</code>. The move to <a href="#g-long"><code>long</code></a> is there again because of <a href="#g-int-min"><code>INT_MIN</code></a>.
+(<code>ft_baselen</code>, omitted here, just counts the symbols of the base.)</p>
+<div class="trasfondo"><b>Concept — the base is a parameter, not a constant</b>. Discovering that
+printing in decimal, binary or hex is <em>the same algorithm</em> with a different divisor is a small
+revelation: base 10 is nothing special to the machine, it is a human choice. Validating the
+input (bases with repeated symbols don't define a numbering) also teaches you never to trust
+what you are given.</div>
+</div>
+
+<div class="card" id="ex05">
+<h2><span class="ex">ex05</span>ft_atoi_base</h2>
+<div class="meta"><span>Prototype: <b>int ft_atoi_base(char *str, char *base)</b></span></div>
+<p>Like <code>ft_atoi</code>, but reading <code>str</code> in the given base. If the base is <a href="#g-validar">invalid</a>
+—fewer than 2 symbols, duplicates, or with <code>+</code>, <code>-</code> or spaces— it returns 0.</p>
+<pre><code>static int	ft_index(char c, char *base)
+{
+	int	i;
+
+	i = 0;
+	while (base[i])
+	{
+		if (base[i] == c)
+			return (i);
+		i++;
+	}
+	return (-1);
+}
+
+static int	ft_convert(char *str, char *base, int len)
+{
+	int	i;
+	int	sign;
+	int	result;
+
+	i = 0;
+	sign = 1;
+	result = 0;
+	while (str[i] == ' ' || (str[i] &gt;= 9 &amp;&amp; str[i] &lt;= 13))
+		i++;
+	while (str[i] == '+' || str[i] == '-')
+	{
+		if (str[i] == '-')
+			sign = -sign;
+		i++;
+	}
+	while (ft_index(str[i], base) &gt;= 0)
+	{
+		result = result * len + ft_index(str[i], base);
+		i++;
+	}
+	return (result * sign);
+}
+
+int	ft_atoi_base(char *str, char *base)
+{
+	if (!ft_base_ok(base))
+		return (0);
+	return (ft_convert(str, base, ft_baselen(base)));
+}</code></pre>
+<p>The structure mirrors <code>ft_atoi</code> (whitespace, signs, digits), with two changes: the value of
+a symbol is no longer <code>str[i] - '0'</code> but its <strong><a href="#g-base">position in the base</a></strong>
+(<code>ft_index</code>), and the <a href="#g-acumular">accumulation</a> multiplies by <code>len</code> instead of 10. The digit
+loop stops as soon as a character that doesn't belong to the base appears
+(<code>ft_index</code> returns −1). Here an invalid base also includes spaces, because a space
+as a symbol would clash with the skipping of <a href="#g-isspace">whitespace</a>. (<code>ft_base_ok</code> and <code>ft_baselen</code> are
+the ones from the previous exercise, with the addition of rejecting spaces.)</p>
+<div class="trasfondo"><b>Concept — the symbol and its value</b>. In hex, <code>'F'</code> is “worth” 15
+because it sits at position 15 of <code>"0123456789ABCDEF"</code>. Separating the <em>glyph</em> (what gets
+written) from its <em>value</em> (what it represents) by means of a table of positions is an idea that
+reappears everywhere: encodings, tokenizers, interpreters. <code>ft_atoi_base</code> is
+its smallest and most honest form.</div>
+</div>
+
+<div class="card" id="preguntas">
+<h2><span class="ex">?</span>Likely evaluation questions</h2>
+<p>What your evaluator is likely to ask, with a short answer and a link to the section
+where it is explained in depth. They are grouped into: defending the code, edge cases, and Moulinette and
+the Norm. Before looking at the answer, try answering it yourself.</p>
+
+<h3>Defending the code</h3>
+<details id="q-recursion">
+<summary>How does <code>ft_putnbr</code> manage to print the digits in order?</summary>
+<p>With recursion: before writing the last digit (<code>n % 10</code>) it calls itself with the
+rest of the number (<code>n / 10</code>), so the digits on the left come out first. It stops when
+<code>n &lt; 10</code>: that is the base case. → <a href="#g-recursion">recursion</a>,
+<a href="#ex02">ex02</a></p>
+</details>
+<details id="q-atoi-signos">
+<summary>What does <code>ft_atoi(" ---+--+1234ab567")</code> return?</summary>
+<p><code>-1234</code>. It skips the space, counts five <code>-</code> (odd, so negative), reads
+<code>1234</code> and stops at the <code>a</code>: what comes after isn't looked at. → <a href="#ex03">ex03</a></p>
+</details>
+<details id="q-base">
+<summary>What changes between <code>ft_putnbr</code> and <code>ft_putnbr_base</code>?</summary>
+<p>Only two things: you divide by the length of the base instead of by 10, and the character for each
+digit is <code>base[n % len]</code> instead of <code>n % 10 + '0'</code>. The algorithm is the same.
+→ <a href="#g-base">base</a>, <a href="#ex04">ex04</a></p>
+</details>
+<details id="q-static">
+<summary>Why are the helper functions <code>static</code>?</summary>
+<p>So that they only exist in their own file. If they aren't, two files with a function of the same name can't
+be linked together: with the <code>ft_base_ok</code> from the repo's ex04 and ex05, gcc gives
+<code>multiple definition</code>. → <a href="#g-static">static</a></p>
+</details>
+
+<h3>Edge cases</h3>
+<details id="q-int-min">
+<summary>What happens with <code>ft_putnbr(-2147483648)</code>?</summary>
+<p>It is the most tested case. <code>-nb</code> doesn't fit in an <code>int</code> (the maximum is
+2147483647), so you have to avoid it: either convert to <code>long</code> before changing the sign, like the
+code on this page, or handle it separately, like the repo. Both versions print
+<code>-2147483648</code>. → <a href="#g-int-min">INT_MIN</a>, <a href="#ex02">ex02</a></p>
+</details>
+<details id="q-overflow">
+<summary>And if you pass <code>ft_atoi</code> a number that doesn't fit in an <code>int</code>?</summary>
+<p>The result is undefined, both in yours and in the libc one: <code>man atoi</code> doesn't
+cover it. With <code>"2147483648"</code> both returned <code>-2147483648</code> on this machine,
+but it is a signed <code>int</code> overflow. → <a href="#g-overflow">overflow</a></p>
+</details>
+<details id="q-base-invalida">
+<summary>Which bases are invalid and what do you do with them?</summary>
+<p>Empty or with a single symbol, with repeated symbols, or with <code>+</code> or <code>-</code>. In
+<code>ft_atoi_base</code>, also with spaces. <code>ft_putnbr_base</code> prints nothing and
+<code>ft_atoi_base</code> returns 0. → <a href="#g-validar">validating</a>, <a href="#ex04">ex04</a>,
+<a href="#ex05">ex05</a></p>
+</details>
+<details id="q-espacios">
+<summary>Why can't the base in <code>ft_atoi_base</code> contain spaces or signs?</summary>
+<p>Because <code>ft_atoi_base</code> skips whitespace and reads signs before the digits: if the space or
+<code>-</code> were also digits, there would be no telling which is which. The repo also rejects the
+whitespace characters from 9 to 13, for the same reason. → <a href="#g-isspace">whitespace</a>, <a href="#ex05">ex05</a></p>
+</details>
+
+<h3>Moulinette and the Norm</h3>
+<details id="q-printf">
+<summary>Why don't you use <code>printf</code>?</summary>
+<p>Because it isn't allowed: only <code>write</code> in ex01, ex02 and ex04, and nothing in ex00, ex03 and
+ex05. <code>write</code> writes bytes, so each digit has to be turned into a character first.
+→ <a href="#g-write">write</a>, <a href="#ex01">ex01</a></p>
+</details>
+<details id="q-main">
+<summary>Can I keep the test <code>main</code>?</summary>
+<p>Only commented out, as in the repo's <code>ft_putnbr.c</code>. The Moulinette compiles with its own
+<code>main</code> and two of them don't link. → <a href="#g-moulinette">Moulinette</a></p>
+</details>
+<details id="q-norma">
+<summary>Why is <code>ft_atoi_base</code> split into several functions?</summary>
+<p>Because of the Norm: a function can't exceed 25 lines, and validating the base, finding the index of a
+symbol and converting don't fit together. With at most 5 functions per file, there is plenty of room.
+→ <a href="#g-norminette">the Norm</a>, <a href="#ex05">ex05</a></p>
+</details>
+</div>
+
+<footer>42.zenidx.com — C 04 · <a href="../index.html">← back to contents</a></footer>
+</div>
+<script src="../../toc.js?v=20261226" defer></script>
+</body>
+</html>

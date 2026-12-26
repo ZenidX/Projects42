@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Module 09 — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../../index.html">Home</a>
+      <a href="../../index.html#piscine">Piscine</a>
+      <a href="../../index.html#cursus" class="active">Cursus</a>
+      <a href="../../outercore.html">Outer core</a>
+      <a href="../../galaxia.html">Galaxy</a>
+      <a href="../../zen.html">Zen system</a>
+      <a class="lang" href="../../../cursus/M2/211_Python_Module_09.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>Cursus — Python Module 09 <span class="tag pend">pending</span></h1>
+<p class="sub">“Cosmic Data”: data validation with <strong>Pydantic</strong>. Three
+exercises set in a space observatory that go from a basic model with per-field
+constraints to business rules and nested models. Rank 02.
+<strong>Project not done yet</strong>: this page explains what it asks for and what it
+teaches, without a solution.</p>
+
+<ul class="toc">
+  <li><a href="#pide">What it asks for</a></li>
+  <li><a href="#ex0">ex0 — space_station</a></li>
+  <li><a href="#ex1">ex1 — alien_contact</a></li>
+  <li><a href="#ex2">ex2 — space_crew</a></li>
+  <li><a href="#delicados">Pitfalls</a></li>
+  <li><a href="#fuente">Source</a></li>
+</ul>
+
+<div class="trasfondo"><b>Data coming from outside</b> — The type annotations you've been
+using since Module 00 do nothing at runtime: Python ignores them and only
+<code>mypy</code> reads them, ahead of time. That is enough for your own code, but not for
+data coming in from outside — a JSON from an API, a CSV, a form —, which can contain
+anything. <strong>Pydantic</strong> (Samuel Colvin, 2017) turns the idea around: it uses
+those same annotations <em>at runtime</em> to check and convert the data when the object is
+created. You declare a class that inherits from
+<code>BaseModel</code>, annotate its fields, and Pydantic takes care of rejecting whatever
+doesn't fit with a detailed error message, or converting whatever is compatible (the string
+<code>"2024-03-15T10:00:00"</code> becomes a <code>datetime</code>). It is the foundation of
+FastAPI and of much of the modern Python that talks to the outside world. Version 2
+(2023) rewrote the core in Rust (<code>pydantic-core</code>) and changed the API: the
+subject requires Pydantic 2.x and warns against using the old v1 decorators such as
+<code>@validator</code>. And for the first time in the cursus you have to install an
+external library, with <code>pip</code> and inside a <em>virtual environment</em>.</div>
+
+<div class="card" id="pide">
+<h2>What it asks for</h2>
+<div class="meta"><span>Rank: <b>02</b></span><span>Python: <b>3.10 or later</b></span><span>Style: <b>flake8</b></span><span>Types: <b>mypy</b></span><span>Library: <b>Pydantic 2.x</b> (via pip)</span></div>
+<p>Three directories, <code>ex0/</code>, <code>ex1/</code> and <code>ex2/</code>, with one
+file each. The general rules:</p>
+<ul>
+  <li>All code has complete type annotations, checked with
+  <code>mypy</code>, and complies with <code>flake8</code>.</li>
+  <li>Pydantic 2.x in every exercise, installed with <code>pip</code>. Working in a virtual
+  environment is mandatory (<code>venv</code>, <code>virtualenv</code>
+  or <code>conda</code> are recommended).</li>
+  <li>All built-in functions, the standard types with their methods and standard library
+  modules such as <code>json</code>, <code>csv</code> or
+  <code>datetime</code> are allowed. The “Authorized: None” of each exercise means nothing
+  else is added.</li>
+  <li>Exception handling must protect the data from corruption.</li>
+  <li>The exercises build on each other and are done in order; you are asked to comment your
+  code and use meaningful variable names.</li>
+</ul>
+<p>The subject comes with attachments: a test data generator
+(<code>data_generator.py</code>), an exporter to JSON, CSV and Python
+(<code>data_exporter.py</code>) and pre-generated data that you can import to try out
+the models. It also sums up the three key concepts: <code>BaseModel</code> (the base class
+of every model), <code>Field(...)</code> (a field's constraints, description and default
+value) and <code>@model_validator(mode='after')</code> (your own validation, which runs
+after Pydantic's).</p>
+<p>To get a feel for the syntax, not for the exercise, this is how you declare a field with
+constraints and how you set up the environment:</p>
+<pre><code>class Planet(BaseModel):
+    name: str = Field(min_length=1, max_length=30)
+    moons: int = Field(ge=0)</code></pre>
+<pre><code>$&gt; python3 -m venv .venv
+$&gt; source .venv/bin/activate
+$&gt; pip install "pydantic&gt;=2"</code></pre>
+</div>
+
+<div class="card" id="ex0">
+<h2><span class="ex">ex0</span>space_station</h2>
+<div class="meta"><span>Directory: <b>ex0/</b></span><span>Submission: <b>space_station.py</b></span><span>Authorized: <b>nothing else</b></span></div>
+<p>A <code>SpaceStation</code> model with eight validated fields:</p>
+<ul>
+  <li><code>station_id</code>: string of 3 to 10 characters.</li>
+  <li><code>name</code>: string of 1 to 50 characters.</li>
+  <li><code>crew_size</code>: integer from 1 to 20 people.</li>
+  <li><code>power_level</code> and <code>oxygen_level</code>: floats from 0.0 to 100.0
+  (percentage).</li>
+  <li><code>last_maintenance</code>: date and time (<code>datetime</code>).</li>
+  <li><code>is_operational</code>: boolean, <code>True</code> by default.</li>
+  <li><code>notes</code>: optional string of at most 200 characters.</li>
+</ul>
+<p>Plus a <code>main()</code> function that creates a valid station and shows its data,
+tries to create an invalid one (for example with <code>crew_size</code> greater than 20) and
+shows the validation error message. The sample output ends with
+<code>Input should be less than or equal to 20</code>, the message Pydantic itself
+generates.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — The basics of a model:
+inheriting from <code>BaseModel</code>, annotating each field with its type and adding limits
+with <code>Field</code> (lengths for strings, minimums and maximums for numbers), default
+values and optional fields. And the other side: what happens when the data doesn't fit.
+Pydantic doesn't return <code>None</code> or an error code as a C function would;
+it raises an exception, <code>ValidationError</code>, which collects <em>all</em> the
+failures found, not just the first one. The subject asks you to think about automatic
+conversion: what happens if you pass a string containing a date to a
+<code>datetime</code> field.</div>
+</div>
+
+<div class="card" id="ex1">
+<h2><span class="ex">ex1</span>alien_contact</h2>
+<div class="meta"><span>Directory: <b>ex1/</b></span><span>Submission: <b>alien_contact.py</b></span><span>Authorized: <b>nothing else</b></span></div>
+<p>First a <code>ContactType</code> enum with four values: <code>radio</code>,
+<code>visual</code>, <code>physical</code> and <code>telepathic</code>. Then the
+<code>AlienContact</code> model:</p>
+<ul>
+  <li><code>contact_id</code>: string of 5 to 15 characters.</li>
+  <li><code>timestamp</code>: date and time of the contact.</li>
+  <li><code>location</code>: string of 3 to 100 characters.</li>
+  <li><code>contact_type</code>: a <code>ContactType</code>.</li>
+  <li><code>signal_strength</code>: float from 0.0 to 10.0.</li>
+  <li><code>duration_minutes</code>: integer from 1 to 1440 (24 hours at most).</li>
+  <li><code>witness_count</code>: integer from 1 to 100.</li>
+  <li><code>message_received</code>: optional string of at most 500 characters.</li>
+  <li><code>is_verified</code>: boolean, <code>False</code> by default.</li>
+</ul>
+<p>And, with <code>@model_validator(mode='after')</code>, four business rules: the
+<code>contact_id</code> starts with <code>"AC"</code>; a physical contact must be
+verified; a telepathic one needs at least 3 witnesses; and a strong signal (above 7.0)
+should come with a received message. The demo shows one valid report and other invalid ones
+with clear messages; the example ends with
+<code>Telepathic contact requires at least 3 witnesses</code>.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — The difference between validating
+a field and validating the whole. <code>Field</code> only sees one value at a time: it knows
+whether <code>witness_count</code> is between 1 and 100, but it can't know that the minimum
+depends on <code>contact_type</code>. That is what the model validator in
+<code>'after'</code> mode is for: it runs once all fields have passed their own validation
+and have their final type, so it can compare them with each other. If a rule isn't met,
+you raise an exception and Pydantic wraps it in its <code>ValidationError</code>. The
+subject reminds you of the most often forgotten detail: the validator must end by returning
+<code>self</code>. Along the way you meet <code>Enum</code>, from the standard library: a
+closed set of named values, which Pydantic knows how to validate (it rejects
+<code>"smoke_signal"</code> if it isn't among the four).</div>
+</div>
+
+<div class="card" id="ex2">
+<h2><span class="ex">ex2</span>space_crew</h2>
+<div class="meta"><span>Directory: <b>ex2/</b></span><span>Submission: <b>space_crew.py</b></span><span>Authorized: <b>nothing else</b></span></div>
+<p>A <code>Rank</code> enum (<code>cadet</code>, <code>officer</code>,
+<code>lieutenant</code>, <code>captain</code>, <code>commander</code>) and two models, one
+inside the other.</p>
+<p><code>CrewMember</code>: <code>member_id</code> (3–10 characters), <code>name</code>
+(2–50), <code>rank</code> (a <code>Rank</code>), <code>age</code> (18–80),
+<code>specialization</code> (3–30 characters), <code>years_experience</code> (0–50) and
+<code>is_active</code> (<code>True</code> by default).</p>
+<p><code>SpaceMission</code>: <code>mission_id</code> (5–15 characters),
+<code>mission_name</code> (3–100), <code>destination</code> (3–50),
+<code>launch_date</code> (<code>datetime</code>), <code>duration_days</code> (1–3650, ten
+years at most), <code>crew</code> (list of 1 to 12 <code>CrewMember</code>),
+<code>mission_status</code> (string, <code>"planned"</code> by default) and
+<code>budget_millions</code> (float from 1.0 to 10000.0).</p>
+<p>Safety rules with <code>@model_validator(mode='after')</code>: the
+<code>mission_id</code> starts with <code>"M"</code>; there is at least one commander or
+captain; long missions (more than 365 days) need 50% of the crew to be
+experienced (5 years or more); and all crew members are active. The demo shows a valid
+mission with its crew and an invalid one; the example fails with
+<code>Mission must have at least one Commander or Captain</code>.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — Nested models: a field whose
+type is another model, or a list of them. Pydantic validates in cascade, so when the mission
+is created each crew member is validated as a <code>CrewMember</code> (you can pass
+dictionaries and it converts them) and the list itself has its own length limits. The
+subject raises the key question: what happens when a <code>CrewMember</code> fails
+inside a <code>SpaceMission</code> — the error gives the exact path to the failure (which
+field, which position in the list, which subfield). The mission validator's rules no longer
+look only at individual fields; they walk the crew to count ranks, experience or
+status.</div>
+</div>
+
+<div class="trasfondo" id="delicados"><b>Pitfalls</b> — What you should have clear before
+the evaluation:
+<ul>
+  <li><b>v1 versus v2.</b> Many tutorials and answers online are for
+  Pydantic 1 (<code>@validator</code>, <code>@root_validator</code>, <code>class
+  Config</code>, <code>.dict()</code>). The subject asks for the v2 syntax and says so
+  explicitly.</li>
+  <li><b>Returning <code>self</code>.</b> In <code>'after'</code> mode the validator receives
+  the already built model and must return it; if you don't, the result is not what you
+  expect.</li>
+  <li><b>Your own errors inside <code>ValidationError</code>.</b> What you raise in the
+  validator arrives wrapped. Pydantic adds its own prefix to the text
+  (<code>Value error, …</code>), and its <code>errors()</code> method returns the list of
+  failures with their location and message: it's worth looking at it to show a clean
+  message like the one in the example.</li>
+  <li><b>Automatic conversion (“lax” mode).</b> By default Pydantic converts whatever is
+  compatible: <code>"6"</code> is accepted in an <code>int</code> field and an ISO string in
+  a <code>datetime</code>. You need to be able to explain when it converts and when it
+  rejects.</li>
+  <li><b>Enums when displaying.</b> An enum member doesn't print the same as its value;
+  the sample output shows <code>radio</code> or <code>commander</code>, the value.</li>
+  <li><b>Optional is not the same as “has a default value”.</b> A
+  <code>str | None</code> field with no default is still required when creating the
+  object.</li>
+  <li><b>mypy and Pydantic.</b> The code has to pass <code>mypy</code>, including the
+  validators and the <code>main()</code> function.</li>
+  <li><b>The virtual environment.</b> You need to be able to explain what it is (a folder with
+  its own interpreter and its own packages, isolated from the system), why you use it and
+  that it isn't pushed to the repository: only the requested files are submitted.</li>
+</ul></div>
+
+<div class="card" id="fuente">
+<h2>Source</h2>
+<p>Subject “Cosmic Data — Discover Pydantic Models &amp; Validation”, version 3.0, in
+<code>packs/cursus/M2/211_Python_Module_09/</code> (<code>en.subject.pdf</code> and its
+extraction <code>subject.txt</code>). The attached data tools are in
+<code>extra/data_generator.tar</code>.</p>
+</div>
+
+<footer>42.zenidx.com — Python Module 09 · <a href="../../index.html#cursus">← back to the cursus</a></footer>
+</div>
+<script src="../../../toc.js?v=20261226" defer></script>
+</body>
+</html>

@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shell 00 — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../index.html">Home</a>
+      <a href="../index.html#piscine" class="active">Piscine</a>
+      <a href="../index.html#cursus">Cursus</a>
+      <a href="../outercore.html">Outer core</a>
+      <a href="../galaxia.html">Galaxy</a>
+      <a href="../zen.html">Zen system</a>
+      <a class="lang" href="../../piscine/000_shell00.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>C Piscine — Shell 00</h1>
+<p class="sub">First contact with the terminal: files, permissions, tar, SSH, git and the odd
+corners of Unix. 10 exercises (ex00–ex09), all with <em>allowed functions: none</em> —
+only system commands.</p>
+
+<ul class="toc">
+  <li><a href="#glosario">G — Theory glossary</a></li>
+  <li><a href="#ex00">ex00 — Z</a></li>
+  <li><a href="#ex01">ex01 — testShell00</a></li>
+  <li><a href="#ex02">ex02 — Then have two bowls</a></li>
+  <li><a href="#ex03">ex03 — SSH me!</a></li>
+  <li><a href="#ex04">ex04 — midLS</a></li>
+  <li><a href="#ex05">ex05 — Git commit</a></li>
+  <li><a href="#ex06">ex06 — gitignore</a></li>
+  <li><a href="#ex07">ex07 — diff</a></li>
+  <li><a href="#ex08">ex08 — clean</a></li>
+  <li><a href="#ex09">ex09 — Illusions, not tricks, Michael</a></li>
+  <li><a href="#preguntas">? — Likely questions</a></li>
+</ul>
+
+<div class="trasfondo"><b>The prologue</b> — The subject opens with the full lyrics of
+<em>Moonlight Shadow</em> (Mike Oldfield, 1983), introducing it as "the City Hunter theme" —
+in France, a version of this song played in the anime <em>City Hunter</em> (known there as
+<em>Nicky Larson</em>), which a whole generation of French people remembers. After two pages of
+lyrics, the subject wraps up with: "Unfortunately, this subject is not related to City Hunter".
+This kind of absurd introduction is a trademark of 42 subjects.</div>
+
+<div class="card" id="glosario">
+<h2><span class="ex">G</span>Theory glossary</h2>
+<p>Shell 00 is your first day in front of a Unix terminal, and this page uses words nobody has
+explained to you yet: inode, octal permissions, symbolic link, hash, magic number… Here is each
+one from scratch, with an example taken from the module itself. In the rest of the page, the first
+time one of these terms appears in each card it carries a link to its entry.</p>
+
+<h3>Files and the filesystem</h3>
+<details id="g-archivo">
+<summary>File: a sequence of bytes</summary>
+<p>To Unix, a file is just a list of bytes with a name. It doesn't know whether it is text, an
+image or a program: that is up to whoever reads it. A <em>byte</em> is 8 bits and can hold 0 to
+255; text characters are stored as one byte each according to the ASCII table (<code>Z</code> is
+90, 0x5A in hexadecimal).</p>
+<p>In ex00, <code>od -c z</code> shows exactly what is inside:</p>
+<pre><code>$ od -c z
+0000000   Z  \n
+0000002</code></pre>
+<p>Two bytes and nothing else. The size shown by <code>ls -l</code> (the 40 in ex01, the 4 of test1
+in ex02) is this number of bytes.</p>
+</details>
+<details id="g-salto">
+<summary>Newline (<code>\n</code>) and <code>cat -e</code></summary>
+<p>The end of a line isn't “nothing”: it is one more byte, 10 (0x0A), written
+<code>\n</code>. The terminal draws it as a line break, so you can't see it at a glance.
+<code>cat -e</code> makes it visible by putting a <code>$</code> right where it is.</p>
+<p><code>printf 'Z\n' &gt; z</code> gives a 2-byte file; <code>printf 'Z' &gt; z</code>, a 1-byte
+one that looks the same on screen but isn't what ex00 asks for. <code>echo Z &gt; z</code> works
+too, because <code>echo</code> adds the <code>\n</code> on its own. The ex05 and ex06 examples in
+the subject pipe the output through <code>cat -e</code> so you can see that each line ends right
+after the hash, with no spaces.</p>
+</details>
+<details id="g-oculto">
+<summary>Hidden file</summary>
+<p>Unix has no “hidden” attribute: a file is hidden if its name starts with a dot
+(<code>.gitignore</code>, <code>.ssh</code>, <code>.git</code>). <code>ls</code> doesn't show them
+unless you pass <code>-a</code>. Every directory also has two special hidden entries:
+<code>.</code> (itself) and <code>..</code> (its parent).</p>
+<p>That's why midLS (ex04) doesn't have to do anything to exclude hidden files: just leave out
+<code>-a</code>. And that's why your SSH key is in <code>~/.ssh/</code> and a plain
+<code>ls</code> doesn't show it.</p>
+</details>
+<details id="g-inodo">
+<summary>Inode</summary>
+<p>The <em>inode</em> is the record the system keeps for each file: its size, permissions, owner,
+timestamps and where its bytes are on disk. What it does <em>not</em> keep is the name. Names live
+in directories, which are simple lists of “name → inode number” pairs.</p>
+<p><code>ls -i</code> shows the inode number. After extracting the <code>exo2.tar</code> from
+ex02:</p>
+<pre><code>$ ls -li test3 test5
+30410950 -r-----r-- 2 xalara 2026_barcelona 1 Jun  1 23:44 test3
+30410950 -r-----r-- 2 xalara 2026_barcelona 1 Jun  1 23:44 test5</code></pre>
+<p>The same number: two names for a single record. The actual number differs on every machine;
+what matters is that they match.</p>
+</details>
+<details id="g-hardlink">
+<summary>Hard link and link count</summary>
+<p>A hard link is a second name for an inode that already exists. You create it with <code>ln</code>
+(without <code>-s</code>). Both names are equally “original”: there is no main one and a copy.
+The second column of <code>ls -l</code> counts how many names point to the inode, and the file is
+only really deleted when that count reaches 0.</p>
+<p>In ex02, <code>ln test3 test5</code> leaves both showing a <code>2</code>. A <code>chmod</code>
+or a <code>touch</code> on one shows up on the other, because permissions and timestamps are in the
+inode, which is shared. Directories also show 2 (test0, test2): their name in the parent and their
+own <code>.</code> entry. tar stores it as a link (<code>tar -tvf</code> shows <code>h</code> and
+“test5 link to test3”).</p>
+</details>
+<details id="g-symlink">
+<summary>Symbolic link (symlink)</summary>
+<p>A symbolic link is a separate file, with its own inode, whose content is a path. When you open
+it, the system follows that path. You create it with <code>ln -s</code>. If you delete the target,
+the symlink is left “dangling”, pointing at something that doesn't exist; that can't happen with a
+hard link.</p>
+<p>In ex02, <code>test6 -&gt; test0</code> shows size 5 because it stores the 5 characters of
+<code>test0</code>, and its permissions always show as <code>lrwxrwxrwx</code> because on Linux a
+symlink's permissions aren't used (the target's are what count). The leading <code>l</code> tells
+you the type. Many commands follow the link by default, which is why you change its date with
+<code>touch -h</code>.</p>
+</details>
+<details id="g-mtime">
+<summary>Modification time (mtime)</summary>
+<p>Each inode stores several timestamps; the one <code>ls -l</code> shows is the <em>mtime</em>,
+the last time the content changed. <code>touch</code> sets it to the current time, and
+<code>touch -t MMDDhhmm</code> to whatever you say (the year, if you leave it out, is the current
+one).</p>
+<p>In ex01, <code>touch -t 06012342 testShell00</code> gives “Jun 1 23:42”. <code>ls -l</code>
+shows the time if the date falls within the last six months and the year if it is older or in the
+future: that's why the subject accepts the year in place of the time. <code>ls -t</code> (ex04)
+sorts by this timestamp.</p>
+</details>
+
+<h3>Permissions</h3>
+<details id="g-permisos">
+<summary><code>rwx</code> permissions: owner, group and others</summary>
+<p>The ten characters at the start of <code>ls -l</code> are the type (<code>-</code> file,
+<code>d</code> directory, <code>l</code> symlink) and three groups of three permissions: the
+owner's, the group's and everyone else's. <code>r</code> is read, <code>w</code> write and
+<code>x</code> execute; a dash means that permission is missing.</p>
+<p>On a directory they mean something else: <code>r</code> lets you list its names, <code>w</code>
+create or delete inside it, and <code>x</code> enter it and reach what it contains. test2 from ex02
+(<code>dr-x---r--</code>) can be listed and traversed by its owner, but no files can be created
+inside it.</p>
+</details>
+<details id="g-octal">
+<summary>Octal permission notation (<code>chmod 455</code>)</summary>
+<p>Each group of three permissions is written as a number from 0 to 7 by adding up
+<code>r</code>=4, <code>w</code>=2 and <code>x</code>=1. That is three bits, and three bits give
+exactly 8 values: hence base 8, octal. Three digits, one per group.</p>
+<p><code>-r--r-xr-x</code> (ex01): <code>r--</code>=4, <code>r-x</code>=4+1=5,
+<code>r-x</code>=5, so <code>chmod 455</code>. You can check the reverse with
+<code>stat -c '%a %A'</code>, which in ex02 gives <code>715 drwx--xr-x</code> for test0 and
+<code>641 -rw-r----x</code> for test4.</p>
+</details>
+
+<h3>The terminal</h3>
+<details id="g-shell">
+<summary>Shell, <code>/bin/sh</code> and scripts</summary>
+<p>The <em>shell</em> is the program that reads what you type in the terminal and launches the
+commands. There are several: <code>sh</code> (the classic one, POSIX), <code>bash</code>,
+<code>zsh</code>… A <em>script</em> is a text file with commands, which the shell runs line by line
+as if you were typing them.</p>
+<p>The subject requires the exercises to work with <code>/bin/sh</code>, so you can't use
+bash-specific extras. <code>git_commit.sh</code> (ex05) is a one-line script, and the subject runs
+it with <code>bash git_commit.sh</code>: when you pass the file to the shell it doesn't need to be
+executable.</p>
+</details>
+<details id="g-flags">
+<summary>Command options (flags)</summary>
+<p>The dashed letters that follow a command change what it does: <code>ls -l</code> gives the long
+listing, <code>ls -a</code> includes hidden files. They can be combined: <code>ls -tpm</code> is the
+same as <code>ls -t -p -m</code>. Long options take two dashes and a word
+(<code>--format=%H</code>, <code>--others</code>).</p>
+<p>Almost all of Shell 00 is solved by finding the right option: <code>-t</code> for
+<code>touch</code>, <code>-h</code> so it doesn't follow the symlink, <code>-tpm</code> for
+<code>ls</code>, <code>-5</code> for <code>git log</code>.</p>
+</details>
+<details id="g-man">
+<summary><code>man</code> and RTFM</summary>
+<p><code>man command</code> opens that command's manual: what it does and all its options. You
+search inside it with <code>/</code> and quit with <code>q</code>. The sections are numbered:
+<code>man 1 file</code> is the command, <code>man 5 magic</code> the format of the file it reads.
+RTFM (<em>Read The F… Manual</em>) is the blunt way of saying “it's in the manual”.</p>
+<p>The subject asks for it in ex04, ex05 and ex06, and gives as the only hint <code>man patch</code>,
+<code>man find</code> and <code>man file</code> in ex07, ex08 and ex09.</p>
+</details>
+<details id="g-stdout">
+<summary>Standard output, redirection (<code>&gt;</code>) and pipe (<code>|</code>)</summary>
+<p>Every program writes its result to <em>standard output</em> (stdout), which by default is the
+screen, and its errors to <em>standard error</em> (stderr). <code>&gt; file</code>
+sends stdout to a file (creating or emptying it first). <code>&lt; file</code> does the opposite:
+the program reads from that file. <code>a | b</code> connects the stdout of <code>a</code> to the
+input of <code>b</code>.</p>
+<p>In the module: <code>printf 'Z\n' &gt; z</code> (ex00), <code>patch b &lt; sw.diff</code> (ex07),
+<code>bash git_commit.sh | cat -e</code> (ex05). Outside a repository,
+<code>git_commit.sh</code> writes nothing to stdout: the “fatal: not a git repository” comes out on
+stderr.</p>
+</details>
+<details id="g-glob">
+<summary>Wildcards (<code>*</code>) and why you escape them</summary>
+<p><code>*</code> means “anything, including nothing”. If you type it bare, the shell replaces it
+<em>before</em> launching the command with the list of names that match: in ex02,
+<code>tar -cf exo2.tar *</code> actually receives <code>test0 test1 … test6</code>. That expansion
+doesn't include hidden files.</p>
+<p>Sometimes you want the pattern to reach the command untouched. That's why it goes in quotes in
+ex08, <code>-name "*~"</code>: it is <code>find</code> that compares it against each file, in every
+subdirectory. Same with <code>\(</code> and <code>\)</code>: the backslash stops the shell from
+treating the parentheses as its own and passes them on to <code>find</code>.</p>
+</details>
+
+<h3>Tools</h3>
+<details id="g-tar">
+<summary><code>tar</code>: archiving files</summary>
+<p><code>tar</code> bundles several files into one, storing in front of each a header with its name,
+size, permissions, owner and date. Archiving is not compressing: a <code>.tar</code> takes up as
+much as the sum of what it holds (or a bit more). <code>-c</code> creates, <code>-x</code>
+extracts, <code>-t</code> lists, <code>-v</code> gives detail and <code>-f</code> says which file
+to use.</p>
+<p>That's why ex01 and ex02 are submitted as a tar: git doesn't keep full permissions or dates, and
+tar does. <code>tar -tvf testShell00.tar</code> gives
+<code>-r--r-xr-x … 40 2026-06-01 23:42 testShell00</code> without extracting anything.</p>
+</details>
+<details id="g-ssh">
+<summary>SSH and public key / private key</summary>
+<p>SSH is the protocol for connecting to another machine over an encrypted channel. Instead of a
+password it can use a <em>key pair</em>: the private one stays on your computer and the public one
+is handed out. Whatever the private key signs, anyone can verify with the public one, but the
+private key can't be derived from the public one. That way the server knows it's you without your
+secret ever leaving your machine.</p>
+<p><code>ssh-keygen -t ed25519</code> (ex03) creates <code>~/.ssh/id_ed25519</code> (private) and
+<code>id_ed25519.pub</code> (public). The public one is a single line:
+<code>ssh-ed25519 AAAA… user@machine</code>. That is the one you submit and the one you upload to
+the intra so you can <code>git push</code>. ed25519 is the algorithm: signatures over an elliptic
+curve, with short keys.</p>
+</details>
+<details id="g-git">
+<summary>Git, commit and hash</summary>
+<p>Git stores a project's history as a chain of <em>commits</em>: snapshots of the state of the
+files with author, date and message. Each commit is identified by its <em>hash</em>, a number of
+40 hexadecimal digits (SHA-1) computed from its content: if anything changes, the hash changes.
+<code>git log</code> shows the history, from newest to oldest.</p>
+<p>ex05 asks for exactly those identifiers: <code>git log -5 --format=%H</code>, where
+<code>%H</code> is the full hash and <code>-5</code> limits it to five. That's why each line of its
+output has 40 characters.</p>
+</details>
+<details id="g-gitignore">
+<summary><code>.gitignore</code> and ignored files</summary>
+<p>A file in the directory can be <em>tracked</em> (git follows it), <em>untracked</em>
+(it's there but git doesn't follow it) or <em>ignored</em> (untracked and also matching a rule
+that says never to offer it). The rules are patterns in <code>.gitignore</code>,
+<code>.git/info/exclude</code> or the global configuration: <code>*.o</code>, <code>.DS_Store</code>,
+<code>*~</code>…</p>
+<p>ex06 lists the ignored ones with <code>git ls-files --others --ignored --exclude-standard</code>.
+Tested in a repo with <code>*.o</code> in the <code>.gitignore</code>, it prints <code>x.o</code>;
+without <code>--exclude-standard</code>, git refuses: “fatal: ls-files --ignored needs some exclude
+pattern”.</p>
+</details>
+<details id="g-diff">
+<summary><code>diff</code> and <code>patch</code></summary>
+<p><code>diff a b</code> compares two files line by line and writes the instructions for turning
+the first into the second: which lines to delete and which to add, and where. <code>patch</code>
+reads those instructions and applies them. They are two sides of the same thing: a diff is the
+recipe and patch does the cooking.</p>
+<p>In ex07: <code>cp a b</code> and <code>patch b &lt; sw.diff</code>. You check it by running the
+diff again: the output of <code>diff a b</code> with the submitted <code>b</code> is byte-for-byte
+identical to the <code>sw.diff</code> in the provided material.</p>
+</details>
+<details id="g-find">
+<summary><code>find</code>: tests, actions and operators</summary>
+<p><code>find</code> walks a directory and all its subdirectories and, for each file, evaluates an
+expression from left to right. It has <em>tests</em> (<code>-type f</code>,
+<code>-name</code>), which return true or false, and <em>actions</em> (<code>-print</code>,
+<code>-delete</code>), which do something. Two pieces in a row are an AND; <code>-o</code> is an OR.
+AND is applied before OR, like multiplication before addition.</p>
+<p>That's why ex08 needs the parentheses. Without them,
+<code>find . -type f -name "*~" -o -name "#*#" -print -delete</code> reads as
+“(file and ends in <code>~</code>) or (starts and ends with <code>#</code>, print, delete)”: tested,
+it only deletes the <code>#…#</code> ones and leaves the <code>~</code> ones untouched.</p>
+</details>
+<details id="g-magia">
+<summary>Magic number and offset</summary>
+<p>Many formats start with a few fixed bytes that identify them: a PNG with
+<code>\x89PNG</code>, an ELF (Linux executables) with <code>\x7fELF</code>, a PDF with
+<code>%PDF</code>. These are the <em>magic numbers</em>. The <em>offset</em> is the position in bytes
+from the start of the file, counting from 0. <code>file</code> looks at those bytes, not at the
+extension.</p>
+<p>ex09 invents a format: the string <code>42</code> at offset 42. The <code>ft_magic</code> line
+is tab-separated: offset, type, value and message.
+<code>printf '%042d42' 0 &gt; f42</code> creates 42 zeros followed by <code>42</code>, and
+<code>file -m ft_magic f42</code> answers <code>f42: 42 file</code>.</p>
+</details>
+<details id="g-moulinette">
+<summary>Moulinette and Vogsphere</summary>
+<p><em>Vogsphere</em> is 42's git server: what is in your repository when submissions close is all
+that counts. The <em>Moulinette</em> is the program that grades it on its own, comparing your output
+with the expected one with no tolerance at all: one byte too many or too few is a failed exercise.
+On top of that, if an exercise fails, the ones after it no longer count.</p>
+<p>In Shell 00 that means: exactly the files asked for with exactly those names
+(<code>id_ed25519_pub</code>, not <code>id_ed25519.pub</code>), nothing else in the directory, and
+the final <code>\n</code> of <code>z</code> in its place.</p>
+</details>
+</div>
+
+<div class="card" id="ex00">
+<h2><span class="ex">ex00</span>Z</h2>
+<div class="meta"><span>Deliverable: <b>z</b></span><span>“Only those who master the basics know how to display a Z”</span></div>
+<p>Create a file <code>z</code> such that <code>cat z</code> shows <code>Z</code> and a <a href="#g-salto">newline</a>.</p>
+<pre><code>$ printf 'Z\n' &gt; z</code></pre>
+<p>The file contains exactly two bytes: <code>Z</code> (0x5A) and <code>\n</code> (0x0A).
+It looks trivial, but it already forces you to understand what a <a href="#g-archivo">file</a> is (a sequence of bytes, no
+magic), what <code>cat</code> does (dump them to <a href="#g-stdout">standard output</a>) and that the final newline
+<em>is one more byte</em> — the <a href="#g-moulinette">Moulinette</a> tells a 1-byte file from a 2-byte one.</p>
+</div>
+
+<div class="card" id="ex01">
+<h2><span class="ex">ex01</span>testShell00</h2>
+<div class="meta"><span>Deliverable: <b>testShell00.tar</b></span></div>
+<p>Create a file <code>testShell00</code> whose <code>ls -l</code> is exactly:</p>
+<pre><code>-r--r-xr-x 1 XX XX 40 Jun 1 23:42 testShell00</code></pre>
+<p>and archive it with <code>tar -cf testShell00.tar testShell00</code>. Three things to nail:</p>
+<pre><code>$ printf '%040d' 0 &gt; testShell00    # exactly 40 bytes
+$ chmod 455 testShell00             # -r--r-xr-x
+$ touch -t 06012342 testShell00     # Jun 1, 23:42
+$ tar -cf testShell00.tar testShell00</code></pre>
+<ul>
+<li><strong>Size (40)</strong>: any content will do as long as it takes up 40 bytes.</li>
+<li><strong><a href="#g-permisos">Permissions</a></strong>: <code>-r--r-xr-x</code> in <a href="#g-octal">octal</a> is <code>455</code>
+(r=4, w=2, x=1 for each third: owner <code>r--</code>=4, group <code>r-x</code>=5,
+others <code>r-x</code>=5).</li>
+<li><strong>Date</strong>: <code>touch -t MMDDhhmm</code> fakes the <a href="#g-mtime">modification time</a>.
+23:42 is no accident: at 42 almost every example time is 4:2 or 23:42.</li>
+</ul>
+<p>The <a href="#g-tar">tar</a> preserves permissions and dates in its headers, so the evaluator can check everything
+without even extracting: <code>tar -tvf testShell00.tar</code>.</p>
+</div>
+
+<div class="card" id="ex02">
+<h2><span class="ex">ex02</span>Then have two bowls</h2>
+<div class="meta"><span>Deliverable: <b>exo2.tar</b></span></div>
+<p>Reproduce exactly this listing and <a href="#g-tar">archive it</a> (<code>tar -cf exo2.tar *</code>):</p>
+<pre><code>drwx--xr-x 2 XX XX XX Jun 1 20:47 test0
+-rwx--xr-- 1 XX XX  4 Jun 1 21:46 test1
+dr-x---r-- 2 XX XX XX Jun 1 22:45 test2
+-r-----r-- 2 XX XX  1 Jun 1 23:44 test3
+-rw-r----x 1 XX XX  2 Jun 1 23:43 test4
+-r-----r-- 2 XX XX  1 Jun 1 23:44 test5
+lrwxrwxrwx 1 XX XX  5 Jun 1 22:20 test6 -&gt; test0</code></pre>
+<pre><code>$ mkdir test0 test2
+$ printf 'abc\n' &gt; test1          # 4 bytes
+$ printf '1' &gt; test3              # 1 byte
+$ printf '2\n' &gt; test4            # 2 bytes
+$ ln test3 test5                  # hard link
+$ ln -s test0 test6               # symlink
+$ chmod 715 test0; chmod 714 test1; chmod 504 test2
+$ chmod 404 test3; chmod 641 test4
+$ touch -t 06012047 test0; touch -t 06012146 test1
+$ touch -t 06012245 test2; touch -t 06012344 test3 test5
+$ touch -t 06012343 test4; touch -h -t 06012220 test6
+$ tar -cf exo2.tar *</code></pre>
+<p>The catch in this exercise is in the <strong>second column</strong>: test3 and test5 show
+<code>2</code> <a href="#g-hardlink">links</a> and share size, <a href="#g-permisos">permissions</a> and date. They are not two files: they are
+<strong>the same <a href="#g-inodo">inode</a> with two names</strong> (<code>ln</code> without <code>-s</code>). When you run
+<code>chmod</code> or <code>touch</code> on one, the other "changes" too — because there is no other.
+test6, on the other hand, is a <a href="#g-symlink">symbolic link</a>: a different file whose content is the path
+<code>test0</code> (that's why its size is 5, the 5 characters of "test0", and its permissions are
+always <code>rwxrwxrwx</code>). A fine detail: you change the symlink's date with
+<code>touch -h</code>, because plain <code>touch</code> would follow the link and touch test0.</p>
+<div class="trasfondo"><b>The title</b> — From the Spanish saying «You didn't want soup? Then have two
+bowls»: you asked to learn permissions and here are seven files at once, with hard links thrown in.</div>
+</div>
+
+<div class="card" id="ex03">
+<h2><span class="ex">ex03</span>SSH me!</h2>
+<div class="meta"><span>Deliverable: <b>id_ed25519_pub</b></span></div>
+<pre><code>$ ssh-keygen -t ed25519
+$ cp ~/.ssh/id_ed25519.pub ex03/id_ed25519_pub</code></pre>
+<p>Generate a pair of <a href="#g-ssh">SSH</a> keys with the <strong>ed25519</strong> algorithm (a modern elliptic curve:
+short, fast keys without RSA's historical doubts). The exercise serves a very practical
+purpose: the public key is uploaded to the intra and is what lets you <code>git push</code>
+to <a href="#g-moulinette">Vogsphere</a> for the rest of the piscine. Whoever doesn't understand this exercise submits nothing else.</p>
+<p>The real lesson is in the subject's warning: understand the difference between the
+<strong>public</strong> key (shared, encrypts/verifies) and the <strong>private</strong> one (never
+leaves your machine). Submitting the private one by mistake is the classic painful fail — which is why
+the requested file is explicitly called <code>id_ed25519_pub</code>: "the filename was not
+chosen at random".</p>
+</div>
+
+<div class="card" id="ex04">
+<h2><span class="ex">ex04</span>midLS</h2>
+<div class="meta"><span>Deliverable: <b>midLS</b></span></div>
+<p>A file with <em>the command</em> that lists the current directory: without <a href="#g-oculto">hidden files</a>, sorted by
+<a href="#g-mtime">modification</a> date, separated by comma and space, and with a <code>/</code> at the end of
+directories.</p>
+<pre><code>ls -tpm</code></pre>
+<p>Three <a href="#g-flags">flags</a> do all the work — the exercise is pure <a href="#g-man">RTFM</a> (<em>Read The F… Manual</em>):</p>
+<ul>
+<li><code>-t</code> — sorts by modification date (most recent first).</li>
+<li><code>-p</code> — appends <code>/</code> to directories.</li>
+<li><code>-m</code> — "stream" output: entries separated by <code>, </code>.</li>
+</ul>
+<p>Hidden files are already left out by default (showing them is <code>-a</code>, which is precisely what you don't pass).
+The fun of midLS is discovering that <code>ls</code> has ~60 options and that the answer to "how do
+I do X?" is almost always in <code>man ls</code>, not in writing a script.</p>
+</div>
+
+<div class="card" id="ex05">
+<h2><span class="ex">ex05</span>Git commit</h2>
+<div class="meta"><span>Deliverable: <b>git_commit.sh</b></span></div>
+<p>A <a href="#g-shell">script</a> that shows the hashes of the repository's last 5 <a href="#g-git">commits</a>.</p>
+<pre><code>git log -5 --format=%H</code></pre>
+<p><code>git log</code> with <code>--format=%H</code> prints only the full hash of each commit
+(no author, date or message), and <code>-5</code> stops at five. The subject shows the output
+piped through <code>cat -e</code> (which marks <a href="#g-salto">line endings</a> with <code>$</code>) to make
+clear that there can be no extra spaces or lines: the <a href="#g-moulinette">Moulinette</a> compares the literal output.</p>
+</div>
+
+<div class="card" id="ex06">
+<h2><span class="ex">ex06</span>gitignore</h2>
+<div class="meta"><span>Deliverable: <b>git_ignore.sh</b></span></div>
+<p>A <a href="#g-shell">script</a> that lists the files <a href="#g-gitignore">ignored</a> by the current git repository.</p>
+<pre><code>git ls-files --others --ignored --exclude-standard</code></pre>
+<p>Breaking it down: <code>ls-files</code> is git's <em>plumbing</em> command for querying its index;
+<code>--others</code> asks for untracked files;
+<code>--ignored</code> filters them down to those matching some ignore rule; and
+<code>--exclude-standard</code> makes those rules the standard ones (<code>.gitignore</code>,
+<code>.git/info/exclude</code>, global config). The ex05/ex06 pair carries the same message:
+git isn't just <code>add/commit/push</code>, it has a huge query API.</p>
+</div>
+
+<div class="card" id="ex07">
+<h2><span class="ex">ex07</span>diff</h2>
+<div class="meta"><span>Deliverable: <b>b</b></span><span>Material: <b>a</b>, <b>sw.diff</b></span></div>
+<p>The project provides a file <code>a</code> — the opening text of <em>Star Wars: Episode IV</em> —
+and an <code>sw.diff</code>. You have to create <code>b</code> so that <code>diff a b</code> produces
+exactly that <code>sw.diff</code>. The subject's hint (<a href="#g-man"><code>man patch</code></a>) says it all:</p>
+<pre><code>$ cp a b
+$ patch b &lt; sw.diff</code></pre>
+<p>A diff is not a description: it is an <strong><a href="#g-diff">editing program</a></strong> that <code>patch</code>
+knows how to run. Applied to the copy of <code>a</code>, it produces the <code>b</code> you're after — and you
+verify it by closing the loop: <code>diff a b</code> regenerates a diff identical to the original.
+That is how kernel patches, <em>pull requests</em> and git itself work under the hood.</p>
+<div class="trasfondo"><b>The text</b> — The diff turns the opening crawl into a corrupted
+version: "Episode V, A NEW H0PE", the DEATH STAR becomes "STAR DEATH", Princess Leia is
+"Princess Mehdi" (a nod to someone on 42 staff) and instead of restoring freedom to the galaxy,
+she restores "the dictatorship". Vandals.</div>
+</div>
+
+<div class="card" id="ex08">
+<h2><span class="ex">ex08</span>clean</h2>
+<div class="meta"><span>Deliverable: <b>clean</b></span><span>A single command, no <code>;</code> or <code>&amp;&amp;</code></span></div>
+<p>Search the current directory and subdirectories for files ending in <code>~</code>
+or starting and ending with <code>#</code>, show them and delete them.</p>
+<pre><code>find . -type f \( -name "*~" -o -name "#*#" \) -print -delete</code></pre>
+<ul>
+<li><code>\( … -o … \)</code> — grouping with <a href="#g-find">OR</a>; the parentheses <a href="#g-glob">are escaped</a> so the
+shell doesn't interpret them.</li>
+<li><code>-print -delete</code> — find's "actions" chain in order: first print,
+then delete. That's why you don't need <code>;</code> — <em>find is already a language in itself</em>,
+that is the lesson.</li>
+</ul>
+<p>The patterns aren't arbitrary: <code>file~</code> and <code>#file#</code> are the backups
+and autosaves that Emacs leaves behind — the exercise is, literally, cleaning up the editor's junk.</p>
+</div>
+
+<div class="card" id="ex09">
+<h2><span class="ex">ex09</span>Illusions, not tricks, Michael…</h2>
+<div class="meta"><span>Deliverable: <b>ft_magic</b></span></div>
+<p>Create a <em>magic file</em> so that <code>file</code> detects as "42 file" any files
+containing the string <code>42</code> at byte 42.</p>
+<pre><code>42	string	42	42 file</code></pre>
+<p>How does <code>file</code> know something is a PNG, a PDF or an ELF without looking at the extension?
+By consulting a database of "<a href="#g-magia">magic numbers</a>": byte patterns at fixed positions
+(a PNG starts with <code>\x89PNG</code>, an ELF with <code>\x7fELF</code>…). The format of that
+database (<code>man 5 magic</code>) is: <em>offset, type, value, message</em>. Our line
+says: if the string "42" is at offset 42, the file is a "42 file".</p>
+<pre><code>$ printf '%042d42' 0 &gt; f42     # "42" at byte 42
+$ file -m ft_magic f42
+f42: 42 file</code></pre>
+<div class="trasfondo"><b>The title</b> — A quote from <em>Arrested Development</em>: GOB Bluth,
+failed magician, indignantly corrects his brother every time he calls his illusions "tricks".
+It fits: file type detection looks like magic and is just looking at bytes in the right place.</div>
+</div>
+
+<div class="card" id="preguntas">
+<h2><span class="ex">?</span>Likely evaluation questions</h2>
+<p>What your evaluator is likely to ask, with a short answer and the link to where it is
+explained. In Shell 00 almost everything is defended by showing the command in the terminal, so have
+<code>ls -l</code>, <code>tar -tvf</code> and <code>cat -e</code> handy. They are grouped into: files and
+permissions, SSH and git, and one-line commands. Before looking at the answer, try answering yourself.</p>
+
+<h3>Files and permissions</h3>
+<details id="q-z">
+<summary>How many bytes does <code>z</code> have? Would <code>printf 'Z' &gt; z</code> do?</summary>
+<p>Two: <code>Z</code> and the newline (<code>od -c z</code> shows it). Without the
+<code>\n</code> it would be 1 byte, <code>cat z</code> would leave the prompt stuck to the Z and the
+Moulinette would mark it wrong. <code>echo Z &gt; z</code> does work, because echo adds the <code>\n</code>.
+→ <a href="#ex00">ex00</a>, <a href="#g-salto">newline</a></p>
+</details>
+<details id="q-455">
+<summary>Where does the 455 for <code>-r--r-xr-x</code> come from?</summary>
+<p>Each group of three letters is a digit obtained by adding r=4, w=2 and x=1: owner <code>r--</code>=4,
+group <code>r-x</code>=5, others <code>r-x</code>=5. → <a href="#ex01">ex01</a>,
+<a href="#g-octal">octal</a></p>
+</details>
+<details id="q-fecha">
+<summary>How did you set the date? What if the year shows up instead of the time?</summary>
+<p>With <code>touch -t 06012342</code> (month, day, hour, minute). <code>ls -l</code> shows the year
+instead of the time when the date is more than six months old or in the future; the subject accepts it.
+What counts is what the tar stores: <code>tar -tvf testShell00.tar</code> gives
+<code>2026-06-01 23:42</code>. → <a href="#ex01">ex01</a>, <a href="#g-mtime">mtime</a></p>
+</details>
+<details id="q-hardlink">
+<summary>Why do test3 and test5 have a 2 in the second column?</summary>
+<p>Because they are the same file with two names: <code>ln test3 test5</code> creates a hard link. The
+2 is the number of names pointing to that inode, and <code>ls -i</code> shows that the inode
+number matches. That's why they share permissions, size and date without doing anything. → <a href="#ex02">ex02</a>,
+<a href="#g-hardlink">hard link</a></p>
+</details>
+<details id="q-symlink">
+<summary>Why is test6 of size 5, and how do you change its date?</summary>
+<p>It is a symbolic link and its content is the path <code>test0</code>, five characters. For the
+date, <code>touch -h</code>: without <code>-h</code>, <code>touch</code> follows the link and changes
+test0's. → <a href="#ex02">ex02</a>, <a href="#g-symlink">symlink</a></p>
+</details>
+
+<h3>SSH and git</h3>
+<details id="q-privada">
+<summary>Which key did you submit? What happens if the private one leaks?</summary>
+<p>The public one, <code>id_ed25519.pub</code>, copied as <code>id_ed25519_pub</code>: one line that
+starts with <code>ssh-ed25519</code>. The private one never leaves your machine; with it anyone
+could impersonate you to Vogsphere, so if it leaks you have to generate a new pair and replace the
+one on the intra. → <a href="#ex03">ex03</a>, <a href="#g-ssh">SSH</a></p>
+</details>
+<details id="q-gitlog">
+<summary>What does <code>git_commit.sh</code> do outside a repository?</summary>
+<p>Nothing on stdout: git writes “fatal: not a git repository” to stderr and exits with an error. Inside
+a repo it prints five 40-character hashes, one per line and nothing else, as in the example with
+<code>cat -e</code>. → <a href="#ex05">ex05</a>, <a href="#g-stdout">stdout and stderr</a></p>
+</details>
+<details id="q-ignored">
+<summary>What is each option of <code>git ls-files</code> in ex06 for?</summary>
+<p><code>--others</code>: the untracked ones. <code>--ignored</code>: of those, the ones matching
+a rule. <code>--exclude-standard</code>: the rules are those in <code>.gitignore</code>,
+<code>.git/info/exclude</code> and the global configuration. Without this last one git doesn't know which rules to use
+and answers “fatal: ls-files --ignored needs some exclude pattern”. → <a href="#ex06">ex06</a>,
+<a href="#g-gitignore">.gitignore</a></p>
+</details>
+
+<h3>One-line commands</h3>
+<details id="q-midls">
+<summary>In midLS, how do you remove hidden files?</summary>
+<p>You don't need to: <code>ls</code> doesn't show them except with <code>-a</code>, and the subject says
+“do only what you are asked”. <code>-t</code> sorts by date, <code>-p</code> puts the
+<code>/</code> on directories and <code>-m</code> separates with comma and space. → <a href="#ex04">ex04</a>,
+<a href="#g-oculto">hidden</a></p>
+</details>
+<details id="q-parentesis">
+<summary>In <code>clean</code>, what happens if you remove the parentheses?</summary>
+<p><code>find</code>'s AND binds before OR and the expression becomes “(file and ends in
+<code>~</code>) or (<code>#…#</code>, print, delete)”. The <code>~</code> files are found but neither
+printed nor deleted. The parentheses take <code>\</code> so the shell doesn't keep them for itself, and the
+patterns are quoted so it doesn't expand them. → <a href="#ex08">ex08</a>,
+<a href="#g-find">find</a></p>
+</details>
+<details id="q-patch">
+<summary>How did you create <code>b</code> and how do you know it is right?</summary>
+<p>With <code>cp a b</code> and <code>patch b &lt; sw.diff</code>. You check it the other way round:
+<code>diff a b</code> has to give exactly the <code>sw.diff</code> from the material (you can
+compare them with <code>diff</code> or <code>cmp</code> and nothing should come out). → <a href="#ex07">ex07</a>,
+<a href="#g-diff">diff and patch</a></p>
+</details>
+<details id="q-magic">
+<summary>How do you test <code>ft_magic</code>?</summary>
+<p>By creating a file with <code>42</code> at byte 42, <code>printf '%042d42' 0 &gt; f42</code>, and
+passing the magic file to <code>file</code> with <code>-m</code>:
+<code>file -m ft_magic f42</code> answers <code>f42: 42 file</code>. The fields on the line are
+separated by tabs. → <a href="#ex09">ex09</a>, <a href="#g-magia">magic number</a></p>
+</details>
+</div>
+
+<footer>42.zenidx.com — Shell 00 · <a href="001_shell01.html">continue with Shell 01 →</a></footer>
+</div>
+<script src="../../toc.js?v=20261226" defer></script>
+</body>
+</html>

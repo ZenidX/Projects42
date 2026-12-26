@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C 13 — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../index.html">Home</a>
+      <a href="../index.html#piscine" class="active">Piscine</a>
+      <a href="../index.html#cursus">Cursus</a>
+      <a href="../outercore.html">Outer core</a>
+      <a href="../galaxia.html">Galaxy</a>
+      <a href="../zen.html">Zen system</a>
+      <a class="lang" href="../../piscine/015_c13.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>C Piscine — C 13</h1>
+<p class="sub">Binary trees: the structure where recursion stops being a trick and becomes the
+natural way of thinking. Eight exercises on creation, the three classic traversals, the binary
+search tree and a level-order traversal that already calls for a queue.</p>
+
+<ul class="toc">
+  <li><a href="#glosario">G — Theory glossary</a></li>
+  <li><a href="#ex00">ex00 — create_node</a></li>
+  <li><a href="#ex01">ex01 — apply_prefix</a></li>
+  <li><a href="#ex02">ex02 — apply_infix</a></li>
+  <li><a href="#ex03">ex03 — apply_suffix</a></li>
+  <li><a href="#ex04">ex04 — insert_data</a></li>
+  <li><a href="#ex05">ex05 — search_item</a></li>
+  <li><a href="#ex06">ex06 — level_count</a></li>
+  <li><a href="#ex07">ex07 — apply_by_level</a></li>
+  <li><a href="#preguntas">? — Likely questions</a></li>
+</ul>
+
+<div class="trasfondo"><b>The structure of the module</b> — The node, provided in <code>ft_btree.h</code>,
+has two children instead of the single <code>next</code> of lists:
+<pre><code>typedef struct s_btree
+{
+	struct s_btree	*left;
+	struct s_btree	*right;
+	void			*item;
+}	t_btree;</code></pre>
+That double link changes everything: the structure is no longer a line, it is a <em>branching</em>. And that is
+why almost all the functions write themselves recursively: “do something with the root, then repeat
+the same with the left subtree and with the right one”. Each branch is, in turn, a complete tree — that
+self-similarity is what makes recursion fit like a glove.</div>
+
+<div class="card" id="glosario">
+<h2><span class="ex">G</span>Theory glossary</h2>
+<p>C 13 is the binary tree module, and almost all its vocabulary comes from tree theory
+and recursion. Here each term is explained from scratch, with an example taken from the
+module itself. In the rest of the page, the first time one of these terms appears in each card it carries
+a link to its entry.</p>
+<p>The examples always use the same tree: the one you get by inserting with
+<code>btree_insert_data</code> the strings <code>d b f a c e g</code>, in that order, comparing with
+<code>strcmp</code>.</p>
+<pre><code>        d
+      /   \
+     b     f
+    / \   / \
+   a   c e   g</code></pre>
+
+<h3>The tree</h3>
+<details id="g-arbol-binario">
+<summary>Binary tree</summary>
+<p>A structure made of nodes in which each node has at most two children, one on the left and
+another on the right. It is like a linked list from C 12 in which each node, instead of one
+<code>next</code>, has two: <code>left</code> and <code>right</code>. If there is no child, the pointer is
+<code>NULL</code>.</p>
+<p>Trees in computing are drawn upside down compared with real ones: the root at the top and the branches going
+down.</p>
+</details>
+<details id="g-raiz-hoja">
+<summary>Root, child, parent, leaf and subtree</summary>
+<p>The <em>root</em> is the topmost node, the only one that is nobody's child: in the example,
+<code>d</code>. If a node points to another, the first is the <em>parent</em> and the second the
+<em>child</em>: <code>b</code> is a child of <code>d</code> and the parent of <code>a</code> and <code>c</code>. A
+<em>leaf</em> is a node with no children: <code>a</code>, <code>c</code>, <code>e</code> and <code>g</code>.</p>
+<p>A <em>subtree</em> is a node with everything that hangs from it. The left subtree of
+<code>d</code> is <code>b a c</code>, and it is a complete tree on its own. That idea, that each branch is
+another tree, is what makes the module's functions recursive.</p>
+</details>
+<details id="g-nivel-altura">
+<summary>Level, branch and height</summary>
+<p>A node's <em>level</em> is how many hops it is from the root: the root is level 0, its children
+1, its grandchildren 2. That is how the ex07 subject numbers it. A <em>branch</em> is a path from the root to a
+leaf.</p>
+<p>The <em>height</em> is how many nodes the longest branch has, which is what
+<code>btree_level_count</code> returns: the example tree has height 3, a lone leaf 1 and the empty tree 0.
+Watch out: some books count hops instead of nodes and would give 2; here nodes are counted.</p>
+</details>
+<details id="g-bst">
+<summary>Binary search tree (BST)</summary>
+<p>A binary tree with an ordering rule: at each node, everything in its left subtree is
+smaller than it and everything on the right is greater (in C 13, greater <em>or equal</em>). The initials stand for
+<em>binary search tree</em>.</p>
+<p>The rule maintains itself if every element is inserted with <code>btree_insert_data</code>: you go down
+from the root, to the left if it is smaller and to the right if not, and hang it wherever there is a gap.
+<code>c</code> is smaller than <code>d</code> (left) and not smaller than <code>b</code> (right): that is why
+it ends up as the right child of <code>b</code>.</p>
+</details>
+<details id="g-equilibrado">
+<summary>Balanced tree and degenerate tree</summary>
+<p>A tree is <em>balanced</em> when its branches are more or less the same length: with n nodes, its
+height is around log₂ n. The one in the example is: 7 nodes and height 3. A <em>degenerate</em> one is the
+opposite: each node has a single child, and the tree is really a list.</p>
+<p>A BST degenerates if you insert data that is already sorted: with <code>a b c d</code>, each one goes to the
+right of the previous one, and <code>btree_level_count</code> returns 4 (checked by compiling the code on
+this page). The shape depends on the insertion order, not only on the data.</p>
+</details>
+<details id="g-log">
+<summary>O(log n) cost</summary>
+<p>log₂ n is how many times n can be halved until you reach 1: log₂ 8 = 3, log₂ 1024 = 10.
+An O(log n) cost grows very slowly: twice the data, one more step.</p>
+<p>It is the cost of searching a balanced BST using the order: at each node you decide left or
+right and discard the other half. In a degenerate tree the same search is O(n), as in a
+list. <code>btree_search_item</code> does not use the order, because the subject asks for an
+inorder traversal: it looks at every node until it finds it, O(n).</p>
+</details>
+
+<h3>Traversals</h3>
+<details id="g-profundidad">
+<summary>Depth-first traversal (DFS)</summary>
+<p>Visiting a tree by going down one branch to the bottom before moving on to the next. It is called
+<em>depth-first search</em>. It is what comes out naturally with recursion: the function goes down the left, and
+only when that call has completely finished does it go down the right.</p>
+<p>Preorder, inorder and postorder are the three depth-first traversals. They differ only in
+<em>when</em> <code>applyf</code> is called on the current node: before going down, between the two
+descents or after.</p>
+</details>
+<details id="g-preorden">
+<summary>Preorder (prefix)</summary>
+<p>Root, left subtree, right subtree. Each node comes out before its descendants. It is
+<code>btree_apply_prefix</code>; with the example tree it prints <code>d b a c f e g</code>.</p>
+<p>Since the root goes first, inserting the nodes in that order into an empty BST rebuilds exactly the
+same tree. That is why it is the order for copying or saving a tree.</p>
+</details>
+<details id="g-inorden">
+<summary>Inorder (infix)</summary>
+<p>Left subtree, root, right subtree. It is <code>btree_apply_infix</code>; with the example
+it prints <code>a b c d e f g</code>.</p>
+<p>On a BST it always comes out sorted, and not by chance: at each node, everything on its left is
+smaller and everything on its right is greater or equal, and inorder writes exactly that, the left, the node and
+the right.</p>
+</details>
+<details id="g-postorden">
+<summary>Postorder (suffix)</summary>
+<p>Left subtree, right subtree, root. Each node comes out after all its descendants. It is
+<code>btree_apply_suffix</code>; with the example it prints <code>a c b e g f d</code>, and the root
+<code>d</code> comes out last.</p>
+<p>It is the order for freeing a tree: if a parent is freed before its children, you can no longer read
+<code>left</code> or <code>right</code> to reach them.</p>
+</details>
+<details id="g-anchura">
+<summary>Breadth-first traversal (BFS, by levels)</summary>
+<p>Visiting the tree level by level, from left to right: first the root, then all its children,
+then all the grandchildren. It is called <em>breadth-first search</em>. With the example:
+<code>d</code>, then <code>b f</code>, then <code>a c e g</code>.</p>
+<p>It cannot be done with simple recursion over the children, because that recursion always finishes
+a whole subtree before starting the other: you would need to visit <code>f</code> before
+<code>a</code>, and recursion goes to <code>a</code> first. You need a queue.</p>
+</details>
+<details id="g-cola">
+<summary>Queue (FIFO)</summary>
+<p>A structure in which the first to get in is the first to get out (<em>First In, First Out</em>),
+like a supermarket queue: you add at the end and remove from the front. It is the opposite of
+a stack (LIFO).</p>
+<p>In <code>btree_apply_by_level</code> the queue is a linked list with a pointer to each end
+(<code>head</code> and <code>tail</code>). You take the front one, process it and put its children at the back.
+Since the children go in behind everything already waiting, a whole level comes out before the next.
+Each queue node is allocated with <code>malloc</code> and freed when it is taken out.</p>
+</details>
+
+<h3>Recursion</h3>
+<details id="g-recursion">
+<summary>Recursion</summary>
+<p>A function is recursive when it calls itself with a smaller problem. In a tree the
+smaller problem comes for free: to traverse the tree, traverse the left subtree and the right one, which
+are smaller trees.</p>
+<p>Every recursive function needs two parts: a base case that ends without calling itself, and a step that
+gets closer to it. In C 13, going down <code>left</code> or <code>right</code> always gets closer to the base case,
+because you eventually reach a <code>NULL</code>.</p>
+</details>
+<details id="g-caso-base">
+<summary>Base case</summary>
+<p>The case that is answered without calling itself again. In almost all the module's functions it is the
+empty tree: <code>if (!root) return ;</code> in the traversals, <code>return (NULL)</code> in
+<code>btree_search_item</code> and <code>return (0)</code> in <code>btree_level_count</code>. In
+<code>btree_insert_data</code> it is the gap: <code>*root == NULL</code>, and that is where the node is created.</p>
+<p>By putting the base case at <code>NULL</code> rather than at the leaf, the function also works with the
+empty tree and there is no need to check whether <code>left</code> and <code>right</code> exist before going down.</p>
+</details>
+<details id="g-pila-llamadas">
+<summary>Call stack and recursion depth</summary>
+<p>Each call to a function that has not finished yet takes up a slot (a <em>frame</em>) on the call
+stack, with its parameters and local variables. In a recursion over a tree there are at any moment as many
+pending calls as there are nodes in the branch you are going down: at most, the height of the tree
+plus the call with <code>NULL</code>.</p>
+<p>With balanced trees they are very few (about 20 for a million nodes). In a degenerate one there are
+as many as there are nodes, and with hundreds of thousands the stack runs out and the program dies from a stack
+overflow (<em>stack overflow</em>).</p>
+</details>
+<details id="g-divide">
+<summary>Divide and conquer</summary>
+<p>Solving a problem by splitting it into subproblems of the same kind, solving them separately and
+combining their results. In other words, <em>divide and conquer</em>.</p>
+<p><code>btree_level_count</code> is the module's example: the height of a tree is 1 plus the larger of
+the heights of its two subtrees. For <code>d</code>: the subtree of <code>b</code> measures 2, that of
+<code>f</code> too, and 1 + 2 = 3.</p>
+</details>
+
+<h3>C</h3>
+<details id="g-doble-puntero">
+<summary>Double pointer (<code>t_btree **</code>)</summary>
+<p>The address of a variable that is itself a pointer. It is used when a function has to
+<em>change</em> a pointer belonging to the caller, just like the <code>t_list **</code> of C 12.</p>
+<p>It is needed in <code>btree_insert_data</code> because the new node is hung on a pointer that
+is <code>NULL</code>: the caller's root the first time, and later the <code>left</code> or
+<code>right</code> of some node. With <code>&amp;(*root)-&gt;left</code> you pass the address of that
+field, and when the recursion reaches the gap it writes there with <code>*root = …</code>.</p>
+</details>
+<details id="g-void-ptr">
+<summary><code>void *item</code> and the comparator</summary>
+<p><code>item</code> is a <code>void *</code>: a pointer to anything. The tree does not know whether it stores
+strings or numbers, so it cannot compare or display them on its own: the functions receive
+<code>applyf</code> to do something with an <code>item</code> and <code>cmpf</code> to compare two,
+following the <code>strcmp</code> convention (negative, 0 or positive).</p>
+<p>Watch the order of the arguments: in <code>btree_insert_data</code> the new one goes first,
+<code>cmpf(item, (*root)-&gt;item)</code>, and in <code>btree_search_item</code> the tree's one goes first and
+the reference after it, <code>cmpf(root-&gt;item, data_ref)</code>.</p>
+</details>
+</div>
+
+<div class="card" id="ex00">
+<h2><span class="ex">ex00</span>btree_create_node</h2>
+<div class="meta"><span>Deliverable: <b>btree_create_node.c</b>, <b>ft_btree.h</b></span><span>Authorised: <b>malloc</b></span></div>
+<p>Create a node with its <a href="#g-void-ptr"><code>item</code></a> and everything else set to 0.</p>
+<pre><code>node = malloc(sizeof(t_btree));
+if (!node)
+	return (NULL);
+node-&gt;left = NULL;
+node-&gt;right = NULL;
+node-&gt;item = item;
+return (node);</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — The <a href="#g-caso-base">base case</a> of everything that follows. A newly
+created node is a <em><a href="#g-raiz-hoja">leaf</a></em>: no children (<code>left</code> and <code>right</code> set to <code>NULL</code>).
+That <code>NULL</code> is what later stops the <a href="#g-recursion">recursion</a> in every traversal; if you left the pointers
+uninitialised, every traversal would charge into garbage memory.</div>
+</div>
+
+<div class="card" id="ex01">
+<h2><span class="ex">ex01</span>btree_apply_prefix</h2>
+<div class="meta"><span>Deliverable: <b>btree_apply_prefix.c</b>, <b>ft_btree.h</b></span><span>Authorised: <b>none</b></span></div>
+<p><strong><a href="#g-preorden">Preorder</a></strong> traversal: <a href="#g-raiz-hoja">root</a>, then left, then right.</p>
+<pre><code>if (!root)
+	return ;
+applyf(root-&gt;item);
+btree_apply_prefix(root-&gt;left, applyf);
+btree_apply_prefix(root-&gt;right, applyf);</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — The template of <a href="#g-recursion">recursion</a> over trees:
+check <code>NULL</code> (<a href="#g-caso-base">base case</a>) and go down both sides. In preorder you <em>visit before
+going down</em>. It is useful for <em>copying</em> or <em>serialising</em> a tree: since the root comes out first, whoever
+reads the sequence can rebuild the structure from top to bottom.</div>
+</div>
+
+<div class="card" id="ex02">
+<h2><span class="ex">ex02</span>btree_apply_infix</h2>
+<div class="meta"><span>Deliverable: <b>btree_apply_infix.c</b>, <b>ft_btree.h</b></span><span>Authorised: <b>none</b></span></div>
+<p><strong><a href="#g-inorden">Inorder</a></strong> traversal: left, <a href="#g-raiz-hoja">root</a>, right.</p>
+<pre><code>if (!root)
+	return ;
+btree_apply_infix(root-&gt;left, applyf);
+applyf(root-&gt;item);
+btree_apply_infix(root-&gt;right, applyf);</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — The same skeleton, with a single line moved: the
+visit goes <em>between</em> the two descents. And there is the magic — on a binary search tree,
+inorder yields the elements <strong>sorted from smallest to largest</strong>. Changing the <em>moment</em> of
+the visit completely changes the result, with the same traversal.</div>
+</div>
+
+<div class="card" id="ex03">
+<h2><span class="ex">ex03</span>btree_apply_suffix</h2>
+<div class="meta"><span>Deliverable: <b>btree_apply_suffix.c</b>, <b>ft_btree.h</b></span><span>Authorised: <b>none</b></span></div>
+<p><strong><a href="#g-postorden">Postorder</a></strong> traversal: left, right, <a href="#g-raiz-hoja">root</a>.</p>
+<pre><code>if (!root)
+	return ;
+btree_apply_suffix(root-&gt;left, applyf);
+btree_apply_suffix(root-&gt;right, applyf);
+applyf(root-&gt;item);</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — The third position of the visit: <em>after</em>
+going down both sides. It is the order you need to <strong>free</strong> a tree (you delete the
+children before the parent, or you would leave orphan nodes) and to evaluate expressions: a node is computed
+once its two operands are already resolved. Preorder, <a href="#g-inorden">inorder</a> and postorder are the same <a href="#g-recursion">recursion</a> with
+the visit in a different place.</div>
+</div>
+
+<div class="card" id="ex04">
+<h2><span class="ex">ex04</span>btree_insert_data</h2>
+<div class="meta"><span>Deliverable: <b>btree_insert_data.c</b>, <b>ft_btree.h</b></span><span>Authorised: <b>btree_create_node</b></span></div>
+<p>Insert while keeping the order: smaller ones to the left, equal or greater ones to the right, using
+a <a href="#g-void-ptr">comparator</a> in the style of <code>strcmp</code>.</p>
+<pre><code>if (!*root)
+{
+	*root = btree_create_node(item);
+	return ;
+}
+if (cmpf(item, (*root)-&gt;item) &lt; 0)
+	btree_insert_data(&amp;(*root)-&gt;left, item, cmpf);
+else
+	btree_insert_data(&amp;(*root)-&gt;right, item, cmpf);</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — Here you build the <strong><a href="#g-arbol-binario">binary</a>
+<a href="#g-bst">search tree (BST)</a></strong>: the property “smaller to the left, greater to the right” is what
+turns a tree into a search engine. <a href="#g-recursion">Recursion</a> is combined with the <a href="#g-doble-puntero"><code>t_btree **</code></a> of C 12: when
+you reach a gap (<code>*root == NULL</code>) you have to <em>write</em> the new node there, and for that
+you need the address of the pointer, not its value.</div>
+</div>
+
+<div class="card" id="ex05">
+<h2><span class="ex">ex05</span>btree_search_item</h2>
+<div class="meta"><span>Deliverable: <b>btree_search_item.c</b>, <b>ft_btree.h</b></span><span>Authorised: <b>none</b></span></div>
+<p>Find the first <a href="#g-void-ptr"><code>item</code></a> that matches <code>data_ref</code>, traversing in <a href="#g-inorden">inorder</a>.
+Return <code>NULL</code> if it is not there.</p>
+<pre><code>if (!root)
+	return (NULL);
+found = btree_search_item(root-&gt;left, data_ref, cmpf);
+if (found)
+	return (found);
+if (cmpf(root-&gt;item, data_ref) == 0)
+	return (root-&gt;item);
+return (btree_search_item(root-&gt;right, data_ref, cmpf));</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — Recursion that <em>returns a value</em> and cuts off as
+soon as it finds it: if the left <a href="#g-raiz-hoja">subtree</a> already brings back a result, the rest is not examined. The subject asks for
+inorder, so you search left → root → right. Note the nuance: here you traverse without
+using the <a href="#g-bst">BST</a> property; if you used it (going to only one side according to the comparator), the search
+would be <a href="#g-log">O(log n)</a> in a <a href="#g-equilibrado">balanced</a> tree — the whole point of search trees.</div>
+</div>
+
+<div class="card" id="ex06">
+<h2><span class="ex">ex06</span>btree_level_count</h2>
+<div class="meta"><span>Deliverable: <b>btree_level_count.c</b>, <b>ft_btree.h</b></span><span>Authorised: <b>none</b></span></div>
+<p>Return the length of the longest branch (the <a href="#g-nivel-altura">height</a> of the tree).</p>
+<pre><code>if (!root)
+	return (0);
+left = btree_level_count(root-&gt;left);
+right = btree_level_count(root-&gt;right);
+if (left &gt; right)
+	return (left + 1);
+return (right + 1);</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — <a href="#g-recursion">Recursion</a> that <em>computes</em> instead of only
+traversing: the height of a node is 1 plus the height of its tallest child. The empty tree measures 0, a <a href="#g-raiz-hoja">leaf</a> measures 1.
+It is the pattern “solve the two subproblems and combine them” (<a href="#g-divide">divide and conquer</a>), and that height is what
+determines whether a <a href="#g-bst">BST</a> is <a href="#g-equilibrado">balanced</a> or degenerated into a list.</div>
+</div>
+
+<div class="card" id="ex07">
+<h2><span class="ex">ex07</span>btree_apply_by_level</h2>
+<div class="meta"><span>Deliverable: <b>btree_apply_by_level.c</b>, <b>ft_btree.h</b></span><span>Authorised: <b>malloc, free</b></span></div>
+<p>Traverse the tree <strong><a href="#g-nivel-altura">level</a> by level</strong> (<a href="#g-anchura">breadth-first</a>). Each node is passed with its level and whether it is
+the first of its level.</p>
+<pre><code>head = new_qnode(root, 0);
+while (head)
+{
+	applyf(head-&gt;node-&gt;item, head-&gt;level, head-&gt;level != prev);
+	prev = head-&gt;level;
+	tail = enqueue_kids(tail, head-&gt;node, head-&gt;level);  /* enqueue children */
+	tmp = head;
+	head = head-&gt;next;
+	free(tmp);
+}</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — Breadth-first traversal (BFS) does not come for free with
+<a href="#g-recursion">recursion</a>: it needs a <strong><a href="#g-cola">queue</a></strong> (FIFO). You take a node out, process it and <em>enqueue its
+children</em> at the end; the queue guarantees that a whole level is visited before the next. That is why the
+exercise authorises <code>malloc</code> and <code>free</code>: you have to build that queue with auxiliary
+nodes and free them as you empty it. It is the opposite structure to <a href="#g-pila-llamadas">the stack that recursion uses</a> (which performs,
+implicitly, a <a href="#g-profundidad">depth-first traversal</a>). The “first of the level” flag is deduced by comparing the
+current level with that of the previous node.</div>
+</div>
+
+<div class="card" id="preguntas">
+<h2><span class="ex">?</span>Likely evaluation questions</h2>
+<p>What your evaluator is likely to ask, with a short answer and a link to the section
+where it is explained. They are grouped into: traversals, the search tree, memory and submission. Before
+looking at the answer, try to answer yourself, and keep paper handy: you will be asked to draw a tree and say in
+what order it comes out.</p>
+
+<h3>Traversals</h3>
+<details id="q-ordenes">
+<summary>I insert <code>d b f a c e g</code>. What does each traversal print?</summary>
+<p>Preorder <code>d b a c f e g</code>, inorder <code>a b c d e f g</code>, postorder
+<code>a c b e g f d</code> and by levels <code>d b f a c e g</code>. Checked by compiling the code on this page (for the
+level-order one, with a hand-made queue). → <a href="#g-profundidad">depth-first traversals</a>,
+<a href="#g-anchura">breadth-first</a></p>
+</details>
+<details id="q-diferencia">
+<summary>What changes between <code>apply_prefix</code>, <code>apply_infix</code> and <code>apply_suffix</code>?</summary>
+<p>Only the position of the line <code>applyf(root-&gt;item)</code>: before the two recursive
+calls, between them or after. The rest of the code is identical. → <a href="#ex01">ex01</a>,
+<a href="#ex02">ex02</a>, <a href="#ex03">ex03</a></p>
+</details>
+<details id="q-cola">
+<summary>Why does <code>apply_by_level</code> need <code>malloc</code> and the others do not?</summary>
+<p>Because a level-order traversal needs a queue where the nodes of the next level wait, and that
+queue has to be built. The other traversals use the call stack, which is already there. Each node of
+the queue is freed when it is taken out, so nothing remains allocated at the end. → <a href="#g-cola">queue</a>,
+<a href="#ex07">ex07</a></p>
+</details>
+<details id="q-primero">
+<summary>How do you know whether a node is the first of its level?</summary>
+<p>By comparing its level with that of the previous node that came out of the queue: since the queue releases levels in
+order, if the level changes, this one is the first. For the root to count as first, the variable
+<code>prev</code> has to start at a value that is not a valid level, such as −1; the snippet on this
+page does not show that initialisation, and it is the first thing you should be able to show. → <a href="#ex07">ex07</a></p>
+</details>
+
+<h3>The search tree</h3>
+<details id="q-inorden">
+<summary>Why does the inorder of a BST come out sorted?</summary>
+<p>Because at each node everything on the left is smaller and everything on the right is greater or equal, and
+inorder writes left, node, right. Applied at every level, everything comes out in order.
+→ <a href="#g-inorden">inorder</a>, <a href="#g-bst">BST</a></p>
+</details>
+<details id="q-iguales">
+<summary>Where does an element equal to one already there go?</summary>
+<p>To the right: the subject says that those of equal or higher value go to the right, and the code only
+goes left if <code>cmpf</code> is negative. → <a href="#ex04">ex04</a></p>
+</details>
+<details id="q-search">
+<summary><code>btree_search_item</code> does not use the BST order. Isn't that a waste?</summary>
+<p>It would indeed be faster to go down only one side, but the subject asks you to traverse in inorder and return the
+<em>first</em> one that matches in that order. Besides, <code>cmpf</code> may not be the same criterion
+the tree was built with, and then going down only one side might not find it.
+→ <a href="#ex05">ex05</a>, <a href="#g-log">O(log n)</a></p>
+</details>
+<details id="q-altura">
+<summary>What does <code>btree_level_count</code> return for an empty tree, a leaf and <code>a b c d</code> inserted in order?</summary>
+<p>0, 1 and 4. The last one is a degenerate tree: each node hangs to the right of the previous one and the longest
+branch holds all four (checked). → <a href="#g-equilibrado">degenerate tree</a>,
+<a href="#ex06">ex06</a></p>
+</details>
+
+<h3>Memory, pointers and submission</h3>
+<details id="q-doble">
+<summary>Why does <code>btree_insert_data</code> take <code>t_btree **root</code>?</summary>
+<p>Because when it reaches a gap it has to write the new node into it: into the caller's root the
+first time (the subject says that it then points to <code>NULL</code>) and later into the
+<code>left</code> or <code>right</code> of a node. To write into someone else's pointer you need its
+address. → <a href="#g-doble-puntero">double pointer</a></p>
+</details>
+<details id="q-liberar">
+<summary>How would you free the whole tree?</summary>
+<p>In postorder: first the two subtrees and then the node. If the parent is freed first, you can no longer
+read its <code>left</code> and <code>right</code>. No exercise asks for it, but in your
+test <code>main</code> you need it so that valgrind does not report leaks. → <a href="#g-postorden">postorder</a></p>
+</details>
+<details id="q-entrega">
+<summary>What do you submit in each exercise and which functions may you use?</summary>
+<p>The <code>.c</code> and <code>ft_btree.h</code> with the struct as is. From ex01 onwards the Moulinette provides its own
+<code>btree_create_node</code>, so your header must have the prototype and your <code>.c</code> does not
+need the function (if you copy it in, it may clash with theirs at link time). Only <code>malloc</code> is allowed in ex00 and <code>malloc</code> and <code>free</code>
+in ex07; in ex04, only <code>btree_create_node</code>. → <a href="#ex00">ex00</a>, <a href="#ex04">ex04</a></p>
+</details>
+</div>
+
+<footer>42.zenidx.com — C 13 · end of the published C Piscine modules.</footer>
+</div>
+<script src="../../toc.js?v=20261226" defer></script>
+</body>
+</html>

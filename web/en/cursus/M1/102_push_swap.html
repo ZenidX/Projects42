@@ -1,0 +1,3107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>push_swap — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../../index.html">Home</a>
+      <a href="../../index.html#piscine">Piscine</a>
+      <a href="../../index.html#cursus" class="active">Cursus</a>
+      <a href="../../outercore.html">Outer core</a>
+      <a href="../../galaxia.html">Galaxy</a>
+      <a href="../../zen.html">Zen system</a>
+      <a class="lang" href="../../../cursus/M1/102_push_swap.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>Cursus M1 — push_swap</h1>
+<p class="sub">Sort integers with two stacks and eleven moves, printing the moves and not the
+numbers. In the 42next version you also have to measure how disordered the input is and have four
+strategies, one per complexity class: O(n²), O(n√n), O(n log n) and an adaptive one that chooses
+depending on how disordered the list arrives.</p>
+
+<ul class="toc">
+  <li><a href="#glosario">G — Theory glossary</a></li>
+  <li><a href="#datos">01 — The data model</a></li>
+  <li><a href="#ops">02 — The 11 operations</a></li>
+  <li><a href="#main">03 — main and the flow</a></li>
+  <li><a href="#parseo">04 — Parsing</a></li>
+  <li><a href="#rangos">05 — Normalising to ranks</a></li>
+  <li><a href="#desorden">06 — The disorder index</a></li>
+  <li><a href="#utils">07 — stack_utils</a></li>
+  <li><a href="#simple">08 — --simple: selection</a></li>
+  <li><a href="#complex">09 — --complex: radix</a></li>
+  <li><a href="#medium">10 — --medium: chunks</a></li>
+  <li><a href="#low">11 — sort_low: LIS + insertion</a></li>
+  <li><a href="#adaptive">12 — --adaptive</a></li>
+  <li><a href="#bench">13 — --bench</a></li>
+  <li><a href="#cortes">14 — Performance against the thresholds</a></li>
+  <li><a href="#preguntas">15 — Likely questions</a></li>
+</ul>
+
+<div class="trasfondo"><b>What the project is about</b> — You are given a stack <code>a</code> of
+integers with no duplicates, an empty stack <code>b</code> and eleven operations (<code>sa</code>, <code>pb</code>,
+<code>ra</code>, <code>rra</code>…). The program writes to stdout the list of operations that leaves
+<code>a</code> sorted from smallest to largest, and the subject's <code>checker_linux</code> replays
+them and answers <code>OK</code> or <code>KO</code>. What is graded is not CPU time but
+<em>how many operations</em> you print: for 100 random numbers you have to stay under 2000 (excellent,
+under 700) and for 500, under 12000 (excellent, under 5500). The 42next version adds the
+<em>disorder index</em>, the four strategies you can force with <code>--simple</code>,
+<code>--medium</code>, <code>--complex</code> and <code>--adaptive</code>, and a
+<code>--bench</code> mode with statistics on stderr. It is done in pairs: according to the README, xalara
+took care of the parsing, the normalisation, the disorder, the bench and the algorithms, and gabgalla of the
+stack operations (<code>push.c</code>). Allowed functions: <code>read</code>,
+<code>write</code>, <code>malloc</code>, <code>free</code>, <code>exit</code> and the libft (the stacks
+are libft <code>t_list</code> lists).
+<br><br>The page follows the code layer by layer, from the bottom up: first the data and the moves,
+then how the input comes in, after that the two ideas that set everything up (ranks and disorder) and
+finally the strategies.</div>
+
+<div class="card" id="glosario">
+<h2><span class="ex">G</span>Theory glossary</h2>
+<p>The page uses words that come from algorithm theory, from mathematics and from how C
+stores numbers. Here each one is explained from scratch, with an example taken from push_swap
+itself. In the rest of the page, the first time one of these terms appears in each card
+it carries a link to its entry.</p>
+
+<h3>Complexity and cost</h3>
+<details id="g-o-grande">
+<summary>Complexity and Big-O notation</summary>
+<p>The <em>complexity</em> of an algorithm is how its cost grows as the input grows. It does not tell
+you exactly how many operations it does with 100 numbers, but what happens if you give it twice or five times
+as many. Big-O notation writes that in short form: O(f(n)) means “grows, at most, at the rate of
+f(n)”, where n is the size of the input (here, how many numbers have to be sorted). Each
+“rate” is a <em>complexity class</em>: O(n), O(n log n), O(n²)…</p>
+<p>Two things are ignored on purpose: constants (n²/8 and 5·n² are both O(n²)) and
+small terms (n² + 2n is O(n²), because with a large n the 2n counts for nothing). That is why two
+algorithms of the same class can give very different figures, and one from a “worse” class can win with
+a small n.</p>
+<p>In push_swap the cost that matters is the operations printed. The table compares the value of
+each function with what was measured in section 12:</p>
+<table>
+<tr><th>Class</th><th>n = 100</th><th>n = 500</th><th>grows</th><th>measured 100</th><th>measured 500</th><th>grows</th></tr>
+<tr><td>O(n²), <code>--simple</code></td><td>10 000</td><td>250 000</td><td>×25</td><td>~1443</td><td>~32476</td><td>×22.5</td></tr>
+<tr><td>O(n√n), <code>--medium</code></td><td>1 000</td><td>11 180</td><td>×11.2</td><td>~571</td><td>~5061</td><td>×8.9</td></tr>
+<tr><td>O(n log n), <code>--complex</code></td><td>664</td><td>4 483</td><td>×6.8</td><td>1084</td><td>6784</td><td>×6.3</td></tr>
+</table>
+<p>The absolute figures do not match (constants do not show up in the O), but the
+<em>growth</em> does look alike: when n is multiplied by 5, <code>--simple</code> multiplies its
+operations by more than 20 and radix by a little over 6. With <code>--simple</code> you can even
+refine the count: a keeps shrinking and each search costs on average a quarter of what is left, so
+you get about n²/8 rotations plus n <code>pb</code> and n <code>pa</code>: 1250 + 200 = 1450 for
+100 and 31 250 + 1000 = 32 250 for 500, very close to what was measured.</p>
+<p><b>Where it comes from:</b> the O was used by the German mathematician Paul Bachmann in 1894 and spread by
+Edmund Landau, which is why it is also called Bachmann–Landau notation; the O stands for “order”. Donald
+Knuth established it in the analysis of algorithms in the seventies.</p>
+</details>
+<details id="g-o-n">
+<summary>O(n): linear cost</summary>
+<p>The cost grows in proportion to n: twice the numbers, twice the work. It is typical of
+walking a list once, doing a fixed amount of work per element.</p>
+<p>In push_swap, <code>is_sorted</code> (it looks at each pair of neighbours once),
+<code>stack_pos</code> and <code>copy_values</code> are O(n). And among the strategies, <code>sort_low</code>
+when few elements are out of place: with 500 nearly sorted numbers it did 918 operations, fewer
+than two per number. You cannot sort in less than O(n): at the very least you have to look at each number
+once.</p>
+</details>
+<details id="g-o-n2">
+<summary>O(n²): quadratic cost</summary>
+<p>The cost grows with the square of n: twice the numbers, four times the work; five times
+as many numbers, twenty-five times as much. It usually comes from a loop inside another: for each element, you
+walk all (or nearly all) the others.</p>
+<p>In push_swap: <code>--simple</code> (for each number, up to n/2 rotations to bring it up),
+<code>rank_of</code> called n times (250 000 comparisons with 500 numbers),
+<code>compute_disorder</code> (all the pairs) and <code>lis_lengths</code>. The last three are
+O(n²) in CPU, not in operations, and so they do not matter (see “computation cost” further down).
+<code>--simple</code> is O(n²) in operations: ~1443 with 100 numbers passes the 2000 threshold, but
+~32476 with 500 is miles away from 12 000.</p>
+</details>
+<details id="g-o-nlogn">
+<summary>O(n log n)</summary>
+<p>n multiplied by log n. Since log n grows very slowly (with 100 numbers, log₂ n ≈ 6.6; with 500,
+≈ 9), it is “a bit more than linear”. It is the class of the good general-purpose sorting
+algorithms (mergesort, heapsort, quicksort on average), and it can be proved that no algorithm that sorts
+only by comparing pairs can go below that in the worst case.</p>
+<p>In push_swap it is the radix of <code>--complex</code>, which does not compare, and its log n has a different
+origin: it does ⌈log₂ n⌉ passes (one per bit of the largest rank) and each one costs between n and 2n
+operations. 7 passes for 100 numbers (1084 operations) and 9 for 500 (6784).</p>
+</details>
+<details id="g-o-nsqrtn">
+<summary>O(n√n)</summary>
+<p>n multiplied by the square root of n; it is also written O(n<sup>1.5</sup>) or
+O(n sqrt n), as in the comment of <code>disorder_regime</code>. It sits between the previous two:
+√100 = 10 and √500 ≈ 22.4, so n√n is 1000 and about 11 180.</p>
+<p>In push_swap it is the class of <code>--medium</code>, and it comes from choosing the size k of the
+chunks well. In the classic block version there are two costs pulling in opposite directions: each
+number waits up to k rotations (n·k in total, grows with k) and for each of the n/k chunks you
+walk a (n·n/k, shrinks with k). They are equal at k = √n, and then both are n√n. The code
+uses 1.5·√n: chunks of 15 with 100 numbers and of 33 with 500. What was measured (~571 and ~5061) is
+below n√n because the real constant is less than 1.</p>
+</details>
+<details id="g-log2">
+<summary>log₂ n and ⌈ ⌉ (rounding up)</summary>
+<p>log₂ n is how many times you have to multiply 2 by itself to reach n or, the other way round,
+how many times you can halve n until you reach 1. log₂ 8 = 3 because 2·2·2 = 8. If n
+is not a power of 2 it comes out with decimals: log₂ 100 ≈ 6.64.</p>
+<p>⌈x⌉ is the <em>ceiling</em> of x: rounding it up to the integer. ⌈6.64⌉ = 7. Its counterpart is the
+<em>floor</em>, ⌊x⌋, which rounds down, which is what integer division does with positives
+and what <code>isqrt</code> returns for the root.</p>
+<p>Together, ⌈log₂ n⌉ is how many bits are needed to write the numbers from 0 to n − 1, and that is
+exactly the number of radix passes:</p>
+<pre><code>n      n − 1 in binary     ⌈log₂ n⌉ = passes
+4      11                  2
+100    1100011             7
+500    111110011           9</code></pre>
+<p>That is why log n grows so slowly: with 512 numbers 9 passes are still enough, with 513 you need
+10, and the next extra pass does not come until 1025.</p>
+<p><b>Where it comes from:</b> the symbols ⌈ ⌉ and ⌊ ⌋ were proposed by Kenneth Iverson in 1962, in his book
+<em>A Programming Language</em>.</p>
+</details>
+<details id="g-peor-caso">
+<summary>Worst case, bound and guarantee</summary>
+<p>The cost of an algorithm usually depends on the specific input, not just on its size. The
+<em>worst case</em> is the input of that size that costs it the most, and the <em>best case</em>, the one
+that costs the least. A <em>bound</em> is a limit that can be guaranteed: “never more than this much”. When people say
+simply that an algorithm “is O(n log n)”, they usually mean its worst case, and that is a
+guarantee: whatever happens, it does not blow up.</p>
+<p>The radix in push_swap is the extreme example: its best and worst cases are the same. After
+normalising it always sorts a permutation of 0..n-1, and in each pass it does one <code>ra</code> or
+one <code>pb</code> per number and one <code>pa</code> for each one with that bit at 0, quantities that do not
+depend on the order: 1084 operations with 100 numbers, always. That is why the README says it gives “a
+guaranteed bound”. <code>sort_low</code>, on the other hand, has a great best case (3 operations
+with <code>10 0 1 … 9</code>) and a bad one if the disorder is high; that is why the adaptive one only uses it
+below 0.2.</p>
+</details>
+<details id="g-coste">
+<summary>Computation cost versus graded cost</summary>
+<p>A program spends CPU time (comparisons, traversals, <code>malloc</code>) and, in
+push_swap, it also prints operations. Only the second is graded. That is why the page often says
+“O(n²) in CPU, which doesn't matter”: <code>rank_of</code> does 250 000 comparisons with 500 numbers and
+<code>lis_lengths</code> 124 750, in an instant and without printing anything. Conversely, a single extra
+printed operation does count.</p>
+<p>It is the reason behind decisions that would be odd in another program: <code>ft_lstlast</code> on every
+<code>ra</code>, <code>ft_lstsize</code> on every <code>rotate_to_top</code>, or an O(n²) LIS
+when there is an O(n log n) one.</p>
+</details>
+<details id="g-busqueda-lineal">
+<summary>Linear search</summary>
+<p>Looking for a value by checking the elements one by one from the start until you find it or reach the
+end. It costs O(n) in the worst case (when it is at the end or not there). It is the only thing you can do
+in a linked list or in unsorted data; in a sorted array there is binary search, which
+discards half at each step and costs O(log n).</p>
+<p>In push_swap, <code>stack_pos(a, 2)</code> with <code>a: 3 0 2 1</code> looks at the 3, the 0 and the 2 and
+returns 2; with a value that is not there it walks all four and returns −1. <code>insert_pos</code> is
+another linear search, the one for the minimum of a key.</p>
+</details>
+
+<h3>Sorting algorithms</h3>
+<details id="g-adaptativo">
+<summary>Adaptive algorithm</summary>
+<p>A sorting algorithm is <em>adaptive</em> if it does less work the more sorted the input
+arrives: it takes advantage of the order already there instead of treating every input the same. Insertion
+sort and Timsort are; radix is not, because it does its full passes even if the list arrives
+nearly sorted.</p>
+<p>In push_swap the word has two meanings worth keeping apart. <code>sort_low</code> is
+adaptive in the classic sense: with 500 numbers and 25 swaps between neighbours it did 918
+operations, against the fixed 6784 of radix. And <code>--adaptive</code> adapts in another way:
+it measures the disorder before starting and picks one of three methods (section <a href="#adaptive">12</a>).</p>
+</details>
+<details id="g-seleccion">
+<summary>Selection sort</summary>
+<p>At each step you look for the smallest of what is still unsorted and put it in its final place;
+then the next smallest, and so on to the end. That is where the name comes from: on each round
+it <em>selects</em> the minimum. That is n searches of up to n elements: O(n²).</p>
+<p><code>--simple</code> is a selection sort adapted to stacks: the smallest left in a is always
+rank <code>next</code> (0, 1, 2…), it is brought up by the short way and moved to b with
+<code>pb</code>. With <code>5 4 3 2 1</code> that is 12 operations (trace in section
+<a href="#simple">08</a>).</p>
+</details>
+<details id="g-insercion">
+<summary>Insertion sort</summary>
+<p>You keep one part already sorted and the others are slotted in one by one, like someone
+sorting the cards in their hand. In the worst case it is O(n²), but if nearly everything is already in
+order there is hardly anything to insert: it is the classic example of an adaptive algorithm.</p>
+<p><code>sort_low</code> is just that: the sorted part is the LIS, which stays in a, and the others
+come back from b one by one to the slot that <code>insert_pos</code> works out. With <code>0 1 3 2 4</code>
+only the 2 has to be reinserted: 8 operations.</p>
+</details>
+<details id="g-burbuja">
+<summary>Bubble sort</summary>
+<p>You walk the list comparing each pair of neighbours and swap them if they are the wrong way round; you
+repeat until a pass changes nothing. It is O(n²). The name comes from the big ones
+“rising” towards the end like bubbles.</p>
+<p>It is not used in push_swap, but it comes up in section 06 because of one property: the number of swaps
+bubble sort makes is exactly the number of inversions. <code>3 2 1</code> has 3 and
+bubble sort sorts it with 3 swaps:</p>
+<pre><code>3 2 1  →  2 3 1  →  2 1 3  →  1 2 3</code></pre>
+</details>
+<details id="g-inversion">
+<summary>Inversion (the “mistake”)</summary>
+<p>In a sequence, an <em>inversion</em> is a pair of positions i &lt; j whose values are
+the wrong way round: <code>a[i] &gt; a[j]</code>. They do not need to be neighbours. A sorted list has 0;
+a fully reversed one has all its pairs inverted, n(n − 1)/2.</p>
+<p>It is what the subject calls <code>mistakes</code>, and <code>pairs</code> is the total number of pairs.
+With <code>1 3 2</code> the pairs are (1, 3), (1, 2) and (3, 2), and only (3, 2) is the wrong way round:
+<code>mistakes = 1</code>, <code>pairs = 3</code>, 33.33 %. With 500 numbers there are 124 750 pairs, and
+in a random list each one is as likely to be right as wrong: that is why the
+disorder of a random input is around 0.5.</p>
+<p>It measures how far a list is from being sorted in a very specific way: it is the number of
+swaps between neighbours needed to sort it (the bubble sort ones).</p>
+</details>
+<details id="g-radix">
+<summary>Radix sort</summary>
+<p>An algorithm that does not compare numbers with each other: it distributes them by their digits, one position at
+a time. In base 10 that would be ten piles (those ending in 0, in 1…); in base 2, only two, depending on whether the
+bit is 0 or 1. After going through all the positions, the list is sorted. <em>Radix</em> is
+“root” in Latin, and in mathematics it is another name for the base of a number system.</p>
+<p>In push_swap it is <code>--complex</code>, in base 2: those with bit 0 go to b (<code>pb</code>), those
+with bit 1 to the bottom of a (<code>ra</code>), and then everything comes back with <code>pa</code>. Always 1084
+operations with 100 numbers and 6784 with 500. It needs small non-negative numbers, which is what
+normalisation gives.</p>
+<p><b>Where it comes from:</b> it predates computers. Punched-card machines, which
+start with Herman Hollerith's tabulators for the 1890 United States census, sorted
+this way: one column per pass, distributing the cards into bins according to the punched digit.</p>
+</details>
+<details id="g-lsd">
+<summary>LSD and MSD (least and most significant digit)</summary>
+<p>LSD stands for <em>least significant digit</em>: the units
+digit, the one that weighs least in the value. An LSD radix starts with that digit and moves
+left; an MSD one (<em>most significant digit</em>) starts with the one that weighs most. In binary, the
+lowest-weight digit is bit 0, the rightmost one.</p>
+<p>The one in push_swap is LSD. With <code>2 0 3 1</code> the first pass separates evens (2, 0) from
+odds (3, 1), and the second, those smaller than 2 (0, 1) from the rest. The curious thing about LSD is that the
+last pass, the one for the heaviest bit, is the one that decides the final order; the earlier ones only sort
+what is left tied on the high bits, and for that work not to be lost the
+distribution has to be stable.</p>
+</details>
+<details id="g-estable">
+<summary>Stability</summary>
+<p>A sorting algorithm is <em>stable</em> if two elements it considers equal come out in the
+same order they went in. With distinct numbers it seems not to matter, but in radix it does: in each
+pass only one bit is looked at, and all those with the same bit are “equal” for that pass.</p>
+<p>In push_swap's radix, <code>pb</code> reverses the order when stacking onto b and the
+<code>pa</code> reverse it again, so each group keeps its order: in
+<code>2 0 3 1</code>, the 2 and the 0 (both with bit 0 at 0) come out as <code>2 0</code>, just
+as they went in. If it were not stable, the second pass would ruin what the first one sorted. It is
+explained with the trace in section <a href="#complex">09</a>.</p>
+</details>
+<details id="g-chunks">
+<summary>Chunks, intervals and the sliding window</summary>
+<p>A <em>chunk</em> is simply a “piece”. The idea is to distribute the values by intervals (the
+smallest, the next ones…) and treat each interval as a block, without sorting inside it
+yet. It is a relative of <em>bucket sort</em>, which distributes the values into buckets by intervals and then
+sorts each bucket.</p>
+<p><code>--medium</code> does not use fixed blocks but a <em>sliding window</em>: an interval of
+ranks <code>[0, i + range]</code> whose edge goes up by one with each <code>pb</code>. With 100 numbers
+<code>range</code> is 15 and with 500, 33 (1.5·√n). With <code>5 1 8 3 0 7 2 6 4</code> and
+<code>range = 4</code>, the 5 does not fit at first (5 &gt; 0 + 4) and waits with an <code>ra</code>;
+the 1 does fit.</p>
+</details>
+<details id="g-timsort">
+<summary>Timsort</summary>
+<p>Python's sorting algorithm, which Java also uses to sort objects. It was designed by Tim
+Peters for Python in 2002. It looks in the input for the stretches that already come sorted (called
+<em>runs</em>) and merges them, so that with nearly sorted data it does very little work: it is
+adaptive.</p>
+<p>On this page it appears as an example of the same idea as <code>--adaptive</code>: looking at the shape of the
+input before deciding. push_swap does not use it.</p>
+</details>
+<details id="g-clave">
+<summary>Comparison key</summary>
+<p>The value you compare by when sorting or looking for a minimum. It does not have to be the data
+as is: it can be transformed so that a single comparison expresses several criteria at
+once.</p>
+<p><code>insert_pos</code> looks for “the smallest of those greater than v and, if there is none, the smallest of all”.
+With <code>a = 5 1 2 4</code> and <code>v = 3</code> the keys are 5, 1 + INT_MAX, 2 + INT_MAX and 4,
+and a single minimum gives the 4, at position 3 (the dropdown for
+<a href="#fn-insert_pos"><code>insert_pos</code></a> goes into detail).</p>
+</details>
+
+<h3>Sequences and mathematics</h3>
+<details id="g-rango">
+<summary>Rank, normalisation and coordinate compression</summary>
+<p>The <em>rank</em> of a number within a set is the place it would take if they were sorted:
+how many are smaller than it. <em>Normalising</em> is replacing each number with its rank. With distinct
+values, the ranks are exactly 0, 1, …, n − 1.</p>
+<pre><code>input     42   -7   100   5
+ranks      2    0     3   1</code></pre>
+<p>It works because the relative order does not change: 42 &gt; 5 and also 2 &gt; 1, so sorting the
+ranks is sorting the numbers. In competitive programming the same technique is called
+<em>coordinate compression</em>: swapping huge or scattered values for small consecutive
+positions when only their order matters. All of it in section <a href="#rangos">05</a>.</p>
+<p>Careful: in section 04, “the range” is something else, the interval of values that fits in an
+<code>int</code> (from <code>INT_MIN</code> to <code>INT_MAX</code>).</p>
+</details>
+<details id="g-permutacion">
+<summary>Permutation</summary>
+<p>One specific ordering of a set of elements, with none repeated and none missing.
+<code>2 0 3 1</code> is a permutation of 0..3, and <code>0 1 2 3</code> is another (the sorted one). With
+n elements there are n! permutations (n·(n − 1)·…·1): with 5, 120.</p>
+<p>After normalisation, every push_swap input is a permutation of 0..n-1, and sorting means
+taking it to <code>0 1 2 … n-1</code>. From that come certainties the strategies use: the largest in b
+is its size minus one, and radix always does the same operations for a given n.</p>
+</details>
+<details id="g-transitividad">
+<summary>Transitivity</summary>
+<p>A relation is <em>transitive</em> if from “a with b” and “b with c” you can deduce “a with c”. ≤ is
+one: if a ≤ b and b ≤ c, then a ≤ c.</p>
+<p>That is why <code>is_sorted</code> only compares neighbours: in <code>0 1 3 4</code>, knowing that 0 &lt; 1,
+1 &lt; 3 and 3 &lt; 4 is enough to know that 0 &lt; 4 without comparing them, and the check is O(n) instead
+of O(n²). More in the dropdown for <a href="#is_sorted"><code>is_sorted</code></a>.</p>
+</details>
+<details id="g-subsecuencia">
+<summary>Subsequence versus substring</summary>
+<p>A <em>subsequence</em> is obtained by removing elements from a sequence without changing the order of
+those that remain; they do not have to be adjacent. A <em>substring</em> (or subarray) does require them
+to be consecutive.</p>
+<pre><code>sequence       0 1 3 2 4
+subsequence    0 1 3 4      (the 2 is removed)
+substring      1 3 2        (three in a row)
+neither        0 3 1        (the order changes)</code></pre>
+</details>
+<details id="g-lis">
+<summary>Longest increasing subsequence (LIS)</summary>
+<p>Of all the subsequences in which each number is greater than the previous one, the one with the most
+elements. LIS stands for <em>longest increasing subsequence</em>. There can be
+several of the same length.</p>
+<p>In <code>0 1 3 2 4</code> there are two of length 4, <code>0 1 3 4</code> and <code>0 1 2 4</code>, and
+<code>lis_lengths</code> keeps the first. <code>sort_low</code> leaves those in the LIS where they are
+(they are already in order among themselves) and only moves the rest, here the 2. The fewer left out, the fewer
+operations.</p>
+<p>It is computed with dynamic programming in O(n²). There is an O(n log n) method, but here it
+adds nothing because CPU time is not graded.</p>
+</details>
+<details id="g-pd">
+<summary>Dynamic programming</summary>
+<p>A technique for solving a problem by building its answer from the answers to
+smaller versions of the same problem, which are computed only once and stored in a table
+to be reused. It is useful when the big problem breaks down into subproblems that
+repeat.</p>
+<p>In <code>lis_lengths</code>, <code>len[i]</code> (the length of the best increasing subsequence
+ending at i) is computed from the earlier <code>len[j]</code>, already stored: the largest
+<code>len[j] + 1</code> among the <code>j &lt; i</code> with <code>vals[j] &lt; vals[i]</code>. With
+<code>1 0 2 4 3 5</code> the table comes out as <code>1 1 2 3 3 4</code>.</p>
+<p><b>Where it comes from:</b> the name was coined by Richard Bellman in the fifties. “Programming” has
+nothing to do with writing code: it meant planning, as when you schedule a programme.
+As he himself told it in his autobiography, he chose “dynamic” because it sounded good and was impossible
+to use in a pejorative sense.</p>
+</details>
+<details id="g-producto-cruzado">
+<summary>Cross-multiplying</summary>
+<p>To compare two fractions with positive denominators there is no need to divide:
+a/b &lt; c/d is the same as a·d &lt; c·b. Both sides are multiplied by b·d, which being
+positive does not change the direction of the inequality.</p>
+<p><code>disorder_regime</code> uses it to avoid touching a <code>float</code>:
+<code>mistakes / pairs &lt; 1/5</code> becomes <code>mistakes * 5 &lt; pairs</code>. With
+<code>1 2 3 5 4</code> (1 out of 10): 5 &lt; 10, low regime. And it is exact: with
+<code>2 1 4 3 5</code> (2 out of 10, exactly 0.2) it gives 10 &lt; 10, false, with no rounding
+doubt at all.</p>
+</details>
+<details id="g-division-entera">
+<summary>Integer division, truncating and rounding</summary>
+<p>In C, dividing two integers gives an integer: the decimal part is thrown away (<em>truncated</em>).
+<code>7 / 2</code> gives 3 and <code>2 / 3</code> gives 0. With positives it is the same as rounding down;
+with negatives, C truncates towards zero (<code>-7 / 2</code> gives −3).</p>
+<p>In push_swap it shapes details: <code>size / 2</code> with 5 gives 2 in <code>rotate_to_top</code>, and
+<code>isqrt(n) * 3 / 2</code> has to multiply before dividing, because <code>3 / 2</code>
+would just give 1. To round to the nearest instead of truncating you add half the divisor before
+dividing: <code>put_disorder</code> does (20 000 + 1) / 3 = 6667 and not 6666, and that is why it prints
+66.67 %.</p>
+</details>
+
+<h3>Bits and number representation</h3>
+<details id="g-binario">
+<summary>Binary, bit and the weight of a bit</summary>
+<p>The computer stores integers in base 2, with only the digits 0 and 1, which are called
+<em>bits</em>. Each position is worth twice the one to its right (1, 2, 4, 8…), just as in decimal
+each one is worth ten times more. The <em>weight</em> of a bit is what its position is worth: bit 0, the
+rightmost one, is the lowest-weight one (worth 1); the leftmost one, the highest-weight one.</p>
+<pre><code> 6 = 110       = 4 + 2
+99 = 1100011   = 64 + 32 + 2 + 1</code></pre>
+<p>Bit 0 tells you whether the number is even (0) or odd (1). An <code>int</code> takes up 32 bits on the
+computers at 42 and on almost all current ones. push_swap's radix reads the bits of the ranks:
+<code>2 0 3 1</code> in binary is <code>10 00 11 01</code>.</p>
+</details>
+<details id="g-operadores-bits">
+<summary>Bitwise operators</summary>
+<p>C operators that work on the bits of an integer instead of on its value:
+<code>&amp;</code> (AND: 1 where both have 1), <code>|</code> (OR), <code>^</code> (XOR),
+<code>~</code> (NOT), and <code>&lt;&lt;</code> and <code>&gt;&gt;</code>, which shift the bits to the
+left or to the right. Do not confuse <code>&amp;</code> and <code>|</code> with
+<code>&amp;&amp;</code> and <code>||</code>, which are logical.</p>
+<p>Radix only uses two: <code>(n &gt;&gt; bit) &amp; 1</code> gives bit number <code>bit</code> of
+<code>n</code>. It is explained in depth, with tables, in the dropdown
+<a href="#bits">What <code>&gt;&gt;</code> and <code>&amp; 1</code> do</a>.</p>
+</details>
+<details id="g-mascara">
+<summary>Bit mask</summary>
+<p>A number that is combined with another using <code>&amp;</code> to keep only some of
+its bits and switch off the rest, like a stencil with holes: where the mask has 1, the bit goes through;
+where it has 0, you get 0.</p>
+<p>In radix the mask is <code>1</code> (<code>…0001</code>): <code>x &amp; 1</code> leaves only
+bit 0. <code>6 &amp; 1</code> gives 0 (even: <code>pb</code>) and <code>3 &amp; 1</code> gives 1 (odd:
+<code>ra</code>).</p>
+</details>
+<details id="g-complemento-a-dos">
+<summary>Two's complement and the sign bit</summary>
+<p>The way almost all computers store negative integers. To get −x you
+invert all the bits of x and add 1. The highest-weight bit acts as the <em>sign bit</em>: 0 in
+positives and 1 in negatives. With 8 bits, to make it easier to read:</p>
+<pre><code> 7 = 00000111
+-7 = 11111001    (inverted: 11111000, and + 1)
+-1 = 11111111</code></pre>
+<p>The good thing is that addition works the same with positives and negatives. The bad thing, for a radix, is that
+read bit by bit a negative looks huge: −7 has the high bit at 1 and radix would put it behind
+all the positives. It is one of the reasons to normalise first (the dropdown
+<a href="#bits">on bits</a>). It also explains the asymmetry of <code>int</code>, from
+−2147483648 to 2147483647: 0 takes up one of the slots with the sign bit at 0.</p>
+</details>
+<details id="g-precedencia">
+<summary>Precedence and associativity</summary>
+<p><em>Precedence</em> decides which operator is applied first when there are no parentheses, as in
+2 + 3 · 4 = 14. <em>Associativity</em> decides the order among operators of the same level:
+<code>%</code> and <code>/</code> go left to right, so <code>p % 100 / 10</code> is
+<code>(p % 100) / 10</code>.</p>
+<p>With bitwise operators there are traps: <code>&amp;</code> comes after <code>==</code>, so
+<code>n &amp; 1 == 0</code> is read as <code>n &amp; (1 == 0)</code>. The end of the dropdown
+<a href="#bits">on bits</a> covers it.</p>
+</details>
+<details id="g-desbordamiento">
+<summary>Overflow</summary>
+<p>It happens when the result of an operation does not fit in its type: an <code>int</code> goes from
+−2147483648 (<code>INT_MIN</code>) to 2147483647 (<code>INT_MAX</code>), and
+<code>INT_MAX + 1</code> has nowhere to be stored. With signed integers, in C that is
+undefined behaviour.</p>
+<p>push_swap dodges it in three places: <code>to_int</code> accumulates in a <code>long</code> and
+checks the range at every digit, so 2147483648 is rejected before overflowing;
+<code>insert_pos</code> adds <code>INT_MAX</code> in a <code>long</code>; and <code>mistakes</code>
+and <code>pairs</code> are <code>long</code> (124 750 pairs with 500 numbers, which
+<code>put_disorder</code> multiplies by 10 000).</p>
+</details>
+<details id="g-indefinido">
+<summary>Undefined behaviour</summary>
+<p>Situations where the C standard does not say what must happen, and the compiler can do
+anything: give the “expected” result, a different one, hang, or change depending on whether you compile
+with or without optimisations. It is not an error that gets detected: the program compiles and sometimes seems
+to work. Examples: overflowing a signed <code>int</code>, reading through a
+<code>NULL</code> pointer or using memory already freed.</p>
+<p>That is why <code>to_int</code> checks the range <em>before</em> the number goes outside
+<code>int</code>, not after, and why <code>insert_pos</code> computes
+<code>1 + INT_MAX</code> in a <code>long</code>.</p>
+</details>
+<details id="g-implementacion">
+<summary>Implementation-defined</summary>
+<p>Milder than undefined: the standard lets each compiler choose, but the compiler has
+to do something specific and document it. The program is valid, but it may behave differently on
+another machine or another compiler.</p>
+<p>The case on this page: right-shifting a negative with <code>&gt;&gt;</code>. The usual thing
+is for ones to come in from the left and the sign to be kept (<code>-8 &gt;&gt; 1</code> gives −4), but
+C does not guarantee it. With push_swap's ranks, which are never negative, the doubt does not arise.</p>
+</details>
+<details id="g-coma-flotante">
+<summary>Floating point</summary>
+<p>The way of storing numbers with decimals (<code>float</code>, <code>double</code>): a fixed
+number of binary digits and an exponent, like scientific notation. Many simple decimals have
+no exact representation in binary, just as 1/3 has none in decimal: that is why
+<code>0.1 + 0.2</code> does not give exactly <code>0.3</code>.</p>
+<p>push_swap does not use a single <code>float</code>. The disorder is compared by cross-multiplying and the
+percentage is printed with fixed point, so a disorder of 2 out of 10 is exactly the 0.2 threshold
+and not 0.19999…</p>
+</details>
+<details id="g-punto-fijo">
+<summary>Fixed-point arithmetic</summary>
+<p>Working with decimals using only integers: you pick a small unit and count in that
+unit. Instead of 12.34 euros, 1234 cents. Adding and comparing is exact; to display it you split it
+with <code>/</code> and <code>%</code>.</p>
+<p><code>put_disorder</code> counts the disorder in hundredths of a percent: <code>p = 3333</code>
+means 33.33 %. <code>p / 100</code> = 33 is the integer part and <code>p % 100</code> = 33 the
+decimals, which are written digit by digit so as not to lose zeros (<code>p = 2</code> comes out as
+<code>0.02%</code> and not <code>0.2%</code>).</p>
+</details>
+<details id="g-utf8">
+<summary>ASCII and UTF-8</summary>
+<p>ASCII is the classic table that assigns each character a number from 0 to 127: unaccented letters,
+digits, punctuation and control characters, each in one byte. UTF-8 is the encoding used
+today for everything else (ñ, accents, symbols): each character takes 1 to 4 bytes, and the ASCII ones
+take one and have the same value, so an ASCII text is already valid UTF-8.</p>
+<p>In <code>--bench</code>, <code>²</code> takes 2 bytes and <code>√</code> takes 3.
+<code>ft_putendl_fd</code> writes them byte by byte knowing nothing about characters, and it is the terminal
+that puts them together and draws them.</p>
+<p><b>Where it comes from:</b> UTF-8 was designed by Ken Thompson and Rob Pike in 1992.</p>
+</details>
+
+<h3>Data structures, C and the system</h3>
+<details id="g-pila">
+<summary>Stack (LIFO)</summary>
+<p>A data structure in which you only touch the element on top, the <em>top</em>: you put things
+on top (<em>push</em>) and take them off the top (<em>pop</em>), as with a stack of plates. It is said to
+be LIFO, <em>last in, first out</em>: the last one in is the first one out.</p>
+<p>The stacks in push_swap are a bit more than that: <code>pa</code> and <code>pb</code> are pure push and pop,
+but <code>ra</code> and <code>rra</code> let you bring the bottom to the top, which a real stack
+does not allow. In practice, a and b behave like a ring. They are built with libft
+lists and the first node is the top.</p>
+</details>
+<details id="g-lista-enlazada">
+<summary>Linked list</summary>
+<p>A sequence made of nodes scattered in memory, each with its data and a pointer to the next one;
+the last one points to <code>NULL</code>. It is <em>singly</em> linked if each node only knows the next one
+(like the libft <code>t_list</code>) and <em>doubly</em> linked if it also knows the previous one.</p>
+<p>Compared with an array, inserting or removing at the front is immediate (that is why <code>pb</code> does no
+<code>malloc</code>, it just moves pointers), but reaching position i means walking i nodes. That
+is why <code>reverse_rotate</code> has to look for the second-to-last and <code>sort_low</code> copies the stack
+to an array with <code>copy_values</code> before computing the LIS, which needs access by
+index.</p>
+</details>
+<details id="g-anillo">
+<summary>Ring (circular list)</summary>
+<p>A sequence in which after the last one comes the first again, like the hours on a clock: there is no
+fixed beginning or end, only where you look from. A widely used variant is the <em>circular
+buffer</em>, an array that is traversed wrapping around.</p>
+<p>With <code>ra</code> and <code>rra</code>, each push_swap stack behaves like a ring: the
+bottom is one <code>rra</code> away from the top, and the distance to any position is the minimum of going
+over the top or round the bottom (<code>rotate_to_top</code>). That is why after <code>push_non_lis</code> the stack
+<code>5 1 2 4</code> counts as sorted: read as a ring it is <code>1 2 4 5</code>. And for an
+instant, inside <code>rotate</code>, the list is a real ring: the last one points to the
+first until it is cut.</p>
+</details>
+<details id="g-aritmetica-punteros">
+<summary>Pointer arithmetic</summary>
+<p>Adding an integer to a pointer moves it forward that many <em>elements</em>, not bytes: if
+<code>p</code> points to an <code>int</code>, <code>p + 1</code> points to the next <code>int</code>
+(4 bytes further on). It only makes sense within a single block of memory, such as an array.</p>
+<p><code>lis_keep</code> allocates 2n integers in one go and does <code>prev = len + n</code>, the middle
+of the block. It is drawn in the dropdown for <a href="#fn-lis_keep"><code>lis_keep</code></a>.</p>
+</details>
+<details id="g-recursion">
+<summary>Recursion</summary>
+<p>A function is <em>recursive</em> if it calls itself with a smaller problem, until
+it reaches a case that is solved without calling itself again (the <em>base case</em>). Each pending
+call takes up a piece of the call stack, an area of the program's memory that has nothing
+to do with stacks a and b, and with too many calls it runs out: that is the famous <em>stack
+overflow</em>.</p>
+<p>This libft's <code>ft_lstclear</code> is recursive: before freeing a node it calls
+itself with the next one, so with <code>a: 3 → 2 → 1</code> three calls are nested and the nodes
+are freed from last to first. The base case is the last node, which has no next. With 500
+nodes that is 500 nested calls, no problem; with millions it could exhaust the call stack.</p>
+</details>
+<details id="g-cortocircuito">
+<summary>Short-circuit evaluation</summary>
+<p><code>&amp;&amp;</code> and <code>||</code> evaluate left to right and stop as soon as
+they know the result: in <code>A &amp;&amp; B</code>, if A is false, B is not even evaluated (the result
+will be false anyway); in <code>A || B</code>, if A is true, neither. That lets you write
+conditions in which the second part is only safe if the first one holds.</p>
+<p><code>is_sorted</code> does <code>while (s &amp;&amp; s-&gt;next)</code>: <code>s-&gt;next</code>
+is only read if <code>s</code> is not <code>NULL</code>. <code>swap</code> does
+<code>if (!s || !s-&gt;next)</code> for the same reason, with <code>||</code>.</p>
+</details>
+<details id="g-terminador">
+<summary>Null terminator</summary>
+<p>In C a string is a row of <code>char</code> ending in the byte <code>'\0'</code> (value
+0). The length is not stored: you know the end because the zero is there. <code>"--simple"</code>
+takes up 9 bytes, not 8.</p>
+<p><code>parse_flag</code> compares with <code>ft_strncmp(s, "--simple", 9)</code>: the ninth byte is
+that <code>'\0'</code>, and so <code>--simplex</code> does not slip through. By contrast, the
+<code>write(2, "Error\n", 6)</code> in <code>error_exit</code> writes 6 bytes: the
+<code>'\0'</code> is not sent.</p>
+</details>
+<details id="g-fuga">
+<summary>Memory leak and valgrind</summary>
+<p>A <em>leak</em> (<em>memory leak</em>) is memory allocated with <code>malloc</code> that the program can
+no longer free because no pointer to it is left. The system reclaims it when the
+process ends, but in the meantime it is lost, and at 42 it counts as an error. Valgrind is a tool that
+runs the program watching every <code>malloc</code> and every <code>free</code>, and at the end reports
+what was not freed.</p>
+<p>push_swap allocates two blocks per number (the <code>int</code> and the node) and frees them all in
+<code>free_ps</code>, also when exiting on error. An example of how memory would be lost: in
+<code>push</code>, if <code>tmp-&gt;next = *dest</code> were done before advancing
+<code>*src</code>, the rest of a would be left with nothing pointing to it.</p>
+</details>
+<details id="g-fd">
+<summary>File descriptors, stdout, stderr and pipes</summary>
+<p>A <em>file descriptor</em> (fd) is the number a program uses to refer to something
+it can read from or write to. Every process starts with three open: 0 is standard input
+(stdin), 1 standard output (stdout) and 2 standard error (stderr). By default all three
+go to the terminal, but each can be redirected separately.</p>
+<p>A <em>pipe</em> (<code>|</code>) connects the stdout of one program to the stdin of the
+next: in <code>./push_swap 3 2 1 | ./checker_linux 3 2 1</code>, the checker reads the
+operations. Since push_swap writes <code>Error</code> and all of <code>--bench</code> to fd
+2, none of that reaches the checker; and with <code>&gt; /dev/null</code> stdout is thrown away and
+only the bench is left on screen.</p>
+</details>
+<details id="g-estado-salida">
+<summary>Exit status</summary>
+<p>The number a program returns to the system when it finishes, with the <code>return</code> of
+<code>main</code> or with <code>exit(n)</code>. By convention, 0 means “all good” and any other
+value, an error. In the shell you check it with <code>echo $?</code>.</p>
+<p><code>error_exit</code> ends with <code>exit(1)</code>: <code>./push_swap 3 2 abc; echo $?</code>
+prints <code>Error</code> and then <code>1</code>.</p>
+</details>
+<details id="g-excepciones">
+<summary>Exceptions</summary>
+<p>In languages such as C++, Java or Python, an error can be “thrown” from inside a function and
+“caught” several calls further up, skipping everything in between. C has no such mechanism:
+each function has to return something that says whether it went well, and the caller has to check it and
+pass it up.</p>
+<p>That is what the parsing does: <code>to_int</code>, <code>add_number</code>, <code>add_words</code> and
+<code>parse_args</code> return 1 or 0, and that 0 travels up to <code>main</code>, which calls
+<code>error_exit</code>.</p>
+</details>
+<details id="g-dispatch">
+<summary>Dispatcher and dispatch table</summary>
+<p>A <em>dispatcher</em> is a piece of code that, depending on a value, decides which function to call.
+A <em>dispatch table</em> does the same with an array of function pointers indexed by that
+value: <code>tabla[valor](args)</code>.</p>
+<p><code>run_strategy</code> is a dispatcher built with <code>if</code>/<code>else</code> (the Norm
+does not allow <code>switch</code>): depending on <code>ps-&gt;strategy</code> it calls
+<code>sort_simple</code>, <code>sort_medium</code>, <code>sort_complex</code> or
+<code>sort_adaptive</code>. The <code>t_op</code> enum, which goes from 0 to 10, uses the same idea as
+the index of the counters.</p>
+</details>
+<details id="g-maquina-estados">
+<summary>State machine</summary>
+<p>A model in which a system is always in one of a finite number of states and moves from one
+to another depending on what it receives: a traffic light (green, amber, red) or a reader going character by character
+(waiting for the sign, reading digits, error). It is common to number the states with an enum.</p>
+<p>push_swap has no explicit one, but <code>to_int</code> resembles one: first an optional
+sign, then only digits, and anything else leads to the error. It comes up in section 01 as one
+of the typical uses of enums.</p>
+</details>
+
+<h3>Other</h3>
+<details id="g-pseudocodigo">
+<summary>Pseudocode</summary>
+<p>A description of an algorithm halfway between natural language and a programming
+language: it shows the idea without being tied to the details of any one in particular.</p>
+<p>The subject gives the disorder computation in pseudocode (“for each pair i &lt; j…”), and
+<code>compute_disorder</code> is its translation into C with two pointers walking the list.</p>
+</details>
+<details id="g-empirico">
+<summary>Empirical</summary>
+<p>Something that comes from trying and measuring, not from a proof. It comes from the Greek <em>empeiría</em>,
+“experience”.</p>
+<p>The 1.5 factor in <code>isqrt(ps-&gt;size) * 3 / 2</code> is empirical: theory says the chunk
+should be of the order of √n, but not which constant goes in front, and that is tuned by trying. The figures on
+this page (~571, ~5061…) are empirical too: averages of 10 random inputs.</p>
+</details>
+<details id="g-programacion-competitiva">
+<summary>Competitive programming</summary>
+<p>Contests in which algorithm problems are solved against the clock and with limits on
+running time and memory: informatics olympiads, the university ICPC or sites such as
+Codeforces. That is where the names of many tricks come from, such as coordinate compression.</p>
+</details>
+</div>
+
+<div class="card" id="datos">
+<h2><span class="ex">01</span>The data model</h2>
+<div class="meta"><span>File: <b>push_swap.h</b></span><span>Types: <b>t_ps, t_op, t_strategy</b></span></div>
+<p>The whole state of the program fits in one struct that is passed by pointer to every function
+(global variables are forbidden):</p>
+<pre><code>typedef struct s_ps
+{
+	t_list		*a;
+	t_list		*b;
+	int			size;
+	long		mistakes;
+	long		pairs;
+	t_strategy	strategy;
+	int			strategy_set;
+	int			bench;
+	int			count[11];
+}	t_ps;</code></pre>
+<p>The <a href="#g-pila">stacks</a> are libft <a href="#g-lista-enlazada">lists</a>: the first node is the top and each <code>content</code> is an
+<code>int *</code> allocated with <code>malloc</code>. One detail that changes how you read everything
+else: after <code>normalize()</code> those integers are no longer the numbers from the input but their
+<em><a href="#g-rango">ranks</a></em> <code>0..size-1</code> (section 05).</p>
+<p>The two enums are designed to save code:</p>
+<pre><code>typedef enum e_strategy
+{
+	ADAPTIVE,
+	SIMPLE,
+	MEDIUM,
+	COMPLEX
+}	t_strategy;
+
+typedef enum e_op
+{
+	SA, SB, SS, PA, PB, RA, RB, RR, RRA, RRB, RRR
+}	t_op;</code></pre>
+<p><code>ADAPTIVE</code> goes first so that it is 0: that way the <code>ft_bzero</code> in <code>main</code>
+already leaves the default strategy set. And each value of <code>t_op</code> is the index of its
+counter: <code>ps-&gt;count[RA]++</code> counts an <code>ra</code>, and <code>--bench</code> only
+has to walk the array.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — To design the state before the
+algorithm. Putting it all in one struct is the way to live without globals: each function receives the
+whole context and there is no hidden state. And the enum as an array index is a pattern that
+turns up in a thousand places (<a href="#g-dispatch">dispatch tables</a>, counters, <a href="#g-maquina-estados">states of a machine</a>): a readable name
+that underneath is an integer from 0 to N-1. The libft <code>void *content</code> also forces you to
+remember on every read what is behind it: <code>*(int *)n-&gt;content</code> appears in almost every
+file.</div>
+</div>
+
+<div class="card" id="ops">
+<h2><span class="ex">02</span>The 11 operations</h2>
+<div class="meta"><span>Files: <b>swap.c, push.c, rotate.c, rotate_reverse.c</b></span><span>Author of push.c: <b>gabgalla</b></span></div>
+<table>
+<tr><th>Operation</th><th>Effect</th></tr>
+<tr><td><code>sa</code> / <code>sb</code> / <code>ss</code></td><td>swaps the first two of a / b / both</td></tr>
+<tr><td><code>pa</code> / <code>pb</code></td><td>moves the top of b to a / the top of a to b</td></tr>
+<tr><td><code>ra</code> / <code>rb</code> / <code>rr</code></td><td>rotates up: the top goes to the bottom</td></tr>
+<tr><td><code>rra</code> / <code>rrb</code> / <code>rrr</code></td><td>rotates down: the bottom goes to the top</td></tr>
+</table>
+<p>The four files follow the same pattern: a <code>static</code> function that only moves
+pointers and, on top of it, the public ones, which call it, bump their counter and write their name:</p>
+<pre><code>static void	push(t_list **dest, t_list **src)
+{
+	t_list	*tmp;
+
+	if (!*src)
+		return ;
+	tmp = *src;
+	*src = (*src)-&gt;next;
+	tmp-&gt;next = *dest;
+	*dest = tmp;
+}
+
+void	pb(t_ps *ps)
+{
+	push(&amp;ps-&gt;b, &amp;ps-&gt;a);
+	ps-&gt;count[PB]++;
+	ft_putendl_fd("pb", 1);
+}</code></pre>
+<p><code>push</code> moves the whole node, with no <code>malloc</code> or <code>free</code>;
+<code>swap</code> does not even move nodes; <code>rotate</code> hooks the top behind
+<code>ft_lstlast</code>, and <code>reverse_rotate</code> has to look for the second-to-last. Each one has
+its dropdown with the pointers drawn before and after.</p>
+<p>Two rules that the files themselves comment on: the double ones (<code>ss</code>, <code>rr</code>,
+<code>rrr</code>) move both <a href="#g-pila">stacks</a> but count and write <em>one</em> operation; and with 0 or 1
+nodes the operation does nothing, but it is written and counted all the same. The header states it: the
+algorithms only move the stacks through these eleven functions.</p>
+<details id="fn-swap">
+<summary>How <code>swap</code> works</summary>
+<pre><code>/*
+** Swaps the first two. The nodes are not moved: their content (the
+** int*) is swapped, which is the same thing and simpler.
+**     [1]-&gt;[2]-&gt;[3]  =&gt;  [2]-&gt;[1]-&gt;[3]
+*/
+static void	swap(t_list *s)
+{
+	void	*tmp;
+
+	if (!s || !s-&gt;next)
+		return ;
+	tmp = s-&gt;content;
+	s-&gt;content = s-&gt;next-&gt;content;
+	s-&gt;next-&gt;content = tmp;
+}</code></pre>
+
+<h3>The contents are swapped, not the nodes</h3>
+<p>The nodes stay where they are and in the same order; what gets swapped is their
+<code>content</code>, the pointers to the <code>int</code>s. It is the usual swap with an
+auxiliary variable, only with <code>void *</code>: the numbers are not copied and there is no need to know
+what type is behind it.</p>
+<pre><code>before
+  s ──▶ [node1] ──▶ [node2] ──▶ [node3] ──▶ NULL
+           │           │           │
+           ▼           ▼           ▼
+           1           2           3
+
+tmp = s-&gt;content;                  tmp ──▶ 1
+s-&gt;content = s-&gt;next-&gt;content;     node1 ──▶ 2   (now 2 is in both nodes)
+s-&gt;next-&gt;content = tmp;            node2 ──▶ 1
+
+after
+  s ──▶ [node1] ──▶ [node2] ──▶ [node3] ──▶ NULL
+           │           │           │
+           ▼           ▼           ▼
+           2           1           3</code></pre>
+
+<h3>Why it takes <code>t_list *</code> and not <code>t_list **</code></h3>
+<p>The other three static functions take the address of the head (<code>&amp;ps-&gt;a</code>)
+because the top becomes a different node and <code>ps-&gt;a</code> itself has to change. Not here: the
+first node is still the first and only what it holds inside changes. A copy of the pointer
+(<code>swap(ps-&gt;a)</code>) is enough.</p>
+
+<h3>Edge cases</h3>
+<ul>
+<li>Empty stack (<code>s == NULL</code>) or a single node (<code>s-&gt;next == NULL</code>): there are no
+two to swap and it returns without touching anything. <code>sa</code> is written and counted all the same.</li>
+<li>The order of the condition matters: <code>||</code> <a href="#g-cortocircuito">stops at the first true</a>, so
+<code>s-&gt;next</code> is only read once it is known that <code>s</code> is not
+<code>NULL</code>.</li>
+</ul>
+
+<h3>Where it is used</h3>
+<p>Careful: no strategy calls <code>sa</code>, <code>sb</code> or <code>ss</code> (nor
+<code>rr</code> or <code>rrr</code>), so in <code>--bench</code> those counters always come out
+as 0. They exist because the subject defines all eleven and the checker understands them. You notice it with short
+lists: <code>2 1</code> comes out as <code>ra pb pa</code> and not as <code>sa</code> (section <a
+href="#adaptive">12</a>).</p>
+</details>
+<details id="fn-push">
+<summary>How <code>push</code> works</summary>
+<p>The code is the one above. Its comment in <code>push.c</code> sums it up like this:</p>
+<pre><code>/*
+** Takes the top of src and puts it as the top of dest, moving the whole
+** node (no malloc or free):
+**     src  [x]-&gt;[y]-&gt;...        src  [y]-&gt;...
+**     dest [z]-&gt;...        =&gt;   dest [x]-&gt;[z]-&gt;...
+** pa: from b to a.  pb: from a to b.  If src is empty it does nothing.
+*/</code></pre>
+
+<h3>The four lines, one by one</h3>
+<p>A <code>pb</code> with <code>a = x y w</code> and <code>b = z</code>, that is,
+<code>push(&amp;ps-&gt;b, &amp;ps-&gt;a)</code>:</p>
+<pre><code>before
+  a ──▶ [x] ──▶ [y] ──▶ [w] ──▶ NULL
+  b ──▶ [z] ──▶ NULL
+
+tmp = *src;             tmp ──▶ [x]
+*src = (*src)-&gt;next;    a ──▶ [y] ──▶ [w] ──▶ NULL
+                        ([x] still points to [y], but no longer belongs to a)
+tmp-&gt;next = *dest;      tmp ──▶ [x] ──▶ [z] ──▶ NULL
+*dest = tmp;            b ──▶ [x] ──▶ [z] ──▶ NULL
+
+after
+  a ──▶ [y] ──▶ [w] ──▶ NULL
+  b ──▶ [x] ──▶ [z] ──▶ NULL</code></pre>
+<p>The order is no accident: <code>*src</code> advances <em>before</em> touching
+<code>tmp-&gt;next</code>. If it were done the other way round, <code>tmp-&gt;next = *dest</code> would erase the
+only link to <code>[y]</code> and the rest of a would be lost (and with it, its memory).</p>
+
+<h3>Why <code>t_list **</code></h3>
+<p>Both heads change: a now starts at <code>[y]</code> and b at <code>[x]</code>. If
+<code>push</code> took <code>t_list *</code>, it would change local copies and
+<code>ps-&gt;a</code> and <code>ps-&gt;b</code> would stay the same. With the address of each head,
+<code>*src = …</code> and <code>*dest = …</code> write into the struct. The parameters go in the order
+<em>destination, source</em>, as in <code>memcpy</code>: <code>pa</code> is
+<code>push(&amp;ps-&gt;a, &amp;ps-&gt;b)</code> and <code>pb</code> the reverse.</p>
+
+<h3>Edge cases</h3>
+<ul>
+<li>Empty <code>src</code>: there is nothing to move and it returns without touching anything (the
+<code>pa</code>/<code>pb</code> is written and counted all the same).</li>
+<li>Empty <code>dest</code>: it needs no special treatment. <code>*dest</code> is <code>NULL</code>,
+so <code>tmp-&gt;next = NULL</code> and the node is left alone in its new stack. That is what happens on
+every first <code>pb</code>.</li>
+</ul>
+<p>Since nodes already allocated are moved, total memory does not change during the whole run: the same
+<code>size</code> nodes come and go, and <code>free_ps</code> frees them at the end whichever stack
+they are in.</p>
+</details>
+<details id="fn-rotate">
+<summary>How <code>rotate</code> works</summary>
+<pre><code>/*
+** The top goes to the bottom and everyone moves up one place:
+**     [1]-&gt;[2]-&gt;[3]  =&gt;  [2]-&gt;[3]-&gt;[1]
+** The second one (the new top) is saved, the first is hooked behind the
+** last and its next is cut. ft_lstlast walks the whole list; it does not
+** matter, because only the number of operations is graded.
+*/
+static void	rotate(t_list **s)
+{
+	t_list	*tmp;
+
+	if (!*s || !(*s)-&gt;next)
+		return ;
+	tmp = (*s)-&gt;next;
+	ft_lstlast(*s)-&gt;next = *s;
+	(*s)-&gt;next = NULL;
+	*s = tmp;
+}</code></pre>
+
+<h3>Step by step</h3>
+<pre><code>before
+  *s ──▶ [1] ──▶ [2] ──▶ [3] ──▶ NULL
+
+tmp = (*s)-&gt;next;            tmp ──▶ [2]
+ft_lstlast(*s)-&gt;next = *s;   [3]-&gt;next = [1]: for an instant it is a ring
+                             *s ──▶ [1] ──▶ [2] ──▶ [3] ──▶ [1] ──▶ …
+(*s)-&gt;next = NULL;           the ring is cut behind the 1
+                             tmp ──▶ [2] ──▶ [3] ──▶ [1] ──▶ NULL
+*s = tmp;
+
+after
+  *s ──▶ [2] ──▶ [3] ──▶ [1] ──▶ NULL</code></pre>
+
+<h3>Why in this order</h3>
+<ul>
+<li><code>tmp</code> is saved first because <code>(*s)-&gt;next</code> is going to be set to
+<code>NULL</code> and without it there would be no way to reach the new top.</li>
+<li><code>ft_lstlast</code> is called <em>before</em> cutting. If you cut first,
+<code>[1]</code> would be left as a one-node list, <code>ft_lstlast(*s)</code> would return
+<code>[1]</code> itself and it would be hooked to itself: the node would be lost from the rest.</li>
+</ul>
+
+<h3>Edge cases</h3>
+<p>With an empty or one-node stack it returns without doing anything, and here the check on
+<code>(*s)-&gt;next</code> is not just a shortcut. Without it, with a single node <code>[1]</code>:
+<code>tmp = NULL</code>, <code>[1]-&gt;next = [1]</code>, then <code>[1]-&gt;next = NULL</code> and
+<code>*s = NULL</code>. The stack would be left empty and the node, with nothing pointing to it.</p>
+<p>With two nodes, <code>[1]→[2]</code> becomes <code>[2]→[1]</code>: the same result as a
+<code>swap</code>.</p>
+</details>
+<details id="fn-reverse_rotate">
+<summary>How <code>reverse_rotate</code> works</summary>
+<pre><code>/*
+** The opposite of rotate: the bottom goes to the top.
+**     [1]-&gt;[2]-&gt;[3]  =&gt;  [3]-&gt;[1]-&gt;[2]
+** The second-to-last has to be found (pen: the one where pen-&gt;next-&gt;next
+** == NULL), because its next becomes NULL; the last one is hooked in front
+** of the top and becomes the new top.
+*/
+static void	reverse_rotate(t_list **s)
+{
+	t_list	*pen;
+	t_list	*last;
+
+	if (!*s || !(*s)-&gt;next)
+		return ;
+	pen = *s;
+	while (pen-&gt;next-&gt;next)
+		pen = pen-&gt;next;
+	last = pen-&gt;next;
+	pen-&gt;next = NULL;
+	last-&gt;next = *s;
+	*s = last;
+}</code></pre>
+
+<h3>Why the second-to-last is needed</h3>
+<p>The <a href="#g-lista-enlazada">list</a> is singly linked: each node knows who comes after it, but not who comes before. The last one goes to
+the top, and the one left as the new bottom, with <code>next = NULL</code>, is the second-to-last.
+<code>ft_lstlast</code> is not enough: it gives the last one, but not who points to it. That is why the code looks by hand for the
+node whose next is the last, which is the one where <code>pen-&gt;next-&gt;next == NULL</code>.</p>
+
+<h3>Step by step</h3>
+<pre><code>before
+  *s ──▶ [1] ──▶ [2] ──▶ [3] ──▶ [4] ──▶ NULL
+
+pen = [1]   [1]-&gt;next-&gt;next = [3]     continue
+pen = [2]   [2]-&gt;next-&gt;next = [4]     continue
+pen = [3]   [3]-&gt;next-&gt;next = NULL    stop: pen is the second-to-last
+
+last = pen-&gt;next;     last ──▶ [4]
+pen-&gt;next = NULL;     *s ──▶ [1] ──▶ [2] ──▶ [3] ──▶ NULL
+last-&gt;next = *s;      last ──▶ [4] ──▶ [1] ──▶ [2] ──▶ [3] ──▶ NULL
+*s = last;
+
+after
+  *s ──▶ [4] ──▶ [1] ──▶ [2] ──▶ [3] ──▶ NULL</code></pre>
+
+<h3>Edge cases</h3>
+<ul>
+<li>Empty or one-node stack: it returns without doing anything. That is also what makes the loop safe: reading
+<code>pen-&gt;next-&gt;next</code> requires <code>pen-&gt;next</code> to exist, and with two nodes or
+more it always does.</li>
+<li>Two nodes: the loop does not go round at all (<code>[1]-&gt;next-&gt;next</code> is already
+<code>NULL</code>), <code>pen = [1]</code>, <code>last = [2]</code>, and you get
+<code>[2]→[1]</code>. With two nodes <code>ra</code>, <code>rra</code> and <code>sa</code> give the
+same result.</li>
+</ul>
+<p>Walking to the second-to-last costs <a href="#g-o-n">O(n)</a> of <a href="#g-coste">CPU</a> on every <code>rra</code>, just like the
+<code>ft_lstlast</code> in <code>rotate</code>. It does not matter, because all that counts is that it is <em>one</em>
+printed operation.</p>
+</details>
+<div class="trasfondo"><b>What it forces you to learn</b> — To separate the <em>mechanism</em> (moving
+pointers) from the <em>bookkeeping</em> (counting and printing). Since every public operation prints and
+counts, it is impossible for an algorithm to make a "free" move that the checker does not see, and the
+<code>--bench</code> counter always matches what comes out on <a href="#g-fd">stdout</a>. Along the way it revises all of
+C12: <code>t_list **</code> to change the head, the second-to-last case and the edge cases of an
+empty or single-node list.</div>
+</div>
+
+<div class="card" id="main">
+<h2><span class="ex">03</span>main and the flow</h2>
+<div class="meta"><span>File: <b>push_swap.c</b></span><span>Functions: <b>main, run_strategy, error_exit, free_ps, free_split</b></span></div>
+<pre><code>int	main(int argc, char **argv)
+{
+	t_ps	ps;
+
+	if (argc &lt; 2)
+		return (0);
+	ft_bzero(&amp;ps, sizeof(t_ps));
+	ps.strategy = ADAPTIVE;
+	if (!parse_args(&amp;ps, argc - 1, argv + 1))
+		error_exit(&amp;ps);
+	if (!ps.a)
+		return (0);
+	compute_disorder(&amp;ps);
+	if (ps.mistakes &gt; 0)
+		run_strategy(&amp;ps);
+	if (ps.bench)
+		print_bench(&amp;ps);
+	free_ps(&amp;ps);
+	return (0);
+}</code></pre>
+<p>It reads like the script of the subject: with no arguments nothing is done (it is not an error); it parses
+(and <a href="#g-rango">normalises</a> in there); if there were only flags, there is nothing to sort; the disorder is measured
+<em>before</em> moving anything; if it is already sorted (<code>mistakes == 0</code>) no operation is
+printed; and <code>--bench</code> reports at the end. <code>run_strategy</code> is an
+<code>if</code>/<code>else</code> on <code>ps-&gt;strategy</code> that falls into
+<code>sort_adaptive</code> if no other was forced.</p>
+<p>Any invalid input ends up in <code>error_exit</code>, which frees both <a href="#g-pila">stacks</a>, writes
+<code>Error\n</code> to <a href="#g-fd">fd 2</a> and exits with <code>exit(1)</code>. Run through valgrind, the
+binary leaves no <a href="#g-fuga">leaks</a>, neither with the four strategies nor on the error exit.</p>
+<details id="fn-run_strategy">
+<summary>How <code>run_strategy</code> works</summary>
+<pre><code>/*
+** Runs the strategy forced by flag or, if none was passed, the
+** adaptive one (which chooses by itself according to the disorder).
+*/
+void	run_strategy(t_ps *ps)
+{
+	if (ps-&gt;strategy == SIMPLE)
+		sort_simple(ps);
+	else if (ps-&gt;strategy == MEDIUM)
+		sort_medium(ps);
+	else if (ps-&gt;strategy == COMPLEX)
+		sort_complex(ps);
+	else
+		sort_adaptive(ps);
+}</code></pre>
+
+<h3>A chain of <code>if</code>s instead of a <code>switch</code></h3>
+<p>It is a <a href="#g-dispatch">dispatcher</a>: it looks at the value of the enum and calls a function. Elsewhere it would be a
+<code>switch</code>, but the 42 Norm does not allow it, so it is an <code>if</code>/<code>else
+if</code>. The last <code>else</code> does not ask about <code>ADAPTIVE</code>: it catches everything that is
+not one of the three forced ones, and that is the <a href="#g-adaptativo">adaptive</a> one.</p>
+
+<h3>Where <code>ps-&gt;strategy</code> comes from</h3>
+<table>
+<tr><th>Arguments</th><th><code>ps-&gt;strategy</code></th><th>What runs</th></tr>
+<tr><td>no flag</td><td><code>ADAPTIVE</code> (0, from the <code>ft_bzero</code>)</td><td><code>sort_adaptive</code></td></tr>
+<tr><td><code>--adaptive</code></td><td><code>ADAPTIVE</code></td><td><code>sort_adaptive</code></td></tr>
+<tr><td><code>--simple</code></td><td><code>SIMPLE</code></td><td><code>sort_simple</code></td></tr>
+<tr><td><code>--medium</code></td><td><code>MEDIUM</code></td><td><code>sort_medium</code></td></tr>
+<tr><td><code>--complex</code></td><td><code>COMPLEX</code></td><td><code>sort_complex</code></td></tr>
+</table>
+<p><code>parse_flag</code> sets it during parsing. Note: <code>main</code> does
+<code>ps.strategy = ADAPTIVE</code> right after the <code>ft_bzero</code>, which had already left it at
+0. It is redundant (the header explains that <code>ADAPTIVE</code> goes first precisely so as not to need it),
+but it does no harm and leaves the intention written down.</p>
+
+<h3>When it is not called</h3>
+<p><code>main</code> only calls it if <code>ps.mistakes &gt; 0</code>. That way no strategy
+ever receives an empty or already sorted stack, and they can all assume there are at least two
+numbers and at least one pair the wrong way round.</p>
+</details>
+<details id="fn-error_exit">
+<summary>How <code>error_exit</code> works</summary>
+<pre><code>/*
+** Any invalid input ends up here: the subject asks for "Error\n" on
+** stderr. It frees before exiting so as not to leave leaks.
+*/
+void	error_exit(t_ps *ps)
+{
+	free_ps(ps);
+	write(2, "Error\n", 6);
+	exit(1);
+}</code></pre>
+
+<h3>Three steps</h3>
+<ol>
+<li><code>free_ps(ps)</code>: frees whatever was read up to the failure. When the process ends the
+system reclaims the memory anyway, but valgrind would flag it and at 42 it counts as a
+leak.</li>
+<li><code>write(2, "Error\n", 6)</code>: the exact message the subject asks for, on stderr. The 6
+is the bytes <code>E r r o r \n</code>, without the <code>'\0'</code>.</li>
+<li><code>exit(1)</code>: ends the program with a <a href="#g-estado-salida">non-zero status</a>. <code>exit</code> does not
+return, so the caller needs nothing after it.</li>
+</ol>
+<pre><code>$ ./push_swap 3 2 abc; echo $?
+Error
+1</code></pre>
+
+<h3>Why it can be called at any moment</h3>
+<p>It is only called from <code>main</code> when <code>parse_args</code> returns 0, and at that
+point everything is in a state that <code>free_ps</code> knows how to clean up: <code>ps</code> was zeroed
+with <code>ft_bzero</code>, so <code>a</code> and <code>b</code> are <code>NULL</code> or valid
+lists. In <code>./push_swap 3 x 1</code>, the 3 is already in a when the <code>x</code> fails, and it is
+freed here. What is not in <code>ps</code> (the <code>ft_split</code> array, the
+<code>int</code> of the bad number) has already been freed by <code>add_words</code> and
+<code>add_number</code> before returning 0.</p>
+</details>
+<details id="fn-free_ps">
+<summary>How <code>free_ps</code> works</summary>
+<pre><code>/*
+** Frees both stacks: the nodes and the int* of each one (that is why
+** free is passed as the function for the content).
+*/
+void	free_ps(t_ps *ps)
+{
+	ft_lstclear(&amp;ps-&gt;a, free);
+	ft_lstclear(&amp;ps-&gt;b, free);
+}</code></pre>
+
+<h3>Two allocations per number</h3>
+<p>Each number takes up two <code>malloc</code> blocks: the <code>int</code> (in
+<code>add_number</code>) and the node pointing to it (in <code>ft_lstnew</code>).
+<code>ft_lstclear</code> takes a function to delete the content and, for each node, calls it with
+its <code>content</code> and then frees the node. Since the content is a plain <code>int *</code>,
+that function is <code>free</code> itself: its type, <code>void (*)(void *)</code>, is exactly what
+the parameter asks for.</p>
+<pre><code>a ──▶ [node] ──▶ [node] ──▶ NULL
+        │          │
+        ▼          ▼
+       int        int        → 4 frees: 2 ints (del) + 2 nodes
+
+after: ps-&gt;a == NULL</code></pre>
+
+<h3>Details</h3>
+<ul>
+<li>It frees both stacks even though b is empty on a clean finish (and on an error too): with
+<code>*lst == NULL</code>, <code>ft_lstclear</code> does nothing, and so there is no need to think about what
+state each one was left in.</li>
+<li><code>ft_lstclear</code> leaves the head at <code>NULL</code>, so calling
+<code>free_ps</code> twice would not give a double <code>free</code>.</li>
+<li>This libft's <code>ft_lstclear</code> is <a href="#g-recursion">recursive</a>: one call per node. With push_swap's
+sizes (500) that is no problem.</li>
+</ul>
+</details>
+<details id="fn-free_split">
+<summary>How <code>free_split</code> works</summary>
+<pre><code>/* Frees what ft_split returns: each word and then the array. */
+void	free_split(char **words)
+{
+	int	i;
+
+	i = 0;
+	while (words[i])
+		free(words[i++]);
+	free(words);
+}</code></pre>
+
+<h3>The shape of what <code>ft_split</code> returns</h3>
+<p><code>ft_split</code> does one <code>malloc</code> for the array of pointers and another for each
+word, and marks the end with a <code>NULL</code>. You have to free in that order: first each
+word (while the array can still be read) and then the array.</p>
+<pre><code>ft_split("3 2 1", ' ')
+
+words ──▶ [ * | * | * | NULL ]
+            │   │   │
+            ▼   ▼   ▼
+           "3" "2" "1"          → 4 frees: 3 words + the array</code></pre>
+
+<h3>Edge cases</h3>
+<ul>
+<li><code>""</code> or <code>"   "</code>: <code>ft_split</code> returns an array with only the
+<code>NULL</code>. The loop does not go round at all and the array is freed, since it was allocated
+memory too.</li>
+<li><code>words == NULL</code> (the <code>malloc</code> in <code>ft_split</code> failed): here
+it would crash reading <code>words[0]</code>, but that never happens because <code>add_words</code>
+checks it first.</li>
+</ul>
+<p>It lives in <code>push_swap.c</code> and is declared in the header, although only
+<code>add_words</code>, in <code>parse.c</code>, uses it.</p>
+</details>
+<div class="trasfondo"><b>What it forces you to learn</b> — To have <code>main</code> tell the
+story of the program in ten lines and delegate the rest. And to think about the error path as much
+as the happy one: an <code>exit</code> halfway through parsing frees nothing by itself, so every
+exit goes through a single point that cleans up before leaving. It is the same discipline that
+any program with resources (files, sockets, threads) will demand.</div>
+</div>
+
+<div class="card" id="parseo">
+<h2><span class="ex">04</span>Parsing</h2>
+<div class="meta"><span>File: <b>parse.c</b></span><span>Chain: <b>parse_args → add_words → add_number → to_int / parse_flag</b></span></div>
+<p>All the functions return 1 if things go well and 0 on error, and the 0 travels up to
+<code>main</code>. The trickiest part is the strict atoi:</p>
+<pre><code>static int	to_int(char *s, int *out)
+{
+	long	n;
+	int		sign;
+
+	sign = 1;
+	if (*s == '-')
+		sign = -1;
+	if (*s == '+' || *s == '-')
+		s++;
+	if (!*s)
+		return (0);
+	n = 0;
+	while (*s)
+	{
+		if (!ft_isdigit(*s))
+			return (0);
+		n = n * 10 + (*s++ - '0');
+		if (n * sign &gt; INT_MAX || n * sign &lt; INT_MIN)
+			return (0);
+	}
+	*out = (int)(n * sign);
+	return (1);
+}</code></pre>
+<p>Optional sign and then only digits, at least one (<code>-</code> or <code>+</code> alone are
+Error). <code>n</code> is a <code>long</code> and the range is checked <em>at every digit</em>, so
+<code>2147483648</code> fails on the last one and never gets to <a href="#g-desbordamiento">overflow</a>. Unlike the
+libc <code>atoi</code>, nothing is skipped here: <code>"12abc"</code> is Error, not 12.</p>
+<details id="fn-to_int">
+<summary>How <code>to_int</code> works</summary>
+<p>The code is the one above. Its comment:</p>
+<pre><code>/*
+** A strict atoi: optional sign and then only digits, at least one
+** ("-" or "+" alone are Error). n is a long so the overflow can be checked
+** at every digit, before it goes outside int: with 2147483648 the
+** check fails on the last digit and Error is returned.
+** The result goes to *out; the return says whether it was valid.
+*/</code></pre>
+
+<h3>Two outputs: the number and whether it was valid</h3>
+<p>The <code>return</code> only says yes or no, and the number is written to <code>*out</code>. With a
+single return value you could not tell the <code>0</code> of a valid <code>"0"</code> from that
+of an error. <code>*out</code> is only written at the end, once it is known that everything was
+correct.</p>
+
+<h3>The sign</h3>
+<p>Two <code>if</code>s in a row: the first notes the sign and the second skips the character, whether
+<code>+</code> or <code>-</code>. Only one is accepted: with <code>"+-5"</code> the
+<code>+</code> is skipped, <code>"-5"</code> is left and the <code>-</code> is not a digit, so it is Error.
+Then <code>if (!*s)</code> rejects the case where nothing is left after the sign (<code>"+"</code>,
+<code>"-"</code>).</p>
+
+<h3>The two limits of <code>int</code></h3>
+<p><code>n</code> accumulates the unsigned value and the range is checked with the sign already applied,
+<code>n * sign</code>. It has to be this way because the limits are not symmetric: <code>INT_MAX</code> is
+2147483647 but <code>INT_MIN</code> is −2147483648. The last two digits of each case:</p>
+<pre><code>"-2147483648"   sign = -1
+   n = 214748364     n * sign = -214748364     fine
+   n = 2147483648    n * sign = -2147483648    not &lt; INT_MIN: fine
+   *out = INT_MIN
+
+"2147483648"    sign = 1
+   n = 214748364     n * sign = 214748364      fine
+   n = 2147483648    n * sign = 2147483648     &gt; INT_MAX: return (0)</code></pre>
+<p>Checking only <code>n &gt; INT_MAX</code> would reject <code>INT_MIN</code>, which is a valid
+number. And since it is checked at every digit, <code>n</code> never goes beyond about eleven digits even if
+the input has twenty: <code>"99999999999999999999"</code> is rejected at the eleventh and the
+<code>long</code> never overflows.</p>
+
+<h3>Edge cases, checked</h3>
+<pre><code>"+5"                      5
+"-0"                      0     (and "-0 0" is a duplicate: Error)
+"00000000000000000001"    1     (the zeros add nothing, n does not grow)
+"+"  "-"  "+-5"  "12abc"  Error
+"99999999999999999999"    Error</code></pre>
+</details>
+<p>The flags are recognised with <code>ft_strncmp</code> comparing <em>length + 1</em>:</p>
+<pre><code>	if (ft_strncmp(s, "--bench", 8) == 0)
+	...
+	if (ft_strncmp(s, "--simple", 9) == 0)
+		st = SIMPLE;</code></pre>
+<p>The extra byte is the <code>'\0'</code>: with <code>9</code> the end of
+<code>"--simple"</code> is compared too, so <code>--simplex</code> does not slip through. <code>--bench</code> can be
+repeated; a second strategy flag is Error (<code>strategy_set</code>), and so is any other
+argument starting with <code>--</code>.</p>
+<details id="fn-parse_flag">
+<summary>How <code>parse_flag</code> works</summary>
+<pre><code>/*
+** Recognises a flag. The comparisons use length + 1 to include the '\0'
+** in the comparison: that way "--simplex" does not pass as "--simple".
+** --bench can be repeated with no problem; the strategy can only be set
+** once (strategy_set), a second strategy flag is Error.
+** Any other "--something" is Error too.
+*/
+static int	parse_flag(t_ps *ps, char *s)
+{
+	t_strategy	st;
+
+	if (ft_strncmp(s, "--bench", 8) == 0)
+	{
+		ps-&gt;bench = 1;
+		return (1);
+	}
+	if (ft_strncmp(s, "--simple", 9) == 0)
+		st = SIMPLE;
+	else if (ft_strncmp(s, "--medium", 9) == 0)
+		st = MEDIUM;
+	else if (ft_strncmp(s, "--complex", 10) == 0)
+		st = COMPLEX;
+	else if (ft_strncmp(s, "--adaptive", 11) == 0)
+		st = ADAPTIVE;
+	else
+		return (0);
+	if (ps-&gt;strategy_set)
+		return (0);
+	ps-&gt;strategy = st;
+	ps-&gt;strategy_set = 1;
+	return (1);
+}</code></pre>
+
+<h3>How you get here</h3>
+<p><code>parse_args</code> sends to <code>parse_flag</code> every argument whose first two
+characters are <code>--</code>. A negative number such as <code>-5</code> has only one dash and goes to
+<code>add_words</code>; <code>--5</code> does get here, matches nothing and is Error.</p>
+
+<h3>Each <code>n</code> is the length of the flag plus one</h3>
+<table>
+<tr><th>Flag</th><th>Letters</th><th><code>n</code></th></tr>
+<tr><td><code>--bench</code></td><td>7</td><td>8</td></tr>
+<tr><td><code>--simple</code>, <code>--medium</code></td><td>8</td><td>9</td></tr>
+<tr><td><code>--complex</code></td><td>9</td><td>10</td></tr>
+<tr><td><code>--adaptive</code></td><td>10</td><td>11</td></tr>
+</table>
+<p>The extra byte compares the <code>'\0'</code> of the literal with whatever is at that position in the
+argument. That way the match has to be exact on both sides:</p>
+<pre><code>"--simplex" against "--simple", n = 9:  the first 8 equal, the 9th 'x' ≠ '\0'  → different
+"--sim"     against "--simple", n = 9:  at the 6th '\0' ≠ 'p'                  → different
+"--simple"  against "--simple", n = 9:  all 9 equal, '\0' included             → 0</code></pre>
+
+<h3>The order of the checks</h3>
+<ul>
+<li><code>--bench</code> goes first and returns straight away without looking at <code>strategy_set</code>: that is why
+it can be repeated.</li>
+<li>The four strategy branches only decide the value of <code>st</code>; the check on
+<code>strategy_set</code> and the assignment appear only once at the end, instead of repeated in each
+branch.</li>
+<li><code>--adaptive</code> also sets <code>strategy_set</code>, even though its value is the
+default: <code>--adaptive --simple</code> is Error, just like <code>--simple --simple</code>.</li>
+</ul>
+<pre><code>./push_swap --bench --bench 2 1      ra pb pa  (and the bench once)
+./push_swap --benchx 2 1             Error
+./push_swap --adaptive --adaptive 2 1  Error
+./push_swap --5 1                    Error</code></pre>
+</details>
+<p>And one argument can carry several numbers: <code>add_words</code> splits it with
+<code>ft_split(arg, ' ')</code>, so <code>./push_swap "3 2 1"</code> is the same as
+<code>./push_swap 3 2 1</code>. An argument with no words (<code>""</code> or <code>"   "</code>)
+gives <code>words[0] == NULL</code> and is Error. Each number is added with
+<code>ft_lstadd_back</code>, so the first one on the command line ends up on top, as
+the subject asks. Duplicates are not checked here: <code>normalize</code> detects them.</p>
+<details id="fn-add_words">
+<summary>How <code>add_words</code> works</summary>
+<pre><code>/*
+** One argument can carry several numbers: "3 2 1" is the same as
+** 3 2 1. It is split on spaces and each word is added.
+** An argument with no words ("" or "   ") gives words[0] == NULL -&gt; Error.
+** It stops at the first bad number (ok at 0) and always frees the split.
+*/
+static int	add_words(t_ps *ps, char *arg)
+{
+	char	**words;
+	int		ok;
+	int		i;
+
+	words = ft_split(arg, ' ');
+	if (!words)
+		return (0);
+	ok = (words[0] != NULL);
+	i = 0;
+	while (ok &amp;&amp; words[i])
+		ok = add_number(ps, words[i++]);
+	free_split(words);
+	return (ok);
+}</code></pre>
+
+<h3>Step by step</h3>
+<pre><code>arg = "3 2 1"
+words = { "3", "2", "1", NULL }
+ok = 1                  (there is at least one word)
+add_number("3")  → 1    a: 3
+add_number("2")  → 1    a: 3 2
+add_number("1")  → 1    a: 3 2 1
+free_split(words)
+return (1)</code></pre>
+
+<h3>The <code>ok</code> variable</h3>
+<p>It plays two roles. It starts as “is there any word?” (<code>words[0] != NULL</code>), and then
+holds the result of the last <code>add_number</code>. The loop carries on while
+<code>ok</code> is 1 and there are words left, so it stops at the first bad number:</p>
+<pre><code>./push_swap 3 x 1
+  "3"  → a: 3
+  "x"  → add_number returns 0, ok = 0, the loop ends
+  "1"  → not even looked at
+  → Error (the 3 already in a is freed by error_exit)</code></pre>
+<p>The important thing is that there is no <code>return</code> in the middle: it leaves the loop, always goes
+through <code>free_split</code> and only then returns <code>ok</code>. That way the
+<code>ft_split</code> array is freed whether everything went well or not.</p>
+
+<h3>Edge cases</h3>
+<ul>
+<li><code>""</code> or <code>"   "</code>: <code>words = { NULL }</code>, <code>ok = 0</code> from
+the start, it is freed and it is Error.</li>
+<li><code>ft_split</code> returns <code>NULL</code> (a <code>malloc</code> failed): return 0
+directly, because there is nothing to free.</li>
+<li>They can be mixed: <code>./push_swap "3 2" 1</code> gives exactly the same operations as
+<code>./push_swap 3 2 1</code>.</li>
+</ul>
+</details>
+<details id="fn-add_number">
+<summary>How <code>add_number</code> works</summary>
+<pre><code>/*
+** Converts a word and puts it at the end of a (so the first number on
+** the command line ends up on top). The int is allocated first and
+** freed if the word is not a number or ft_lstnew fails.
+** Duplicates are not checked here but in normalize().
+*/
+static int	add_number(t_ps *ps, char *word)
+{
+	int		*value;
+	t_list	*node;
+
+	value = malloc(sizeof(int));
+	if (!value)
+		return (0);
+	node = NULL;
+	if (to_int(word, value))
+		node = ft_lstnew(value);
+	if (!node)
+	{
+		free(value);
+		return (0);
+	}
+	ft_lstadd_back(&amp;ps-&gt;a, node);
+	ps-&gt;size++;
+	return (1);
+}</code></pre>
+
+<h3>The <code>int</code> is allocated before converting</h3>
+<p><code>to_int</code> writes directly into <code>*value</code>, the <code>int</code> that will end up
+being the node's <code>content</code>. That way the number does not have to be copied from a local variable to the
+allocated memory.</p>
+
+<h3>A single exit for both failures</h3>
+<p><code>node</code> starts at <code>NULL</code> and only stops being so if <code>to_int</code> goes well
+<em>and</em> <code>ft_lstnew</code> gets its <code>malloc</code>. A single
+<code>if (!node)</code> covers both cases, and in both the same thing has to be done: free the
+<code>int</code>, which nothing else points to, and return 0.</p>
+<table>
+<tr><th>What happens</th><th><code>node</code></th><th>Result</th></tr>
+<tr><td>the <code>malloc</code> of the <code>int</code> fails</td><td>(not reached)</td><td>return 0</td></tr>
+<tr><td><code>to_int</code> rejects the word</td><td><code>NULL</code></td><td><code>free(value)</code>, return 0</td></tr>
+<tr><td><code>ft_lstnew</code> fails</td><td><code>NULL</code></td><td><code>free(value)</code>, return 0</td></tr>
+<tr><td>all fine</td><td>new node</td><td>at the end of a, <code>size++</code>, return 1</td></tr>
+</table>
+<p>Note: a memory failure ends up on the same path as an invalid input, so it also
+prints <code>Error</code>.</p>
+
+<h3>At the end, not at the front</h3>
+<p><code>ft_lstadd_back</code> leaves the numbers in command-line order: with
+<code>5 1 8</code>, a ends up as <code>5 → 1 → 8</code>, with the 5 on top, which is what the
+subject asks for. With <code>ft_lstadd_front</code> the <a href="#g-pila">stack</a> would come out reversed. The price is that
+<code>ft_lstadd_back</code> walks the whole list every time (<a href="#g-o-n2">O(n²)</a> to read n numbers), which with
+500 you do not notice.</p>
+<p><code>ps-&gt;size</code> counts the numbers read and is the size later used by
+<code>copy_values</code>, <code>normalize</code>, <a href="#g-radix">radix</a> and <code>push_non_lis</code>.</p>
+</details>
+<p>What was checked by running it:</p>
+<pre><code>./push_swap --simplex 3 2 1          Error
+./push_swap --simple --medium 2 1    Error
+./push_swap 2147483648               Error
+./push_swap 1 01                     Error   (duplicate: both are 1)
+./push_swap -0 0                     Error   (same)
+./push_swap ""                       Error
+./push_swap 3 -- 1                   Error   ("--" is an unknown flag)
+./push_swap 2147483647 -2147483648   ra pb pa
+./push_swap --bench                  (nothing: only flags)
+./push_swap 1 2 3                    (nothing: already sorted)</code></pre>
+<p>Since the separator is only the space, <code>"3&lt;TAB&gt;2"</code> is a single word with a
+tab inside and gives Error.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That validating is harder than
+computing. You have to decide what exactly "an integer" is (<code>+5</code>? yes; <code>-</code>?
+no; <code>01</code>? yes, but it is 1) and detect the overflow <em>before</em> it happens,
+because afterwards it is already <a href="#g-indefinido">undefined behaviour</a>. The <code>len + 1</code> trick in
+<code>strncmp</code> is a small lesson in why the <a href="#g-terminador">null terminator</a> is part of the
+string. And the chain of functions returning 0/1 is C's error handling without
+<a href="#g-excepciones">exceptions</a>.</div>
+</div>
+
+<div class="card" id="rangos">
+<h2><span class="ex">05</span>Normalising to ranks</h2>
+<div class="meta"><span>File: <b>index.c</b></span><span>Functions: <b>normalize, rank_of, copy_values</b></span></div>
+<p>The key idea of the project. Right after reading, each number is replaced by its
+<em><a href="#g-rango">rank</a></em>: how many numbers in the input are smaller than it.</p>
+<pre><code>input     42   -7   100   5
+ranks      2    0     3   1</code></pre>
+<pre><code>static int	rank_of(int *vals, int size, int i)
+{
+	int	rank;
+	int	j;
+
+	rank = 0;
+	j = 0;
+	while (j &lt; size)
+	{
+		if (j != i &amp;&amp; vals[j] == vals[i])
+			return (-1);
+		if (vals[j] &lt; vals[i])
+			rank++;
+		j++;
+	}
+	return (rank);
+}</code></pre>
+<p><code>normalize</code> first copies the <a href="#g-pila">stack</a> to an array with <code>copy_values</code>, because it
+overwrites the <code>content</code>s with the ranks and each rank has to be computed from the original
+values. If <code>rank_of</code> finds an equal value at another position it returns
+<code>-1</code>: it is a duplicate, and so duplicate detection comes free from the same loop. It is
+<a href="#g-o-n2">O(n²)</a> in <a href="#g-coste">computation time</a>, which does not matter: here only the operations are graded.</p>
+<details id="fn-copy_values">
+<summary>How <code>copy_values</code> works</summary>
+<pre><code>/*
+** Copies the stack to an array. It is needed because normalize() overwrites
+** the content with the ranks and each rank has to be computed from the
+** original values. sort_low also uses it to compute the LIS.
+*/
+int	*copy_values(t_ps *ps)
+{
+	int		*vals;
+	t_list	*n;
+	int		i;
+
+	vals = malloc(sizeof(int) * ps-&gt;size);
+	if (!vals)
+		return (NULL);
+	n = ps-&gt;a;
+	i = 0;
+	while (n)
+	{
+		vals[i++] = *(int *)n-&gt;content;
+		n = n-&gt;next;
+	}
+	return (vals);
+}</code></pre>
+
+<h3>From list to array</h3>
+<p>It allocates <code>size</code> integers and walks a from top to bottom copying each number. The
+position in the array is the position in the stack: <code>vals[0]</code> is the top.</p>
+<pre><code>a: 42 → -7 → 100 → 5 → NULL
+vals = { 42, -7, 100, 5 }</code></pre>
+<p>They are copied numbers, not pointers to the <code>content</code>s. That is what makes it useful in
+<code>normalize</code>: when the loop writes the rank of 42 into the first node,
+<code>vals[0]</code> is still 42 and the ranks of the following ones are computed against the real
+values.</p>
+
+<h3>Why it is public</h3>
+<p>It is the only one in <code>index.c</code> used outside: <code>sort_low</code> calls it to have
+the ranks in an array and compute the <a href="#g-lis">LIS</a> with access by index, which in a <a href="#g-lista-enlazada">list</a> would be a
+traversal every time. The caller has to do the <code>free</code>.</p>
+
+<h3>Edge cases</h3>
+<ul>
+<li>If <code>malloc</code> fails it returns <code>NULL</code>: <code>normalize</code> returns 0 (and the
+program ends in Error) and <code>sort_low</code> switches to <code>sort_medium</code>.</li>
+<li>Careful: it allocates <code>ps-&gt;size</code> and not <code>ft_lstsize(ps-&gt;a)</code>, so it is only
+correct while all the numbers are in a. That holds in both calls (during parsing and
+at the start of <code>sort_low</code>, before moving anything); if it were called with nodes in b, the
+last cells of the array would be left unfilled.</li>
+</ul>
+</details>
+<details id="fn-rank_of">
+<summary>How <code>rank_of</code> works</summary>
+<p>The code is the one above. It takes the whole array and the index <code>i</code> of the value whose
+rank is wanted, and compares it with all the others.</p>
+
+<h3>Trace with <code>42 -7 100 5</code></h3>
+<p>For <code>i = 0</code> (the 42):</p>
+<pre><code>j = 0   vals[0] = 42    it is itself: neither duplicate nor smaller
+j = 1   vals[1] = -7    -7 &lt; 42     rank = 1
+j = 2   vals[2] = 100   no
+j = 3   vals[3] = 5     5 &lt; 42      rank = 2
+return (2)</code></pre>
+<p>And likewise for each one:</p>
+<table>
+<tr><th><code>i</code></th><th>value</th><th>smaller than it</th><th>rank</th></tr>
+<tr><td>0</td><td>42</td><td>−7, 5</td><td>2</td></tr>
+<tr><td>1</td><td>−7</td><td>none</td><td>0</td></tr>
+<tr><td>2</td><td>100</td><td>42, −7, 5</td><td>3</td></tr>
+<tr><td>3</td><td>5</td><td>−7</td><td>1</td></tr>
+</table>
+
+<h3>Why you get exactly <code>0..n-1</code></h3>
+<p>If there are no repeats, the k-th smallest has exactly k numbers below it: the smallest has 0,
+the next 1… and the largest, n − 1. Each rank comes out exactly once and no gap is left, so
+the result is a <a href="#g-permutacion">permutation</a> of <code>0..n-1</code>.</p>
+
+<h3>Duplicates, in the same loop</h3>
+<p>If two values were equal, both would have the same rank and the permutation would break.
+<code>rank_of</code> detects it on the fly: if it finds another equal one at a different position it returns
+<code>-1</code>, which is not a possible rank.</p>
+<pre><code>./push_swap 1 01      vals = { 1, 1 }
+  i = 0, j = 1:  j != i and vals[1] == vals[0]  →  return (-1)  →  Error</code></pre>
+<p>The <code>j != i</code> is essential: without it, each value would find itself and everything
+would be a “duplicate”. It is checked before the <code>&lt;</code>, so as soon as an equal one appears
+the function exits without counting any further.</p>
+
+<h3>Cost</h3>
+<p>One call walks the n values and <code>normalize</code> calls it n times: n² comparisons,
+250 000 for 500 numbers. It is instant, and it does not print a single operation.</p>
+</details>
+<p>The relative order does not change, so sorting the ranks is sorting the numbers, and the disorder
+comes out identical. What you gain is that the values become exactly <code>0..n-1</code>, and
+all the strategies live off that:</p>
+<ul>
+<li><b>simple</b>: "the smallest left in a" is always the next rank (0, 1, 2…), there is no need
+to look for it.</li>
+<li><b>complex</b>: <a href="#g-radix">radix</a> can read the <a href="#g-binario">bits</a> directly (all ≥ 0 and small, no
+negatives and no <code>INT_MAX</code>).</li>
+<li><b>medium</b>: "the k smallest" are the values <code>0..k-1</code>, and the largest in b is its
+size − 1.</li>
+<li><b>low</b>: the final goal is to bring the <code>0</code> to the top.</li>
+</ul>
+<div class="trasfondo"><b>What it forces you to learn</b> — To transform the problem before
+solving it. The specific values do not matter, only their order; getting them out of the way turns
+"sorting arbitrary integers" into "sorting a permutation of 0..n-1", which is a much
+friendlier problem. It is the same idea as <em>coordinate compression</em> in <a href="#g-programacion-competitiva">competitive
+programming</a>, and the one that makes it possible to use radix without worrying about signs or huge
+ranges.</div>
+</div>
+
+<div class="card" id="desorden">
+<h2><span class="ex">06</span>The disorder index</h2>
+<div class="meta"><span>File: <b>index.c</b></span><span>Functions: <b>compute_disorder, disorder_regime</b></span></div>
+<p>The subject gives the <a href="#g-pseudocodigo">pseudocode</a>: for each pair <code>(i, j)</code> with <code>i</code> before
+<code>j</code>, one is added to <code>pairs</code>, and if <code>a[i] &gt; a[j]</code> (they are the wrong way round)
+one to <code>mistakes</code>. Disorder = <code>mistakes / pairs</code>, between 0 (sorted) and 1
+(fully reversed).</p>
+<pre><code>3 2 1       pairs 3,  mistakes 3  -&gt; 100 %
+1 3 2       pairs 3,  mistakes 1  -&gt;  33.33 %
+1 2 3 5 4   pairs 10, mistakes 1  -&gt;  10 %</code></pre>
+<p><code>compute_disorder</code> computes it with two pointers walking the list, but
+<em>does not divide</em>: it stores the two integers. The regime decision multiplies instead of dividing, and
+so not a single <code>float</code> appears in the whole program:</p>
+<pre><code>int	disorder_regime(t_ps *ps)
+{
+	if (ps-&gt;mistakes * 5 &lt; ps-&gt;pairs)
+		return (0);
+	if (ps-&gt;mistakes * 2 &lt; ps-&gt;pairs)
+		return (1);
+	return (2);
+}</code></pre>
+<p><code>mistakes * 5 &lt; pairs</code> is the same as <code>mistakes / pairs &lt; 0.2</code>
+(with no rounding), and <code>* 2</code> is the 0.5 threshold. <code>mistakes</code> and
+<code>pairs</code> are <code>long</code>, so these multiplications do not <a href="#g-desbordamiento">overflow</a> (with 500 numbers there are
+124750 pairs).</p>
+<details id="fn-disorder_regime">
+<summary>How <code>disorder_regime</code> works</summary>
+<p>The code is the one above. Its comment sums up the equivalence:</p>
+<pre><code>/*
+** Which regime the subject asks for given the disorder d = mistakes / pairs,
+** multiplying instead of dividing so as not to use float:
+**
+**     mistakes * 5 &lt; pairs   &lt;=&gt;  d &lt; 0.2    -&gt; 0  (O(n) method)
+**     mistakes * 2 &lt; pairs   &lt;=&gt;  d &lt; 0.5    -&gt; 1  (O(n sqrt n) method)
+**     otherwise                   d &gt;= 0.5   -&gt; 2  (O(n log n) method)
+*/</code></pre>
+
+<h3>Why multiplying is the same as dividing</h3>
+<p>Starting from <code>d &lt; 0.2</code> and multiplying both sides by <code>5 · pairs</code>,
+which is positive and does not change the direction of the inequality:</p>
+<pre><code>mistakes / pairs &lt; 1/5
+mistakes · 5     &lt; pairs</code></pre>
+<p>With 0.5 = 1/2 you get <code>mistakes · 2 &lt; pairs</code>. Both versions are exact with
+integers: there is no rounding and no truncating <a href="#g-division-entera">integer division</a>.</p>
+
+<h3>The order of the <code>if</code>s</h3>
+<p>The lowest threshold is tested first. If it does not hold, you already know that <code>d ≥ 0.2</code> and
+it is enough to check whether it is less than 0.5; if not that either, what is left is <code>d ≥ 0.5</code>.</p>
+<table>
+<tr><th>Input</th><th>mistakes</th><th>pairs</th><th><code>·5 &lt; pairs</code></th><th><code>·2 &lt; pairs</code></th><th>Regime</th></tr>
+<tr><td><code>1 2 3 5 4</code></td><td>1</td><td>10</td><td>5 &lt; 10 yes</td><td>—</td><td>0 (low)</td></tr>
+<tr><td><code>1 3 2</code></td><td>1</td><td>3</td><td>5 &lt; 3 no</td><td>2 &lt; 3 yes</td><td>1 (medium)</td></tr>
+<tr><td><code>3 2 1</code></td><td>3</td><td>3</td><td>15 &lt; 3 no</td><td>6 &lt; 3 no</td><td>2 (complex)</td></tr>
+</table>
+
+<h3>The exact boundaries</h3>
+<p>Since the comparisons are strict, a disorder of exactly 0.2 is no longer “low” and one of
+exactly 0.5 is already “high”, just as the subject sets it out (<code>d &lt; 0.2</code>,
+<code>d ≥ 0.5</code>). Checked with <code>--bench</code>:</p>
+<pre><code>2 1 4 3 5   mistakes 2, pairs 10   10 &lt; 10 no, 4 &lt; 10 yes  20.00%  Adaptive / O(n√n)
+1 4 3 2     mistakes 3, pairs 6    15 &lt; 6 no,  6 &lt; 6 no    50.00%  Adaptive / O(n log n)</code></pre>
+
+<h3>Who calls it</h3>
+<p><code>sort_adaptive</code>, to choose a method, and <code>put_strategy</code>, to say in
+<code>--bench</code> which one was used. Both read the same <code>mistakes</code> and
+<code>pairs</code>, measured only once before moving anything, so they always agree.</p>
+<p>Watch out for <code>pairs == 0</code> (a single number): <code>0 &lt; 0</code> is false both times and
+it returns 2. It never reaches <code>sort_adaptive</code> (with <code>mistakes == 0</code> nothing is
+sorted), but <code>./push_swap --bench 5</code> prints <code>Adaptive / O(n log n)</code>, and with an
+already sorted list of two or more numbers it prints <code>Adaptive / O(n)</code>, even though in neither
+case was any method run.</p>
+</details>
+<div class="trasfondo"><b>What it forces you to learn</b> — That "counting <a href="#g-inversion">inversions</a>" is a measure
+of how far a <a href="#g-permutacion">permutation</a> is from being sorted (it is exactly the number of swaps between
+neighbours that <a href="#g-burbuja">bubble sort</a> would make). And the trick of comparing fractions by <a href="#g-producto-cruzado">cross-multiplying</a>: with
+integers, <code>a/b &lt; c/d</code> is <code>a·d &lt; c·b</code>, exact and without the imprecision of
+<a href="#g-coma-flotante">floating point</a>.</div>
+</div>
+
+<div class="card" id="utils">
+<h2><span class="ex">07</span>stack_utils</h2>
+<div class="meta"><span>File: <b>stack_utils.c</b></span><span>Functions: <b>stack_pos, rotate_to_top_a/b</b></span></div>
+<p>Two tools shared by almost all the strategies. <code>stack_pos</code> returns the
+position of a value (0 = top, −1 if it is not there); since the <a href="#g-pila">stacks</a> hold <a href="#g-rango">ranks</a>, looking for "the 3" is
+looking for the fourth smallest. And the most used piece in the whole project:</p>
+<pre><code>void	rotate_to_top_a(t_ps *ps, int pos)
+{
+	int	size;
+
+	size = ft_lstsize(ps-&gt;a);
+	if (pos &lt;= size / 2)
+		while (pos-- &gt; 0)
+			ra(ps);
+	else
+		while (pos++ &lt; size)
+			rra(ps);
+}</code></pre>
+<p>Bring the node at position <code>pos</code> to the top by the short way: <code>ra</code>
+<code>pos</code> times if it is in the top half, <code>rra</code> <code>size - pos</code>
+times if it is in the bottom one. It never costs more than <code>size / 2</code>.
+<code>rotate_to_top_b</code> is the same with <code>rb</code> and <code>rrb</code>.</p>
+<details id="fn-stack_pos">
+<summary>How <code>stack_pos</code> works</summary>
+<pre><code>/*
+** Position of the value v in the stack (0 = top), or -1 if absent. Since
+** the stacks hold ranks, looking for "the 3" is looking for the fourth smallest.
+*/
+int	stack_pos(t_list *s, int v)
+{
+	int	i;
+
+	i = 0;
+	while (s)
+	{
+		if (*(int *)s-&gt;content == v)
+			return (i);
+		s = s-&gt;next;
+		i++;
+	}
+	return (-1);
+}</code></pre>
+
+<h3>A <a href="#g-busqueda-lineal">linear search</a></h3>
+<p>It walks the stack from the top with <code>i</code> counting positions and returns the first one where
+it finds <code>v</code>. If it reaches the end without finding it, <code>-1</code>, which cannot be
+a position.</p>
+<pre><code>a: 3 0 2 1
+stack_pos(a, 2)   →  i = 0 (3), i = 1 (0), i = 2 (2)  →  2
+stack_pos(a, 5)   →  walks all four without success    →  -1</code></pre>
+<p><code>s</code> is a copy of the pointer, so advancing with <code>s = s-&gt;next</code> does not
+change the caller's stack. An empty stack returns <code>-1</code> without entering the
+loop.</p>
+
+<h3>Why it works so well with ranks</h3>
+<p>Since there are no repeats, “the first match” is the only one. And since the values are
+<code>0..n-1</code>, the caller knows in advance which value it is looking for without having to compute minimums
+or maximums:</p>
+<ul>
+<li><code>sort_simple</code>: <code>stack_pos(a, next)</code>, the next smallest.</li>
+<li><code>sort_medium</code>: <code>stack_pos(b, ft_lstsize(b) - 1)</code>, the largest in b.</li>
+<li><code>sort_low</code>: <code>stack_pos(a, 0)</code>, to leave the 0 on top at the end.</li>
+</ul>
+<p>In all three cases the value is certainly in the stack, so the <code>-1</code> never reaches
+<code>rotate_to_top_*</code>. If it did, it would do nothing: <code>-1 &lt;= size / 2</code> and
+<code>while (pos-- &gt; 0)</code> would not go round at all.</p>
+<p>It costs <a href="#g-o-n">O(n)</a> of <a href="#g-coste">CPU</a> and no operations: it only looks.</p>
+</details>
+<details id="fn-rotate_to_top">
+<summary>How <code>rotate_to_top_a</code> and <code>rotate_to_top_b</code> work</summary>
+<p><code>rotate_to_top_a</code> is the one above. The b one is identical, changing the stack and the
+operations:</p>
+<pre><code>/* The same for b, with rb and rrb. */
+void	rotate_to_top_b(t_ps *ps, int pos)
+{
+	int	size;
+
+	size = ft_lstsize(ps-&gt;b);
+	if (pos &lt;= size / 2)
+		while (pos-- &gt; 0)
+			rb(ps);
+	else
+		while (pos++ &lt; size)
+			rrb(ps);
+}</code></pre>
+
+<h3>Counting with <code>pos--</code> and <code>pos++</code></h3>
+<p>Both loops use the post-increment: first the value <code>pos</code> had is
+compared and then it changes. That way <code>pos</code> itself acts as the counter with no extra
+variable:</p>
+<pre><code>pos = 3, top:      3 &gt; 0 (pos→2)   2 &gt; 0 (pos→1)   1 &gt; 0 (pos→0)   0 &gt; 0 no
+                   → 3 rounds = pos
+
+pos = 3, size 5:   3 &lt; 5 (pos→4)   4 &lt; 5 (pos→5)   5 &lt; 5 no
+                   → 2 rounds = size - pos</code></pre>
+
+<h3>What it does with each position</h3>
+<table>
+<tr><th><code>pos</code></th><th>size 5 (<code>size / 2 = 2</code>)</th><th>size 4 (<code>size / 2 = 2</code>)</th></tr>
+<tr><td>0</td><td>nothing</td><td>nothing</td></tr>
+<tr><td>1</td><td><code>ra</code></td><td><code>ra</code></td></tr>
+<tr><td>2</td><td><code>ra ra</code></td><td><code>ra ra</code> (tie: <code>rra rra</code> would also be 2)</td></tr>
+<tr><td>3</td><td><code>rra rra</code></td><td><code>rra</code></td></tr>
+<tr><td>4</td><td><code>rra</code></td><td>—</td></tr>
+</table>
+<p>With an odd <code>size</code>, the middle position (<code>size / 2</code>, <a href="#g-division-entera">integer division</a>) is
+closer over the top: with 5, position 2 costs 2 <code>ra</code> against 3 <code>rra</code>. With
+an even <code>size</code> it is a tie and the <code>&lt;=</code> settles it towards <code>ra</code>. In
+both cases the cost is the minimum of <code>pos</code> and <code>size - pos</code>, and it never exceeds
+<code>size / 2</code>.</p>
+
+<h3>An example from the <code>sort_low</code> trace</h3>
+<pre><code>a: 4 0 1 3   (size 4), the slot for the 2 is at position 3
+3 &lt;= 2 no  →  while (3 &lt; 4)  →  a single rra
+a: 3 4 0 1</code></pre>
+
+<h3>Edge cases</h3>
+<ul>
+<li><code>pos = 0</code>: it is already on top, nothing is printed.</li>
+<li>Empty stack: <code>size = 0</code>, <code>pos</code> (0 or −1) falls into the first branch and nothing
+is done.</li>
+<li>It computes <code>ft_lstsize</code> on every call, which walks the stack: CPU, not operations.</li>
+</ul>
+</details>
+<div class="trasfondo"><b>What it forces you to learn</b> — That a stack with rotations is
+really a <em><a href="#g-anillo">ring</a></em>: the bottom is one <code>rra</code> away from the top, so the real
+distance to a position is the minimum of going over the top or round the bottom. That half-ring saving is
+what separates a strategy that passes the threshold from one that does not.</div>
+</div>
+
+<div class="card" id="simple">
+<h2><span class="ex">08</span>--simple: selection, O(n²)</h2>
+<div class="meta"><span>File: <b>sort_simple.c</b></span><span>Functions: <b>sort_simple, is_sorted</b></span></div>
+<pre><code>void	sort_simple(t_ps *ps)
+{
+	int	next;
+
+	next = 0;
+	while (ps-&gt;a &amp;&amp; !is_sorted(ps-&gt;a))
+	{
+		rotate_to_top_a(ps, stack_pos(ps-&gt;a, next));
+		pb(ps);
+		next++;
+	}
+	while (ps-&gt;b)
+		pa(ps);
+}</code></pre>
+<details id="is_sorted">
+<summary>How <code>is_sorted</code> works</summary>
+<pre><code>/* 1 if the stack is already sorted from smallest (top) to largest. */
+static int	is_sorted(t_list *s)
+{
+	while (s &amp;&amp; s-&gt;next)
+	{
+		if (*(int *)s-&gt;content &gt; *(int *)s-&gt;next-&gt;content)
+			return (0);
+		s = s-&gt;next;
+	}
+	return (1);
+}</code></pre>
+
+<h3>Looking only at neighbours</h3>
+<p>It walks the <a href="#g-pila">stack</a> from top to bottom comparing each node with the next. If it finds a
+pair the wrong way round (the upper one greater than the lower one), it already knows the stack is not sorted and
+returns 0 right then, without looking at the rest. If it reaches the end without finding any, it returns 1.</p>
+<pre><code>a: 0 1 3 2 4
+   0 &lt; 1   fine
+   1 &lt; 3   fine
+   3 &gt; 2   wrong way round → return (0), the 4 is not even looked at</code></pre>
+<p>Comparing neighbours is enough because of <em><a href="#g-transitividad">transitivity</a></em>: if <code>a ≤ b</code> and
+<code>b ≤ c</code>, then <code>a ≤ c</code>. If each number is smaller than the next, the whole
+stack is in order, and there is no need to compare everything with everything. That is why it costs <a href="#g-o-n">O(n)</a> and not <a href="#g-o-n2">O(n²)</a> like
+<code>compute_disorder</code>, which does count <em>all</em> the pairs because it needs to know
+<em>how much</em> disorder there is, not just whether there is any.</p>
+
+<h3>The condition <code>s &amp;&amp; s-&gt;next</code></h3>
+<p>It does two things at once:</p>
+<ul>
+<li><code>s</code>: if the stack is empty (<code>NULL</code>), it does not enter the loop and returns 1.
+An empty stack is considered sorted.</li>
+<li><code>s-&gt;next</code>: a next one is needed to be able to compare. With a single node it does not
+enter either, and a single number is always sorted. It also avoids reading
+<code>s-&gt;next-&gt;content</code> on a <code>NULL</code>.</li>
+</ul>
+<p>The order matters: <code>&amp;&amp;</code> evaluates left to right and stops at the first
+false (<em><a href="#g-cortocircuito">short-circuit evaluation</a></em>), so <code>s-&gt;next</code> is only read once it is
+known that <code>s</code> is not <code>NULL</code>.</p>
+
+<h3>The <code>*(int *)s-&gt;content</code></h3>
+<p>In <code>t_list</code>, <code>content</code> is a <code>void *</code>: an untyped pointer, which
+cannot be dereferenced as is. First it is cast to <code>int *</code> (because each node
+holds the address of an <code>int</code>) and then it is dereferenced with <code>*</code> to get
+the number.</p>
+
+<h3>Where it is used</h3>
+<p>It is <code>static</code>: it only exists inside <code>sort_simple.c</code>. In the loop of
+<code>sort_simple</code> it works as an early exit: as soon as what is left in a is sorted, it stops
+taking numbers out and starts returning them. It is called on every round and each call walks the stack, but it
+moves nothing and writes no operations, so it does not add to the count that is graded.</p>
+<p><code>main</code> does not use it: to know whether the input already came sorted it looks at
+<code>ps.mistakes &gt; 0</code>, which has already been computed for the disorder. The two answers
+agree, because a stack with no pair the wrong way round is exactly a sorted stack.</p>
+</details>
+<p><a href="#g-seleccion">Selection sort</a> adapted to stacks. Thanks to the <a href="#g-rango">ranks</a>, the smallest left in a is
+always <code>next</code>: it is located, brought up by the short way and moved to b. As soon as what
+is left in a is already sorted, it stops. At the end b has the smallest ones with the largest on top, so
+<code>pa</code> until it is empty is enough. Real trace with <code>--simple 5 4 3 2 1</code> (ranks
+<code>4 3 2 1 0</code>), 12 operations:</p>
+<pre><code>     a: 4 3 2 1 0     b:
+rra  a: 0 4 3 2 1     b:
+pb   a: 4 3 2 1       b: 0
+rra  a: 1 4 3 2       b: 0
+pb   a: 4 3 2         b: 1 0
+rra  a: 2 4 3         b: 1 0
+pb   a: 4 3           b: 2 1 0
+ra   a: 3 4           b: 2 1 0
+pb   a: 4             b: 3 2 1 0
+pa   a: 3 4           b: 2 1 0
+pa   a: 2 3 4         b: 1 0
+pa   a: 1 2 3 4       b: 0
+pa   a: 0 1 2 3 4     b:</code></pre>
+<p>You can see how the stop works: <code>is_sorted</code> is checked at the start of each round,
+so the <code>3</code> is brought up (<code>ra</code>) and pushed even though after the <code>ra</code> the
+stack <code>3 4</code> was already sorted; on the next round <code>a = 4</code> is sorted and
+it exits.</p>
+<p>Each search + rotation costs up to n/2 and is done up to n times: O(n²). Refining: on average
+the rotation costs a quarter of what is left in a, and a shrinks from n to 1, so you get about
+n²/8 rotations plus the n <code>pb</code> and n <code>pa</code>: n²/8 + 2n, which gives 1450 for 100 and
+32 250 for 500. Measured over 10 random inputs: <b>~1440</b> for 100 numbers and <b>~32500</b>
+for 500 (a long way from the 12000 threshold, as you would expect from an O(n²)).</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — The reference strategy, and for that reason
+the most instructive one to measure: with 100 numbers it passes the threshold, with 500 it blows up. It is <a href="#g-o-grande">Big-O</a> made
+visible: the same idea that seems reasonable with little input stops working as it grows. It also
+teaches you to look for early exits (<code>is_sorted</code>) that do not change the complexity but do
+save real work.</div>
+</div>
+
+<div class="card" id="complex">
+<h2><span class="ex">09</span>--complex: binary radix, O(n log n)</h2>
+<div class="meta"><span>File: <b>sort_complex.c</b></span><span>Functions: <b>sort_complex</b></span></div>
+<pre><code>	bit = 0;
+	while ((ps-&gt;size - 1) &gt;&gt; bit)
+	{
+		i = 0;
+		while (i &lt; ps-&gt;size)
+		{
+			if ((*(int *)ps-&gt;a-&gt;content &gt;&gt; bit) &amp; 1)
+				ra(ps);
+			else
+				pb(ps);
+			i++;
+		}
+		while (ps-&gt;b)
+			pa(ps);
+		bit++;
+	}</code></pre>
+<details id="bits">
+<summary>What <code>&gt;&gt;</code> and <code>&amp; 1</code> do</summary>
+<p>The whole <a href="#g-radix">radix</a> rests on a single expression: <code>(n &gt;&gt; bit) &amp; 1</code>, which means
+“give me <a href="#g-binario">bit</a> number <code>bit</code> of <code>n</code>”, and is 0 or 1. It is two <a href="#g-operadores-bits">bitwise operators</a>
+working together.</p>
+
+<h3><code>&gt;&gt;</code>: shifting right</h3>
+<p><code>n &gt;&gt; k</code> moves the bits of <code>n</code> k positions to the right: the k
+lowest-weight bits fall off the edge and zeros come in from the left. For a non-negative number
+it is the same as dividing by 2<sup>k</sup> (<a href="#g-division-entera">integer division</a>), just as in decimal removing the last
+digit is dividing by 10:</p>
+<pre><code>n = 6          110
+6 &gt;&gt; 1  =  3    011     (6 / 2)
+6 &gt;&gt; 2  =  1    001     (6 / 4)
+6 &gt;&gt; 3  =  0    000     (no bits left)</code></pre>
+<p>Shifting is used to bring the bit you care about to position 0, the rightmost one.</p>
+
+<h3><code>&amp; 1</code>: keeping the last bit</h3>
+<p><code>&amp;</code> is the bitwise AND: it compares the two numbers column by column and leaves a 1 only
+where both have a 1. Since <code>1</code> in binary is <code>…0001</code>, doing
+<code>x &amp; 1</code> clears every bit except the last. It is a <em><a href="#g-mascara">mask</a></em>:</p>
+<pre><code>    110   (6)            011   (3)
+  &amp; 001   (1)          &amp; 001   (1)
+  -----                -----
+    000   → 0, even        001   → 1, odd</code></pre>
+<p><code>x &amp; 1</code> is the bit-level way of asking <code>x % 2</code>: 1 if it is odd, 0 if it is
+even.</p>
+
+<h3>Together: reading a specific bit</h3>
+<p>First you shift to put the bit you want at the end and then you mask to keep only
+that one. With <code>n = 6</code> (<code>110</code>):</p>
+<table>
+<tr><th>bit</th><th><code>6 &gt;&gt; bit</code></th><th><code>&amp; 1</code></th><th>in radix</th></tr>
+<tr><td>0</td><td><code>110</code> = 6</td><td>0</td><td><code>pb</code></td></tr>
+<tr><td>1</td><td><code>011</code> = 3</td><td>1</td><td><code>ra</code></td></tr>
+<tr><td>2</td><td><code>001</code> = 1</td><td>1</td><td><code>ra</code></td></tr>
+</table>
+<p>In the trace below, with <code>2 0 3 1</code> (in binary <code>10 00 11 01</code>), the bit 0
+pass sends to b the 2 and the 0, whose last bit is 0, and leaves the 3 and the 1 in a. The bit 1 pass sends
+to b those with the “twos” bit at 0: the 0 and the 1.</p>
+
+<h3>The loop condition: <code>(size - 1) &gt;&gt; bit</code></h3>
+<p>The largest <a href="#g-rango">rank</a> is <code>size - 1</code>. While shifting it leaves something other than 0, there
+are still bits to look at; when it gives 0, all of them have been covered and the <a href="#g-pila">stack</a> is sorted. So the
+number of passes is exactly the number of bits of the largest rank:</p>
+<pre><code>size 4     largest 3   = 11        →  2 passes
+size 100   largest 99  = 1100011   →  7 passes
+size 500   largest 499 = 111110011 →  9 passes</code></pre>
+
+<h3>Why you need to normalise first</h3>
+<p>With the original numbers this would not work well. A negative is stored in <a href="#g-complemento-a-dos">two's complement</a>,
+with the highest bit at 1, so radix would treat it as the largest of all. Besides, right-shifting a
+negative is <a href="#g-implementacion">implementation-defined</a> in C (normally ones come in, not zeros). And with
+values such as <code>2147483647</code> 31 passes would be needed even if there were only two numbers. The
+ranks <code>0..n-1</code> are non-negative and as small as they can be: few passes and no
+odd cases.</p>
+<p><b>Watch the <a href="#g-precedencia">precedence</a>:</b> <code>&gt;&gt;</code> is evaluated before <code>&amp;</code>, so
+<code>n &gt;&gt; bit &amp; 1</code> would already work. But <code>&amp;</code> comes <em>after</em>
+<code>==</code>: <code>n &amp; 1 == 0</code> is read as <code>n &amp; (1 == 0)</code>, which always gives 0.
+With bitwise operators, always use parentheses, as the code does.</p>
+</details>
+<p><a href="#g-lsd">LSD</a> radix in base 2 over the ranks. For each bit, starting with the lowest-weight one, the whole of a
+is walked: those with that bit at 0 go to b (<code>pb</code>) and those with it at 1 stay
+(<code>ra</code>). Then everything is returned with <code>pa</code>. The loop condition,
+<code>(size - 1) &gt;&gt; bit</code>, gives as many passes as the largest rank has bits. Real
+trace with <code>--complex 2 0 3 1</code> (two bits, two passes, 12 operations):</p>
+<pre><code>         a: 2 0 3 1    b:          bit 0: evens to b
+pb       a: 0 3 1      b: 2
+pb       a: 3 1        b: 0 2
+ra       a: 1 3        b: 0 2
+ra       a: 3 1        b: 0 2
+pa       a: 0 3 1      b: 2
+pa       a: 2 0 3 1    b:          (evens in front, odds behind)
+ra       a: 0 3 1 2    b:          bit 1: those &lt; 2 to b
+pb       a: 3 1 2      b: 0
+ra       a: 1 2 3      b: 0
+pb       a: 2 3        b: 1 0
+pa       a: 1 2 3      b: 0
+pa       a: 0 1 2 3    b:</code></pre>
+<p>The first pass leaves the stack the same as at the start, and that is not a mistake: in <code>2 0 3 1</code>
+the evens were already in front of the odds. And although b reverses the order when stacking, the
+<code>pa</code> reverse it again, so that within each group the order of
+arrival is kept: the algorithm is <em><a href="#g-estable">stable</a></em>, which is exactly what an LSD radix needs so that,
+after the last bit, a ends up sorted.</p>
+<p>There are <a href="#g-log2">⌈log₂ n⌉</a> passes and each one costs at most 2n operations. Also, the number of
+operations does not depend on the input, only on its size: <b>1084</b> for 100 numbers and
+<b>6784</b> for 500, always (it is exactly the figure in the subject's example).</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — Bit operations
+(<code>&gt;&gt;</code> and <code>&amp; 1</code>) used for something real, and the concept of
+<em>stability</em>: without it, radix does not work. Also that <a href="#g-o-nlogn">O(n log n)</a> is a <a href="#g-peor-caso">guarantee</a>, not
+always the best: radix does its full passes even if the list arrives nearly sorted, and with 100
+numbers it comes out above the <a href="#g-chunks">chunks</a>. That is why the <a href="#g-adaptativo">adaptive</a> one does not use it for everything.</div>
+</div>
+
+<div class="card" id="medium">
+<h2><span class="ex">10</span>--medium: chunks, the "butterfly", O(n√n)</h2>
+<div class="meta"><span>File: <b>sort_medium.c</b></span><span>Functions: <b>sort_medium, push_chunks, isqrt</b></span></div>
+<p><b>The idea in one sentence:</b> put everything in b <em>half sorted</em> and then always take out the
+largest, which will be near the top or the bottom. There are two phases:</p>
+<ol>
+<li><b>Out, from a to b</b> (<code>push_chunks</code>). a is walked with a <a href="#g-chunks">window</a> of <a href="#g-rango">ranks</a>
+<code>[0, i + range]</code>, where <code>i</code> is how many are already in b and <code>range</code> ≈
+1.5·√n. For each top <code>v</code> of a:
+<table>
+<tr><th>Condition</th><th>What it means</th><th>Action</th></tr>
+<tr><td><code>v &gt; i + range</code></td><td>too big to put in yet</td><td><code>ra</code> and look at the next one</td></tr>
+<tr><td><code>i &lt; v &lt;= i + range</code></td><td>it is in the window</td><td><code>pb</code>: it stays on top of b</td></tr>
+<tr><td><code>v &lt;= i</code></td><td>in the window and already small for this point</td><td><code>pb</code> + <code>rb</code>: to the bottom of b</td></tr>
+</table>
+Each <code>pb</code> raises <code>i</code>, so the window slides: there are no fixed blocks.</li>
+<li><b>Back, from b to a.</b> With a empty, b has exactly the ranks
+<code>0..size-1</code>, so the largest is always <code>size - 1</code>: it is brought up by the
+short way and <code>pa</code>. Since they come out from largest to smallest, a is built sorted from
+the bottom (<code>8</code>, <code>7 8</code>, <code>6 7 8</code>…).</li>
+</ol>
+<p>The first phase leaves b shaped like a <b>butterfly</b>: the big ones near the two ends and
+the small ones in the middle (in the trace below, <code>8 6 7 · 3 1 0 2 · 4 5</code>). Thanks to that,
+in the second phase the largest is always one or two rotations from the top.</p>
+<p>First phase: move everything to b in chunks of about 1.5·√n ranks.</p>
+<pre><code>static void	push_chunks(t_ps *ps, int range)
+{
+	int	i;
+	int	v;
+
+	i = 0;
+	while (ps-&gt;a)
+	{
+		v = *(int *)ps-&gt;a-&gt;content;
+		if (v &lt;= i + range)
+		{
+			pb(ps);
+			if (v &lt;= i)
+				rb(ps);
+			i++;
+		}
+		else
+			ra(ps);
+	}
+}</code></pre>
+<p><code>i</code> counts how many are already in b. The top of a goes in if its rank is
+<code>&lt;= i + range</code> (it is in the current chunk); if it is also <code>&lt;= i</code>, it is one of the
+small ones of the chunk and is sent to the bottom of b with <code>rb</code>; if it is not in the chunk,
+<code>ra</code> and the next one is looked at. There is always one that goes in: the smallest left in a is
+<code>&lt;= i</code>. The window advances as things are pushed, so nobody waits more than one
+chunk's worth of rotations.</p>
+<details id="fn-push_chunks">
+<summary>How <code>push_chunks</code> works</summary>
+<p>The code is the one above. Its comment:</p>
+<pre><code>/*
+** Moves everything to b in chunks. i counts how many are already in b; the
+** top of a is accepted if its rank is &lt;= i + range (in the current chunk):
+**   - if it is also &lt;= i, it is one of the small ones: pb and rb, bottom of b
+**   - if not, pb and it stays on top
+**   - if it is not in the chunk, ra and the next one is looked at
+** There is always one in the chunk: the smallest left in a is &lt;= i. So b
+** ends up as a "butterfly": the big ones near the top, the small ones
+** at the bottom, and taking out the largest each time is cheap.
+*/</code></pre>
+
+<h3>Trace, decision by decision</h3>
+<p>With the input of the trace below, <code>5 1 8 3 0 7 2 6 4</code> (already ranks) and
+<code>range = 4</code>. Each row is one round of the loop:</p>
+<table>
+<tr><th>top <code>v</code></th><th><code>i</code></th><th><code>i + range</code></th><th>goes in?</th><th><code>v &lt;= i</code>?</th><th>ops</th></tr>
+<tr><td>5</td><td>0</td><td>4</td><td>no</td><td>—</td><td><code>ra</code></td></tr>
+<tr><td>1</td><td>0</td><td>4</td><td>yes</td><td>no</td><td><code>pb</code></td></tr>
+<tr><td>8</td><td>1</td><td>5</td><td>no</td><td>—</td><td><code>ra</code></td></tr>
+<tr><td>3</td><td>1</td><td>5</td><td>yes</td><td>no</td><td><code>pb</code></td></tr>
+<tr><td>0</td><td>2</td><td>6</td><td>yes</td><td>yes</td><td><code>pb rb</code></td></tr>
+<tr><td>7</td><td>3</td><td>7</td><td>yes</td><td>no</td><td><code>pb</code></td></tr>
+<tr><td>2</td><td>4</td><td>8</td><td>yes</td><td>yes</td><td><code>pb rb</code></td></tr>
+<tr><td>6</td><td>5</td><td>9</td><td>yes</td><td>no</td><td><code>pb</code></td></tr>
+<tr><td>4</td><td>6</td><td>10</td><td>yes</td><td>yes</td><td><code>pb rb</code></td></tr>
+<tr><td>5</td><td>7</td><td>11</td><td>yes</td><td>yes</td><td><code>pb rb</code></td></tr>
+<tr><td>8</td><td>8</td><td>12</td><td>yes</td><td>yes</td><td><code>pb rb</code></td></tr>
+</table>
+<p>16 operations (2 <code>ra</code>, 9 <code>pb</code>, 5 <code>rb</code>) and b ends up as
+<code>6 7 3 1 0 2 4 5 8</code>, the one seen at the start of the trace in the card.</p>
+
+<h3>A sliding window, not fixed chunks</h3>
+<p>The numbers are not distributed into fixed blocks (0–3, 4–7…). The limit <code>i + range</code> goes up
+by one with each <code>pb</code>, so the chunk advances as soon as someone goes in. Those above
+the window wait with <code>ra</code>, and those that have already fallen below it
+(<code>v &lt;= i</code>) are “small for this point” and go down to the bottom of b with
+<code>rb</code>. Those in the upper part of the window stay on top. Hence the butterfly shape: the
+big stuff piles up towards the two ends of b and the small stuff, in the middle.</p>
+
+<h3>Why the loop always ends</h3>
+<p>What is needed is that, however many <code>ra</code> are done, some top eventually goes in. After
+<code>i</code> pushes, b has <code>i</code> numbers, so there are at most <code>i</code> values
+smaller than the minimum of a: that minimum is <code>&lt;= i</code> and is sure to go in. In the <a href="#g-peor-caso">worst case</a> you
+go almost a full turn of a before reaching it, but it never keeps spinning.</p>
+
+<h3>Edge cases</h3>
+<p>The waste in the rule is already in the card: the last element always satisfies
+<code>v &lt;= i</code> and gets an <code>rb</code> that the second phase undoes with
+<code>rrb</code>, and a <code>0</code> that goes in first gets an <code>rb</code> on a
+one-node b, which moves nothing but counts.</p>
+</details>
+<p>Second phase: return them from largest to smallest.</p>
+<pre><code>void	sort_medium(t_ps *ps)
+{
+	push_chunks(ps, isqrt(ps-&gt;size) * 3 / 2);
+	while (ps-&gt;b)
+	{
+		rotate_to_top_b(ps, stack_pos(ps-&gt;b, ft_lstsize(ps-&gt;b) - 1));
+		pa(ps);
+	}
+}</code></pre>
+<p>b contains exactly the ranks <code>0..size-1</code>, so its largest is
+<code>ft_lstsize(ps-&gt;b) - 1</code>; it is brought up by the short way and <code>pa</code>.
+<code>isqrt</code> is an integer square root by trying <code>(r + 1) * (r + 1) &lt;= n</code>, without
+<code>math.h</code>. Real trace with <code>--medium 5 1 8 3 0 7 2 6 4</code> (9 numbers,
+<code>isqrt(9) * 3 / 2 = 4</code>). At the end of the first phase:</p>
+<pre><code>pb       a: 8                    b: 5 6 7 3 1 0 2 4
+rb       a: 8                    b: 6 7 3 1 0 2 4 5
+pb       a:                      b: 8 6 7 3 1 0 2 4 5
+rb       a:                      b: 6 7 3 1 0 2 4 5 8
+rrb      a:                      b: 8 6 7 3 1 0 2 4 5
+pa       a: 8                    b: 6 7 3 1 0 2 4 5
+rb       a: 8                    b: 7 3 1 0 2 4 5 6
+pa       a: 7 8                  b: 3 1 0 2 4 5 6
+rrb      a: 7 8                  b: 6 3 1 0 2 4 5
+pa       a: 6 7 8                b: 3 1 0 2 4 5
+...</code></pre>
+<p>There you can see the <em>butterfly</em>: b ends up with the big ones near the two ends (6 7 on top,
+4 5 at the bottom) and the small ones in the middle (1 0 2), so the largest is always one or two
+rotations from the top. The trace also shows a small waste in the rule: the last
+element (8, with <code>i = 8</code>) satisfies <code>v &lt;= i</code>, is sent to the bottom with
+<code>rb</code> and the next step brings it back up with <code>rrb</code>. Something similar happens if the
+first to go in is the <code>0</code>: its <code>rb</code> is done on a one-node b, which
+moves nothing but counts (it happens with <code>--medium 1 3 2</code>, which comes out in 9 operations). That is one or two
+operations per run.</p>
+<p>Measured over 10 random inputs: <b>~570</b> for 100 numbers (below 700, excellent
+level) and <b>~5060</b> for 500 (below 5500, also excellent). It is the strategy
+that scores best of the four with random inputs.</p>
+<details id="fn-isqrt">
+<summary>How <code>isqrt</code> works</summary>
+<pre><code>/* Integer square root: the largest r with r * r &lt;= n. */
+static int	isqrt(int n)
+{
+	int	r;
+
+	r = 1;
+	while ((r + 1) * (r + 1) &lt;= n)
+		r++;
+	return (r);
+}</code></pre>
+
+<h3>Trying the next one</h3>
+<p>It starts at 1 and goes up while the next candidate, squared, still fits in
+<code>n</code>. It stops at the last <code>r</code> that satisfies <code>r · r &lt;= n</code>, which is the
+root rounded down. Without <code>sqrt</code> from <code>math.h</code> and without decimals:</p>
+<pre><code>n = 9:    2·2 = 4 &lt;= 9   r = 2
+          3·3 = 9 &lt;= 9   r = 3
+          4·4 = 16 &gt; 9   stop → 3
+
+n = 500:  … 22·22 = 484 &lt;= 500   r = 22
+          23·23 = 529 &gt; 500       stop → 22</code></pre>
+<p>It goes round about √n times: 22 for 500, nothing.</p>
+
+<h3>The chunk size that comes out</h3>
+<table>
+<tr><th><code>size</code></th><th><code>isqrt</code></th><th><code>isqrt * 3 / 2</code></th></tr>
+<tr><td>2, 3</td><td>1</td><td>1</td></tr>
+<tr><td>5</td><td>2</td><td>3</td></tr>
+<tr><td>9</td><td>3</td><td>4</td></tr>
+<tr><td>100</td><td>10</td><td>15</td></tr>
+<tr><td>500</td><td>22</td><td>33</td></tr>
+</table>
+<p>The order of <code>isqrt(ps-&gt;size) * 3 / 2</code> matters, because it is all <a href="#g-division-entera">integer division</a>: you
+multiply first (22 · 3 = 66) and divide afterwards (66 / 2 = 33). Written <code>3 / 2 *
+isqrt(…)</code>, the <code>3 / 2</code> would give 1 and the 1.5 factor would vanish.</p>
+
+<h3>Edge cases</h3>
+<p>Careful: since <code>r</code> starts at 1, <code>isqrt(0)</code> returns 1 and not 0. It does not matter here,
+because <code>sort_medium</code> only runs with at least two numbers. And
+<code>(r + 1) * (r + 1)</code> would only <a href="#g-desbordamiento">overflow</a> an <code>int</code> with <code>n</code> close to
+<code>INT_MAX</code>, a long way from push_swap's sizes.</p>
+</details>
+<div class="trasfondo"><b>What it forces you to learn</b> — Where a √n comes from: if the chunks are
+of size k, each element waits up to k rotations (n·k in total) and there are n/k chunks; the
+balance is at k ≈ √n. The 1.5 factor is an <a href="#g-empirico">empirical</a> tuning of that constant. And it teaches you to think
+about the <em>shape</em> one phase leaves for the next: the butterfly is no accident, it is what
+makes the way back cheap.</div>
+</div>
+
+<div class="card" id="low">
+<h2><span class="ex">11</span>sort_low: LIS + insertion, O(n) with little disorder</h2>
+<div class="meta"><span>File: <b>sort_low.c</b></span><span>Functions: <b>sort_low, lis_lengths, lis_keep, push_non_lis, insert_pos</b></span></div>
+<p>The <a href="#g-adaptativo">adaptive</a> strategy's method for disorder &lt; 0.2. If the list is nearly sorted, nearly everything
+is already in place; what can be left alone is the <em><a href="#g-lis">longest increasing subsequence</a></em>
+(LIS): those elements are already in order among themselves.</p>
+<pre><code>static void	lis_lengths(int *vals, int n, int *len, int *prev)
+{
+	...
+		len[i] = 1;
+		prev[i] = -1;
+		j = 0;
+		while (j &lt; i)
+		{
+			if (vals[j] &lt; vals[i] &amp;&amp; len[j] + 1 &gt; len[i])
+			{
+				len[i] = len[j] + 1;
+				prev[i] = j;
+			}
+			j++;
+		}
+	...
+}</code></pre>
+<p>The classic LIS in <a href="#g-o-n2">O(n²)</a>: <code>len[i]</code> is the length of the best increasing <a href="#g-subsecuencia">subsequence</a>
+ending at <code>i</code> and <code>prev[i]</code> where it comes from. <code>lis_keep</code> starts from the
+longest ending and goes back through <code>prev</code> marking a <code>keep</code> array; one
+saving detail: <code>len</code> and <code>prev</code> go in a single <code>malloc</code> of
+<code>2n</code> and the first half is reused as <code>keep</code>. All of this is computed on
+a copy and does not move the <a href="#g-pila">stacks</a>.</p>
+<details id="fn-lis_lengths">
+<summary>How <code>lis_lengths</code> works</summary>
+<pre><code>/*
+** len[i] = length of the longest increasing subsequence ending at i,
+** prev[i] = the previous element in that subsequence (-1 if none).
+** It is O(n^2) in computation time, but it does not move the stacks (what
+** is graded is the operations).
+*/
+static void	lis_lengths(int *vals, int n, int *len, int *prev)
+{
+	int	i;
+	int	j;
+
+	i = 0;
+	while (i &lt; n)
+	{
+		len[i] = 1;
+		prev[i] = -1;
+		j = 0;
+		while (j &lt; i)
+		{
+			if (vals[j] &lt; vals[i] &amp;&amp; len[j] + 1 &gt; len[i])
+			{
+				len[i] = len[j] + 1;
+				prev[i] = j;
+			}
+			j++;
+		}
+		i++;
+	}
+}</code></pre>
+
+<h3>The idea: build on what is already computed</h3>
+<p>An increasing subsequence ending at <code>i</code> is either just <code>vals[i]</code>
+(length 1), or one ending at some earlier <code>j</code> with <code>vals[j] &lt;
+vals[i]</code>, extended with <code>vals[i]</code>. Since <code>len[j]</code> is already computed for
+all <code>j &lt; i</code>, it is enough to try each one and keep the one that gives the most:
+<code>len[i] = max(len[j] + 1)</code>. That is <a href="#g-pd">dynamic programming</a>: each answer is built from
+smaller answers already stored. <code>prev[i]</code> notes which <code>j</code> gave that
+maximum, so the subsequence can be rebuilt later.</p>
+
+<h3>Table with an example</h3>
+<p>The input <code>2 1 3 6 5 8</code> from section <a href="#bench">13</a> is <a href="#g-rango">normalised</a> to
+<code>1 0 2 4 3 5</code>:</p>
+<table>
+<tr><th><code>i</code></th><th><code>vals[i]</code></th><th><code>len</code></th><th><code>prev</code></th><th>why</th></tr>
+<tr><td>0</td><td>1</td><td>1</td><td>−1</td><td>there is nothing before</td></tr>
+<tr><td>1</td><td>0</td><td>1</td><td>−1</td><td>no earlier one is smaller than 0</td></tr>
+<tr><td>2</td><td>2</td><td>2</td><td>0</td><td>from the 1 (<code>j = 0</code>); the 0 (<code>j = 1</code>) would also give 2, but does not beat it</td></tr>
+<tr><td>3</td><td>4</td><td>3</td><td>2</td><td>from the 2, which had <code>len</code> 2</td></tr>
+<tr><td>4</td><td>3</td><td>3</td><td>2</td><td>from the 2; the 4 is not smaller than 3</td></tr>
+<tr><td>5</td><td>5</td><td>4</td><td>3</td><td>from the 4 (3 + 1); the 3 would also give 4, but does not beat it</td></tr>
+</table>
+
+<h3>The condition of the <code>if</code></h3>
+<ul>
+<li><code>vals[j] &lt; vals[i]</code>: you can only extend a subsequence that ends in a
+smaller number, otherwise it would stop being increasing.</li>
+<li><code>len[j] + 1 &gt; len[i]</code>: it only changes if it improves. Being strict, in a tie
+the first <code>j</code> that reached the maximum stays. That is why in row 5 the 4 wins and not the
+3.</li>
+</ul>
+
+<h3>Cost</h3>
+<p>The inner loop goes round <code>i</code> times for each <code>i</code>: 0 + 1 + … + (n − 1) =
+n(n − 1)/2, 124 750 comparisons for 500 numbers. It is O(n²) of <a href="#g-coste">CPU</a> and zero operations. There is an
+<a href="#g-o-nlogn">O(n log n)</a> LIS, but here it adds nothing because time is not graded.</p>
+</details>
+<details id="fn-lis_keep">
+<summary>How <code>lis_keep</code> works</summary>
+<pre><code>/*
+** keep array: keep[i] = 1 if the element at position i is in the LIS.
+** It starts from the longest ending and goes backwards with prev. len and prev
+** go in a single malloc (prev is the second half) and the first half is
+** reused as keep. NULL if malloc fails.
+*/
+static int	*lis_keep(int *vals, int n)
+{
+	int	*len;
+	int	*prev;
+	int	best;
+	int	i;
+
+	len = malloc(sizeof(int) * n * 2);
+	if (!len)
+		return (NULL);
+	prev = len + n;
+	lis_lengths(vals, n, len, prev);
+	best = 0;
+	i = 0;
+	while (++i &lt; n)
+		if (len[i] &gt; len[best])
+			best = i;
+	ft_bzero(len, sizeof(int) * n);
+	while (best &gt;= 0)
+	{
+		len[best] = 1;
+		best = prev[best];
+	}
+	return (len);
+}</code></pre>
+
+<h3>1. One <code>malloc</code> for two arrays</h3>
+<p><code>2n</code> integers are allocated and <code>prev = len + n</code> points to the middle: with
+<a href="#g-aritmetica-punteros">pointer arithmetic</a>, <code>len + n</code> is the address <code>n</code> integers further
+on.</p>
+<pre><code>len                       prev = len + n
+ │                          │
+ ▼                          ▼
+[ len[0] … len[n-1] ][ prev[0] … prev[n-1] ]</code></pre>
+
+<h3>2. Where the longest LIS ends</h3>
+<p><code>best</code> starts at 0 and the loop looks from <code>i = 1</code> (the
+<code>++i</code> increments before comparing). With a strict <code>&gt;</code> it keeps the
+<em>first</em> index of maximum length. Following the example of <code>1 0 2 4 3 5</code>:</p>
+<pre><code>len  = 1 1 2 3 3 4
+best = 0 → 2 → 3 → 5   (at i = 1 and i = 4 it does not beat it)</code></pre>
+
+<h3>3. Rebuilding backwards and marking</h3>
+<p>From here on <code>len</code> is no longer needed, so it is zeroed with
+<code>ft_bzero</code> and reused as <code>keep</code>. <code>prev</code> is in the other
+half and is not touched. Then the chain of <code>prev</code> is followed from <code>best</code> to the
+−1, marking a 1 at each position:</p>
+<pre><code>prev = -1 -1 0 2 2 3
+
+best = 5   keep[5] = 1   prev[5] = 3
+best = 3   keep[3] = 1   prev[3] = 2
+best = 2   keep[2] = 1   prev[2] = 0
+best = 0   keep[0] = 1   prev[0] = -1  → end
+
+keep = 1 0 1 1 0 1     LIS: 1 2 4 5     outside: the 0 and the 3</code></pre>
+<p>The chain comes out from end to start, but it does not matter: positions are marked, the
+subsequence is not written out in order.</p>
+
+<h3>A detail about the <code>free</code></h3>
+<p>It returns <code>len</code>, which is the pointer <code>malloc</code> gave. When
+<code>sort_low</code> does <code>free(keep)</code> the whole block of <code>2n</code> is freed,
+<code>prev</code> included. You could not do <code>free(prev)</code>: it is not an address
+returned by <code>malloc</code>.</p>
+
+<h3>Edge cases</h3>
+<ul>
+<li>If <code>malloc</code> fails it returns <code>NULL</code> and <code>sort_low</code> switches to
+<code>sort_medium</code>.</li>
+<li>With <code>n = 1</code> the <code>best</code> loop does not go round and you get <code>keep = { 1
+}</code>. It never happens: <code>sort_low</code> only runs with at least one pair the wrong way round,
+that is, with two numbers or more.</li>
+</ul>
+</details>
+<p>Then <code>push_non_lis</code> walks a: those in the LIS stay (<code>ra</code>) and the rest
+go to b (<code>pb</code>). It counts beforehand how many are outside (<code>left</code>) so as to stop as soon as
+the last one leaves, without going all the way round.</p>
+<details id="fn-push_non_lis">
+<summary>How <code>push_non_lis</code> works</summary>
+<pre><code>/*
+** Walks a from the top: those in the LIS stay (ra) and the rest go to b
+** (pb). First it counts how many are not in the LIS (left) to stop as soon
+** as the last one has gone, without going all the way round.
+*/
+static void	push_non_lis(t_ps *ps, int *keep)
+{
+	int	left;
+	int	i;
+
+	left = 0;
+	i = 0;
+	while (i &lt; ps-&gt;size)
+		left += !keep[i++];
+	i = 0;
+	while (left &gt; 0)
+	{
+		if (keep[i++])
+			ra(ps);
+		else
+		{
+			pb(ps);
+			left--;
+		}
+	}
+}</code></pre>
+
+<h3>1. Counting the leftovers</h3>
+<p><code>!keep[i]</code> is 1 if <code>keep[i]</code> is 0 and 0 if it is 1, so
+<code>left += !keep[i++]</code> adds one for each element outside the LIS without needing an
+<code>if</code>. With <code>keep = 1 0 1 1 0 1</code>, <code>left = 2</code>.</p>
+
+<h3>2. Why <code>keep[i]</code> always refers to the top</h3>
+<p><code>keep</code> was computed with the original positions of a, and the stack keeps moving. But
+on each round the top either goes to the bottom (<code>ra</code>) or goes to b (<code>pb</code>), and in
+both cases the new top is the next one in the original list. So the top on round
+<code>i</code> is always the element that was at position <code>i</code>, and it is enough to advance
+<code>i</code> once per round.</p>
+<pre><code>         a: 1 0 2 4 3 5    b:        keep = 1 0 1 1 0 1, left = 2
+i = 0    keep 1  ra   a: 0 2 4 3 5 1    b:
+i = 1    keep 0  pb   a: 2 4 3 5 1      b: 0      left = 1
+i = 2    keep 1  ra   a: 4 3 5 1 2      b: 0
+i = 3    keep 1  ra   a: 3 5 1 2 4      b: 0
+i = 4    keep 0  pb   a: 5 1 2 4        b: 3 0    left = 0 → end
+                      (the 5, i = 5, is not even visited)</code></pre>
+
+<h3>3. What is left in a</h3>
+<p>Only those in the LIS, in their original order, though rotated: <code>5 1 2 4</code> read as a
+<a href="#g-anillo">ring</a> is <code>1 2 4 5</code>. That is why <code>insert_pos</code> can treat a as “sorted,
+perhaps rotated”.</p>
+
+<h3>Cost</h3>
+<p>As many <code>ra</code> are done as there are LIS elements before the last leftover, plus one
+<code>pb</code> for each one outside: at most n operations. It always advances with
+<code>ra</code>, never with <code>rra</code>, so a single element out of place halfway through the
+list already costs about n/2 rotations, and reinserting it as many again. With <code>1..100</code> and the 50 and
+the 51 swapped you get 102 operations (50 <code>ra</code>, 50 <code>rra</code>, one
+<code>pb</code> and one <code>pa</code>).</p>
+</details>
+<p>And each one in b goes back to its slot in a:</p>
+<pre><code>static int	insert_pos(t_list *a, int v)
+{
+	...
+	best = LONG_MAX;
+	while (a)
+	{
+		key = *(int *)a-&gt;content;
+		if (key &lt; v)
+			key += INT_MAX;
+		if (key &lt; best)
+		{
+			best = key;
+			pos = i;
+		}
+		...
+	}
+	return (pos);
+}</code></pre>
+<p>The slot for <code>v</code> is on top of the smallest in a that is greater than <code>v</code>; if there
+is none greater (v is the new maximum), on top of the smallest of all. The trick does both
+searches in one: those smaller than <code>v</code> get <code>INT_MAX</code> added (in a
+<code>long</code>, so as not to <a href="#g-desbordamiento">overflow</a>), so they can only win the minimum if there is none greater,
+and among them the smallest wins. It works even if a is rotated.</p>
+<details id="fn-insert_pos">
+<summary>How <code>insert_pos</code> works</summary>
+<pre><code>/*
+** Where v has to go in a (which is sorted, perhaps rotated): on top of the
+** smallest that is greater than v. If none is greater, on top of the smallest
+** of all. Both at once: those &lt;= v get INT_MAX added so that they
+** only win if none is greater, and the minimum is searched for.
+*/
+static int	insert_pos(t_list *a, int v)
+{
+	long	key;
+	long	best;
+	int		pos;
+	int		i;
+
+	best = LONG_MAX;
+	pos = 0;
+	i = 0;
+	while (a)
+	{
+		key = *(int *)a-&gt;content;
+		if (key &lt; v)
+			key += INT_MAX;
+		if (key &lt; best)
+		{
+			best = key;
+			pos = i;
+		}
+		a = a-&gt;next;
+		i++;
+	}
+	return (pos);
+}</code></pre>
+
+<h3>Where <code>v</code> goes</h3>
+<p>a is a sorted ring. <code>v</code> has to end up right before its successor, the smallest of
+those greater than it: if that one is brought to the top and <code>pa</code> is done, <code>v</code> ends up
+on top and the ring is still sorted. If there is none greater, <code>v</code> is the new maximum and its
+place in the ring is between the current maximum and the minimum, that is, on top of the smallest of
+all.</p>
+
+<h3>The <code>INT_MAX</code> trick, with numbers</h3>
+<p>Two searches (“the smallest of the greater ones” and, if there is none, “the smallest of all”) become a
+single minimum by changing the key: those smaller than <code>v</code> are penalised by adding
+<code>INT_MAX</code> to them. From the <code>2 1 3 6 5 8</code> example, after <code>push_non_lis</code> you have
+<code>a = 5 1 2 4</code> and it is time to insert <code>v = 3</code>:</p>
+<table>
+<tr><th>pos</th><th>value</th><th>&lt; 3?</th><th><code>key</code></th></tr>
+<tr><td>0</td><td>5</td><td>no</td><td>5</td></tr>
+<tr><td>1</td><td>1</td><td>yes</td><td>1 + 2147483647 = 2147483648</td></tr>
+<tr><td>2</td><td>2</td><td>yes</td><td>2 + 2147483647 = 2147483649</td></tr>
+<tr><td>3</td><td>4</td><td>no</td><td><b>4</b> ← minimum</td></tr>
+</table>
+<pre><code>pos 3 of 4  →  rra   a: 4 5 1 2
+pa                   a: 3 4 5 1 2</code></pre>
+<p>Next comes <code>v = 0</code>, with <code>a = 3 4 5 1 2</code>: none is smaller than 0,
+no key is penalised and the 1 wins, at position 3 of 5 (<code>rra rra</code>, <code>pa</code>
+→ <code>0 1 2 3 4 5</code>). And the new-maximum case, with <code>10 0 1 2 … 9</code>: the 10 is the
+only one outside the LIS, and when it is reinserted into <code>a = 0 1 … 9</code> all are smaller, all the
+keys carry <code>+ INT_MAX</code> and the 0's wins, at position 0. <code>pa</code> is done without
+rotating, you get <code>10 0 1 … 9</code> and the final <code>ra</code> that brings the 0 up leaves it sorted: 3
+operations in total.</p>
+
+<h3>Why <code>INT_MAX</code> and why <code>long</code></h3>
+<p>All that is needed is for any penalised key to be greater than any unpenalised key. The
+values are ranks smaller than n, so adding n would already do, but <code>INT_MAX</code> works for
+any non-negative <code>int</code> without thinking about the size. The price is that
+<code>1 + INT_MAX</code> does not fit in an <code>int</code> (it would overflow, and that is <a href="#g-indefinido">undefined
+behaviour</a>); that is why <code>key</code> and <code>best</code> are <code>long</code>.
+<code>best</code> starts at <code>LONG_MAX</code> so that the first key always wins and
+<code>pos</code> always comes from some node.</p>
+
+<h3>Edge cases</h3>
+<ul>
+<li>Empty a: it would return 0. It does not happen: after <code>push_non_lis</code> a holds at least the
+LIS, which has at least one element.</li>
+<li>Note: the comment says “those <code>&lt;= v</code>”, but the code uses
+<code>key &lt; v</code>. It is equivalent, because <code>v</code> is in b and no value in a can
+be equal to it.</li>
+</ul>
+</details>
+<p>At the end the <code>0</code> is brought to the top. Real trace with <code>0 1 3 2 4</code> (disorder
+10 %, 8 operations):</p>
+<pre><code>         a: 0 1 3 2 4    b:      LIS = 0 1 3 4, outside: 2
+ra       a: 1 3 2 4 0    b:
+ra       a: 3 2 4 0 1    b:
+ra       a: 2 4 0 1 3    b:
+pb       a: 4 0 1 3      b: 2    left = 0: it stops without rotating the 4
+rra      a: 3 4 0 1      b: 2    slot for 2: on top of the 3 (pos 3 of 4)
+pa       a: 2 3 4 0 1    b:
+rra      a: 1 2 3 4 0    b:      bring up the 0 (pos 3 of 5)
+rra      a: 0 1 2 3 4    b:</code></pre>
+<p>Between the two LIS of length 4 (<code>0 1 3 4</code> and <code>0 1 2 4</code>) the first wins,
+because the comparison <code>len[j] + 1 &gt; len[i]</code> is strict and keeps the first
+<code>j</code> that reaches the maximum. If <code>malloc</code> fails, <code>sort_low</code> falls back to
+<code>sort_medium</code>, which needs no extra memory.</p>
+<p>With k elements outside the LIS, the pushing step costs at most n and the reinsertion up to
+k·n/2: O(n + k·n), which is <a href="#g-o-n">O(n)</a> when k is small. With 500 numbers and 25 swaps between
+neighbours (disorder 0.02 %), one test gave <b>918</b> operations; <a href="#g-radix">radix</a> would have done its usual
+6784.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — Dynamic programming (the LIS is the
+textbook example) applied to a specific question: what is the most I can <em>leave untouched</em>?
+And the difference between computation cost and graded cost: here O(n²) of CPU is spent on thinking in order to
+save operations, which is the only thing that counts. The <code>INT_MAX</code> trick is a lesson
+in designing <a href="#g-clave">comparison keys</a>: encoding two criteria in a single number to solve it with
+a single minimum.</div>
+</div>
+
+<div class="card" id="adaptive">
+<h2><span class="ex">12</span>--adaptive, the default strategy</h2>
+<div class="meta"><span>File: <b>sort_adaptive.c</b></span><span>Functions: <b>sort_adaptive</b></span></div>
+<pre><code>void	sort_adaptive(t_ps *ps)
+{
+	int	regime;
+
+	regime = disorder_regime(ps);
+	if (regime == 0)
+		sort_low(ps);
+	else if (regime == 1)
+		sort_medium(ps);
+	else
+		sort_complex(ps);
+}</code></pre>
+<table>
+<tr><th>Disorder</th><th>Method</th><th>Required class</th></tr>
+<tr><td><code>d &lt; 0.2</code></td><td><a href="#g-lis">LIS</a> + <a href="#g-insercion">insertion</a> (<code>sort_low</code>)</td><td><a href="#g-o-n">O(n)</a></td></tr>
+<tr><td><code>0.2 ≤ d &lt; 0.5</code></td><td><a href="#g-chunks">chunks</a> (<code>sort_medium</code>)</td><td><a href="#g-o-nsqrtn">O(n√n)</a></td></tr>
+<tr><td><code>d ≥ 0.5</code></td><td><a href="#g-radix">radix</a> (<code>sort_complex</code>)</td><td><a href="#g-o-nlogn">O(n log n)</a></td></tr>
+</table>
+<p>The thresholds come from the subject, which fixes which <a href="#g-o-grande">complexity class</a> applies in each regime, and
+the code sticks to them strictly. The README justifies why they fit: below 0.2 nearly
+everything is in place and a method that does not move what is already right is best; a random list
+has a disorder of around 0.5, and above that the input looks random or reversed and radix
+gives a <a href="#g-peor-caso">guaranteed bound</a>; in between, chunks adapt better.</p>
+<p>The consequence, visible in the figures: with random inputs the disorder is around 0.5 and falls
+sometimes into medium and sometimes into complex, so the average of the <a href="#g-adaptativo">adaptive</a> one sits between the two.
+Measured over 10 random inputs from 0 to 9999 (all <code>OK</code> in the checker):</p>
+<table>
+<tr><th>Strategy</th><th>100 numbers</th><th>500 numbers</th></tr>
+<tr><td><code>--simple</code></td><td>~1443</td><td>~32476</td></tr>
+<tr><td><code>--medium</code></td><td>~571</td><td>~5061</td></tr>
+<tr><td><code>--complex</code></td><td>1084</td><td>6784</td></tr>
+<tr><td>default</td><td>~926</td><td>~5871</td></tr>
+</table>
+<p>By default, then, it lands at the subject's "good" level (under 1500 and 8000), not at the
+excellent one that <code>--medium</code> does reach. With the subject's example, <code>ARG="4 67 3
+87 23"</code> (disorder 40 %, medium regime), it gives 13 operations, the same figure as the example.</p>
+<p>With very short lists the rule shows: <code>2 1</code> has 100 % disorder, goes to radix and
+comes out as <code>ra pb pa</code> (3 operations, where one <code>sa</code> would do), and <code>3 2 1</code>
+is solved in 10. There are no special cases for small n: the code always applies the regime.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That there is no best algorithm for everything:
+performance depends on the shape of the input, and measuring that shape before choosing is what
+real-world sorts do (<a href="#g-timsort">Timsort</a>, the sort of Python and Java, is based precisely on exploiting the
+runs that are already sorted). Also to document decisions: the subject requires you to justify the thresholds
+and the complexity analysis in the README.</div>
+</div>
+
+<div class="card" id="bench">
+<h2><span class="ex">13</span>--bench</h2>
+<div class="meta"><span>File: <b>bench.c</b></span><span>Functions: <b>print_bench, put_disorder, put_strategy, put_count</b></span></div>
+<p>Everything goes out on <a href="#g-fd">fd 2</a>: stdout is left with only the operations, which is what the checker reads, and
+so <code>--bench</code> does not spoil it. The percentage with two decimals is printed without
+<code>float</code>:</p>
+<pre><code>static void	put_disorder(t_ps *ps)
+{
+	long	p;
+
+	p = 0;
+	if (ps-&gt;pairs)
+		p = (ps-&gt;mistakes * 10000 + ps-&gt;pairs / 2) / ps-&gt;pairs;
+	ft_putstr_fd("[bench] disorder:  ", 2);
+	ft_putnbr_fd(p / 100, 2);
+	ft_putchar_fd('.', 2);
+	ft_putchar_fd('0' + p % 100 / 10, 2);
+	ft_putchar_fd('0' + p % 10, 2);
+	ft_putendl_fd("%", 2);
+}</code></pre>
+<p><code>p</code> is the disorder in hundredths of a percent (1 = 0.01 %). The <code>+ pairs /
+2</code> makes the <a href="#g-division-entera">integer division</a> <em>round</em> instead of truncating: with 1 out of 3,
+<code>(10000 + 1) / 3 = 3333</code>, which is printed as <code>33.33%</code>. Then
+<code>p / 100</code> is the integer part and the two digits of <code>p % 100</code> are written one by
+one, so as not to lose the zero in <code>10.05</code>.</p>
+<details id="fn-put_disorder">
+<summary>How <code>put_disorder</code> works</summary>
+<p>The code is the one above. What it does, piece by piece:</p>
+
+<h3>1. Scaling and rounding</h3>
+<p>A percentage with two decimals is a number of ten-thousandths: 33.33 % = 0.3333 = 3333 / 10000.
+So <code>mistakes</code> is multiplied by 10000 <em>before</em> dividing (if you divided
+first, <code>mistakes / pairs</code> would give 0 in nearly every case). Adding <code>pairs / 2</code>
+to the numerator is adding half the divisor, and turns the truncation of integer division into rounding to the
+nearest:</p>
+<table>
+<tr><th>Case</th><th>Without rounding</th><th>With <code>+ pairs / 2</code></th><th>Output</th></tr>
+<tr><td>1 out of 3</td><td>10000 / 3 = 3333</td><td>10001 / 3 = 3333</td><td><code>33.33%</code></td></tr>
+<tr><td>2 out of 3</td><td>20000 / 3 = 6666</td><td>20001 / 3 = 6667</td><td><code>66.67%</code></td></tr>
+<tr><td>2 out of 15</td><td>20000 / 15 = 1333</td><td>20007 / 15 = 1333</td><td><code>13.33%</code></td></tr>
+<tr><td>1 out of 4950</td><td>10000 / 4950 = 2</td><td>12475 / 4950 = 2</td><td><code>0.02%</code></td></tr>
+<tr><td>3 out of 3</td><td>30000 / 3 = 10000</td><td>30001 / 3 = 10000</td><td><code>100.00%</code></td></tr>
+</table>
+<p>“2 out of 3” is <code>3 1 2</code>, “2 out of 15” is the <code>2 1 3 6 5 8</code> below and “1 out of 4950”
+is the numbers from 1 to 100 with two neighbours swapped; all checked with
+<code>--bench</code>.</p>
+
+<h3>2. Splitting into integer part and decimals</h3>
+<p>With <code>p = 2</code> (the 0.02 %):</p>
+<pre><code>p / 100        = 0    →  "0"
+'.'                   →  "."
+p % 100 / 10   = 0    →  "0"
+p % 10         = 2    →  "2"
+                         "0.02%"</code></pre>
+<p>If <code>p % 100</code> were printed with <code>ft_putnbr_fd</code>, you would get <code>0.2%</code>:
+the tenths zero would be lost. Writing each digit as <code>'0' + digit</code> guarantees
+two every time. (<code>%</code> and <code>/</code> have the same <a href="#g-precedencia">precedence</a> and go left to
+right, so <code>p % 100 / 10</code> is <code>(p % 100) / 10</code>.)</p>
+
+<h3>Edge cases</h3>
+<ul>
+<li><code>pairs == 0</code> (a single number): you cannot divide by 0, so the
+<code>if</code> skips it and <code>p</code> stays at 0: <code>0.00%</code>.</li>
+<li>Overflow: with 500 numbers, <code>mistakes</code> reaches at most 124 750, and times 10000
+that is about 1 250 million, which fits in a <code>long</code> with room to spare.</li>
+<li><code>p / 100</code> goes from 0 to 100 and is passed to <code>ft_putnbr_fd</code>, which takes an
+<code>int</code>: the conversion from <code>long</code> loses nothing.</li>
+</ul>
+</details>
+<p><code>put_strategy</code> prints the name and class; with the <a href="#g-adaptativo">adaptive</a> one it recomputes
+<code>disorder_regime</code> to say which method it really used. The total is the sum of the eleven
+counters. Real output with the subject's example:</p>
+<pre><code>$ ./push_swap --bench 4 67 3 87 23 &gt; /dev/null
+[bench] disorder:  40.00%
+[bench] strategy:  Adaptive / O(n√n)
+[bench] total_ops:  13
+[bench] sa:  0  sb:  0  ss:  0  pa:  5  pb:  5
+[bench] ra:  0  rb:  2  rr:  0  rra:  0  rrb:  1  rrr:  0</code></pre>
+<p>And with a nearly sorted input, where <code>sort_low</code> comes in:</p>
+<pre><code>$ ./push_swap --bench 2 1 3 6 5 8 &gt; /dev/null
+[bench] disorder:  13.33%
+[bench] strategy:  Adaptive / O(n)
+[bench] total_ops:  10
+[bench] sa:  0  sb:  0  ss:  0  pa:  2  pb:  2
+[bench] ra:  3  rb:  0  rr:  0  rra:  3  rrb:  0  rrr:  0</code></pre>
+<p>If the list is already sorted, the bench is printed all the same with <code>disorder: 0.00%</code> and
+<code>total_ops: 0</code>.</p>
+<details id="fn-put_strategy">
+<summary>How <code>put_strategy</code> works</summary>
+<pre><code>/*
+** Name of the strategy and its complexity class. With adaptive, the class
+** depends on the regime sort_adaptive chose, so it is computed
+** again the same way as there.
+*/
+static void	put_strategy(t_ps *ps)
+{
+	int	regime;
+
+	ft_putstr_fd("[bench] strategy:  ", 2);
+	regime = disorder_regime(ps);
+	if (ps-&gt;strategy == SIMPLE)
+		ft_putendl_fd("Simple / O(n²)", 2);
+	else if (ps-&gt;strategy == MEDIUM)
+		ft_putendl_fd("Medium / O(n√n)", 2);
+	else if (ps-&gt;strategy == COMPLEX)
+		ft_putendl_fd("Complex / O(n log n)", 2);
+	else if (regime == 0)
+		ft_putendl_fd("Adaptive / O(n)", 2);
+	else if (regime == 1)
+		ft_putendl_fd("Adaptive / O(n√n)", 2);
+	else
+		ft_putendl_fd("Adaptive / O(n log n)", 2);
+}</code></pre>
+
+<h3>Six outputs in one chain</h3>
+<p>First the three forced ones, which have a fixed class. If it is none of them, the strategy is the
+adaptive one and the class depends on the regime:</p>
+<table>
+<tr><th><code>ps-&gt;strategy</code></th><th><code>regime</code></th><th>Prints</th></tr>
+<tr><td><code>SIMPLE</code></td><td>(irrelevant)</td><td><code>Simple / O(n²)</code></td></tr>
+<tr><td><code>MEDIUM</code></td><td>(irrelevant)</td><td><code>Medium / O(n√n)</code></td></tr>
+<tr><td><code>COMPLEX</code></td><td>(irrelevant)</td><td><code>Complex / O(n log n)</code></td></tr>
+<tr><td><code>ADAPTIVE</code></td><td>0</td><td><code>Adaptive / O(n)</code></td></tr>
+<tr><td><code>ADAPTIVE</code></td><td>1</td><td><code>Adaptive / O(n√n)</code></td></tr>
+<tr><td><code>ADAPTIVE</code></td><td>2</td><td><code>Adaptive / O(n log n)</code></td></tr>
+</table>
+
+<h3>Why the regime can be recomputed</h3>
+<p><code>sort_adaptive</code> does not store in <code>ps</code> which method it chose. But there is no need:
+<code>disorder_regime</code> only depends on <code>mistakes</code> and <code>pairs</code>, which were
+measured before moving anything and do not change, so here it gives exactly the same answer it
+gave there.</p>
+
+<h3>Details</h3>
+<ul>
+<li>The regime is always computed, even if the strategy is forced and it is not used. It is an
+integer comparison and has no effect.</li>
+<li><code>²</code> and <code>√</code> are not <a href="#g-utf8">ASCII</a>: in UTF-8 they take 2 and 3 bytes. <code>ft_putendl_fd</code>
+writes them byte by byte as they are, and it is the terminal that shows them as a single character.</li>
+<li>Careful: it says which method <em>would apply</em>, not whether it ran. With an already sorted list
+none runs, but you get <code>Adaptive / O(n)</code>, and with a single number
+(<code>pairs == 0</code>) you get <code>Adaptive / O(n log n)</code>; it is explained in <a
+href="#fn-disorder_regime"><code>disorder_regime</code></a>.</li>
+</ul>
+</details>
+<details id="fn-put_count">
+<summary>How <code>put_count</code> works</summary>
+<pre><code>/* "name:  n" followed by end (separator or newline). */
+static void	put_count(char *name, int n, char *end)
+{
+	ft_putstr_fd(name, 2);
+	ft_putstr_fd(":  ", 2);
+	ft_putnbr_fd(n, 2);
+	ft_putstr_fd(end, 2);
+}</code></pre>
+
+<h3>A counter with its separator</h3>
+<p>It writes a piece <code>name:  n</code> and, after it, whatever <code>end</code> says. The whole
+point is that third parameter: <code>print_bench</code> calls it eleven times and with
+<code>end</code> decides whether a gap or a line break follows.</p>
+<pre><code>put_count("sa", 0, "  ")              "sa:  0  "
+put_count("pb", 5, "\n[bench] ")      "pb:  5\n[bench] "
+put_count("rrr", 0, "\n")             "rrr:  0\n"</code></pre>
+
+<h3>How the two lines come out</h3>
+<p><code>print_bench</code> writes <code>"\n[bench] "</code> after the total and then five
+counters: the first four with <code>"  "</code> and <code>pb</code> with
+<code>"\n[bench] "</code>, which is the line break and, stuck right onto it, the prefix of the next line.
+Then come the other six, and <code>rrr</code> closes with <code>"\n"</code>:</p>
+<pre><code>[bench] total_ops:  13
+[bench] sa:  0  sb:  0  ss:  0  pa:  5  pb:  5
+[bench] ra:  0  rb:  2  rr:  0  rra:  0  rrb:  1  rrr:  0</code></pre>
+<p>If the separator were always <code>"  "</code>, each line would end with two spare spaces and
+the line break and the prefix would have to be written separately. With <code>end</code>, the last one on each line
+closes its own and opens the next.</p>
+<p>Everything goes to fd 2, like the rest of the report, and the counters are read from
+<code>ps-&gt;count</code> indexing with the enum: <code>ps-&gt;count[SA]</code>,
+<code>ps-&gt;count[PB]</code>…</p>
+</details>
+<div class="trasfondo"><b>What it forces you to learn</b> — Why stdout and stderr exist
+separately: data on one channel, diagnostics on another, and a pipe (<code>| ./checker_linux</code>)
+that only sees the data. And <a href="#g-punto-fijo">fixed-point arithmetic</a>: scaling by 10000, rounding by adding half
+the divisor and splitting the result with <code>/</code> and <code>%</code>, the same technique used
+to handle cents in financial software so as not to rely on <a href="#g-coma-flotante">floating point</a>.</div>
+</div>
+
+<div class="card" id="cortes">
+<h2><span class="ex">14</span>Performance against the thresholds</h2>
+<div class="meta"><span>Tested with: <b>extra/checker_linux</b></span><span>Date: <b>01-11-2026</b></span></div>
+<p>The subject sets how many operations are allowed with 100 and 500 random numbers, and in the
+evaluation it is checked with the <code>checker</code> provided as a project resource:</p>
+<table>
+<tr><th>Numbers</th><th>Pass (minimum)</th><th>Good</th><th>Excellent</th></tr>
+<tr><td>100</td><td>&lt; 2000</td><td>&lt; 1500</td><td>&lt; 700</td></tr>
+<tr><td>500</td><td>&lt; 12000</td><td>&lt; 8000</td><td>&lt; 5500</td></tr>
+</table>
+<p>What this push_swap gets with each strategy: 20 random inputs per size (fixed
+seeds, values across the whole <code>int</code> range), all with <code>OK</code> from the checker. The level
+is counted by the <b>worst case</b>, not by the average:</p>
+<table>
+<tr><th>Strategy</th><th>100: average</th><th>100: worst</th><th>Level</th><th>500: average</th><th>500: worst</th><th>Level</th></tr>
+<tr><td><code>--simple</code></td><td>1448</td><td>1619</td><td>pass</td><td>31984</td><td>33629</td><td><b>fail</b></td></tr>
+<tr><td><code>--medium</code></td><td>580</td><td>602</td><td>excellent</td><td>5038</td><td>5132</td><td>excellent</td></tr>
+<tr><td><code>--complex</code></td><td>1084</td><td>1084</td><td>good</td><td>6784</td><td>6784</td><td>good</td></tr>
+<tr><td><b>no flag</b> (<code>--adaptive</code>)</td><td>858</td><td>1084</td><td>good</td><td>5813</td><td>6784</td><td>good</td></tr>
+</table>
+<p>How to read it:</p>
+<ul>
+<li><b>No flag is what counts.</b> With random inputs the disorder is around 50 %, so the
+adaptive one sometimes picks <code>sort_medium</code> (disorder &lt; 0.5) and sometimes radix (≥ 0.5).
+When it falls into radix you get exactly 1084 or 6784, and that leaves it at “good”.</li>
+<li><b><code>--medium</code> is the best of the four</b> with random inputs: excellent at
+both sizes.</li>
+<li><b><code>--complex</code> always gives the same figure</b> for a given size, because radix does
+its full passes whatever the input.</li>
+<li><b><code>--simple</code> failing with 500 is what you would expect</b> from an <a href="#g-o-n2">O(n²)</a>:
+it is the reference strategy, not the one submitted as the default.</li>
+</ul>
+<details id="cortes-pequenos">
+<summary>Small and nearly sorted inputs</summary>
+<p>The subject sets no thresholds for short lists, but in evaluations they are usually tried by hand.
+Worst case over all possible permutations, with all of them giving <code>OK</code>:</p>
+<table>
+<tr><th>Worst case</th><th>n = 2</th><th>n = 3</th><th>n = 4</th><th>n = 5</th></tr>
+<tr><td><code>--simple</code></td><td>3</td><td>6</td><td>10</td><td>14</td></tr>
+<tr><td><code>--medium</code></td><td>5</td><td>12</td><td>13</td><td>20</td></tr>
+<tr><td><code>--complex</code></td><td>3</td><td>10</td><td>12</td><td>25</td></tr>
+<tr><td>no flag</td><td>3</td><td>10</td><td>13</td><td>25</td></tr>
+</table>
+<p>For reference, 2 numbers can always be sorted with at most 1 operation (<code>sa</code>), 3 with at most
+2, and in evaluations 12 or fewer is usually expected with 5. No strategy treats
+short lists separately or uses <code>sa</code>, and it shows there.</p>
+<p>Nearly sorted (neighbours swapped in <code>0..n-1</code>), no flag:</p>
+<pre><code>100 numbers, 1 swap            104 operations
+100 numbers, 5 swaps           154
+100 numbers, 25 swaps          196
+500 numbers, 1 swap            504
+500 numbers, 5 swaps           808
+500 numbers, 25 swaps          1000</code></pre>
+<p>This is the <code>sort_low</code> regime: far below radix, but a single swap
+costs about n operations, because <code>push_non_lis</code> walks a with <code>ra</code> up to the
+misplaced element.</p>
+</details>
+<div class="trasfondo"><b>What it forces you to learn</b> — To measure instead of assuming:
+complexity tells you how the cost grows, but the thresholds are won or lost on the constants, like
+the 1.5·√n of the chunks. And to look at the worst case as well as the average, because in the evaluation you get one
+specific input, not the average of twenty.</div>
+</div>
+
+<div class="card" id="preguntas">
+<h2><span class="ex">15</span>Likely questions in the evaluation</h2>
+<p>What your evaluator is likely to ask, with a short answer and the link to the section
+where it is explained in depth. They are grouped into: design, algorithms, input and errors, and weak
+points. Before looking at the answer, try to answer it yourself.</p>
+
+<h3>Design</h3>
+<details id="q-rangos">
+<summary>Why do you replace the numbers with their rank before sorting?</summary>
+<p>Because the relative order does not change, so sorting the ranks <code>0..n-1</code> is sorting the
+numbers, and in exchange everything is simpler: “the smallest left” is the next rank
+(<code>--simple</code>), “the k smallest” are <code>0..k-1</code> (<code>--medium</code>), and radix
+can read the bits of small non-negative numbers (<code>--complex</code>). Along the way,
+<code>normalize</code> detects duplicates. → <a href="#rangos">05</a></p>
+</details>
+<details id="q-listas">
+<summary>Why linked lists and not arrays?</summary>
+<p>The stacks are libft <code>t_list</code>s, which was already written and tested. <code>pa</code>/<code>pb</code>
+and <code>sa</code>/<code>sb</code> are O(1) because they only move pointers or swap contents.
+<code>ra</code> and <code>rra</code> walk the list to the end and cost O(n) of CPU, but that
+does not matter: the project grades the number of operations, not the time. → <a href="#datos">01</a>,
+<a href="#ops">02</a></p>
+</details>
+<details id="q-desorden">
+<summary>How do you compute the disorder and why don't you use float?</summary>
+<p>For each pair <code>(i, j)</code> with <code>i</code> before <code>j</code> 1 is added to
+<code>pairs</code>, and if <code>a[i] &gt; a[j]</code>, 1 to <code>mistakes</code>. The disorder is
+<code>mistakes / pairs</code>. To compare with 0.2 and 0.5 you multiply instead of dividing
+(<code>mistakes * 5 &lt; pairs</code>), and to print it with two decimals it is scaled by 10000.
+All with integers: exact and without depending on <a href="#g-coma-flotante">floating point</a>.
+→ <a href="#desorden">06</a>, <a href="#bench">13</a></p>
+</details>
+<details id="q-stderr">
+<summary>Why does <code>--bench</code> write to stderr?</summary>
+<p>Because the checker reads stdout and only accepts operation names. If the report went out on
+stdout, <code>./push_swap --bench … | ./checker_linux …</code> would give <code>Error</code>. On stderr
+it shows on screen and the pipe only receives the operations. → <a href="#bench">13</a></p>
+</details>
+
+<h3>Algorithms</h3>
+<details id="q-adaptive">
+<summary>With no flag, which algorithm runs?</summary>
+<p>The one that applies given the disorder measured before moving anything: under 0.2, <code>sort_low</code>
+(LIS + insertion, O(n) when there is little disorder); under 0.5, <code>sort_medium</code> (chunks,
+O(n√n)); from 0.5 up, <code>sort_complex</code> (radix, O(n log n)). If it is already sorted,
+nothing. → <a href="#adaptive">12</a>, <a href="#fn-disorder_regime">disorder_regime</a></p>
+</details>
+<details id="q-medium">
+<summary>Explain <code>--medium</code> to me. Why is it O(n√n)?</summary>
+<p>Out: the numbers are moved to b with a window of ranks <code>[0, i + range]</code> that
+slides with each <code>pb</code> (range ≈ 1.5·√n); those already small for that point go down to the
+bottom with <code>rb</code>, and b ends up butterfly-shaped. Back: the largest in b is always
+<code>size - 1</code>; it is brought up by the short way and <code>pa</code>. Each number waits at most
+the width of the window (about √n rotations), and there are n numbers: n·√n. → <a href="#medium">10</a></p>
+</details>
+<details id="q-radix">
+<summary>Why does radix always do 1084 operations with 100 numbers?</summary>
+<p>Because it does not look at the input: it does one pass for each bit of the largest rank (99 has 7 bits, so
+that is 7 passes), and in each one it walks the whole of a (100 <code>ra</code> or <code>pb</code>) and
+returns with <code>pa</code> those it sent to b. The only thing that changes with the input is how many go to
+b in each pass, and with ranks <code>0..n-1</code> that is fixed too. It works because it is
+<a href="#g-estable">stable</a>. → <a href="#complex">09</a>, <a href="#bits">&gt;&gt; and &amp; 1</a></p>
+</details>
+<details id="q-lis">
+<summary>What is the LIS and why is it useful when there is little disorder?</summary>
+<p>The longest increasing subsequence: the largest group of numbers that are already in order among themselves,
+even if they are not adjacent. Those are left alone, the others are taken out to b (few, if there is little
+disorder) and reinserted one by one into their slot. With <code>0 1 3 2 4</code> the LIS is
+<code>0 1 2 4</code> or <code>0 1 3 4</code>, and only one number has to be moved.
+→ <a href="#low">11</a>, <a href="#fn-lis_keep">lis_keep</a></p>
+</details>
+<details id="q-rotar">
+<summary>How do you decide between <code>ra</code> and <code>rra</code>?</summary>
+<p>By the shortest way: if the element is in the top half (<code>pos &lt;= size / 2</code>),
+<code>ra</code> <code>pos</code> times; otherwise, <code>rra</code> <code>size - pos</code> times. It never
+costs more than <code>size / 2</code>. → <a href="#fn-rotate_to_top">rotate_to_top</a></p>
+</details>
+
+<h3>Input and errors</h3>
+<details id="q-errores">
+<summary>Which inputs give <code>Error</code>?</summary>
+<p>An argument that is not an integer (<code>abc</code>, <code>-</code>, <code>+</code>,
+<code>1.5</code>), a number outside the range of <code>int</code> (<code>2147483648</code>), a
+duplicate, an argument that is empty or only spaces (<code>""</code>), an unknown flag
+(<code>--simplex</code>, <code>--</code>) and two strategy flags. Always <code>Error\n</code>
+on stderr and nothing on stdout. With no arguments, or with only flags, nothing is printed.
+→ <a href="#parseo">04</a></p>
+</details>
+<details id="q-duplicados">
+<summary>Are <code>1 01</code> and <code>-0 0</code> duplicates?</summary>
+<p>Yes. Duplicates are compared by value, after converting: <code>01</code> is 1 and
+<code>-0</code> is 0. They are detected in <code>rank_of</code>, when normalising. → <a href="#fn-rank_of">rank_of</a></p>
+</details>
+<details id="q-overflow">
+<summary>How do you detect that a number does not fit in an <code>int</code>?</summary>
+<p><code>to_int</code> accumulates in a <code>long</code> and checks the range <em>after every
+digit</em>, so it cuts off as soon as it goes over and the <code>long</code> never overflows.
+<code>-2147483648</code> is valid and <code>2147483648</code> is not. → <a href="#fn-to_int">to_int</a></p>
+</details>
+<details id="q-varios">
+<summary>Can I pass the numbers in a single argument, or mix flags and numbers?</summary>
+<p>Yes to both. <code>"3 2 1"</code> is the same as <code>3 2 1</code>, because each
+argument is split on spaces. Flags can go in any position, but each one has to
+be its own argument: <code>"1 --bench"</code> is a badly written number. Careful: the separator is
+only the space, so a tab gives <code>Error</code>. → <a href="#fn-add_words">add_words</a></p>
+</details>
+<details id="q-leaks">
+<summary>Are there leaks? What happens if a malloc fails?</summary>
+<p>At the end, <code>free_ps</code> frees both stacks (the nodes and the <code>int*</code> of each one),
+also when exiting on error. Valgrind reports no leaks. If a malloc fails, the function returns 0 up to
+<code>main</code> and it exits through <code>error_exit</code>, so <code>Error</code> is printed, just
+as with an invalid input. → <a href="#fn-error_exit">error_exit</a>,
+<a href="#fn-free_ps">free_ps</a></p>
+</details>
+
+<h3>Weak points (better to have the answer ready)</h3>
+<details id="q-pequenos">
+<summary>Why does <code>3 2 1</code> take 10 operations if <code>sa</code> + <code>rra</code>, just 2, are enough?</summary>
+<p>Because no strategy treats short lists separately: <code>3 2 1</code> has 100 %
+disorder and goes to radix, which does its full passes. The same with <code>2 1</code> (3 operations
+instead of 1) and with 5 numbers (up to 25). Honest answer: it is a pending improvement, a special
+case for 2, 3 and 5 numbers before choosing a strategy. → <a href="#cortes-pequenos">14</a></p>
+</details>
+<details id="q-sa">
+<summary>Why do you never use <code>sa</code>, <code>rr</code> or <code>rrr</code>?</summary>
+<p>The functions exist and work, but no algorithm calls them: in <code>--bench</code> those
+counters always come out as 0. They could be put to use with <code>sa</code> in short lists and in
+<code>sort_low</code> (two swapped neighbours are fixed with one operation), and with <code>rr</code>/<code>rrr</code>
+when a and b have to rotate in the same direction. → <a href="#ops">02</a></p>
+</details>
+<details id="q-excelente">
+<summary>Why do you get “good” and not “excellent” with no flag if <code>--medium</code> gets there?</summary>
+<p>With random inputs the disorder is around 0.5, and when it goes over 0.5 the adaptive one picks radix
+(1084 / 6784 operations). It is the choice the subject asks for, since it ties each regime to a complexity
+class. Sending the high regime to <code>sort_medium</code> as well would give excellent.
+→ <a href="#cortes">14</a></p>
+</details>
+<details id="q-bench-mal">
+<summary>Which strategy does <code>--bench</code> report with a single number?</summary>
+<p>“Adaptive / O(n log n)”, even though none runs: with one number, <code>pairs</code> is 0 and
+<code>disorder_regime</code> returns the high regime. With an already sorted list it says
+“Adaptive / O(n)”. <code>put_strategy</code> recomputes the regime without knowing whether anything actually got
+sorted. → <a href="#fn-put_strategy">put_strategy</a></p>
+</details>
+
+<h3>About the work</h3>
+<details id="q-pareja">
+<summary>It is a pair project: who did what?</summary>
+<p>This one you have to prepare yourself. In the evaluation either of you may have to explain
+any part of the code, including the part the other wrote. If you are asked for a live change, the
+natural candidates are the special case for 3 numbers or changing the adaptive threshold.</p>
+</details>
+</div>
+
+<footer>42.zenidx.com — push_swap · <a href="../../index.html#cursus">back to the cursus →</a></footer>
+</div>
+<script src="../../../toc.js?v=20261226" defer></script>
+</body>
+</html>

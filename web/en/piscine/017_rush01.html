@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rush 01 — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../index.html">Home</a>
+      <a href="../index.html#piscine" class="active">Piscine</a>
+      <a href="../index.html#cursus">Cursus</a>
+      <a href="../outercore.html">Outer core</a>
+      <a href="../galaxia.html">Galaxy</a>
+      <a href="../zen.html">Zen system</a>
+      <a class="lang" href="../../piscine/017_rush01.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>C Piscine — Rush 01</h1>
+<p class="sub">The skyscrapers puzzle (<em>skyscrapers</em>): fill an N×N
+grid with heights from 1 to N knowing how many buildings are visible from each edge. The first
+problem of the piscine that is not solved with a formula, but by trying — and one that forces you to
+think about how much trying costs.</p>
+
+<ul class="toc">
+  <li><a href="#glosario">G — Theory glossary</a></li>
+  <li><a href="#entrada">Input — validating and reading the clues</a></li>
+  <li><a href="#vistas">Counting visible buildings</a></li>
+  <li><a href="#perm">ft_ordcom — permutation number k</a></li>
+  <li><a href="#solver">ft_skyline_isolver — row-by-row backtracking</a></li>
+  <li><a href="#columnas">Columns: only at the end</a></li>
+  <li><a href="#salida">ft_putmatrix — the output</a></li>
+  <li><a href="#ojo">Watch out: limits and cost</a></li>
+  <li><a href="#preguntas">? — Likely questions</a></li>
+</ul>
+
+<div class="trasfondo"><b>The puzzle</b> — Each cell is a building of height 1…N; no height is
+repeated in any row or column (it is a <a href="#g-cuadrado-latino">Latin square</a>). Around the
+grid there are 4N clues: how many buildings someone looking from that edge can see, bearing in
+mind that a tall one hides the shorter ones behind it. The program receives the clues in a single
+argument, in this order: columns seen from the top, columns from the bottom, rows from the
+left and rows from the right. If there is a solution it prints it; if not, <code>Error</code>.
+<pre><code>$&gt; ./rush-01 "4 3 2 1 1 2 2 2 4 3 2 1 1 2 2 2"
+1 2 3 4
+2 3 4 1
+3 4 1 2
+4 1 2 3</code></pre>
+The classic subject is 4×4; this group generalised it so that the size comes from the number of
+clues (from 3×3 upwards). There is no PDF of the subject in the pack. It is group work: the
+header of <code>rush01.c</code> is signed by another member of the group; the repo lives in
+<code>packs/piscine/017_rush01/repo/ex00/</code>.</div>
+
+<div class="card" id="glosario">
+<h2><span class="ex">G</span>Theory glossary</h2>
+<p>Rush 01 is your first encounter with combinatorics and with searching for solutions by
+trial and error. The page uses words from mathematics, from algorithm theory and from how C
+stores data; here each one is explained from scratch, with an example taken from the rush itself.
+In the rest of the page, the first time one of these terms shows up in each card it carries a
+link to its entry.</p>
+
+<h3>The puzzle and combinatorics</h3>
+<details id="g-cuadrado-latino">
+<summary>Latin square</summary>
+<p>An N×N grid filled with N symbols so that none is repeated in a row or in a
+column. A solved sudoku is a 9×9 Latin square with one extra rule (the 3×3 boxes).</p>
+<p>Every solution of the skyscrapers puzzle is a Latin square with the heights 1…N. The
+solution in the example, <code>1 2 3 4 / 2 3 4 1 / 3 4 1 2 / 4 1 2 3</code>, is one: each row is the
+previous one shifted by one position. The rush guarantees the rows because it builds them as
+permutations, and the columns are checked by <code>ft_diff_col</code>.</p>
+</details>
+<details id="g-permutacion">
+<summary>Permutation</summary>
+<p>A way of ordering a set of elements, using each one exactly once.
+<code>3 1 2</code> is a permutation of <code>{1, 2, 3}</code>; <code>3 1 1</code> is not, because
+it repeats 1 and is missing 2.</p>
+<p>Every valid row of the puzzle is a permutation of 1…N. That is why the rush does not fill single
+cells: it picks a whole permutation for each row, so a row can never repeat a height.</p>
+</details>
+<details id="g-factorial">
+<summary>Factorial (N!)</summary>
+<p>The product of all integers from 1 to N: 4! = 4·3·2·1 = 24. By convention 0! = 1. It is the number
+of permutations of N elements: there are N candidates for the first position, N−1 for the second, and
+so on down to 1.</p>
+<p><code>ft_factorial</code> computes it recursively (<code>n * ft_factorial(n - 1)</code>,
+with 1 for 0 and 1). The rush uses it twice: <code>ft_factorial(size)</code> is how many
+permutations it tries per row (24 in a 4×4, 120 in a 5×5) and <code>ft_ordcom</code> needs it
+to number them.</p>
+</details>
+<details id="g-lexicografico">
+<summary>Lexicographic order</summary>
+<p>Dictionary order: you compare the first element, and only if they tie do you look at the second, and
+so on. Applied to permutations of <code>1 2 3</code>: <code>1 2 3</code>,
+<code>1 3 2</code>, <code>2 1 3</code>, <code>2 3 1</code>, <code>3 1 2</code>,
+<code>3 2 1</code>.</p>
+<p><code>ft_ordcom</code> goes through the permutations in this order: number 0 is
+<code>1 2 3 4</code>, number 23 (the last one of a 4×4) is <code>4 3 2 1</code>, and number 10 is
+<code>2 4 1 3</code>, as shown in the table in the <code>ft_ordcom</code> section.</p>
+</details>
+<details id="g-factoradico">
+<summary>Factorial number system</summary>
+<p>A way of writing integers in which each digit has its own base: the rightmost one is worth
+0!, the next 1!, then 2!, 3!… Just as 345 in base 10 is 3·100 + 4·10 + 5, in the factorial
+system 10 is written <code>1 2 0 0</code>: 1·3! + 2·2! + 0·1! + 0·0!. The digit in
+position k can be anything from 0 to k.</p>
+<p>The nice part is that those digits directly say which permutation it is: “take the 2nd free height,
+then the 3rd of those left, then the 1st, then the 1st”. That is exactly what the
+divisions and remainders of <code>ft_ordcom</code> do with <code>i = 10</code>. This numbering is also
+called the Lehmer code.</p>
+</details>
+<details id="g-explosion">
+<summary>Combinatorial explosion</summary>
+<p>When the number of possible cases grows so fast with size that trying them all stops being
+viable. Factorials and powers grow faster than any hardware improvement: 4!
+is 24, but 6! is 720 and 9! is already 362,880.</p>
+<p>In the rush, if every combination of rows were tried there would be (N!)<sup>N</sup> grids:
+24<sup>4</sup> ≈ 330,000 for 4×4 and 720<sup>6</sup> ≈ 1.4·10<sup>17</sup> for 6×6. That is why the
+program solves 5×5 instantly and does not finish 6×6 within a minute.</p>
+</details>
+
+<h3>Searching for a solution</h3>
+<details id="g-fuerza-bruta">
+<summary>Brute force</summary>
+<p>Solving a problem by trying every possible candidate until you find one that fits. It is
+always correct if you try everything, and very often too slow.</p>
+<p>The starting idea of the rush is brute force: try permutations row by row. What makes it
+manageable up to 5×5 is pruning by rows.</p>
+</details>
+<details id="g-backtracking">
+<summary>Backtracking</summary>
+<p>An orderly form of brute force: the solution is built step by step; at each step you choose
+an option, check that it breaks nothing and move on to the next. If everything fails further on, you
+<em>go back</em> to the last step with untried options and choose the next one.</p>
+<p><code>ft_skyline_isolver</code> is just that: the step is row <code>p</code>, the options are the
+N! permutations, and going back is simply that the call for row <code>p + 1</code>
+returns 0 and the loop of row <code>p</code> carries on with <code>i_com + 1</code>.</p>
+</details>
+<details id="g-recursion">
+<summary>Recursion and base case</summary>
+<p>A function is <em>recursive</em> if it calls itself with a smaller problem, until it
+reaches a <em>base case</em> that is solved without calling itself again. Each pending call keeps
+its local variables on the call stack.</p>
+<p><code>ft_skyline_isolver(…, p)</code> calls itself with <code>p + 1</code>; the base case is
+<code>p == size</code>, when there are no rows left and only the columns remain to be checked. There are at most
+<code>size + 1</code> nested calls, so the call stack is not a problem.
+<code>ft_factorial</code> is also recursive, with its base case at <code>n &lt;= 1</code>.</p>
+</details>
+<details id="g-poda">
+<summary>Pruning</summary>
+<p>Discarding a whole branch of the search as soon as you know it cannot lead to a solution,
+without exploring what hangs from it. The earlier you prune, the less you try.</p>
+<p>The rush prunes by rows: if a permutation does not satisfy the left and right clues, it does not
+go down to the next row. The columns, on the other hand, prune nothing because they are only looked at with the
+grid complete; checking them row by row (that no height repeats in any column) would cut
+many more branches.</p>
+</details>
+<details id="g-invariante">
+<summary>Loop invariant</summary>
+<p>A statement that is true before each iteration of a loop and that the iteration preserves. It helps
+you convince yourself that the loop does what it should: if it is true at the start and each iteration
+keeps it, it is still true at the end.</p>
+<p>In <code>ft_check_row_left</code>: “<code>max</code> is the greatest height among the cells
+seen so far and <code>count</code> how many of them are visible”. At the end, <code>count</code> is
+precisely the clue to compare against.</p>
+</details>
+
+<h3>C and memory</h3>
+<details id="g-maquina-estados">
+<summary>State machine</summary>
+<p>A program that at any moment is in one of a few <em>states</em> and, depending on what it reads,
+moves to another. It is the simplest way to recognise a format character by character.</p>
+<p><code>ft_is_valid_arg</code> has two states: <code>check = 0</code> (“expecting a digit”) and
+<code>check = 1</code> (“expecting a space”). A digit in state 0 counts a clue and moves to
+1; a space in state 1 goes back to 0; anything else stops the loop.</p>
+</details>
+<details id="g-char-digito">
+<summary>From character to digit and back</summary>
+<p>In ASCII the digits <code>'0'</code>…<code>'9'</code> are codes 48…57, consecutive. So
+subtracting <code>'0'</code> (48, or <code>0x30</code> in hexadecimal) from a digit character gives its value,
+and adding it to a number from 0 to 9 gives its character.</p>
+<p><code>ft_parse_arg</code> does <code>*str - 0x30</code> to go from <code>'3'</code> to 3, and
+<code>ft_putmatrix</code> does <code>matrix[i][j] + '0'</code> for the opposite direction. It only
+works with a single digit: a height of 10 would come out as <code>':'</code>.</p>
+</details>
+<details id="g-division-entera">
+<summary>Integer division and remainder</summary>
+<p>Between integers, <code>/</code> gives the quotient without decimals (<code>10 / 6</code> is 1) and
+<code>%</code> the remainder (<code>10 % 6</code> is 4). Together they break a number down: 10 = 1·6 + 4.</p>
+<p>It is the tool of <code>ft_ordcom</code>: the quotient <code>i / (N−1−j)!</code> picks the
+height of position <code>j</code> and the remainder <code>i % (N−1−j)!</code> moves on to the next one.</p>
+</details>
+<details id="g-array-2d">
+<summary>Two-dimensional arrays</summary>
+<p><code>int pos[9][9]</code> is 81 integers in a row in memory, row after row;
+<code>pos[i][j]</code> is at position <code>i·9 + j</code>. The size is fixed and decided at
+compile time. When you pass it to a function, what is actually passed is the address of the first row, so the
+function writes into the original array and not into a copy.</p>
+<p>That is why <code>ft_setcom</code> can fill row <code>p</code> of <code>sol</code>, which
+lives in <code>main</code>. The tables are 4×9 (clues) and 9×9 (grid), declared as
+local variables: the rush does not use <code>malloc</code>.</p>
+</details>
+<details id="g-overflow">
+<summary>Buffer overflow</summary>
+<p>Writing or reading outside the bounds of an array. C does not check it: <code>a[9]</code> in a
+9-element array accesses whatever is right after it in memory, which may be another variable. It is
+<em>undefined behaviour</em>: it may work, give strange results or crash the
+program.</p>
+<p>In the rush, <code>main</code> accepts <code>size</code> 10 but <code>inp</code> has rows of
+9: with 40 clues, <code>ft_parse_arg</code> writes outside the table.</p>
+</details>
+<details id="g-asan">
+<summary>AddressSanitizer</summary>
+<p>A compiler tool enabled with <code>-fsanitize=address</code>: it adds
+checks to every memory access and, when one goes out of place, stops the program and says
+where. It is for seeing overflows that would otherwise go unnoticed.</p>
+<p>Compiling the rush with it and passing 40 <code>1</code> clues, the report starts with
+<code>AddressSanitizer: stack-buffer-overflow</code> at <code>ft_parse_arg.c:28</code>, the line
+<code>inp[i][j] = *str - 0x30;</code>.</p>
+</details>
+<details id="g-estado-salida">
+<summary>Exit code</summary>
+<p>The number that <code>main</code> returns reaches the system as the result of the program: 0 means
+“all good” and any other value, “something failed”. In the terminal you see it with
+<code>echo $?</code> right after running.</p>
+<p>The rush returns 0 when it prints a solution and 1 in every <code>Error</code> case
+(too many or too few arguments, wrong number of clues, no solution).</p>
+</details>
+</div>
+
+<div class="card" id="entrada">
+<h2><span class="ex">input</span>ft_is_valid_arg and ft_parse_arg</h2>
+<div class="meta"><span>Submission: <b>ex00/ft_is_valid_arg.c</b>, <b>ex00/ft_parse_arg.c</b></span><span>Uses: <b>write</b></span></div>
+<p>Validation is a small <a href="#g-maquina-estados">two-state machine</a>: <code>check</code> is 0 when a
+digit is expected and 1 when a space is expected. That way only single digits
+separated by one space are accepted. The number of clues has to be a multiple of 4, and the size is that
+number divided by 4.</p>
+<pre><code>	while (*str)
+	{
+		if (('1' &lt;= *str &amp;&amp; *str &lt;= '9') &amp;&amp; !check)
+		{
+			length++;
+			check = 1;
+			str++;
+		}
+		else if (*str == ' ' &amp;&amp; check)
+		{
+			check = 0;
+			str++;
+		}
+		else
+			break ;
+	}
+	if (length % 4 == 0)
+		return (length / 4);
+	return (0);</code></pre>
+<p>Then <code>ft_parse_arg</code> dumps the digits into <a href="#g-array-2d"><code>int inp[4][9]</code></a>: one
+row per edge (top, bottom, left, right) and <code>size</code> clues in each. Here
+it is checked that no clue exceeds <code>size</code>.</p>
+<pre><code>		if (j &gt;= size)
+		{
+			j = 0;
+			i++;
+		}
+		if ('1' &lt;= *str &amp;&amp; *str &lt;= ('0' + size))
+		{
+			inp[i][j] = *str - 0x30;
+			j++;
+		}</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — That validating the input is half
+the program. A parser with state (<code>check</code>) is the simplest way to recognise a
+format, and it is the seed of the automata that will show up later (minishell, for instance).
+And that fixed-size tables (<code>[4][9]</code>) impose a cap that has to be enforced in
+<code>main</code>.</div>
+</div>
+
+<div class="card" id="vistas">
+<h2><span class="ex">views</span>ft_check_row_left / right, ft_check_col_top / bottom</h2>
+<div class="meta"><span>Submission: <b>ex00/ft_check_row.c</b>, <b>ex00/ft_check_col.c</b></span><span>Uses: <b>write</b></span></div>
+<p>Counting how many buildings are visible means tracking the maximum seen so far: each time one
+taller than all the previous ones appears, it is visible, and it becomes the new maximum. The four
+functions are the same idea traversing in four directions; to look from the right or from
+below, the index is read backwards (<code>size - i - 1</code>).</p>
+<pre><code>	while (i &lt; size)
+	{
+		if (max &lt; pos[p][i])
+		{
+			max = pos[p][i];
+			count++;
+		}
+		i++;
+	}
+	if (count == inp[2][p])
+		return (1);</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — To translate a real-world rule
+(“a tall one hides those behind”) into a <a href="#g-invariante">loop invariant</a>: “<code>max</code> is the tallest
+building seen up to <code>i</code>”. Writing the same function four times, changing only the
+traversal, also shows the cost of not having function pointers yet (C11).</div>
+</div>
+
+<div class="card" id="perm">
+<h2><span class="ex">key</span>ft_ordcom — permutation number k</h2>
+<div class="meta"><span>Submission: <b>ex00/rush01.c</b>, <b>ex00/ft_factorial.c</b></span><span>Uses: <b>write</b></span></div>
+<p>The most original piece of the rush. A valid row is a <a href="#g-permutacion">permutation</a> of 1…N, and there are <a href="#g-factorial">N!</a> of
+them. Instead of generating them with <a href="#g-recursion">recursion</a>, the group <em>numbers</em> them: given an
+<code>i</code> between 0 and N!−1, <code>ft_ordcom</code> directly builds the permutation that
+occupies that place in <a href="#g-lexicografico">lexicographic order</a>. <code>ava</code> marks which heights are already used
+(0 = free).</p>
+<pre><code>	j = 0;
+	while (j &lt; size)
+	{
+		t = i / ft_factorial(size - 1 - j);
+		i_ava = 0;
+		while (i_ava &lt; size &amp;&amp; t &gt;= 0)
+		{
+			if (ava[i_ava] == 0)
+				t--;
+			i_ava++;
+		}
+		ava[i_ava - 1] = 1;
+		pos[p][j] = i_ava;
+		i = i % ft_factorial(size - 1 - j);
+		j++;
+	}</code></pre>
+<p>This is the <a href="#g-factoradico">factorial number system</a>: at position <code>j</code>, the <a href="#g-division-entera">quotient</a>
+<code>i / (N−1−j)!</code> says which of the heights <em>still free</em> goes there, and the remainder
+moves on to the next position. For example, with N = 4 and <code>i = 10</code>:</p>
+<table>
+<tr><th>position</th><th>quotient</th><th>free</th><th>picks</th><th>remainder</th></tr>
+<tr><td>0</td><td><code>10 / 3! = 1</code></td><td>1 2 3 4</td><td>the 2nd → <b>2</b></td><td><code>10 % 6 = 4</code></td></tr>
+<tr><td>1</td><td><code>4 / 2! = 2</code></td><td>1 3 4</td><td>the 3rd → <b>4</b></td><td><code>4 % 2 = 0</code></td></tr>
+<tr><td>2</td><td><code>0 / 1! = 0</code></td><td>1 3</td><td>the 1st → <b>1</b></td><td>0</td></tr>
+<tr><td>3</td><td><code>0 / 0! = 0</code></td><td>3</td><td>the 1st → <b>3</b></td><td>0</td></tr>
+</table>
+<p>Permutation number 10 is <code>2 4 1 3</code>. <code>ft_setcom</code> only prepares
+<code>ava</code> (the first <code>size</code> ones free, the rest taken) before calling
+<code>ft_ordcom</code>.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That a search space can be
+numbered: if you can count the possible solutions (N!), you can go through them with a plain integer
+instead of with data structures. It is the same idea behind converting a number from base 10
+to another base (C04), except that here each digit has its own base. Along the way, the
+factorial exercise from C05 stops being an exercise and becomes a tool.</div>
+</div>
+
+<div class="card" id="solver">
+<h2><span class="ex">solver</span>ft_skyline_isolver — row-by-row backtracking</h2>
+<div class="meta"><span>Submission: <b>ex00/rush01.c</b></span><span>Uses: <b>write</b></span></div>
+<p>The <a href="#g-recursion">recursion</a> goes row by row (<code>p</code>). For the current row it tries the <a href="#g-factorial">N!</a>
+<a href="#g-permutacion">permutations</a>; if one satisfies the left and right clues, it goes down to the next row. If
+a solution is reached from there, it returns 1 upwards without trying any more; if not, it carries on with the
+next permutation of this row.</p>
+<pre><code>	while (i_com &lt; ft_factorial(size) &amp;&amp; p &lt; size)
+	{
+		ft_setcom(pos, size, i_com, p);
+		if (ft_check_row_left(inp, size, pos, p)
+			&amp;&amp; ft_check_row_right(inp, size, pos, p))
+		{
+			r = ft_skyline_isolver(inp, size, pos, p + 1);
+			if (r == 1)
+				return (r);
+		}
+		i_com++;
+	}
+	if (p == size)
+		r = ft_check_col(inp, size, pos) &amp;&amp; ft_diff_col(pos, size);
+	else
+		r = 0;
+	return (r);</code></pre>
+<p>When <code>p == size</code> the loop is not even entered: all the rows are placed and what remains
+is to check the columns. That is the base case.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — The skeleton of <a href="#g-backtracking">backtracking</a>:
+choose, check, go down a level and, if it fails, undo and try the next option. Here
+“undoing” is free because row <code>p</code> gets overwritten with the next permutation.
+It is the same pattern as <code>ft_print_combn</code> (C00) or the ten queens (C05), now with
+<a href="#g-poda">pruning</a>: rows that do not satisfy their clues cut off a whole branch.</div>
+</div>
+
+<div class="card" id="columnas">
+<h2><span class="ex">final</span>Columns: ft_check_col and ft_diff_col</h2>
+<div class="meta"><span>Submission: <b>ex00/ft_check_col.c</b>, <b>ex00/ft_diff_col.c</b></span><span>Uses: <b>write</b></span></div>
+<p>Rows do not repeat heights by construction (they are <a href="#g-permutacion">permutations</a>), but columns
+could. <code>ft_diff_col</code> compares each cell with all those below it in its column, and
+<code>ft_check_col</code> checks the top and bottom clues. Both run only
+when the grid is complete.</p>
+<pre><code>			z = i + 1;
+			while (z &lt; size)
+			{
+				if (pos[i][j] == pos[z][j] &amp;&amp; i != z)
+					return (0);
+				z++;
+			}</code></pre>
+<p>(The <code>i != z</code> is redundant: <code>z</code> starts at <code>i + 1</code>.)</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — Where to put each check is a
+design decision with performance consequences. Checking the columns at the end is the
+simplest to write, but it means that a column with two equal heights in the first two
+rows is not detected until all the others have been filled.</div>
+</div>
+
+<div class="card" id="salida">
+<h2><span class="ex">output</span>ft_putmatrix and main</h2>
+<div class="meta"><span>Submission: <b>ex00/ft_putmatrix.c</b>, <b>ex00/rush01.c</b></span><span>Uses: <b>write</b></span></div>
+<p><code>ft_putmatrix</code> writes each height as a <a href="#g-char-digito">digit</a>, with a space between columns and a
+newline at the end of the row. <code>main</code> chains everything together and answers <code>Error</code> (with
+<a href="#g-estado-salida">exit code</a> 1) if the argument is missing, if the number of clues does not add up or if there is no
+solution.</p>
+<pre><code>	size = ft_is_valid_arg(argv[1]);
+	if (size &lt; 3 || size &gt; 10)
+	{
+		write(1, "Error\n", 6);
+		return (1);
+	}
+	ft_parse_arg(inp, argv[1], size);
+	if (ft_skyline_isolver(inp, size, sol, 0))
+		ft_putmatrix(sol, size);</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — To split the program into pieces that
+can be tested on their own (parse, solve, print) and shared out within the group. Eight files
+for a weekend rush is exactly that: each person takes one piece, but at the defense
+you have to be able to explain the others' pieces too.</div>
+</div>
+
+<div class="card" id="ojo">
+<h2><span class="ex">note</span>Limits and cost</h2>
+<div class="meta"><span>Tested: <b>3×3, 4×4 and 5×5 solve instantly; 6×6 does not finish in 60 s</b></span></div>
+<ul>
+<li><b>Size cap.</b> Watch out: <code>main</code> accepts <code>size</code> up to 10, but the
+tables are of 9 (<code>inp[4][9]</code>, <code>pos[9][9]</code>). With 40 clues,
+<code>ft_parse_arg</code> <a href="#g-overflow">writes outside <code>inp</code></a> (<a href="#g-asan">AddressSanitizer</a> flags it as
+<em>stack-buffer-overflow</em>). The check should cut off at 9.</li>
+<li><b>9×9.</b> In <code>ft_ordcom</code>, <code>while (ava[size] == 0) size++;</code> looks for the
+first 1 set by <code>ft_setcom</code>; with size 9 there is none inside the array and the
+read carries on into <code>ava[9]</code>, out of range.</li>
+<li><b>Ignored return value.</b> <code>ft_parse_arg</code> returns 0 if a clue exceeds
+<code>size</code>, but <code>main</code> does not look at it: the rest of <code>inp</code> is left
+uninitialised. In practice you get <code>Error</code> because there is no solution, but only by
+chance.</li>
+<li><b>Cost.</b> Each row tries N! permutations and the columns are only looked at at the end, so
+in the worst case that is <a href="#g-explosion">(N!)<sup>N</sup> grids</a>: 24<sup>4</sup> ≈ 330,000 for 4×4, but
+720<sup>6</sup> ≈ 1.4·10<sup>17</sup> for 6×6. <a href="#g-poda">Pruning by rows</a> saves 5×5; not 6×6 any more.
+On top of that, <code>ft_factorial</code> is recalculated on every iteration of the loop.</li>
+<li><b>Leftovers.</b> <code>ft_factorial.c</code> still has a commented-out version with hand-written
+values, where 8! and 9! are wrong (<code>40200</code> and <code>361800</code>; they are 40320 and 362880).
+It is not used, but it gets submitted.</li>
+</ul>
+<div class="trasfondo"><b>What it forces you to learn</b> — That “it works with the example” is not the
+same as “it works”. Generalising from 4×4 to N×N is a good idea, but it brings two obligations: the
+table limits must match the ones <code>main</code> accepts, and the algorithm must
+cope with the growth. <a href="#g-factorial">Factorials</a> grow faster than any computer.</div>
+</div>
+
+<div class="card" id="preguntas">
+<h2><span class="ex">?</span>Likely evaluation questions</h2>
+<p>What your evaluator is likely to ask, with a short answer and a link to the section
+where it is explained in depth. In a rush the question can go to anyone in the group, about
+any file. Before looking at the answer, try to answer yourself.</p>
+
+<h3>The algorithm</h3>
+<details id="q-como">
+<summary>Explain to me how it solves the puzzle.</summary>
+<p>With <a href="#g-backtracking">backtracking</a> by rows, an orderly <a href="#g-fuerza-bruta">brute force</a>: for row <code>p</code> it tries
+the N! permutations; if one satisfies the left and right clues, it calls itself with
+row <code>p + 1</code>. When all of them are placed (<code>p == size</code>) it checks the
+columns: top and bottom clues, and that no height repeats. If that fails, it goes back to the previous
+row and tries the next permutation. → <a href="#solver">ft_skyline_isolver</a></p>
+</details>
+<details id="q-perm">
+<summary>How do you generate the permutations?</summary>
+<p>They are not generated with recursion: they are numbered. <code>ft_ordcom</code> receives a number
+<code>i</code> from 0 to N!−1 and builds the permutation that occupies that place in
+<a href="#g-lexicografico">lexicographic order</a>, dividing by factorials: the quotient
+picks which of the free heights goes in each position and the remainder moves on to the next. Number 10 of a
+4×4 is <code>2 4 1 3</code>. → <a href="#perm">ft_ordcom</a></p>
+</details>
+<details id="q-ver">
+<summary>How do you count the visible buildings?</summary>
+<p>By walking from the edge with the maximum seen so far: if the cell is taller than
+<code>max</code>, it is visible, you add 1 and it becomes the new maximum. From the right or from below the
+index is read backwards, <code>size - i - 1</code>. → <a href="#vistas">counting visible
+buildings</a></p>
+</details>
+<details id="q-filas-repetidas">
+<summary>Where do you check that heights are not repeated?</summary>
+<p>In the rows there is no need: each row is a <a href="#g-permutacion">permutation</a>, so
+it cannot repeat. In the columns there is, and <code>ft_diff_col</code> does it, but only with the
+grid complete. → <a href="#columnas">columns</a></p>
+</details>
+
+<h3>Input and edge cases</h3>
+<details id="q-errores">
+<summary>Which inputs give <code>Error</code>?</summary>
+<p>No argument or more than one; a number of clues that is not a multiple of 4 or that gives a size
+outside 3…10 (with 15 clues, or with two spaces in a row, which cut validation off
+early); and a puzzle with no solution (<code>"1 1 1 1 …"</code>). In all cases you get
+<code>Error</code> and the <a href="#g-estado-salida">exit code</a> is 1.
+→ <a href="#entrada">input</a>, <a href="#salida">main</a></p>
+</details>
+<details id="q-basura">
+<summary>What if there is junk after the clues, such as <code>"… 2 2 2x"</code>?</summary>
+<p>It is accepted and solved as if it were not there. <code>ft_is_valid_arg</code> stops at the
+<code>x</code> but has already counted 16 clues, so it returns 4; <code>ft_parse_arg</code> reaches
+the <code>x</code> with the whole of <code>inp</code> filled and returns 0, but <code>main</code> does not look at the
+return value. Better to have it acknowledged before they find it: it would be enough to require that validation
+reach the end of the string. → <a href="#entrada">input</a>, <a href="#ojo">watch out</a></p>
+</details>
+<details id="q-tamano">
+<summary>Up to what size does it work?</summary>
+<p>3×3, 4×4 and 5×5 are solved instantly; 6×6 does not finish within a minute because of the
+<a href="#g-explosion">combinatorial explosion</a>: (N!)<sup>N</sup> grids in the worst case. And
+although <code>main</code> lets up to 10 through, the tables are of 9: with 40 clues it
+<a href="#g-overflow">writes outside</a> <code>inp</code>, and with 9×9 <code>ft_ordcom</code> reads
+<code>ava[9]</code>. The correct cap would be 9. → <a href="#ojo">limits and cost</a></p>
+</details>
+
+<h3>Memory and rules</h3>
+<details id="q-memoria">
+<summary>Are there leaks? Where is memory allocated?</summary>
+<p>Nowhere: there is no <code>malloc</code>. All the tables (<code>inp[4][9]</code>,
+<code>sol[9][9]</code>, <code>ava[9]</code>) are fixed-size local variables, so there is
+nothing to free. The price is the cap of 9 imposed by that fixed size.
+→ <a href="#g-array-2d">two-dimensional arrays</a></p>
+</details>
+<details id="q-mejora">
+<summary>How would you make it faster?</summary>
+<p>By pruning earlier: checking, as each row is placed, that it does not repeat any height in the columns already
+filled, and discarding early the columns that can no longer satisfy their clue. And storing
+<code>ft_factorial(size)</code> in a variable instead of recalculating it on every iteration.
+→ <a href="#g-poda">pruning</a>, <a href="#columnas">columns</a></p>
+</details>
+<details id="q-norma">
+<summary>Does it pass the Norm? Why four almost identical functions?</summary>
+<p><code>norminette</code> gives <code>OK!</code> on all eight files. The four view functions
+are the same idea with four traversals; merging them into one would require passing the direction as a parameter, and
+with the Norm's limit of 25 lines and 4 parameters per function it is simpler to keep them
+separate. → <a href="#vistas">counting visible buildings</a></p>
+</details>
+
+<h3>About the group work</h3>
+<details id="q-grupo">
+<summary>Who did what? How did you split the eight files?</summary>
+<p>You have to prepare this one yourself. The pieces separate well (validating and parsing, counting
+views, permutations, solving, printing), but at the defense anyone in the group has to be able to
+explain all of them, and the one asked about most is <code>ft_ordcom</code>. → <a href="#perm">ft_ordcom</a></p>
+</details>
+</div>
+
+<footer>42.zenidx.com — Rush 01 · <a href="018_rush02.html">continue with Rush 02 →</a></footer>
+</div>
+<script src="../../toc.js?v=20261226" defer></script>
+</body>
+</html>

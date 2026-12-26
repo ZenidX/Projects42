@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Codexion — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../../index.html">Home</a>
+      <a href="../../index.html#piscine">Piscine</a>
+      <a href="../../index.html#cursus" class="active">Cursus</a>
+      <a href="../../outercore.html">Outer core</a>
+      <a href="../../galaxia.html">Galaxy</a>
+      <a href="../../zen.html">Zen system</a>
+      <a class="lang" href="../../../cursus/M3/300_Codexion.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>Cursus — Codexion <span class="tag pend">pending</span></h1>
+<p class="sub">Concurrency in C with POSIX threads: several people coding share
+a few USB dongles and have to compile before they burn out. It is the C project of rank 03 in
+42next and the direct heir of Philosophers.</p>
+
+<ul class="toc">
+  <li><a href="#pide">What it asks for</a></li>
+  <li><a href="#modelo">The model: table, dongles and cycle</a></li>
+  <li><a href="#args">Arguments and logs</a></li>
+  <li><a href="#sincro">Mutexes, conditions and monitor</a></li>
+  <li><a href="#sched">Cooldown and scheduler: fifo and edf</a></li>
+  <li><a href="#readme">The mandatory README</a></li>
+  <li><a href="#delicado">Pitfalls</a></li>
+  <li><a href="#fuente">Source</a></li>
+</ul>
+
+<div class="trasfondo"><b>Where it comes from</b> — In 1965 Edsger Dijkstra set his
+students an exercise about five computers competing for tape drives, and Tony Hoare
+renamed it the <em>dining philosophers</em>: philosophers sitting in a circle, one
+fork between every two, and each one needs the two at their sides to eat. It is the classic
+example of <strong>deadlock</strong> (everyone picks up the left fork and waits
+for the right one forever) and of <strong>starvation</strong> (someone who never manages to get
+both). In the old 42 track this was the <em>Philosophers</em> project; in 42next it is
+called Codexion and changes costume: the philosophers are people coding, the forks are
+USB dongles, eating is compiling and starving to death is <em>burning out</em>. But the
+subject adds three things Philosophers did not have: a <strong>cooldown time</strong>
+for the dongles, a <strong>scheduler</strong> that decides who gets a disputed dongle
+(<code>fifo</code> or <code>edf</code>) and the obligation to code your own <strong>priority
+queue</strong>. In other words, it goes from “don't deadlock” to “and be fair as well”.</div>
+
+<div class="card" id="pide">
+<h2>What it asks for</h2>
+<div class="meta">
+  <span>Rank: <b>03</b></span>
+  <span>Language: <b>C</b></span>
+  <span>Program: <b>codexion</b></span>
+  <span>Submission: <b>Makefile, *.c, *.h in coders/</b></span>
+  <span>Libft: <b>no</b></span>
+  <span>Individual/group: <b>not confirmed</b></span>
+</div>
+<p>A single program, <code>codexion</code>, which simulates the table with one thread per person and a
+separate monitor thread, and writes to the output a timestamped log of every change of
+state. The simulation ends when someone burns out or when everyone has compiled at
+least the requested number of times.</p>
+<p>The general rules are those of the usual C projects: Norm, no segfaults or
+double frees, no memory leaks, a <code>Makefile</code> with <code>$(NAME)</code>,
+<code>all</code>, <code>clean</code>, <code>fclean</code> and <code>re</code> that does not
+relink, compiling with <code>cc</code> and <code>-Wall -Wextra -Werror -pthread</code>. And one
+specific to this project: <strong>global variables are forbidden</strong>.</p>
+<p>Allowed functions: <code>pthread_create</code>, <code>pthread_join</code>,
+<code>pthread_mutex_init</code>, <code>pthread_mutex_lock</code>,
+<code>pthread_mutex_unlock</code>, <code>pthread_mutex_destroy</code>,
+<code>pthread_cond_init</code>, <code>pthread_cond_wait</code>,
+<code>pthread_cond_timedwait</code>, <code>pthread_cond_broadcast</code>,
+<code>pthread_cond_destroy</code>, <code>gettimeofday</code>, <code>usleep</code>,
+<code>write</code>, <code>malloc</code>, <code>free</code>, <code>printf</code>,
+<code>fprintf</code>, <code>strcmp</code>, <code>strlen</code>, <code>atoi</code> and
+<code>memset</code>. Notice what is <em>not</em> there: no <code>pthread_detach</code>, no
+<code>pthread_cond_signal</code> (only <code>broadcast</code>), no semaphores.</p>
+<p>There is no bonus part in the subject. There is a <em>recode</em>: at the evaluation you may be asked for
+a small modification of the project on the spot.</p>
+</div>
+
+<div class="card" id="modelo">
+<h2><span class="ex">01</span>The model: table, dongles and cycle</h2>
+<p>People sit in a circle, numbered from <code>1</code> to
+<code>number_of_coders</code>; number <code>1</code> sits next to the last one and each
+<code>N</code> between <code>N - 1</code> and <code>N + 1</code>. There are <strong>as many dongles
+as people</strong>, one between every two, and to compile you need to hold the two at your sides
+at the same time. If there is only one person, there is a single dongle on the table.</p>
+<p>Each person repeats the cycle <em>take two dongles → compile → release them → debug →
+refactor</em> and, on finishing refactoring, immediately tries to take dongles again. The
+three states are mutually exclusive. People <strong>do not communicate</strong> and do not know whether
+another one is about to burn out.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — To think of a shared resource
+as something that has to be <em>protected</em>. Two threads reading and writing the state of a
+dongle at the same time can end up both believing they have it: the subject asks you to protect the state of
+each dongle with its own <code>pthread_mutex_t</code> precisely “to prevent dongle
+duplication”. And the case of a single person with a single dongle is the classic
+Philosophers trap: they will never be able to have two, so the simulation has to end in burnout instead
+of hanging.</div>
+</div>
+
+<div class="card" id="args">
+<h2><span class="ex">02</span>Arguments and logs</h2>
+<p>Eight arguments, all mandatory:</p>
+<pre><code>./codexion number_of_coders time_to_burnout time_to_compile time_to_debug \
+           time_to_refactor number_of_compiles_required dongle_cooldown scheduler</code></pre>
+<table>
+  <tr><th>Argument</th><th>Meaning (according to the subject)</th></tr>
+  <tr><td><code>number_of_coders</code></td><td>people, and also dongles</td></tr>
+  <tr><td><code>time_to_burnout</code></td><td>ms: if someone does not <em>start</em> compiling
+  within this time since the start of their last compile (or since the start of the simulation),
+  they burn out</td></tr>
+  <tr><td><code>time_to_compile</code></td><td>ms compiling, with both dongles in
+  hand</td></tr>
+  <tr><td><code>time_to_debug</code></td><td>ms debugging</td></tr>
+  <tr><td><code>time_to_refactor</code></td><td>ms refactoring</td></tr>
+  <tr><td><code>number_of_compiles_required</code></td><td>if everyone reaches this number
+  of compiles, the simulation stops</td></tr>
+  <tr><td><code>dongle_cooldown</code></td><td>ms a dongle stays unavailable after
+  being released</td></tr>
+  <tr><td><code>scheduler</code></td><td>exactly <code>fifo</code> or <code>edf</code></td></tr>
+</table>
+<p>Invalid input must be rejected: negative numbers, values that are not integers or
+a scheduler other than those two.</p>
+<p>The only possible messages are these five, with the time in milliseconds and the number of
+the person:</p>
+<pre><code>timestamp_in_ms X has taken a dongle
+timestamp_in_ms X is compiling
+timestamp_in_ms X is debugging
+timestamp_in_ms X is refactoring
+timestamp_in_ms X burned out</code></pre>
+<p>Two messages can never get mixed on one line, and the <code>burned out</code> one has to
+appear <strong>at most 10 ms</strong> after the actual moment of burnout. The subject
+recommends <code>gettimeofday()</code> to measure time.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That time in a concurrent
+program is slippery. <code>usleep(200000)</code> does not sleep exactly 200 ms: it sleeps
+<em>at least</em> that, and then the operating system gives you back the CPU whenever it sees fit. With
+many threads those delays pile up, and that is exactly what can make the burnout get announced
+late. The 10 ms margin is the measurable version of “your program reacts in time”.</div>
+</div>
+
+<div class="card" id="sincro">
+<h2><span class="ex">03</span>Mutexes, condition variables and monitor</h2>
+<p>What the mandatory part asks for, point by point:</p>
+<ul>
+  <li>each person is a thread created with <code>pthread_create</code>;</li>
+  <li>the state of each dongle is protected by a mutex, and a condition variable
+  (<code>pthread_cond_t</code>) may be used to manage the waiting queues;</li>
+  <li>a separate <strong>monitor</strong> thread detects burnout and stops the
+  simulation;</li>
+  <li>output is serialised with a mutex, so that two messages do not get mixed.</li>
+</ul>
+<p>A condition variable is the way to wait “until something happens” without
+asking in a loop (busy waiting). The general pattern, found in any pthreads
+manual, is always the same: you wait <em>inside a while</em> that re-checks the
+condition, because on waking up there is no guarantee that it still holds:</p>
+<pre><code>pthread_mutex_lock(&amp;m);
+while (!condicion)
+    pthread_cond_wait(&amp;c, &amp;m);   /* releases m, sleeps, and reacquires it on waking */
+/* here condicion is true and you hold m */
+pthread_mutex_unlock(&amp;m);</code></pre>
+<p><code>pthread_cond_timedwait</code> does the same but with a time limit, which is useful
+when besides waiting for a resource you have a clock running.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — The <strong>Coffman
+conditions</strong> (Edward Coffman and others, 1971): a deadlock can only happen if
+mutual exclusion, hold and wait, no preemption and circular wait all occur at once. Breaking
+one is enough to make it impossible, and the README asks you to explain which one you break and how. Also
+<em>race conditions</em>: the monitor reads the time of the last compile while the
+person's thread writes it, so that read has to be protected too. And the
+opposite problem to deadlock: protecting <em>too much</em>, with a single mutex for everything,
+makes the threads wait for each other and the program moves in fits and starts.</div>
+</div>
+
+<div class="card" id="sched">
+<h2><span class="ex">04</span>Cooldown and scheduler: fifo and edf</h2>
+<p><b>Mandatory cooldown.</b> When someone releases a dongle, nobody can take it
+again until <code>dongle_cooldown</code> milliseconds have passed.</p>
+<p><b>Mandatory fair arbitration.</b> If several people request the same dongle, it is granted
+according to the scheduler:</p>
+<ul>
+  <li><code>fifo</code> (<em>First In, First Out</em>): to whoever requested it first;</li>
+  <li><code>edf</code> (<em>Earliest Deadline First</em>): to whoever has the closest burnout
+  deadline, with deadline = <code>last_compile_start + time_to_burnout</code>.</li>
+</ul>
+<p>The subject requires that, with <code>edf</code>, <strong>nobody burns out as long as the
+parameters are feasible</strong>, and that scheduling be done with a <strong>priority
+queue (heap)</strong> coded by you, because C89 ships none in its standard
+library.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — Real-time scheduling. EDF is
+a classic algorithm (Liu and Layland, 1973): always serve first whoever expires soonest, and it
+is proven optimal on a preemptive processor for tasks with deadlines. FIFO is the good old queue,
+fair in order of arrival but blind to urgency. The difference shows in tight
+cases: with FIFO someone who joined the queue late may burn out waiting for others who
+had time to spare. And the heap is the structure that makes “give me the most urgent one” cheap: a
+binary tree stored in an array where each node is smaller than its children, with insertion and
+extraction in O(log n). It is the same kind of structure used by Dijkstra's algorithm that
+shows up in Fly-in.</div>
+</div>
+
+<div class="card" id="readme">
+<h2><span class="ex">05</span>The mandatory README</h2>
+<p>Besides the usual (first line in italics with the logins, Description,
+Instructions and Resources sections with the AI usage), this project asks for two more sections:</p>
+<ul>
+  <li><b>Blocking cases handled</b>: all the concurrency problems you solve
+  (deadlock and Coffman conditions, starvation, cooldown, precise burnout detection,
+  log serialisation).</li>
+  <li><b>Thread synchronization mechanisms</b>: which primitives you use
+  (<code>pthread_mutex_t</code>, <code>pthread_cond_t</code>, your own events), how they coordinate
+  access to dongles, log and monitor state, with examples of how you avoid race
+  conditions.</li>
+</ul>
+<p>The language of the README is free (English recommended). The user's convention of having a
+README in every repo fits here with no extra effort.</p>
+</div>
+
+<div class="card" id="delicado">
+<h2>Pitfalls</h2>
+<ul>
+  <li><b>The deadline counts from when you <em>start</em> compiling</b>, not from when you finish.
+  If <code>time_to_compile</code> is greater than <code>time_to_burnout</code>, burnout is
+  inevitable.</li>
+  <li><b>A single person, a single dongle</b>: they can never compile and have to end in
+  <code>burned out</code>, without hanging.</li>
+  <li><b>Taking one dongle is not atomic with taking the other.</b> Between the two steps another thread
+  can grab the second one: that is where circular wait is born.</li>
+  <li><b>Cooldown and queue step on each other</b>: a dongle may be free but still cold, and whoever
+  is first in the queue has to wait for it to cool down without anyone jumping ahead.</li>
+  <li><b>Nothing is printed after the burnout.</b> Once detected, no thread should keep
+  printing states; and threads asleep waiting for a dongle have to wake up to
+  finish (hence <code>pthread_cond_broadcast</code> being allowed).</li>
+  <li><b>No global variables</b>: all shared state travels through pointers to a
+  common structure.</li>
+  <li><b>Cleanup</b>: <code>join</code> all the threads and destroy all the mutexes and
+  conditions, both on a normal end and on burnout. Useful tools to
+  check it: <code>valgrind --tool=helgrind</code> or <code>-fsanitize=thread</code>.</li>
+  <li><b>Validate the arguments</b>: negatives, non-integers and schedulers other than
+  <code>fifo</code>/<code>edf</code> are rejected. Watch out for <code>atoi</code>, which reports
+  nothing.</li>
+</ul>
+</div>
+
+<div class="card" id="fuente">
+<h2>Source</h2>
+<p>The subject is not in the pack yet. This page comes from a public transcription of the
+subject in Spanish (version 1.0), checked against the READMEs of two submissions by other
+students, which agree on arguments, messages, schedulers and priority queue:</p>
+<ul>
+  <li>Transcribed subject (es, v1.0):
+  <a href="https://github.com/janette-2/Codexion/blob/HEAD/Codexion.md">github.com/janette-2/Codexion — Codexion.md</a></li>
+  <li><a href="https://github.com/gvanboxtel/42_codam/blob/HEAD/Codexion.md">github.com/gvanboxtel/42_codam — Codexion.md</a> (README of a submission)</li>
+  <li><a href="https://github.com/Flipsbone/Codexion-42">github.com/Flipsbone/Codexion-42</a> (README of a submission)</li>
+  <li><a href="https://github.com/69Nesta/42-Codexion">github.com/69Nesta/42-Codexion</a> (README of a submission)</li>
+</ul>
+<p>Not confirmed: whether it is done individually or in a group, and the estimated hours.</p>
+</div>
+
+<footer>42.zenidx.com — Codexion · <a href="../../index.html#cursus">← back to the cursus</a></footer>
+</div>
+<script src="../../../toc.js?v=20261226" defer></script>
+</body>
+</html>

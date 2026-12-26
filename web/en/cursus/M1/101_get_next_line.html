@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>get_next_line — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../../index.html">Home</a>
+      <a href="../../index.html#piscine">Piscine</a>
+      <a href="../../index.html#cursus" class="active">Cursus</a>
+      <a href="../../outercore.html">Outer core</a>
+      <a href="../../galaxia.html">Galaxy</a>
+      <a href="../../zen.html">Zen system</a>
+      <a class="lang" href="../../../cursus/M1/101_get_next_line.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>Cursus — get_next_line</h1>
+<p class="sub">A function, <code>char *get_next_line(int fd)</code>, that each time you call it
+returns the next line from a descriptor. No libft, no <code>lseek</code>, no global variables
+and reading <code>BUFFER_SIZE</code> by <code>BUFFER_SIZE</code> bytes. The project that teaches
+<code>static</code> variables and punishes any carelessness with memory.</p>
+
+<ul class="toc">
+  <li><a href="#glosario">G — Theory glossary</a></li>
+  <li><a href="#static">The static variable</a></li>
+  <li><a href="#buffer">BUFFER_SIZE and -D</a></li>
+  <li><a href="#ciclo">Read, accumulate, cut, keep</a></li>
+  <li><a href="#eof">EOF and the last line</a></li>
+  <li><a href="#utils">The utilities</a></li>
+  <li><a href="#memoria">Memory and leaks</a></li>
+  <li><a href="#bonus">Bonus: multiple fds</a></li>
+  <li><a href="#preguntas">? — Likely questions</a></li>
+</ul>
+
+<div class="trasfondo"><b>The underlying problem</b> — <code>read(fd, buf, n)</code> knows
+nothing about lines: it returns <em>up to</em> <code>n</code> bytes, whatever there is, and does not
+care where the <code>'\n'</code> characters fall. A single <code>read</code> may bring half a line,
+or a line and a half, or ten lines. So whatever is left over after the <code>'\n'</code> cannot be
+thrown away: it has to be kept for the next call. And since the function is called once per line and
+its local variables disappear between one call and the next, the subject gives the hint: “a good
+start would be to know what a static variable is”. It also asks you to read as little as possible:
+no loading the whole file and then chopping it up. It is the hand-made version of what
+<code>fgets</code> or <code>getline</code> do in libc, and you will use it in almost every project
+that reads files.</div>
+
+<div class="card" id="glosario">
+<h2><span class="ex">G</span>Theory glossary</h2>
+<p>This page uses words that come from how the system hands out a file's data, where each variable
+lives in memory and how the preprocessor works. Each one is explained here from scratch, with an
+example taken from get_next_line itself. In the rest of the page, the first time one of these terms
+appears in each card it links to its entry.</p>
+
+<h3>Files and reading</h3>
+<details id="g-fd">
+<summary>File descriptor</summary>
+<p>The integer a process uses to refer to something open: a file, a pipe, the terminal. Every
+process starts with three: 0 (standard input), 1 (standard output) and 2 (standard error).
+<code>open</code> returns the lowest free number, normally 3, and −1 if it fails.</p>
+<p>get_next_line uses the number as it is, as an index into its array: <code>buf[fd]</code>. That is
+why it rejects negative ones and those that do not fit in the array (<code>fd &gt;= MAX_FD</code>,
+with <code>MAX_FD</code> at 1024). <code>get_next_line(-1)</code> and
+<code>get_next_line(4242)</code> without opening return <code>NULL</code>.</p>
+</details>
+<details id="g-read">
+<summary><code>read</code> and what it returns</summary>
+<p><code>read(fd, buf, n)</code> asks for <em>up to</em> n bytes and returns how many it actually
+read: it may be fewer than n even though nothing has run out (a pipe or the terminal give whatever
+there is at that moment). It returns 0 at end of file and −1 if there is an error. It does not add
+<code>'\0'</code>: what it leaves in <code>buf</code> are bytes, not a string.</p>
+<p>With the file <code>"hola\nmundo\nfin"</code> (14 bytes) and <code>BUFFER_SIZE=8</code>, the
+first <code>read</code> returns 8 (<code>"hola\nmun"</code>), the second 6
+(<code>"do\nfin"</code>) and the third 0. That is why the code writes
+<code>buf[bytes_read] = '\0'</code> by hand.</p>
+</details>
+<details id="g-eof">
+<summary>End of file (EOF)</summary>
+<p>EOF (<em>end of file</em>) is not a character stored at the end of the file: it is the situation
+of having nothing left to read, and <code>read</code> signals it by returning 0. In the terminal you
+trigger it with Ctrl-D at the start of a line.</p>
+<p>In get_next_line, if something has accumulated when EOF is reached, it is returned as the last
+line, without <code>'\n'</code> (<code>"fin"</code>). If nothing is left, the fd's buffer is freed
+and <code>NULL</code> is returned.</p>
+</details>
+<details id="g-stdin">
+<summary>Standard input and pipes</summary>
+<p>Standard input is descriptor 0. By default it is the keyboard, but the shell can connect it to a
+file (<code>./prog &lt; f.txt</code>) or to the output of another program with a pipe
+(<code>cat f.txt | ./prog</code>). For the program it is the same: it reads from 0.</p>
+<p><code>get_next_line(0)</code> works just like with a file. The repo's tester tries it with stdin
+and with a pipe that writes in chunks, which is exactly when <code>read</code> returns less than
+requested.</p>
+</details>
+<details id="g-flujo">
+<summary>Stream</summary>
+<p>A source of data that is read in order, in chunks, without knowing beforehand how long it is and,
+in general, without being able to go back. A file can be rewound with <code>lseek</code>; a pipe or
+the terminal cannot.</p>
+<p>The subject forbids <code>lseek</code>, so get_next_line has to treat everything as a stream:
+whatever it reads beyond the <code>'\n'</code> cannot be “given back” to the file and has to be kept
+for the next call.</p>
+</details>
+<details id="g-buffer">
+<summary>Buffer</summary>
+<p>An area of memory where data is left between whoever produces it and whoever uses it. Reading one
+at a time would be one system call per byte; with a buffer you ask for a whole block at once.</p>
+<p>Here there is one per fd, <code>buf[fd]</code>, of <code>BUFFER_SIZE + 1</code> bytes: the + 1
+leaves room for the <code>'\0'</code>. Between calls it holds the remainder left over after the last
+<code>'\n'</code>.</p>
+</details>
+<details id="g-binario">
+<summary>Text file and binary file</summary>
+<p>A text file is a sequence of characters split into lines by <code>'\n'</code>. A binary one (an
+image, an executable) can contain any byte, including 0, which in C is the end of a string.</p>
+<p>The subject declares reading a binary undefined, and you can see why: the
+<code>gnl_</code> functions measure with <code>gnl_strlen</code>, which stops at the first
+<code>'\0'</code>. With the content <code>ab\0cd\nef\n</code> the result depends on
+<code>BUFFER_SIZE</code>: with 1 you get <code>"abcd\n"</code> and <code>"ef\n"</code> (the 0 is
+lost); with 8 only <code>"ab\n"</code>; with 42 only <code>"ab"</code>.</p>
+</details>
+
+<h3>Memory and variables</h3>
+<details id="g-static">
+<summary>Local <code>static</code> variable</summary>
+<p>A variable declared with <code>static</code> inside a function. It is only visible from that
+function, like a local, but it exists for the whole program, like a global: it is initialised once
+(to zero if no value is given) and keeps its contents between calls.</p>
+<p><code>static char *buf[MAX_FD]</code> is the only one in get_next_line. It starts with all 1024
+pointers set to <code>NULL</code>, and each <code>buf[fd]</code> keeps that fd's remainder from one
+call to the next. In <code>nm</code> it shows up as <code>b buf.0</code>: the lowercase
+<code>b</code> means “in <code>.bss</code> and local to the file”.</p>
+</details>
+<details id="g-ambito">
+<summary>Scope and lifetime</summary>
+<p>A variable's <em>scope</em> is where it can be named from; its <em>lifetime</em>, how long it
+exists. They are independent things:</p>
+<table>
+<tr><th>Variable</th><th>Scope</th><th>Lifetime</th></tr>
+<tr><td>local</td><td>the function</td><td>one call</td></tr>
+<tr><td>global</td><td>the whole program</td><td>the whole program</td></tr>
+<tr><td><code>static</code> local</td><td>the function</td><td>the whole program</td></tr>
+</table>
+<p>get_next_line needs the third row: a long lifetime to remember the remainder and a short scope so
+as not to be a global.</p>
+</details>
+<details id="g-global">
+<summary>Global variable</summary>
+<p>A variable declared outside every function. Any file in the program can read and change it, which
+is why it is easy for someone to touch it by accident. At 42 they are almost always forbidden, and
+this subject says so explicitly.</p>
+<p>The repo's tester checks it with <code>nm</code>: a global shows up with an uppercase letter
+(<code>B</code>, <code>D</code>), and get_next_line's static shows up with a lowercase
+<code>b</code>, which does not count.</p>
+</details>
+<details id="g-segmentos">
+<summary>Stack, heap and <code>.bss</code></summary>
+<p>Three areas of a process's memory. The <em>stack</em> holds local variables and cleans itself up
+when each function returns; on Linux it usually measures 8 MB (<code>ulimit -s</code> gives 8192
+KB). The <em>heap</em> is <code>malloc</code>'s memory, which lives until <code>free</code>.
+<code>.bss</code> is the area for globals and statics that start at zero, and it lasts the whole
+program.</p>
+<p>In get_next_line, the <code>buf</code> array is in <code>.bss</code> (1024 pointers, 8 KB) and
+the buffers it points to are on the heap. A local <code>char buf[BUFFER_SIZE]</code> with
+<code>BUFFER_SIZE=10000000</code> would ask for 10 MB of stack and the program would blow up.</p>
+</details>
+<details id="g-heap">
+<summary><code>malloc</code> and <code>free</code></summary>
+<p><code>malloc(n)</code> allocates n bytes on the heap and returns their address, or
+<code>NULL</code> if it cannot. <code>free(p)</code> gives them back. Every allocated block has to be
+freed once, not zero times and not twice.</p>
+<p>The only authorised functions are <code>read</code>, <code>malloc</code> and
+<code>free</code>. Each line returned comes from a <code>malloc</code>, and each pass of
+<code>gnl_strncat</code> allocates a new copy and frees the previous one; with
+<code>BUFFER_SIZE=1</code> that is one allocation per byte of the line.</p>
+</details>
+<details id="g-terminador">
+<summary>Null terminator</summary>
+<p>In C a string is a row of <code>char</code> ending in the byte <code>'\0'</code>. The length is
+not stored: the end is where the zero is, and <code>strlen</code> finds it by counting.</p>
+<p><code>read</code> does not add it, so <code>gnl_read_loop</code> does
+<code>buf[bytes_read] = '\0'</code> after every read. That is why the buffer measures
+<code>BUFFER_SIZE + 1</code>: with <code>BUFFER_SIZE</code> bytes read, the zero goes at position
+<code>BUFFER_SIZE</code>.</p>
+</details>
+<details id="g-null">
+<summary><code>NULL</code> versus an empty string</summary>
+<p><code>NULL</code> is a pointer that points to nothing; <code>""</code> is a real string, a block
+of memory with a single byte, the <code>'\0'</code>. Nothing can be read from the first; the second
+has length 0 and has to be freed if it came from <code>malloc</code>.</p>
+<p>get_next_line uses both: inside, <code>r[0] == '\0'</code> means “there is nothing left”; outside,
+what the caller sees is <code>NULL</code>. An empty line in the file is neither of the two: it is
+<code>"\n"</code>.</p>
+</details>
+<details id="g-aritmetica">
+<summary>Pointer arithmetic</summary>
+<p>Adding an integer to a pointer advances it by that number of elements, and subtracting two
+pointers into the same block gives how many elements there are between them. With
+<code>char</code>, one element is one byte.</p>
+<p>In <code>gnl_split</code>, <code>p</code> points to the <code>'\n'</code> inside
+<code>buf</code>: <code>p - buf</code> is its position and <code>p - buf + 1</code> the length of the
+line with its newline. <code>p + 1</code> is where the remainder begins. With
+<code>buf = "hola\nmun"</code>, <code>p - buf</code> is 4.</p>
+</details>
+<details id="g-propiedad">
+<summary>Memory ownership</summary>
+<p>Who is responsible for freeing each block. C does not check it; it is a contract you have to
+honour from memory: whoever receives ownership frees, and whoever hands it over does not touch the
+pointer again.</p>
+<p>The returned line becomes the caller's. <code>gnl_strncat</code> takes over its first argument
+and frees it, which is why it is always used as <code>r = gnl_strncat(r, …)</code>. The buffer of
+each fd belongs to get_next_line.</p>
+</details>
+<details id="g-realloc">
+<summary><code>realloc</code></summary>
+<p>The libc function that grows (or shrinks) a heap block: it allocates a new one of the requested
+size, copies the contents, frees the old one and returns the new one. If it fails, it returns
+<code>NULL</code> and the old one stays alive.</p>
+<p>It is not authorised, and <code>gnl_strncat</code> plays its role by hand, with one difference:
+if the allocation fails, the original has already been freed. That simplifies the error paths,
+because there is never anything left to free afterwards.</p>
+</details>
+<details id="g-fuga">
+<summary>Memory leak, “definitely lost” and “still reachable”</summary>
+<p>A leak is allocated memory that is never freed. Valgrind distinguishes two cases at the end:
+<em>definitely lost</em>, blocks that nothing points to any more (a real leak), and <em>still
+reachable</em>, blocks that something still points to, for example a static, but that nobody
+freed.</p>
+<p>If an fd is read until <code>NULL</code>, get_next_line leaves everything freed: “in use at exit:
+0 bytes”. If an fd is left halfway, its buffer remains as <em>still reachable</em>.</p>
+</details>
+
+<h3>Compilation and cost</h3>
+<details id="g-preprocesador">
+<summary>Preprocessor, macros and <code>-D</code></summary>
+<p>The preprocessor works on the text of the code before the compiler sees it: it copies in the
+<code>#include</code>s and replaces <em>macros</em> (<code>#define NOMBRE valor</code>) with their
+value. <code>-D NOMBRE=valor</code> on the command line defines a macro as if it were written at the
+top of the file.</p>
+<p><code>cc -D BUFFER_SIZE=42 …</code> turns every <code>BUFFER_SIZE</code> in the code into
+<code>42</code>. The header gives a default value with <code>#ifndef</code>, so it compiles without
+the flag too; the tester checks this (“sin -D BUFFER_SIZE vale 42”).</p>
+</details>
+<details id="g-guarda">
+<summary>Include guard</summary>
+<p>The trio <code>#ifndef X_H</code> / <code>#define X_H</code> / <code>#endif</code> surrounding a
+header. The first time it is included, <code>X_H</code> does not exist, it gets defined and the
+contents are copied; if it is included again in the same <code>.c</code>, it already exists and
+everything is skipped.</p>
+<p><code>get_next_line.h</code> uses <code>GET_NEXT_LINE_H</code>. The same
+<code>#ifndef</code>, without the guard <code>#define</code>, is what sets the default values of
+<code>BUFFER_SIZE</code>, <code>MAX_FD</code> and <code>CHAR_SEP</code>.</p>
+</details>
+<details id="g-enlace">
+<summary><code>static</code> functions and visibility</summary>
+<p>A normal function has <em>external linkage</em>: any other <code>.c</code> in the program can
+call it and its name takes up room in the common space. With <code>static</code> in front, it only
+exists inside its file.</p>
+<p>The helpers in <code>get_next_line.c</code> are not <code>static</code>: in <code>nm</code> they
+show up with an uppercase <code>T</code> (<code>T gnl_split</code>, <code>T gnl_read</code>…). It
+works, but if the program using it had another <code>gnl_read</code> function, linking would
+fail.</p>
+</details>
+<details id="g-cuadratico">
+<summary>Quadratic cost</summary>
+<p>A cost is quadratic when it grows with the square of the size: twice the data, four times the
+work. It usually comes from repeating, for each new element, work proportional to everything that
+came before.</p>
+<p>It happens to get_next_line with long lines: each <code>gnl_strncat</code> copies the whole
+accumulated line to add <code>BUFFER_SIZE</code> bytes. With <code>BUFFER_SIZE=1</code> and a line of
+20 000 bytes that is about 20 000²/2 = 200 million bytes copied. The tester includes that case and it
+passes, but you can feel it.</p>
+</details>
+<details id="g-indeterminado">
+<summary>Undefined behaviour</summary>
+<p>What the subject declares out of contract: you may do anything and it is not evaluated. It is the
+equivalent of undefined behaviour in the C standard, but decided by the subject.</p>
+<p>Here there are two cases: the file changing between calls before EOF is reached, and it being
+binary. Outside those, the function must not terminate unexpectedly: no segfault and no double
+<code>free</code>.</p>
+</details>
+</div>
+
+<div class="card" id="static">
+<h2><span class="ex">static</span>Memory between calls</h2>
+<div class="meta"><span>Submission: <b>get_next_line.c</b>, <b>get_next_line_utils.c</b>, <b>get_next_line.h</b></span><span>Authorised: <b>read, malloc, free</b></span></div>
+<pre><code>char	*get_next_line(int fd)
+{
+	static char	*buf[MAX_FD];
+	char		*p;
+	char		*r;
+
+	if (fd &lt; 0 || fd &gt;= MAX_FD || BUFFER_SIZE &lt;= 0 || !gnl_set_buffer(buf, fd))
+		return (NULL);
+	r = NULL;
+	p = gnl_strchr(buf[fd], CHAR_SEP);
+	if (!p)
+		r = gnl_read(buf[fd], fd);
+	else
+		r = gnl_split(buf[fd], p, r);
+	if (!r || r[0] == '\0')
+	{
+		free(r);
+		free(buf[fd]);
+		buf[fd] = NULL;
+		return (NULL);
+	}
+	return (r);
+}</code></pre>
+<p>A normal local variable lives on <a href="#g-segmentos">the stack</a> and dies when the function returns. A
+<a href="#g-static"><code>static</code></a> one declared inside the function lives as long as the program: it is initialised
+only once (to zero, if you give it no value) and keeps its contents from one call to the next.
+But it is only visible inside <code>get_next_line</code>, so it is not a <a href="#g-global">global</a> variable and
+complies with the subject's ban.</p>
+<p>Here the static is an <em>array of pointers</em>, one per <a href="#g-fd">descriptor</a>: <code>buf[fd]</code> is
+the pending “remainder” of that fd. They all start out as <a href="#g-null"><code>NULL</code></a>, and the first use of each fd
+allocates its <a href="#g-buffer">buffer</a>:</p>
+<pre><code>void	*gnl_set_buffer(char **buf, int fd)
+{
+	if (!buf[fd])
+	{
+		buf[fd] = (char *)malloc(sizeof(char) * (BUFFER_SIZE + 1));
+		if (!buf[fd])
+			return (NULL);
+		buf[fd][0] = '\0';
+		buf[fd][BUFFER_SIZE] = '\0';
+	}
+	return (buf[fd]);
+}</code></pre>
+<p>The logic of the main function has two branches: if the stored remainder <em>already
+contains</em> a newline, there is no need to read anything — just cut (<code>gnl_split</code>).
+Otherwise, more has to be read (<code>gnl_read</code>).</p>
+<p>Watch out: the helper functions in <code>get_next_line.c</code> (<code>gnl_split</code>,
+<code>gnl_read_loop</code>, <code>gnl_read</code>, <code>gnl_set_buffer</code>) are not
+declared <code>static</code> or in the header, so they are <a href="#g-enlace">visible</a> from outside the file.
+It works the same; it just means they occupy those names in the program that links with them.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — The difference between <em><a href="#g-ambito">scope</a></em>
+(who can see a variable) and <em>lifetime</em> (how long it exists). A local has function scope and
+the lifetime of one call; a global, whole-program scope and whole-program lifetime; a
+<code>static</code> local combines function scope with program lifetime.
+It lives in the data segment (<code>.bss</code>, since it is zeroed), not on the stack, and that is
+why it survives. It is C's way of giving a function “memory” without exposing that state to the rest
+of the code.</div>
+</div>
+
+<div class="card" id="buffer">
+<h2><span class="ex">-D</span>BUFFER_SIZE and the preprocessor</h2>
+<div class="meta"><span>Submission: <b>get_next_line.h</b></span><span>Compilation: <b>cc -Wall -Werror -Wextra -D BUFFER_SIZE=42 &lt;files&gt;.c</b></span></div>
+<pre><code># ifndef BUFFER_SIZE
+#  define BUFFER_SIZE 42
+# endif
+
+# ifndef MAX_FD
+#  define MAX_FD 1024
+# endif
+
+# ifndef CHAR_SEP
+#  define CHAR_SEP '\n'
+# endif</code></pre>
+<p><code>-D BUFFER_SIZE=42</code> is the same as putting <code>#define BUFFER_SIZE 42</code> at the
+top of each compiled file. The evaluator and the Moulinette change it to test your function with 1,
+with 9999, with 10000000. The <code>#ifndef</code> provides a default value so that the project
+also compiles without the flag, as the subject demands, without overriding the value if it comes
+from outside.</p>
+<p>The author uses the same pattern for two more macros: <code>MAX_FD</code>, the size of the array
+of <a href="#g-buffer">buffers</a>, and <code>CHAR_SEP</code>, the character that cuts the lines. The latter is a nice
+little oddity: compiling with <code>-D CHAR_SEP="' '"</code> the function would return words
+instead of lines. Watch out with <code>MAX_FD</code>: an fd greater than or equal to 1024 returns <a href="#g-null"><code>NULL</code></a>
+even if it is open; on Linux the limit of <a href="#g-fd">descriptors</a> per process may be higher
+(<code>ulimit -n</code>).</p>
+<p>The <code>BUFFER_SIZE &lt;= 0</code> check at the start of <code>get_next_line</code>
+covers anyone who compiles with <code>-D BUFFER_SIZE=0</code> or negative:
+<code>NULL</code> is returned before allocating anything. And since the buffer is allocated with <a href="#g-heap"><code>malloc</code></a> on
+the heap, a <code>BUFFER_SIZE</code> of 10000000 does not blow up <a href="#g-segmentos">the stack</a>, which is what would happen with a
+local <code>char buf[BUFFER_SIZE]</code>.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That the <a href="#g-preprocesador">preprocessor</a> acts before
+the compiler and that you can talk to it from the command line. And it answers the subject's
+question (“does it work if it is 1? and 10000000? do you know why?”): with 1, the function has to be
+correct when each <a href="#g-read"><code>read</code></a> brings a single byte, and it will be slow; with 10000000, it has to
+tolerate a huge buffer, which would not fit on the stack. The size of the buffer must not change the
+<em>result</em>, only the number of reads.</div>
+</div>
+
+<div class="card" id="ciclo">
+<h2><span class="ex">read</span>Read, accumulate, cut, keep</h2>
+<div class="meta"><span>Submission: <b>get_next_line.c</b></span><span>Authorised: <b>read, malloc, free</b></span></div>
+<p>When the remainder has no <code>'\n'</code>, <code>gnl_read</code> copies it into the line under
+construction <code>r</code>, empties the <a href="#g-buffer">buffer</a> and starts reading:</p>
+<pre><code>char	*gnl_read(char *buf, int fd)
+{
+	char	*r;
+
+	r = gnl_strdup(buf, BUFFER_SIZE + 1);
+	if (!r)
+		return (NULL);
+	buf[0] = '\0';
+	r = gnl_read_loop(buf, fd, r, read(fd, buf, BUFFER_SIZE));
+	return (r);
+}
+
+char	*gnl_read_loop(char *buf, int fd, char *r, ssize_t bytes_read)
+{
+	char	*p;
+
+	while (r &amp;&amp; bytes_read &gt; 0)
+	{
+		buf[bytes_read] = '\0';
+		p = gnl_strchr(buf, CHAR_SEP);
+		if (p)
+		{
+			r = gnl_split(buf, p, r);
+			break ;
+		}
+		else
+		{
+			r = gnl_strncat(r, buf, gnl_strlen(r) + bytes_read);
+			buf[0] = '\0';
+			bytes_read = read(fd, buf, BUFFER_SIZE);
+		}
+	}
+	if (bytes_read &lt; 0)
+	{
+		free(r);
+		return (NULL);
+	}
+	return (r);
+}</code></pre>
+<p>Each pass: <a href="#g-read"><code>read</code></a> does not add <a href="#g-terminador"><code>'\0'</code></a>, so it is added by hand at
+<code>buf[bytes_read]</code> (that is why the buffer measures <code>BUFFER_SIZE + 1</code>). If
+there is no newline in what was read, everything is <em>accumulated</em> in <code>r</code> and we
+read again. If there is one, we <em>cut</em>:</p>
+<pre><code>char	*gnl_split(char *buf, char *p, char *r)
+{
+	char	*q;
+
+	if (!r)
+	{
+		r = gnl_strdup("", 0);
+		if (!r)
+			return (NULL);
+	}
+	q = gnl_strdup(p + 1, gnl_strlen(p));
+	if (!q)
+	{
+		free(r);
+		return (NULL);
+	}
+	r = gnl_strncat(r, buf, gnl_strlen(r) + (p - buf + 1));
+	gnl_strncpy(buf, q, BUFFER_SIZE + 1);
+	free(q);
+	return (r);
+}</code></pre>
+<p><code>p</code> points to the <code>'\n'</code> inside <code>buf</code>. What comes after it
+(<code>p + 1</code>) is copied aside into <code>q</code>; the first
+<code>p - buf + 1</code> bytes (the line with its <code>'\n'</code>) are appended to
+<code>r</code>, and then <code>q</code> is copied back to the start of <code>buf</code>: that is the
+remainder that <em>is kept</em> for the next call. The intermediate copy in <code>q</code> avoids
+copying the buffer over itself.</p>
+<p>The state between calls, with a file <code>"hola\nmundo\nfin"</code> (no final newline) and
+<code>BUFFER_SIZE=8</code>:</p>
+<pre><code>call      buf[fd] on entry    read(fd, buf, 8)      returns      buf[fd] on exit
+-------   -----------------   -------------------   ----------   ----------------
+   1      ""   (just          "hola\nmun"  (8)     "hola\n"     "mun"
+                malloc'd)
+   2      "mun"  no '\n'       "do\nfin"    (6)     "mundo\n"    "fin"
+                               r = "mun" + "do\n"
+   3      "fin"  no '\n'       ""           (0)     "fin"        ""
+                               EOF: r = "fin"
+   4      ""                   ""           (0)     NULL         free → NULL
+
+                 ┌──────────────── static char *buf[MAX_FD] ───────────────┐
+                 │ buf[0]  buf[1]  buf[2]  buf[3]          ...   buf[1023] │
+                 │  NULL    NULL    NULL    │                        NULL  │
+                 └──────────────────────────┼──────────────────────────────┘
+                                            ▼  (heap, BUFFER_SIZE + 1)
+                                          ┌───┬───┬───┬────┬─────────┐
+                                          │ m │ u │ n │ \0 │ ...     │
+                                          └───┴───┴───┴────┴─────────┘</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — To think in <em><a href="#g-flujo">streams</a></em> instead
+of whole files: data arrives in chunks of arbitrary size and the logical boundary (the
+<code>'\n'</code>) almost never coincides with the physical one (the end of the <code>read</code>).
+The solution is always the same trio — a read buffer, an accumulator and a remainder — and you will
+see it again in any code that reads from a socket, a pipe or a parser. It also forces you to handle
+<a href="#g-aritmetica">pointer arithmetic</a> with ease: <code>p - buf</code> is a distance in
+bytes, not an address.</div>
+</div>
+
+<div class="card" id="eof">
+<h2><span class="ex">EOF</span>The end of the file and the last line</h2>
+<div class="meta"><span>Submission: <b>get_next_line.c</b></span><span>Return value: <b>the line read, or NULL when finished or on error</b></span></div>
+<p><a href="#g-read"><code>read</code></a> returns <code>0</code> at <a href="#g-eof">end of file</a> and <code>-1</code> on error. The
+read loop stops on either of them (<code>bytes_read &gt; 0</code>), but tells them apart
+afterwards:</p>
+<ul>
+  <li><strong>EOF with something accumulated</strong> (call 3 in the diagram):
+  <code>r</code> is returned as it is, without <code>'\n'</code>. That is what the subject asks for:
+  the line ends in <code>\n</code> “except if the end of the file has been reached and it does not
+  end with a \n”.</li>
+  <li><strong>EOF with nothing</strong> (call 4): <code>r</code> is the <a href="#g-null">empty string</a>
+  <code>""</code>. <code>get_next_line</code> detects it with <code>r[0] == '\0'</code>, frees
+  the string and also the fd's <a href="#g-buffer">buffer</a>, sets <code>buf[fd] = NULL</code> and returns
+  <code>NULL</code>.</li>
+  <li><strong>Read error</strong>: <code>gnl_read_loop</code> frees <code>r</code> and
+  returns <code>NULL</code>, and <code>get_next_line</code> frees the buffer along the same path.
+  The same happens with an fd that is not open: its buffer is allocated, <code>read</code> fails and
+  it is freed straight away.</li>
+</ul>
+<p>Leaving the buffer as <code>NULL</code> when finished has a practical consequence: if that fd
+number is later reused for another file, it starts clean.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That <code>NULL</code> and
+<code>""</code> are different things (a pointer that points to nothing versus a valid string of
+length zero) and that here the empty string works as an internal “nothing left” signal. And that a
+function that returns <code>NULL</code> “when finished” has to have its state cleaned up at that
+moment: the last call is the one that frees.</div>
+</div>
+
+<div class="card" id="utils">
+<h2><span class="ex">utils</span>Your own string functions</h2>
+<div class="meta"><span>Submission: <b>get_next_line_utils.c</b></span><span>Forbidden: <b>libft</b></span></div>
+<p>Since libft is forbidden, the author rewrites in <code>get_next_line_utils.c</code> the five
+string functions needed, with the <code>gnl_</code> prefix: <code>gnl_strlen</code>,
+<code>gnl_strchr</code>, <code>gnl_strdup</code>, <code>gnl_strncpy</code> and
+<code>gnl_strncat</code>. They are not clones of the libc ones: they are adapted to the project. For
+example, <code>gnl_strlen</code> accepts <a href="#g-null"><code>NULL</code></a> and returns 0, and
+<code>gnl_strdup</code> takes a maximum length and pads with <a href="#g-terminador"><code>'\0'</code></a> to the end.
+The most important one is <code>gnl_strncat</code>, because it does not concatenate in place but
+<em>allocates a new string</em>:</p>
+<pre><code>char	*gnl_strncat(char *dst, char *src, size_t n)
+{
+	char	*r;
+	size_t	l_d;
+	size_t	l_s;
+	size_t	i;
+
+	l_d = gnl_strlen(dst);
+	l_s = gnl_strlen(src);
+	r = gnl_strdup(dst, n);
+	free(dst);
+	if (!r)
+		return (NULL);
+	i = 0;
+	while (i &lt; l_s &amp;&amp; i + l_d &lt; n &amp;&amp; src[i])
+	{
+		r[l_d + i] = src[i];
+		i++;
+	}
+	r[l_d + i] = '\0';
+	return (r);
+}</code></pre>
+<p><code>n</code> is the total length of the result: that is why the calls pass it
+<code>gnl_strlen(r) + bytes_read</code> or <code>gnl_strlen(r) + (p - buf + 1)</code>. The function
+copies <code>dst</code> into a block of <code>n + 1</code> bytes, <strong>frees
+<code>dst</code></strong> and appends <code>src</code> after it.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — To design each function's <em><a href="#g-propiedad">ownership
+contract</a></em>: <code>gnl_strncat</code> “eats” its first argument, and the caller has to replace
+its pointer with the returned one (<code>r = gnl_strncat(r, ...)</code>) and never touch the old one
+again. If the allocation fails, the original has already been freed and
+<code>NULL</code> is returned, so the error propagates up without leaving anything dangling. It is
+the same idea as <a href="#g-realloc"><code>realloc</code></a>, written by hand.</div>
+</div>
+
+<div class="card" id="memoria">
+<h2><span class="ex">valgrind</span>Memory and leaks</h2>
+<div class="meta"><span>Requirement: <b>all heap memory freed, no leaks</b></span><span>Check: <b>valgrind --leak-check=full</b></span></div>
+<p>This is how responsibilities are split:</p>
+<ul>
+  <li>The returned line belongs to the caller: they do the <code>free</code>.</li>
+  <li>Each fd's <a href="#g-buffer">buffer</a> belongs to <code>get_next_line</code>: it is allocated on first use and
+  freed when reaching <a href="#g-eof">EOF</a> or on failure.</li>
+  <li>Every intermediate <a href="#g-heap"><code>malloc</code></a> (<code>q</code> in <code>gnl_split</code>, the copies
+  in <code>gnl_strncat</code>) is freed in the same function or hands <a href="#g-propiedad">ownership</a> to the
+  caller.</li>
+</ul>
+<p>Reading two files alternately to the end, with <code>BUFFER_SIZE</code> of 1, 3, 42 and
+10000000, valgrind reports no <a href="#g-fuga">leak</a>.</p>
+<p>Two things worth being able to explain in the evaluation. First: if the program stops reading an
+fd before reaching EOF, its buffer is still allocated in the static array when the program ends.
+Valgrind shows it as <em>still reachable</em> (there is still a pointer to it), not as
+<em>definitely lost</em>; with the interface the subject fixes there is no way to tell the function
+you are not going to read any more. Second: watch out for <a href="#g-cuadratico">the cost</a>. Each pass without a newline
+does a <code>gnl_strncat</code> that copies the whole accumulated line again, so a line of
+<em>L</em> bytes costs on the order of <em>L² / BUFFER_SIZE</em> copies. With
+<code>BUFFER_SIZE=1</code> and very long lines it shows.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That dynamic memory has an owner, and
+that every pointer leaving a function has to carry written on it (even if only in your head) who
+frees it. That a leak cannot be seen by running the program, only with tools like valgrind. And the
+difference between “lost memory” and “memory that can still be located”, which is exactly the
+situation the static leaves an unfinished fd in.</div>
+</div>
+
+<div class="card" id="bonus">
+<h2><span class="ex">bonus</span>Several descriptors at once</h2>
+<div class="meta"><span>Submission: <b>get_next_line_bonus.c</b>, <b>get_next_line_bonus.h</b>, <b>get_next_line_utils_bonus.c</b></span><span>Requirement: <b>a single static variable</b>, <b>several fds alternately</b></span></div>
+<p>The bonus asks for two things: using a single <a href="#g-static">static</a> variable, and being able to alternate calls on
+fd 3, 4 and 5 without the lines of one getting mixed with those of another. With a single static <a href="#g-buffer">buffer</a>
+shared between them, reading from fd 4 would clobber fd 3's pending remainder.</p>
+<pre><code>	static char	*buf[MAX_FD];
+	...
+	p = gnl_strchr(buf[fd], CHAR_SEP);</code></pre>
+<p>The author's solution is to index by fd: each <a href="#g-fd">descriptor</a> has its own remainder in
+<code>buf[fd]</code>, and they all live inside <em>one</em> static variable, the array. The funny
+thing is that the author already did it this way in the mandatory part, so the
+<code>_bonus</code> files are identical copies of the normal ones; the only difference is the
+<code>#include "get_next_line_bonus.h"</code>. Reading two files alternately you get:</p>
+<pre><code>[hola\n] [uno\n] [mundo\n] [dos\n] [\n] [NULL] ... [sin salto]</code></pre>
+<p>The price of the array is fixed: 1024 pointers (8 KB on 64 bits) in <a href="#g-segmentos"><code>.bss</code></a>,
+even if only one is used. The buffers themselves are only allocated for the fds that are read.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That the state of a function with
+memory has to be indexed by whatever identifies each “client” — here, the fd number. It is the same
+idea as a session table in a server. And that the descriptor number is nothing more than a small
+index the kernel assigns (starting with the lowest free one, normally 3), which lets you use it
+directly as a position in an array.</div>
+</div>
+
+<div class="card" id="preguntas">
+<h2><span class="ex">?</span>Likely evaluation questions</h2>
+<p>What your evaluator is likely to ask, with a short answer and a link to the section where it is
+explained in depth. They are grouped into: the static and the buffer, edge cases, memory, and bonus
+and Norm. Before looking at the answer, try to answer it yourself.</p>
+
+<h3>The static and the buffer</h3>
+<details id="q-static">
+<summary>What is a static variable and why do you need it here?</summary>
+<p>A variable that is only visible inside the function but exists for the whole program, so it keeps
+its value between calls. You need it because a <code>read</code> almost never ends exactly at the
+<code>'\n'</code>: what is left over after it has to be kept for the next call, and a normal local
+would disappear. It is not a global because nobody outside <code>get_next_line</code> can name it.
+→ <a href="#static">static</a></p>
+</details>
+<details id="q-buffer-size">
+<summary>Does it work with <code>BUFFER_SIZE=1</code>? And with 10000000?</summary>
+<p>Yes with both; the tester tries it with 1, 42 and 10000000. With 1 it is correct but slow: one
+<code>read</code> and one copy of the line per byte. With 10000000 it works because the buffer is
+allocated with <code>malloc</code> on the heap; a 10 MB local array would not fit in an 8 MB stack.
+→ <a href="#buffer">-D</a></p>
+</details>
+<details id="q-cero">
+<summary>And with <code>BUFFER_SIZE=0</code> or without <code>-D</code>?</summary>
+<p>With 0 or negative, <code>get_next_line</code> returns <code>NULL</code> before allocating
+anything (<code>BUFFER_SIZE &lt;= 0</code>). Without <code>-D</code>, the header's
+<code>#ifndef</code> sets 42. → <a href="#buffer">-D</a></p>
+</details>
+<details id="q-poco">
+<summary>Do you read as little as possible, as the subject asks?</summary>
+<p>Yes. If the stored remainder already has a <code>'\n'</code>, it is cut without calling
+<code>read</code>. Otherwise, it reads <code>BUFFER_SIZE</code> by <code>BUFFER_SIZE</code> bytes and stops at the
+first block that brings a newline. The whole file is never read. → <a href="#ciclo">read</a></p>
+</details>
+
+<h3>Edge cases</h3>
+<details id="q-ultima">
+<summary>What do you return if the file does not end in <code>'\n'</code>? And for an empty file?</summary>
+<p>The last line without a newline (<code>"fin"</code>) and, on the next call, <code>NULL</code>.
+An empty file gives <code>NULL</code> straight away. An empty line in the middle of the file comes
+out as <code>"\n"</code>, not as <code>NULL</code>. → <a href="#eof">EOF</a></p>
+</details>
+<details id="q-fd-malo">
+<summary>What happens with an invalid fd, a closed one or a directory?</summary>
+<p><code>NULL</code> in all of them. −1 is rejected before anything else; with a closed one or a
+directory, <code>read</code> returns −1, what was accumulated and the fd's buffer are freed, and
+<code>NULL</code> is returned. The tester tries all four cases (−1, 4242 not opened, already closed
+and a directory). → <a href="#eof">EOF</a></p>
+</details>
+<details id="q-stdin">
+<summary>Does it work reading from standard input?</summary>
+<p>Yes: <code>get_next_line(0)</code> is just another fd. With the terminal, each line arrives when
+you press Enter, and Ctrl-D at the start of a line gives EOF. The tester tries it with stdin and
+with a pipe that writes in chunks. → <a href="#g-stdin">standard input</a></p>
+</details>
+<details id="q-binario">
+<summary>And if you read a binary file?</summary>
+<p>The subject declares it undefined. With this implementation, a <code>'\0'</code> inside the data
+cuts the string, because everything is measured with <code>gnl_strlen</code>, and the result depends
+on <code>BUFFER_SIZE</code>. It does not crash, but it loses data. → <a href="#g-binario">text and binary</a></p>
+</details>
+
+<h3>Memory</h3>
+<details id="q-leaks">
+<summary>Are there leaks? Who frees what?</summary>
+<p>The returned line is freed by the caller. Each fd's buffer is freed by
+<code>get_next_line</code> when reaching EOF or on failure. The intermediate blocks
+(<code>q</code> in <code>gnl_split</code>, the copies in <code>gnl_strncat</code>) are freed in the
+same function. Reading until <code>NULL</code>, valgrind ends with 0 bytes in use.
+→ <a href="#memoria">valgrind</a></p>
+</details>
+<details id="q-amedias">
+<summary>And if the program stops reading before the end?</summary>
+<p>That fd's buffer stays allocated in the static. Valgrind marks it as <em>still
+reachable</em>, not as <em>definitely lost</em>, because the static still points to it. With the
+signature <code>char *get_next_line(int fd)</code> there is no way to tell the function you are not
+going to read any more. → <a href="#memoria">valgrind</a></p>
+</details>
+<details id="q-malloc">
+<summary>What happens if a <code>malloc</code> fails halfway through a line?</summary>
+<p>The function that fails frees what it had and returns <code>NULL</code>; the <code>NULL</code>
+goes up to <code>get_next_line</code>, which frees the fd's buffer and returns <code>NULL</code>.
+<code>gnl_strncat</code> frees its input even if the allocation fails, so nothing is left dangling.
+The tester makes different <code>malloc</code>s of one read fail, in separate tests (the 1st, the 2nd, the 4th… out of 21) and finds no leaks.
+→ <a href="#utils">utils</a></p>
+</details>
+
+<h3>Bonus and Norm</h3>
+<details id="q-bonus">
+<summary>How do you read from several fds at once with a single static?</summary>
+<p>The static is an array, <code>buf[MAX_FD]</code>: a single variable with one remainder per fd.
+Each call uses <code>buf[fd]</code> and does not touch the others. The mandatory part was already
+done this way, and the <code>_bonus</code> files only change the <code>#include</code>. → <a href="#bonus">bonus</a></p>
+</details>
+<details id="q-maxfd">
+<summary>What happens with an fd greater than 1023?</summary>
+<p>It returns <code>NULL</code> even if it is open, because it does not fit in the array. On the
+computer where it was tested, <code>ulimit -n</code> gives 1048576, so a process could have much
+higher fds. It can be changed by compiling with <code>-D MAX_FD=…</code>, at the cost of 8 bytes of
+<code>.bss</code> for each extra fd. → <a href="#buffer">-D</a></p>
+</details>
+<details id="q-norma">
+<summary>Why is <code>gnl_read_loop</code> a separate function?</summary>
+<p>Most likely because of the Norm: 25 lines per function at most, and the read loop together with
+the rest of <code>gnl_read</code> would go over that. It is split in two and the first
+<code>read</code> is passed as an argument. The helpers are not <code>static</code>, and the
+evaluator may ask about it: they work the same, but they are visible from other files.
+→ <a href="#static">static</a></p>
+</details>
+</div>
+
+<footer>42.zenidx.com — get_next_line · <a href="../../index.html#cursus">← back to the contents</a></footer>
+</div>
+<script src="../../../toc.js?v=20261226" defer></script>
+</body>
+</html>

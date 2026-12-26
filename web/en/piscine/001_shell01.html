@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shell 01 — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../index.html">Home</a>
+      <a href="../index.html#piscine" class="active">Piscine</a>
+      <a href="../index.html#cursus">Cursus</a>
+      <a href="../outercore.html">Outer core</a>
+      <a href="../galaxia.html">Galaxy</a>
+      <a href="../zen.html">Zen system</a>
+      <a class="lang" href="../../piscine/001_shell01.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>C Piscine — Shell 01</h1>
+<p class="sub">Second round: here you no longer create files, you <strong>process</strong> them —
+pipes, filters, environment variables and the commands that turn the terminal into an assembly
+line. 9 exercises (ex00–ex08).</p>
+
+<ul class="toc">
+  <li><a href="#glosario">G — Theory glossary</a></li>
+  <li><a href="#ex00">ex00 — Exam</a></li>
+  <li><a href="#ex01">ex01 — print_groups</a></li>
+  <li><a href="#ex02">ex02 — find_sh</a></li>
+  <li><a href="#ex03">ex03 — count_files</a></li>
+  <li><a href="#ex04">ex04 — MAC</a></li>
+  <li><a href="#ex05">ex05 — Can you create it?</a></li>
+  <li><a href="#ex06">ex06 — Skip</a></li>
+  <li><a href="#ex07">ex07 — r_dwssap</a></li>
+  <li><a href="#ex08">ex08 — add_chelou</a></li>
+  <li><a href="#preguntas">? — Likely questions</a></li>
+</ul>
+
+<div class="trasfondo"><b>The introduction</b> — If Shell 00 opened with Mike Oldfield, Shell 01
+opens with… the complete Wikipedia article on the <strong>European otter</strong> (Lutra lutra):
+its two-layer fur, its 5–15 kg, its dens with an underwater entrance. The subject's conclusion,
+verbatim: “Otters are adorable”. None of this is used in any exercise. Gratuitous absurdity in the
+prologues is a tradition of 42 subjects — and a first reading filter:
+learn to tell the decorative from the graded.</div>
+
+<div class="card" id="glosario">
+<h2><span class="ex">G</span>Theory glossary</h2>
+<p>Shell 01 takes many pieces of Unix for granted: how text travels from one command to another,
+what the shell does with quotes and <code>$</code>, and half a dozen text tools. Here is
+each one explained from scratch, with an example taken from the exercises themselves (the outputs
+have been run). In the rest of the page, the first time one of these terms appears in each
+card it carries a link to its entry.</p>
+
+<h3>Streams and pipes</h3>
+<details id="g-flujos">
+<summary>Standard input, standard output and standard error</summary>
+<p>Every Unix program starts with three open channels: <em>standard input</em>
+(stdin, descriptor 0), which it reads from; <em>standard output</em> (stdout, descriptor 1), where
+it writes its results; and <em>standard error</em> (stderr, descriptor 2), for error
+messages. By default stdin is the keyboard and both outputs are the screen, but the shell can
+connect them to files (<code>&gt;</code>, <code>&lt;</code>) or to other programs
+(<code>|</code>).</p>
+<p>Almost all the commands in this module read from stdin if you don't give them a file: <code>tr</code>,
+<code>sed</code>, <code>awk</code>, <code>sort</code>, <code>rev</code>, <code>wc</code>. That is why
+they can be chained. The Moulinette compares what your script leaves on stdout.</p>
+</details>
+<details id="g-pipe">
+<summary>Pipe (<code>|</code>)</summary>
+<p><code>a | b</code> runs both commands at once and connects the standard output of
+<code>a</code> to the standard input of <code>b</code>: what <code>a</code> prints doesn't appear
+on screen, <code>b</code> reads it. You can chain as many as you like, and the whole chain
+is called a <em>pipeline</em>.</p>
+<pre><code>$ printf 'b\na\nc\n' | sort -r
+c
+b
+a</code></pre>
+<p>It is the central piece of the module: ex01 has three stages and ex07, eight. stderr doesn't go
+through the pipe; only stdout does.</p>
+<p><b>Where it comes from:</b> the idea is Doug McIlroy's, at Bell Labs; Ken Thompson added it to
+Unix in 1973, along with the vertical bar to write it.</p>
+</details>
+<details id="g-filtro">
+<summary>Filter</summary>
+<p>A program that reads text from stdin, transforms it and writes the result to stdout, without
+asking anything or saving anything. <code>grep</code> removes lines, <code>cut</code> keeps
+columns, <code>tr</code> changes characters, <code>sort</code> sorts, <code>rev</code> reverses.
+Each one does a single thing, and big problems are solved by lining several up with
+pipes. This is the so-called <em>Unix philosophy</em>: “write programs that do one thing and do it
+well, and that work together”.</p>
+</details>
+<details id="g-salto">
+<summary>Newline (<code>\n</code>) and <code>cat -e</code></summary>
+<p>The end of a line isn't “nothing”: it is a byte, 10 in ASCII, written
+<code>\n</code>. <code>printf 'hiya'</code> produces 4 bytes and <code>printf 'hiya\n'</code>, 5.
+Since the newline can't be seen, the subject pipes outputs through <code>cat -e</code>, which draws
+a <code>$</code> at every line ending:</p>
+<pre><code>$ printf 'hiya\n' | cat -e
+hiya$</code></pre>
+<p>If in an example the <code>$&gt;</code> prompt appears stuck to the output, as in ex01, ex05 and
+ex07, there is no trailing newline. The Moulinette compares byte by byte, so one <code>\n</code>
+too many or too few is a fail.</p>
+</details>
+
+<h3>The shell</h3>
+<details id="g-script">
+<summary>Shell script, <code>/bin/sh</code> and execute permission</summary>
+<p>A script is a text file with commands, the same ones you would type by hand, that a
+<em>shell</em> (the command interpreter) reads and runs from top to bottom. There are several
+shells: bash, zsh, dash… The subject requires those in this module to work with
+<code>/bin/sh</code>, the basic POSIX shell (on Ubuntu, <code>/bin/sh</code> is dash), so
+bash-specific extras don't count.</p>
+<p>There are two ways to launch it: <code>sh find_sh.sh</code>, which only needs to be able to read
+it, or <code>./find_sh.sh</code>, as in the subject's examples, which also needs execute
+permission (<code>chmod +x</code>); without it you get <code>Permission denied</code>. A first line
+<code>#!/bin/sh</code> (the <em>shebang</em>) says which interpreter to run it with in that second
+case; if it is missing, the same shell you launch it from runs it. The scripts in this repo don't
+have one.</p>
+</details>
+<details id="g-variable">
+<summary>Environment variables and <code>$</code> expansion</summary>
+<p>An environment variable is a name=value pair that a process inherits from the one that launched
+it. That is how you pass data to a script without arguments: the Moulinette does something like
+<code>FT_USER=daemon ./print_groups.sh</code>, and inside the script <code>$FT_USER</code> is
+<code>daemon</code>.</p>
+<p>Writing <code>$NAME</code> (or <code>${NAME}</code>) is an <em>expansion</em>: before
+running the line, the shell replaces that piece with the value. The braces mark where the name
+ends, as in <code>"${FT_LINE1},${FT_LINE2}p"</code> from ex07, which with
+<code>FT_LINE1=7</code> and <code>FT_LINE2=15</code> becomes <code>7,15p</code> before
+reaching <code>sed</code>. This module uses <code>FT_USER</code>, <code>FT_LINE1</code>,
+<code>FT_LINE2</code>, <code>FT_NBR1</code> and <code>FT_NBR2</code>.</p>
+</details>
+<details id="g-comodin">
+<summary>Wildcards (<code>*</code>, <code>?</code>)</summary>
+<p>Before running a command, the shell looks for words with <code>*</code> (any sequence
+of characters) or <code>?</code> (any single character) and replaces them with the matching file
+names in the directory. It is the shell itself that does this, not the command. If nothing matches,
+<code>sh</code> leaves the word as it is:</p>
+<pre><code>$ echo *.sh       # in a directory with a.sh
+a.sh
+$ echo *.zzz
+*.zzz</code></pre>
+<p>That's why in ex02 the pattern goes in quotes, <code>find . -name '*.sh'</code>:
+<code>find</code> has to receive the text <code>*.sh</code>, not the list of files in the current
+directory. And that's why the ex05 name, full of <code>*</code> and <code>?</code>, can't be typed
+without quotes.</p>
+</details>
+<details id="g-comillas">
+<summary>Single quotes, double quotes and backslash</summary>
+<p>They are the way to tell the shell “don't interpret this”. There are three levels:</p>
+<ul>
+<li><b>Single quotes</b> <code>'…'</code>: nothing is interpreted, not <code>$</code>, not
+<code>*</code>, not <code>\</code>. The only limitation is that there can't be another single
+quote inside.</li>
+<li><b>Double quotes</b> <code>"…"</code>: <code>$</code> and
+<code>$( )</code> are still expanded, but not wildcards or spaces, and <code>\</code> is only
+special before <code>$</code>, <code>`</code>, <code>"</code>, <code>\</code> and the
+newline.</li>
+<li><b>Backslash</b> <code>\</code> outside quotes: protects only the next
+character.</li>
+</ul>
+<pre><code>$ X=42; echo '$X' "$X"
+$X 42</code></pre>
+<p>Double quotes around a variable (<code>"$FT_USER"</code>) make its value
+arrive whole as a single argument even if it has spaces or asterisks. The ex05 name combines
+everything: it goes in single quotes, and each single quote in the name is written
+<code>'\''</code> (close, escaped quote, open).</p>
+</details>
+<details id="g-sustitucion">
+<summary>Command substitution <code>$( )</code></summary>
+<p><code>$(command)</code> runs the command and puts in its place what it printed (stripping the
+trailing newlines). It is used to store a result in a variable:</p>
+<pre><code>$ echo "today: $(echo one two | tr ' ' '-')"
+today: one-two</code></pre>
+<p>In ex08, <code>n1=$(printf '%s' "$FT_NBR1" | sed …)</code> stores in <code>n1</code> the number
+already translated to normal digits, to use it later in the <code>bc</code> line.</p>
+</details>
+
+<h3>Text tools</h3>
+<details id="g-regex">
+<summary>Regular expression and the <code>^</code> and <code>$</code> anchors</summary>
+<p>A regular expression (regex) is a pattern that describes a set of strings. It is used by
+<code>grep</code>, <code>sed</code> and <code>awk</code>. The pieces in this module: an ordinary
+character stands for itself; <code>.</code> is any character; <code>*</code> repeats the
+previous item zero or more times (so <code>.*</code> is “anything”); <code>\.</code> is a
+literal dot; <code>^</code> anchors to the start of the line and <code>$</code> to the end.</p>
+<p>Examples from the module: <code>^#</code> are the lines starting with <code>#</code> (ex07),
+<code>\.sh$</code> is “.sh” right at the end (ex02) and <code>.*/</code> is everything up to the last
+slash, because <code>*</code> eats as much as it can. Careful: the <code>*</code> of a regex and the
+shell <a href="#g-comodin">wildcard</a> look alike but are not the same thing.</p>
+</details>
+<details id="g-sed">
+<summary><code>sed</code> and the <code>s/…/…/</code> substitution</summary>
+<p><code>sed</code> (<em>stream editor</em>) applies editing commands to each line it receives.
+The most used is <code>s/pattern/replacement/</code>: it changes the first match of the pattern; with
+<code>g</code> at the end (<code>s/…/…/g</code>), all of them. Several commands are separated with
+<code>;</code>, and the <code>/</code> separator can be another character, such as <code>|</code>:</p>
+<pre><code>$ echo ./sub/file2.sh | sed 's|.*/||; s|\.sh$||'
+file2</code></pre>
+<p>With <code>-n</code> it prints nothing except what you ask for with <code>p</code>:
+<code>sed -n '2,3p'</code> outputs only lines 2 and 3, which is what ex07 does with
+<code>FT_LINE1</code> and <code>FT_LINE2</code>.</p>
+</details>
+<details id="g-awk">
+<summary><code>awk</code>: pattern, action, fields and <code>NR</code></summary>
+<p><code>awk</code> is a small language for processing text line by line. An awk program is
+a list of <code>pattern {action}</code>: for each line that satisfies the pattern the action is
+run. If the pattern is missing, it applies to all lines; if the action is missing, the line is
+printed. awk also splits each line into <em>fields</em> separated by spaces: <code>$1</code>,
+<code>$2</code>… and counts the lines in <code>NR</code> (<em>number of records</em>).</p>
+<pre><code>$ printf '  ether 52:54:00:12:34:56  txqueuelen 1000\n' | awk '/ether/ {print $2}'
+52:54:00:12:34:56
+$ printf 'one\ntwo\nthree\nfour\n' | awk 'NR % 2 == 1'
+one
+three</code></pre>
+<p>The first is ex04 (the leading spaces don't count as a field) and the second, ex06.</p>
+<p><b>Where it comes from:</b> the name is the initials of its authors, Aho, Weinberger and Kernighan,
+who wrote it at Bell Labs in 1977.</p>
+</details>
+<details id="g-campo">
+<summary>Field and delimiter (<code>cut</code>)</summary>
+<p>Many text files are tables: each line is a record and a fixed character, the
+<em>delimiter</em>, separates its <em>fields</em>. <code>cut -d: -f1</code> splits each line at
+<code>:</code> and keeps the first field:</p>
+<pre><code>$ echo 'root:x:0:0:root:/root:/bin/bash' | cut -d: -f1
+root</code></pre>
+<p>Unlike awk, cut doesn't merge delimiters: two <code>:</code> in a row are an empty field
+in between. That is what you need with <a href="#g-passwd"><code>/etc/passwd</code></a>.</p>
+</details>
+<details id="g-tr">
+<summary><code>tr</code>: changing or deleting characters</summary>
+<p><code>tr</code> (<em>translate</em>) works character by character, not with words or
+patterns. <code>tr 'abc' 'xyz'</code> changes every a to x, every b to y and every c to z;
+<code>tr -d 'abc'</code> deletes those characters.</p>
+<pre><code>$ echo "a b c" | tr ' ' ','
+a,b,c</code></pre>
+<p>In ex01 it does both: changes spaces to commas and deletes the final <code>\n</code>. In ex07
+it changes newlines to <code>@</code> to get everything on one line, and <code>sed</code>
+finishes the job.</p>
+</details>
+<details id="g-find">
+<summary><code>find</code>: conditions and actions</summary>
+<p><code>find</code> walks a directory and all its subdirectories and, for each entry, evaluates
+an expression. <em>Conditions</em> are true or false: <code>-type f</code> (regular
+file), <code>-type d</code> (directory), <code>-name '*.sh'</code> (the name matches the
+pattern). Placed one after another they are joined with “and”; <code>-o</code> is “or”. If no
+action is given, it prints the path of whatever satisfies the expression, one per line and starting
+with <code>.</code> itself.</p>
+<p>A symbolic link is neither <code>-type f</code> nor <code>-type d</code> (it is
+<code>-type l</code>), so neither ex02 nor ex03 counts it.</p>
+</details>
+
+<h3>System and numbers</h3>
+<details id="g-grupo">
+<summary>User, group and <code>id</code></summary>
+<p>Unix identifies each user with a number (UID) and a name. <em>Groups</em> are
+sets of users that share permissions: each user has a primary group and can belong
+to others (on Ubuntu, for instance, <code>sudo</code> or <code>adm</code>). <code>id user</code>
+shows everything; <code>id -G</code> only the group numbers and <code>id -Gn</code> their names,
+separated by spaces. In ex01, for <code>FT_USER=daemon</code> the subject expects
+<code>daemon,bin</code>; the list depends on each machine.</p>
+</details>
+<details id="g-passwd">
+<summary><code>/etc/passwd</code></summary>
+<p>The file where Unix keeps the list of accounts, one per line, with seven fields separated by
+<code>:</code>: name, password (today always <code>x</code>: the real one, encrypted, is in
+<code>/etc/shadow</code>), UID, GID, description, home directory and shell. It may have comment
+lines starting with <code>#</code> (on macOS, the first ones). ex07 works only with the
+first field, the name.</p>
+</details>
+<details id="g-mac">
+<summary>MAC address and network interface</summary>
+<p>An <em>interface</em> is each point through which the machine connects to a network: the Ethernet
+card, the wifi, the <code>lo</code> loopback, the virtual interfaces created by virtual
+machines or Docker. The <em>MAC address</em> is the 48-bit identifier of an interface,
+written as six bytes in hexadecimal: <code>52:54:00:12:34:56</code>. The first three bytes
+identify the manufacturer. <code>ifconfig</code> shows it on the line starting with
+<code>ether</code>; <code>lo</code> doesn't have one.</p>
+</details>
+<details id="g-base">
+<summary>Number base</summary>
+<p>A base is how many symbols are used to write numbers. In base 10 there are ten (0–9) and each
+position is worth ten times more than the one to its right; in base 5 there are five and each
+position is worth five times more: <code>10</code> in base 5 is 5 and <code>4321</code> in base 5 is
+4·125 + 3·25 + 2·5 + 1 = 586. From base 11 on you need new symbols, and by convention
+letters are used: A = 10, B = 11, C = 12…</p>
+<p>The symbols are a convention: nothing stops you from using <code>'</code>, <code>\</code>,
+<code>"</code>, <code>?</code>, <code>!</code> instead of 0–4. That's all there is that's odd about
+ex08: the first example, translated, is <code>10321201</code> (88926) plus <code>14120222</code>
+(145062) in base 5, which add up to 233988, which in base 13 is written <code>82671</code> and, with
+the output alphabet, <code>Salut</code>.</p>
+</details>
+<details id="g-bc">
+<summary><code>bc</code>, the shell calculator</summary>
+<p><code>bc</code> reads operations from stdin and writes the result. It works with integers of
+any size and has two special variables: <code>ibase</code>, the base in which it reads
+numbers, and <code>obase</code>, the base in which it writes them.</p>
+<pre><code>$ echo "obase=16; 255" | bc
+FF
+$ echo "obase=13; ibase=5; 4 + 4" | bc
+8
+$ echo "ibase=5; obase=13; 4 + 4" | bc
+10</code></pre>
+<p>The third is the trap: once <code>ibase=5</code> is set, the <code>13</code> in
+<code>obase=13</code> is read in base 5 and is worth 8, so the result comes out in base 8. That's why
+ex08 sets <code>obase</code> first. For bases larger than 10, bc uses the digits 0–9 and the
+letters A–F.</p>
+</details>
+<details id="g-modulo">
+<summary>The <code>%</code> operator (remainder)</summary>
+<p><code>a % b</code> is the remainder of dividing <code>a</code> by <code>b</code>: 7 % 2 = 1,
+8 % 2 = 0. With <code>% 2</code> you tell even (remainder 0) from odd (remainder 1). In ex06,
+<code>NR % 2 == 1</code> selects lines 1, 3, 5…, and in ex07, <code>NR % 2 == 0</code>,
+lines 2, 4, 6…</p>
+</details>
+<details id="g-moulinette">
+<summary>Moulinette</summary>
+<p>42's automatic grader (in French, the food mill). After the peer evaluation, it
+runs your scripts with its own environment variables and compares the output with the expected one,
+byte by byte, with no room for argument. Working “on your machine with your user” isn't enough: it
+has to give exactly the requested output with other data. Nor can the repository contain files
+that the subject doesn't ask for.</p>
+</details>
+</div>
+
+<div class="card" id="ex00">
+<h2><span class="ex">ex00</span>Exam</h2>
+<div class="meta"><span>Deliverable: none</span></div>
+<p>The only exercise without code: sign up for Friday's exam — for the <strong>event</strong> in
+the agenda <em>and</em> for the Exam00 <strong>project</strong>. The subject asks you to check it
+twice, and then three times. It isn't humour (well, not only): every piscine there are people who do
+the whole week of exercises and find out on Friday that they aren't registered for the exam. At 42,
+bureaucracy is also part of the system — Vogsphere doesn't forgive.</p>
+</div>
+
+<div class="card" id="ex01">
+<h2><span class="ex">ex01</span>print_groups</h2>
+<div class="meta"><span>Deliverable: <b>print_groups.sh</b></span></div>
+<p>Show the groups of the user given in the <a href="#g-variable">environment variable</a> <code>FT_USER</code>,
+separated by commas, without spaces.</p>
+<pre><code>id -Gn "$FT_USER" | tr ' ' ',' | tr -d '\n'</code></pre>
+<ul>
+<li><code><a href="#g-grupo">id -Gn user</a></code> — prints the names (<code>-n</code>) of all the user's groups
+(<code>-G</code>), separated by spaces.</li>
+<li><a href="#g-tr"><code>tr ' ' ','</code></a> — changes each space into a comma.</li>
+<li><code>tr -d '\n'</code> — removes <a href="#g-salto">the final newline</a>: in the subject's example the prompt
+appears stuck to the output (<code>…libvirt$&gt;</code>), a sign that there is no <code>\n</code>.</li>
+</ul>
+<p>First appearance of two key ideas of the module: scripts are parameterised through
+<strong>environment variables</strong> (the <a href="#g-moulinette">Moulinette</a> exports <code>FT_USER</code> before running),
+and <code>tr</code> is the cheapest character transformer on the system.</p>
+</div>
+
+<div class="card" id="ex02">
+<h2><span class="ex">ex02</span>find_sh</h2>
+<div class="meta"><span>Deliverable: <b>find_sh.sh</b></span></div>
+<p>Find all the <code>.sh</code> files in the current directory and subdirectories and show only the
+name, without path or extension.</p>
+<pre><code>find . -type f -name '*.sh' | sed 's|.*/||; s|\.sh$||'</code></pre>
+<p><a href="#g-find"><code>find</code></a> locates (<code>./sub/file2.sh</code>) and <a href="#g-sed"><code>sed</code></a> trims with two
+chained substitutions: <code>s|.*/||</code> deletes everything up to the last slash (path gone) and
+<code>s|\.sh$||</code> deletes the extension <a href="#g-regex">anchored at the end</a>. A style detail: using <code>|</code>
+as the sed delimiter avoids the backslash dance when working with paths — the classic unreadable
+<code>s/\/path\/…//</code>.</p>
+</div>
+
+<div class="card" id="ex03">
+<h2><span class="ex">ex03</span>count_files</h2>
+<div class="meta"><span>Deliverable: <b>count_files.sh</b></span></div>
+<p>Count regular files and directories (including <code>.</code>) from the current directory
+downwards.</p>
+<pre><code>find . -type f -o -type d | wc -l</code></pre>
+<p><a href="#g-find"><code>find</code></a> with two conditions joined by <code>-o</code> (OR) emits one line per
+match — and <code>.</code> is always the first —, and <code>wc -l</code> counts them.
+The <em>generator | counter</em> pattern is daily bread in Unix: you don't count "by hand",
+you produce a stream and measure it. (A wink from the subject: the sample output is, of course,
+<code>42</code>.)</p>
+</div>
+
+<div class="card" id="ex04">
+<h2><span class="ex">ex04</span>MAC</h2>
+<div class="meta"><span>Deliverable: <b>MAC.sh</b></span></div>
+<p>Show the machine's <a href="#g-mac">MAC addresses</a>, one per line.</p>
+<pre><code>ifconfig | awk '/ether/ {print $2}'</code></pre>
+<p>In the output of <code>ifconfig</code>, each physical interface has a line
+<code>ether xx:xx:xx:xx:xx:xx …</code>. The <a href="#g-awk"><code>awk</code></a> one-liner does both things at
+once: <code>/ether/</code> filters those lines and <code>{print $2}</code> prints their second field,
+the MAC. It is awk's introductory exercise: pattern + action, with fields already split for free.
+(The modern alternative would be <code>ip link | awk '/link\/ether/ {print $2}'</code> —
+but the subject rules: <code>man ifconfig</code>.)</p>
+</div>
+
+<div class="card" id="ex05">
+<h2><span class="ex">ex05</span>Can you create it?</h2>
+<div class="meta"><span>Deliverable: <b>"\?$*'MaRViN'*$?\"</b></span></div>
+<p>Create a file containing exactly <code>42</code> (2 bytes, <a href="#g-salto">no newline</a>) whose name
+is, literally:</p>
+<pre><code>"\?$*'MaRViN'*$?\"</code></pre>
+<pre><code>$ printf '42' &gt; '"\?$*'\''MaRViN'\''*$?\"'</code></pre>
+<p>The name is an anti-shell mine: double quotes, backslashes, <code>$</code>, <a href="#g-comodin"><code>*</code></a>,
+<code>?</code> and single quotes — all with special meaning. The solution is to understand
+<a href="#g-comillas"><strong>quoting</strong></a> once and for all: inside single quotes <em>nothing</em> is interpreted… except the
+single quote itself, which can't appear. The <code>'\''</code> trick closes the string, inserts
+an escaped quote and reopens it. To Unix the name is simply valid: any byte except
+<code>/</code> and NUL can be part of a file name. (On Windows/NTFS this file
+just can't exist — <code>"</code>, <code>*</code> and <code>?</code> are forbidden.)</p>
+<div class="trasfondo"><b>MaRViN</b> — Marvin, the Paranoid Android from <em>The Hitchhiker's Guide
+to the Galaxy</em>: a robot with "a brain the size of a planet" condemned to
+trivial tasks… such as being used as an impossible file name. The piscine's second reference to
+Douglas Adams, and it won't be the last.</div>
+</div>
+
+<div class="card" id="ex06">
+<h2><span class="ex">ex06</span>Skip</h2>
+<div class="meta"><span>Deliverable: <b>skip.sh</b></span></div>
+<p>Run <code>ls -l</code> but showing only every other line, starting with the
+first.</p>
+<pre><code>ls -l | awk 'NR % 2 == 1'</code></pre>
+<p><a href="#g-awk"><code>NR</code></a> is the line number awk keeps count of. The condition
+<code>NR % 2 == 1</code> <a href="#g-modulo">(odd)</a> selects 1st, 3rd, 5th… and, since there is no <code>{…}</code> block,
+awk applies its default action: print. A complete program in 11 characters. The equivalent
+sed version — <code>sed -n 'p;n'</code> — also fits in a tweet; choosing the tool is
+part of the learning.</p>
+</div>
+
+<div class="card" id="ex07">
+<h2><span class="ex">ex07</span>r_dwssap</h2>
+<div class="meta"><span>Deliverable: <b>r_dwssap.sh</b></span></div>
+<p>The module's big <a href="#g-pipe">pipeline</a>. On <a href="#g-passwd"><code>/etc/passwd</code></a>: remove comments, keep
+every other line (starting with the second), reverse each user name, sort them in reverse
+alphabetical order, keep those falling between lines <code>FT_LINE1</code> and
+<code>FT_LINE2</code>, join them with <code>", "</code> and end with a period.</p>
+<pre><code>grep -v '^#' /etc/passwd | awk 'NR % 2 == 0' | cut -d: -f1 \
+  | rev | sort -r | sed -n "${FT_LINE1},${FT_LINE2}p" \
+  | tr '\n' '@' | sed 's/@$/./; s/@/, /g'</code></pre>
+<p>Seven stages, each a minimal command that does a single thing:</p>
+<ol>
+<li><a href="#g-regex"><code>grep -v '^#'</code></a> — comments out.</li>
+<li><code>awk 'NR%2==0'</code> — even lines (the "every other one, starting with the second").</li>
+<li><a href="#g-campo"><code>cut -d: -f1</code></a> — first field of each line (the user; <code>:</code> separates
+passwd's 7 fields).</li>
+<li><code>rev</code> — reverses each line character by character.</li>
+<li><code>sort -r</code> — reverse alphabetical order.</li>
+<li><code>sed -n "${FT_LINE1},${FT_LINE2}p"</code> — prints only the requested line range
+(<a href="#g-sed">sed</a> accepts numeric ranges directly).</li>
+<li><a href="#g-tr"><code>tr</code></a> + final <code>sed</code> — replaces newlines with a marker, turns the
+last one into <code>.</code> and the rest into <code>", "</code>.</li>
+</ol>
+<p>It is the thesis of the whole module: seemingly convoluted problems break down into trivial <a href="#g-filtro">filters</a>
+connected by pipes. The subject warns: “follow the steps exactly in the order
+given” — swapping the order of the sort and the range cut gives different results.</p>
+<div class="trasfondo"><b>The name</b> — <code>r_dwssap</code> is <code>passwd_r</code> written
+backwards: the exercise describes itself (passwd + reverse). Reading names backwards is a national
+sport at 42.</div>
+</div>
+
+<div class="card" id="ex08">
+<h2><span class="ex">ex08</span>add_chelou</h2>
+<div class="meta"><span>Deliverable: <b>add_chelou.sh</b></span></div>
+<p>The final boss. Add two numbers that arrive in <a href="#g-variable">environment variables</a>, each written in an
+<a href="#g-base">invented base</a>, and show the result in a third invented base:</p>
+<ul>
+<li><code>FT_NBR1</code> comes in base 5 with the symbols <code>' \ " ? !</code> (that is:
+<code>'</code>=0, <code>\</code>=1, <code>"</code>=2, <code>?</code>=3, <code>!</code>=4).</li>
+<li><code>FT_NBR2</code> comes in base 5 with the symbols <code>m r d o c</code>.</li>
+<li>The result is written in base 13 with the symbols <code>g t a i o &nbsp; l u S n e m f</code>
+(yes, the sixth symbol is a space).</li>
+</ul>
+<pre><code>n1=$(printf '%s' "$FT_NBR1" | sed "s/'/0/g; s/\\\\/1/g; s/\"/2/g; s/?/3/g; s/!/4/g")
+n2=$(printf '%s' "$FT_NBR2" | sed 's/m/0/g; s/r/1/g; s/d/2/g; s/o/3/g; s/c/4/g')
+echo "obase=13; ibase=5; $n1 + $n2" | bc \
+  | sed 's/0/g/g; s/1/t/g; s/2/a/g; s/3/i/g; s/4/o/g; s/5/ /g;
+         s/6/l/g; s/7/u/g; s/8/S/g; s/9/n/g; s/A/e/g; s/B/m/g; s/C/f/g'</code></pre>
+<p>The key is realising that a "weird base" is just a change of alphabet: with
+<a href="#g-sed"><code>sed</code></a> you translate the symbols into normal digits, <strong><a href="#g-bc"><code>bc</code></a></strong>
+(Unix's arbitrary precision calculator) does the actual base conversion and addition
+(<code>ibase=5</code>, <code>obase=13</code> — obase is set first, while input is still read in
+decimal), and a final <code>sed</code> translates the result digits (0–9, A, B, C — that's how
+bc prints bases up to 16) into the final alphabet. The chosen symbols (<code>\</code>,
+<code>"</code>, <code>?</code>…) also force you to revisit the <a href="#g-comillas">quoting</a> from ex05: escaping the
+backslash <em>inside</em> a sed <em>inside</em> double quotes takes some doing
+(<code>s/\\\\/1/g</code>).</p>
+<p>And aren't the alphabets arbitrary? The output one, read with its 13 symbols in order of value,
+spells <strong>"gtaio luSnemf"</strong> — an anagram of <em>"Salut mon eg…"</em>; in fact the
+subject's first example gives <code>Salut</code> ("hello" in French) as the result. The whole
+exercise is set up so that the result says hi.</p>
+<div class="trasfondo"><b>The name</b> — <em>chelou</em> is <em>verlan</em> (French slang that
+inverts syllables) for <em>louche</em>: "weird", "shady". Literally: "weird addition". Verlan is to
+French what <code>r_dwssap</code> is to passwd — even the subject's slang reverses things.</div>
+</div>
+
+<div class="card" id="preguntas">
+<h2><span class="ex">?</span>Likely evaluation questions</h2>
+<p>What your evaluator is likely to ask, with a short answer and the link to where it is
+explained. In Shell 01 almost everything is defended by running it: have a test folder ready with
+a few <code>.sh</code> files and know how to change environment variables on the command line itself.
+They are grouped into: the commands, edge cases and submission. Before looking at the answer, try
+answering yourself.</p>
+
+<h3>The commands</h3>
+<details id="q-pipe">
+<summary>What exactly does the <code>|</code> in print_groups do?</summary>
+<p>It connects the standard output of one command to the standard input of the next, and the three
+commands run at once. <code>id -Gn</code> writes the groups separated by spaces,
+the first <code>tr</code> receives them and changes spaces to commas, and the second deletes the
+newline. Only stdout goes through: errors still show up on screen.
+→ <a href="#g-pipe">pipe</a>, <a href="#ex01">ex01</a></p>
+</details>
+<details id="q-tr-n">
+<summary>Why do you remove the newline in print_groups?</summary>
+<p>Because the subject's example shows it that way: the prompt comes out stuck to the list
+(<code>…libvirt$&gt;</code>). The Moulinette compares byte by byte and the <code>\n</code> is one
+more byte. find_sh and count_files, on the other hand, do keep it: in their examples with
+<code>cat -e</code> each line ends in <code>$</code>. → <a href="#g-salto">newline</a>, <a href="#ex01">ex01</a></p>
+</details>
+<details id="q-sed">
+<summary>Explain the <code>sed</code> in find_sh.</summary>
+<p>It is two substitutions in a row, with <code>|</code> as separator so the slashes don't need escaping.
+<code>s|.*/||</code> deletes from the start up to the last <code>/</code> (the <code>.*</code>
+eats as much as it can), and <code>s|\.sh$||</code> deletes <code>.sh</code> only if it is at the end.
+<code>./sub/file2.sh</code> ends up as <code>file2</code>. → <a href="#g-sed">sed</a>,
+<a href="#ex02">ex02</a></p>
+</details>
+<details id="q-orden">
+<summary>In r_dwssap, does the order of the steps matter?</summary>
+<p>Yes, and the subject warns about it. Reversing the names before or after sorting changes the order
+(you sort <code>toor</code>, not <code>root</code>), and cutting <code>FT_LINE1</code>–<code>FT_LINE2</code>
+before sorting would keep different users. The selection of even lines also has to
+be done after removing the comments, or the pairs change. → <a href="#ex07">ex07</a></p>
+</details>
+<details id="q-obase">
+<summary>In add_chelou, why does <code>obase</code> go before <code>ibase</code>?</summary>
+<p>Because bc reads every number in the input base currently in force. If you set <code>ibase=5</code>
+first, the <code>13</code> in <code>obase=13</code> is read in base 5 and is worth 8:
+<code>echo "ibase=5; obase=13; 4 + 4" | bc</code> gives <code>10</code> (8 in base 8) instead of
+<code>8</code>. → <a href="#g-bc">bc</a>, <a href="#ex08">ex08</a></p>
+</details>
+
+<h3>Edge cases</h3>
+<details id="q-comillas-find">
+<summary>Why <code>'*.sh'</code> in quotes in find_sh?</summary>
+<p>So that the pattern reaches <code>find</code> untouched. Without quotes, if the current
+directory has an <code>a.sh</code>, the shell changes <code>*.sh</code> into <code>a.sh</code> before
+running, and <code>find . -name a.sh</code> only finds that one: tested in a folder with
+<code>a.sh</code>, <code>sub/b.sh</code> and <code>sub/x y.sh</code>, without quotes only
+<code>./a.sh</code> comes out. → <a href="#g-comodin">wildcards</a>, <a href="#ex02">ex02</a></p>
+</details>
+<details id="q-ftuser">
+<summary>And why <code>"$FT_USER"</code> in double quotes?</summary>
+<p>So that the value reaches <code>id</code> as a single argument no matter what. With double
+quotes <code>$</code> is still expanded, but spaces and <code>*</code> in the value are no longer
+interpreted. With single quotes, <code>id</code> would receive the literal text <code>$FT_USER</code>.
+→ <a href="#g-comillas">quotes</a>, <a href="#g-variable">environment variables</a></p>
+</details>
+<details id="q-count">
+<summary>Does count_files count <code>.</code>? And symbolic links?</summary>
+<p><code>.</code> yes, as the subject asks: <code>find</code> prints it first, because it
+is a directory. Symbolic links no: they are neither <code>-type f</code> nor <code>-type d</code>
+but <code>-type l</code>. The same happens with a <code>link.sh</code> in find_sh.
+→ <a href="#g-find">find</a>, <a href="#ex03">ex03</a></p>
+</details>
+<details id="q-mac">
+<summary>Why does MAC.sh output more than one address?</summary>
+<p>Because it outputs one for each interface with an <code>ether</code> line: the network card, the wifi and
+also the virtual interfaces (on a workstation with virtual machines you get, for instance, a
+<code>52:54:00:…</code>, the QEMU/libvirt prefix). The <code>lo</code> loopback has no MAC.
+The subject asks for “the MAC addresses”, plural, one per line. → <a href="#g-mac">MAC</a>,
+<a href="#ex04">ex04</a></p>
+</details>
+<details id="q-marvin">
+<summary>How do you show that the ex05 file contains only <code>42</code>?</summary>
+<p>With <code>ls -l</code>, which gives a size of 2 bytes, or with <code>cat -e</code>, which shows
+<code>42</code> with no <code>$</code> at the end. To avoid typing the name you can use a
+wildcard, as the subject does: <code>ls -lRa *MaRV* | cat -e</code>.
+→ <a href="#g-comillas">quotes</a>, <a href="#ex05">ex05</a></p>
+</details>
+
+<h3>Submission</h3>
+<details id="q-sh">
+<summary>What are the scripts run with? Do they need permissions?</summary>
+<p>The subject requires them to work with <code>/bin/sh</code>, so nothing bash-only. If they are
+launched as in the examples, <code>./find_sh.sh</code>, they need execute permission; with
+<code>sh find_sh.sh</code>, they don't. Careful: in this repo only <code>print_groups.sh</code> has the
+<code>x</code>, the others are <code>-rw-r--r--</code>, and <code>./skip.sh</code> would give
+<code>Permission denied</code>. → <a href="#g-script">script</a></p>
+</details>
+<details id="q-extra">
+<summary>Can I leave my test files in the repo?</summary>
+<p>No. The subject says only the requested files are submitted and the Moulinette checks it.
+Test folders go outside the repository. → <a href="#g-moulinette">Moulinette</a></p>
+</details>
+</div>
+
+<footer>42.zenidx.com — Shell 01 · <a href="000_shell00.html">← back to Shell 00</a></footer>
+</div>
+<script src="../../toc.js?v=20261226" defer></script>
+</body>
+</html>

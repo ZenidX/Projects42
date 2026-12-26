@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Module 00 — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../../index.html">Home</a>
+      <a href="../../index.html#piscine">Piscine</a>
+      <a href="../../index.html#cursus" class="active">Cursus</a>
+      <a href="../../outercore.html">Outer core</a>
+      <a href="../../galaxia.html">Galaxy</a>
+      <a href="../../zen.html">Zen system</a>
+      <a class="lang" href="../../../cursus/M2/202_Python_Module_00.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>Cursus — Python Module 00 <span class="tag">rank 02</span></h1>
+<p class="sub">“Growing Code”: your first contact with Python after all that C. Eight
+exercises set in a community garden that walk through the basics — <code>print</code>,
+<code>input</code>, conversion with <code>int</code>, conditionals, loops, recursion and, at the
+end, type annotations.</p>
+
+<ul class="toc">
+  <li><a href="#glosario">G — Theory glossary</a></li>
+  <li><a href="#ex0">ex0 — ft_hello_garden</a></li>
+  <li><a href="#ex1">ex1 — ft_garden_name</a></li>
+  <li><a href="#ex2">ex2 — ft_plot_area</a></li>
+  <li><a href="#ex3">ex3 — ft_harvest_total</a></li>
+  <li><a href="#ex4">ex4 — ft_plant_age</a></li>
+  <li><a href="#ex5">ex5 — ft_water_reminder</a></li>
+  <li><a href="#ex6">ex6 — ft_count_harvest</a></li>
+  <li><a href="#ex7">ex7 — ft_seed_inventory</a></li>
+  <li><a href="#preguntas">? — Likely questions</a></li>
+</ul>
+
+<div class="trasfondo"><b>From C to Python</b> — After the piscine, Libft, printf and
+push_swap, everything was memory by hand: <code>malloc</code>, <code>free</code>, pointers,
+<code>write</code> byte by byte and a Norm watching every line. Python turns almost all of
+that upside down. Nothing gets compiled: the <code>python3</code> interpreter reads and runs. Variables
+have no type, the <em>values</em> do (dynamic typing), and memory is handled by the
+garbage collector: there is no <code>malloc</code> or <code>free</code>, and no segfaults. Instead
+of norminette, the subject requires <strong>flake8</strong> (the PEP 8 style: 4-space
+indentation, two blank lines between definitions, no trailing spaces…) and, in the
+last exercise, <strong>mypy</strong> to check the types. A curious rule of this
+module: each file must contain <em>only the function</em>, with no loose code and no
+<code>if __name__ == "__main__":</code> block; to test them you use the <code>main.py</code>
+provided by the subject, which imports and calls them. The whole repo passes <code>flake8</code> and
+<code>mypy</code> without warnings.</div>
+
+<div class="card" id="glosario">
+<h2><span class="ex">G</span>Theory glossary</h2>
+<p>This page uses basic Python words and a few that come from comparing Python with C. Here each
+one is explained from scratch, with an example taken from the exercises themselves. In the rest of the
+page, the first time one of these terms shows up in each card it carries a link to its
+entry.</p>
+
+<h3>The language</h3>
+<details id="g-interprete">
+<summary>Interpreter versus compiler</summary>
+<p>A compiler translates the whole program into machine code before running it (<code>cc</code>
+produces an executable). An interpreter reads the program and runs it itself. Python sits in
+between: <code>python3</code> translates each file into an intermediate code (<em>bytecode</em>) and
+runs it on its virtual machine, with no separate executable.</p>
+<p>That is why the errors in an exercise appear when you run it, not before: a misspelled name inside
+<code>ft_plot_area</code> gives no warning until <code>main.py</code> calls the
+function.</p>
+</details>
+<details id="g-tipado">
+<summary>Dynamic typing</summary>
+<p>In Python variables have no type; values do. A variable is just a name
+pointing to a value, and it can later point to another one of a different type. The type is checked when
+each operation runs, not when the code is written.</p>
+<p>In ex3, <code>a = input(...)</code> stores a string, and <code>int(a)</code> creates a new
+value of integer type without changing <code>a</code>. If you add without converting, <code>a + b + c</code>
+with 5, 8 and 3 gives <code>"583"</code>.</p>
+</details>
+<details id="g-sangria">
+<summary>Indentation as syntax</summary>
+<p>In Python indentation (the spaces at the start of a line) is not cosmetic: it marks which lines
+form a block. What goes between braces in C goes here indented under a line ending in a
+colon (<code>def</code>, <code>if</code>, <code>for</code>…). If it doesn't line up, the program won't start:
+<code>IndentationError</code>.</p>
+<p>In ex4, the two calls to <code>print</code> are indented 8 spaces because they are inside the
+<code>if</code> and the <code>else</code>, which in turn are inside the function.</p>
+</details>
+<details id="g-funcion">
+<summary>Function, parameter and <code>return</code></summary>
+<p><code>def name(parameters):</code> defines a function; its body is the indented block
+below. The parameters are the names that receive the values from the call. <code>return</code>
+ends the function and gives back a value; without <code>return</code>, or with an empty <code>return</code>,
+it returns <code>None</code>.</p>
+<p>Exercises 0 to 6 take no parameters (they read with <code>input</code>) and exercise 7 takes three. In
+ex7, the empty <code>return</code> in the <code>else</code> branch leaves the function before reaching
+the final <code>print</code>.</p>
+</details>
+<details id="g-modulo">
+<summary>Module and <code>import</code></summary>
+<p>Every <code>.py</code> file is a <em>module</em>. <code>import</code> loads it and runs its
+code from top to bottom; the <code>def</code> statements only define functions, they don't call them. If the file
+had loose code, it would run on import.</p>
+<p>That is why the subject requires each file to contain only the function: <code>main.py</code> does
+<code>__import__("ft_plot_area")</code> and then calls <code>ft_plot_area()</code>. A
+loose <code>print</code> in the file would run on import, before <code>main.py</code>
+called the function.</p>
+</details>
+<details id="g-main">
+<summary><code>if __name__ == "__main__":</code></summary>
+<p>Every module has a variable <code>__name__</code>: it is <code>"__main__"</code> if the file
+is run directly (<code>python3 file.py</code>) and the module name if it is imported. The
+<code>if __name__ == "__main__":</code> block is for code that should only run in the
+first case.</p>
+<p>The subject forbids it in this module: the files only define the function, and the testing is
+done by <code>main.py</code>.</p>
+</details>
+<details id="g-none">
+<summary><code>None</code></summary>
+<p>The value that means “nothing”: a function without <code>return</code> gives it back, and it is used as
+the default value when a piece of data is missing. There is a single <code>None</code> in the whole program, which is why
+you compare against it with <code>is</code> (is it the same object?) rather than <code>==</code>.</p>
+<p>In the recursive ex6, <code>days=None</code> marks the first call: <code>if days is None:</code>
+is only true when <code>main.py</code> calls with no arguments.</p>
+</details>
+<details id="g-defecto">
+<summary>Parameter with a default value</summary>
+<p>A parameter written as <code>name=value</code> in the <code>def</code> can be omitted when
+calling, and then it takes that value. That way the same function accepts calls with and without that
+argument.</p>
+<p><code>ft_count_harvest_recursive(days=None)</code> is called with nothing from <code>main.py</code>
+and with a number from itself: <code>ft_count_harvest_recursive(day - 1)</code>. It is one of the
+three options the subject suggests.</p>
+</details>
+
+<h3>Input, output and text</h3>
+<details id="g-input">
+<summary><code>input</code> and standard input</summary>
+<p><code>input(text)</code> writes <code>text</code>, waits for the user to type a line
+and press Enter, and returns it as a string, without the newline. It reads from standard input, so
+it also works with a pipe: <code>printf "5\n" | python3 …</code>. If the input
+ends too early, it raises <code>EOFError</code>.</p>
+<p>In ex2 there are two <code>input</code> calls. With a single line in the pipe, the first one reads the number
+and the second one hits the end: <code>EOFError: EOF when reading a line</code>.</p>
+</details>
+<details id="g-str">
+<summary>String (<code>str</code>) and method</summary>
+<p>A string is a piece of text, in single or double quotes. In Python it is an object with its own
+functions, the <em>methods</em>, called with a dot: <code>text.upper()</code>. Strings
+can't be modified: every method returns a new string.</p>
+<p>In ex7, <code>seed_type.capitalize()</code> returns <code>"Tomato"</code> from
+<code>"tomato"</code>. If you pass a number, <code>ft_seed_inventory(42, 1, "grams")</code> fails
+with <code>AttributeError: 'int' object has no attribute 'capitalize'</code>.</p>
+</details>
+<details id="g-fstring">
+<summary>f-string</summary>
+<p>A string with an <code>f</code> before the quotes, in which whatever goes between braces is
+evaluated and inserted as text: <code>f"Day {day}"</code>. It is the modern way of building text
+in Python, since version 3.6.</p>
+<p>Almost every exercise uses it. In ex7, a single f-string joins four pieces:
+<code>f"{seed_type.capitalize()} seeds: {covers}{quantity} {unit}"</code>.</p>
+</details>
+<details id="g-conversion">
+<summary>Type conversion: <code>int()</code></summary>
+<p><code>int(x)</code> creates an integer from another value. With a string, it accepts digits with
+an optional sign and surrounding spaces (<code>int(" 7 ")</code> gives 7), and for anything else it raises
+<code>ValueError</code>. Python integers have no ceiling: there is no <code>INT_MAX</code>.</p>
+<p>ex2 converts as soon as it reads (<code>int(input(...))</code>); ex3 reads the three strings and converts
+when adding; ex5 converts inside the condition.</p>
+</details>
+
+<h3>Control flow and errors</h3>
+<details id="g-condicional">
+<summary><code>if</code>, <code>elif</code> and <code>else</code></summary>
+<p><code>if</code> runs its block if the condition is true; <code>elif</code> (“else if”)
+tries another condition if the previous ones failed; <code>else</code> catches the rest. Only
+one block of the chain runs, the first one that matches.</p>
+<p>ex7 has three <code>elif</code>/<code>if</code> branches for the known units and an
+<code>else</code> for the unknown one. In ex4, with exactly 60 days <code>age &gt; 60</code> is false
+and you get “Plant needs more time to grow.”.</p>
+</details>
+<details id="g-for">
+<summary><code>for</code> and <code>range</code></summary>
+<p>Python's <code>for</code> walks through the elements of something: <code>for x in collection:</code>.
+<code>range(a, b)</code> gives the integers from a up to b <em>not including b</em>. There is no initialisation,
+condition or increment as in C.</p>
+<p>In ex6, <code>range(1, days + 1)</code> with 5 gives 1, 2, 3, 4, 5. With 0 or a negative number,
+<code>range</code> is empty and only “Harvest time!” is printed.</p>
+</details>
+<details id="g-recursion">
+<summary>Recursion and base case</summary>
+<p>A recursive function calls itself on a smaller problem. There has to be a
+<em>base case</em> that doesn't call again, or it would never end.</p>
+<p>In ex6 the base case is <code>day</code> equal to 0: <code>if day &gt; 0</code> is false and there are no
+more calls. With 5, calls with 5, 4, 3, 2, 1 and 0 get nested, and each one prints its day
+<em>on the way back</em>, which is why they come out in increasing order.</p>
+</details>
+<details id="g-pila-llamadas">
+<summary>Call stack and <code>RecursionError</code></summary>
+<p>Every function call that hasn't finished takes up a frame on the call stack, with its
+local variables. In C, if it fills up, segfault; Python sets a limit (1000 by default,
+<code>sys.getrecursionlimit()</code>) and raises <code>RecursionError</code> first.</p>
+<p>Tested by calling <code>ft_count_harvest_recursive</code> directly: with 998 days it works and
+with 999 it gives <code>RecursionError: maximum recursion depth exceeded</code>. The iterative one has no
+limit.</p>
+</details>
+<details id="g-excepcion">
+<summary>Exception and traceback</summary>
+<p>An exception is Python's way of reporting an error at run time: <code>ValueError</code>
+(invalid value), <code>TypeError</code> (wrong type), <code>AttributeError</code> (the object
+doesn't have that method)… If nobody catches it with <code>try</code>/<code>except</code>, the program
+stops and writes the <em>traceback</em>, the list of calls it went through.</p>
+<p>In ex2, typing <code>a</code> gives <code>ValueError: invalid literal for int() with base 10:
+'a'</code>. The subject doesn't ask for validation, so there is no <code>try</code> in any exercise.</p>
+</details>
+
+<h3>Tools</h3>
+<details id="g-flake8">
+<summary>flake8 and PEP 8</summary>
+<p>PEP 8 is Python's official style guide: 4-space indentation, lines of at most 79
+characters, two blank lines between definitions, no trailing spaces. <code>flake8</code> is
+the tool that checks it; it is what the subject requires instead of norminette.</p>
+<p>All nine files in the repo pass without a single warning. They are indented with 4 spaces, as
+PEP 8 asks.</p>
+</details>
+<details id="g-tipos">
+<summary>Type annotations and mypy</summary>
+<p>An annotation says which type is expected: <code>quantity: int</code> for a parameter,
+<code>-&gt; None</code> for the return value. Python doesn't check them at run time; <code>mypy</code>
+reads them without running anything and reports inconsistencies.</p>
+<p>ex7 is the only one with mandatory annotations, and it passes <code>mypy</code>. With
+<code>mypy --strict</code>, which requires everything to be annotated, the repo gives 9 errors, all in ex0–ex6, which
+have no annotations (the subject leaves them optional).</p>
+</details>
+</div>
+
+<div class="card" id="ex0">
+<h2><span class="ex">ex0</span>ft_hello_garden</h2>
+<div class="meta"><span>Submission: <b>ft_hello_garden.py</b></span><span>Allowed: <b>print()</b></span></div>
+<pre><code>def ft_hello_garden():
+    print("Hello, Garden Community!")</code></pre>
+<p>Two lines. <code>def</code> defines the <a href="#g-funcion">function</a>, the colon opens the block and
+<a href="#g-sangria">indentation</a> marks what is inside: there are no braces or semicolons. <code>print</code> adds the
+newline on its own.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That in Python <em>indentation is
+syntax</em>. In C the Norm made you indent properly for looks; here, if the
+<code>print</code> line isn't indented, the program won't even start (<code>IndentationError</code>).
+And that <code>print</code> is not <code>write</code>: no file descriptor, no length, no
+<code>"\n"</code> by hand.</div>
+</div>
+
+<div class="card" id="ex1">
+<h2><span class="ex">ex1</span>ft_garden_name</h2>
+<div class="meta"><span>Submission: <b>ft_garden_name.py</b></span><span>Allowed: <b>input(), print()</b></span></div>
+<pre><code>def ft_garden_name():
+    garden_name = input("Enter garden name: ")
+    print(f"Garden: {garden_name}")
+    print("Status: Growing well!")</code></pre>
+<p><a href="#g-input"><code>input</code></a> shows the text you pass it, waits for the user to press Enter and
+returns what was typed as a <a href="#g-str">string</a> (without the newline). Then an <em><a href="#g-fstring">f-string</a></em>: the
+<code>f</code> before the quotes lets you put variables between braces.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — Reading from standard input without
+<code>read</code>, without a fixed-size buffer and without worrying about how much the
+user will type: the string grows as much as needed. And f-strings, which do in one line what in
+C took <code>printf("%s", ...)</code> — or your entire ft_printf.</div>
+</div>
+
+<div class="card" id="ex2">
+<h2><span class="ex">ex2</span>ft_plot_area</h2>
+<div class="meta"><span>Submission: <b>ft_plot_area.py</b></span><span>Allowed: <b>input(), int(), print()</b></span></div>
+<pre><code>def ft_plot_area():
+    length = int(input("Enter length: "))
+    width = int(input("Enter width: "))
+    area = length * width
+    print(f"Plot area: {area}")</code></pre>
+<p><a href="#g-input"><code>input</code></a> always returns text; to multiply you have to <a href="#g-conversion">convert it</a> with
+<code>int()</code>. If the user types something that isn't a number, Python raises an
+<a href="#g-excepcion">exception</a> and stops:</p>
+<pre><code>Enter length: a
+ValueError: invalid literal for int() with base 10: 'a'</code></pre>
+<p>The subject says explicitly that you don't need to validate the input, so this is the
+expected behaviour.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That <a href="#g-tipado">dynamic typing</a> doesn't mean
+“no types”. <code>"5" * "3"</code> is an error and <code>"5" * 3</code> gives
+<code>"555"</code>: values have types and Python enforces them strictly. <code>int()</code>
+is your <code>ft_atoi</code>, but instead of returning garbage on odd input, it complains. And
+Python integers don't overflow: they grow without limit, goodbye <code>INT_MAX</code>.</div>
+</div>
+
+<div class="card" id="ex3">
+<h2><span class="ex">ex3</span>ft_harvest_total</h2>
+<div class="meta"><span>Submission: <b>ft_harvest_total.py</b></span><span>Allowed: <b>input(), int(), print()</b></span></div>
+<pre><code>def ft_harvest_total():
+    a = input("Day 1 harvest: ")
+    b = input("Day 2 harvest: ")
+    c = input("Day 3 harvest: ")
+    total_harvest = int(a) + int(b) + int(c)
+    print(f"Total harvest: {total_harvest}")</code></pre>
+<p>Here the <a href="#g-conversion">conversion</a> happens at the end, in the addition, instead of on reading as in ex2. Both
+ways are fine; the difference is when the variable exists as text and when as a number.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That a variable doesn't have a
+fixed declared type: <code>a</code> holds a <a href="#g-str">string</a>, and it is <code>int(a)</code> that produces
+a new value of integer type. Notice too that <code>+</code> between strings
+<em>concatenates</em>: <code>a + b + c</code> without the <code>int</code> calls would give
+<code>"583"</code>, not 16.</div>
+</div>
+
+<div class="card" id="ex4">
+<h2><span class="ex">ex4</span>ft_plant_age</h2>
+<div class="meta"><span>Submission: <b>ft_plant_age.py</b></span><span>Allowed: <b>input(), int(), print()</b></span></div>
+<pre><code>def ft_plant_age():
+    age = int(input("Enter plant age in days: "))
+    if age &gt; 60:
+        print("Plant is ready to harvest!")
+    else:
+        print("Plant needs more time to grow.")</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — Python's <a href="#g-condicional"><code>if</code></a>/<code>else</code>:
+no mandatory parentheses, with a colon and <a href="#g-sangria">indentation</a>. And reading the subject with a
+magnifying glass, as in C00 with the zero in <code>ft_is_negative</code>: “strictly more than 60 days”
+is <code>&gt;</code>, not <code>&gt;=</code>. At exactly 60 the plant is not ready
+yet.</div>
+</div>
+
+<div class="card" id="ex5">
+<h2><span class="ex">ex5</span>ft_water_reminder</h2>
+<div class="meta"><span>Submission: <b>ft_water_reminder.py</b></span><span>Allowed: <b>input(), int(), print()</b></span></div>
+<pre><code>def ft_water_reminder():
+    a = input("Days since last watering: ")
+    if int(a) &gt; 2:
+        print("Water the plants!")
+    else:
+        print("Plants are fine")</code></pre>
+<p>The same layout as ex4, with the <a href="#g-conversion">conversion</a> done inside the condition.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That comparing without converting doesn't
+work: <code>"4" &gt; 2</code> raises a <code>TypeError</code> because Python doesn't compare
+text with numbers. In C, comparing a <code>char *</code> with an <code>int</code> compiled
+(with luck, with a warning) and compared a memory address; Python prefers to fail out
+loud.</div>
+</div>
+
+<div class="card" id="ex6">
+<h2><span class="ex">ex6</span>ft_count_harvest</h2>
+<div class="meta"><span>Submission: <b>ft_count_harvest_iterative.py</b>, <b>ft_count_harvest_recursive.py</b></span><span>Allowed: <b>input(), int(), print(), range()</b>, helper functions for the recursion</span></div>
+<p>Count from 1 to n and finish with “Harvest time!”, twice: with a loop and with
+<a href="#g-recursion">recursion</a>.</p>
+<h3>Iterative version</h3>
+<pre><code>def ft_count_harvest_iterative():
+    days = int(input("Days until harvest: "))
+    for day in range(1, days + 1):
+        print(f"Day {day}")
+    print("Harvest time!")</code></pre>
+<p>Python's <a href="#g-for"><code>for</code></a> is not C's: it has no initialisation, condition and
+step; instead it walks through the values given by <code>range(1, days + 1)</code>, which goes from 1
+to <code>days</code> (the end is not included, hence the <code>+ 1</code>).</p>
+<h3>Recursive version</h3>
+<pre><code>def ft_count_harvest_recursive(days=None):
+    is_first_call = False
+    if days is None:
+        day = int(input("Days until harvest: "))
+        is_first_call = True
+    else:
+        day = days
+    if day &gt; 0:
+        ft_count_harvest_recursive(day - 1)
+        print(f"Day {day}")
+    if is_first_call:
+        print("Harvest time!")</code></pre>
+<p>It uses one of the options the subject suggests: a parameter with a <a href="#g-defecto">default value</a>.
+The call from <code>main.py</code> passes no arguments, so <code>days</code> is
+<a href="#g-none"><code>None</code></a>: it is the first call, the only one that asks for the number and the only one that prints
+“Harvest time!” at the end. The recursive calls already receive the number.</p>
+<p>The ordering trick is the same as in <code>ft_putnbr</code> in C00: the <a href="#g-funcion">function</a> first goes
+down to 0 and <em>then</em>, on the way back, prints. That way the <a href="#g-pila-llamadas">call stack</a> reverses the order
+and you get <code>Day 1</code>, <code>Day 2</code>… even though it starts at n.</p>
+<pre><code>Days until harvest: 5
+Day 1
+Day 2
+Day 3
+Day 4
+Day 5
+Harvest time!</code></pre>
+<p>Careful: Python limits recursion depth (by default, about 1000 calls). With
+990 days it works; with 1000 the recursive version stops with
+<code>RecursionError: maximum recursion depth exceeded</code>, while the iterative one carries on
+without trouble. For the subject it <a href="#g-modulo">doesn't matter</a>, but it is a real difference between the two
+versions.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — A direct comparison between
+iteration and recursion, now in a language that treats them differently from C. In C recursion
+is only limited by the stack size and, if you go over, segfault; Python sets an explicit
+ceiling and raises a readable <a href="#g-excepcion">exception</a>. It also introduces two things specific to Python:
+default parameters and <code>None</code>, the “there is no value” that replaces
+<code>NULL</code> (and which you compare with <code>is</code>, not <code>==</code>).</div>
+</div>
+
+<div class="card" id="ex7">
+<h2><span class="ex">ex7</span>ft_seed_inventory</h2>
+<div class="meta"><span>Submission: <b>ft_seed_inventory.py</b></span><span>Allowed: <b>print()</b>, string methods</span></div>
+<p>The only exercise that takes parameters instead of reading them, and the only one with mandatory type
+<a href="#g-tipos">annotations</a> (the subject gives the signature).</p>
+<pre><code>def ft_seed_inventory(seed_type: str, quantity: int, unit: str) -&gt; None:
+    if unit == "packets":
+        unit = "packets available"
+        covers = ""
+    elif unit == "grams":
+        unit = "grams total"
+        covers = ""
+    elif unit == "area":
+        unit = "square meters"
+        covers = "covers "
+    else:
+        print("Unknown unit type")
+        return
+    print(f"{seed_type.capitalize()} seeds: {covers}{quantity} {unit}")</code></pre>
+<p>The <a href="#g-str">string</a> <a href="#g-condicional"><code>if</code></a>/<code>elif</code>/<code>else</code> prepares two pieces of text
+— the suffix and a possible “covers ” prefix — and a single final <code>print</code> puts them
+together. An unknown unit leaves early with <code>return</code>. Comparing strings with
+<code>==</code> just works: no <code>ft_strcmp</code>.
+<code>capitalize()</code> is a method of the string object itself: it turns the first letter into
+a capital.</p>
+<pre><code>&gt;&gt;&gt; ft_seed_inventory("tomato", 15, "packets")
+Tomato seeds: 15 packets available
+&gt;&gt;&gt; ft_seed_inventory("carrot", 8, "grams")
+Carrot seeds: 8 grams total
+&gt;&gt;&gt; ft_seed_inventory("lettuce", 12, "area")
+Lettuce seeds: covers 12 square meters
+&gt;&gt;&gt; ft_seed_inventory("x", 1, "kg")
+Unknown unit type</code></pre>
+<p>One detail: the <code>unit</code> parameter is reused to hold the output text.
+It works because it is a local variable; mypy doesn't complain because it is still a
+<code>str</code>.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — Type annotations: the
+return of C's types, but <em>optional and with no effect at run time</em>.
+Python ignores <code>: int</code> when running — you can pass a string and nobody complains —; it is
+<code>mypy</code> that reads them and warns you before running, as a compiler would. And
+methods: in Python everything is an object, and a string comes with its own <a href="#g-funcion">functions</a>
+(<code>"lettuce".capitalize()</code>), a preview of the object orientation of the next
+module.</div>
+</div>
+
+<div class="card" id="preguntas">
+<h2><span class="ex">?</span>Likely evaluation questions</h2>
+<p>What your evaluator is likely to ask, with a short answer and a link to the exercise
+where it is explained. They are grouped into: module rules, types and conversions, and recursion and
+annotations. Before looking at the answer, try answering it yourself.</p>
+
+<h3>Module rules</h3>
+<details id="q-solo-funcion">
+<summary>Why don't the files call their function or have <code>if __name__ == "__main__":</code>?</summary>
+<p>Because the subject forbids it: each file contains only the requested function. The testing is done by
+<code>main.py</code>, which imports the module and calls the function; if the file had loose
+code, it would run on import. → <a href="#g-modulo">module and import</a></p>
+</details>
+<details id="q-flake8">
+<summary>Run <code>flake8</code> in front of me. What does it check?</summary>
+<p>The PEP 8 style: 4-space indentation, lines of at most 79 characters, two blank
+lines between definitions, no trailing spaces… All nine files pass without warnings. It is the
+Python equivalent of norminette. → <a href="#g-flake8">flake8</a></p>
+</details>
+<details id="q-validar">
+<summary>What happens if I type <code>abc</code> when it asks for a number?</summary>
+<p><code>int("abc")</code> raises <code>ValueError</code> and the program stops with a traceback.
+That is expected: the subject says you don't need to validate the input and that with invalid
+or negative inputs the behaviour is undefined. → <a href="#ex2">ex2</a></p>
+</details>
+
+<h3>Types and conversions</h3>
+<details id="q-int">
+<summary>Why do you need <code>int()</code> if the user types a number?</summary>
+<p>Because <code>input</code> always returns a string. Without converting, <code>*</code> between two
+strings gives <code>TypeError</code>, <code>+</code> concatenates them (<code>"5" + "8" + "3"</code> is
+<code>"583"</code>) and <code>&gt;</code> between a string and an integer gives <code>TypeError</code>.
+→ <a href="#ex2">ex2</a>, <a href="#ex3">ex3</a></p>
+</details>
+<details id="q-cuando">
+<summary>In ex2 you convert on reading and in ex3 when adding. Is there a difference?</summary>
+<p>Not in the result. What changes is when the number exists: in ex2 <code>length</code> is already an integer;
+in ex3 <code>a</code> is still a string and <code>int(a)</code> creates a new integer in the addition.
+Invalid data fails the same way in both, except that in ex3 it happens after reading all three.
+→ <a href="#ex3">ex3</a></p>
+</details>
+<details id="q-60">
+<summary>In ex4, what do you get with 60 days?</summary>
+<p>“Plant needs more time to grow.”. The subject says <em>more than</em> 60 days, so the
+condition is <code>age &gt; 60</code>, not <code>&gt;=</code>. Same in ex5 with the 2 days.
+→ <a href="#ex4">ex4</a></p>
+</details>
+
+<h3>Recursion and annotations</h3>
+<details id="q-recursiva">
+<summary>Explain the recursive version of ex6. Why does it come out in increasing order?</summary>
+<p>The first call receives no argument (<code>days</code> is <code>None</code>): it asks for the
+number and marks itself as the first. Each call with <code>day &gt; 0</code> calls with
+<code>day - 1</code> and <em>afterwards</em> prints its day, so first it goes down to 0 and then, on
+the way back, 1, 2, 3… come out. Only the first one prints “Harvest time!”. → <a href="#ex6">ex6</a></p>
+</details>
+<details id="q-limite">
+<summary>Is there a case where the recursive one fails and the iterative one doesn't?</summary>
+<p>Yes, with large numbers. Python limits recursion to about 1000 calls: tested by calling the
+function directly, with 998 days it works and with 999 it gives <code>RecursionError</code>. The iterative one
+counts as far as needed. → <a href="#ex6">ex6</a></p>
+</details>
+<details id="q-none">
+<summary>Why <code>days is None</code> and not <code>days == None</code>?</summary>
+<p>Because <code>None</code> is a single object and what you want to know is whether <code>days</code> is
+that object. <code>is</code> compares identity and can't be redefined; <code>==</code> compares
+value and a class could change what that means. PEP 8 asks for <code>is</code> with
+<code>None</code>. → <a href="#g-none">None</a></p>
+</details>
+<details id="q-tipos">
+<summary>What does <code>: int</code> do in ex7 if I call it with a string?</summary>
+<p>Nothing at run time: Python ignores annotations. If <code>seed_type</code> were a number,
+<code>.capitalize()</code> would fail with <code>AttributeError</code>. The one that uses them is
+<code>mypy</code>, which would warn before running if the code called the function with a wrong
+type. → <a href="#ex7">ex7</a></p>
+</details>
+<details id="q-strict">
+<summary>Does it pass <code>mypy --strict</code>?</summary>
+<p>ex7 does. The whole repo doesn't: it gives 9 errors in ex0–ex6, because they have no annotations, and the
+subject leaves them optional in those exercises. With <code>mypy</code> without flags everything passes.
+If asked, it is enough to add <code>-&gt; None</code> to each function and annotate <code>days</code> in
+ex6. → <a href="#g-tipos">annotations</a></p>
+</details>
+</div>
+
+<footer>42.zenidx.com — Python Module 00 · <a href="../M2/203_Python_Module_01.html">continue with Python Module 01 →</a></footer>
+</div>
+<script src="../../../toc.js?v=20261226" defer></script>
+</body>
+</html>

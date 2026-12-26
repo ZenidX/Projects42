@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A-Maze-ing — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../../index.html">Home</a>
+      <a href="../../index.html#piscine">Piscine</a>
+      <a href="../../index.html#cursus" class="active">Cursus</a>
+      <a href="../../outercore.html">Outer core</a>
+      <a href="../../galaxia.html">Galaxy</a>
+      <a href="../../zen.html">Zen system</a>
+      <a class="lang" href="../../../cursus/M2/201_A-Maze-ing.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>Cursus — A-Maze-ing <span class="tag">rank 02</span></h1>
+<p class="sub">A maze generator in Python: it reads a configuration, generates a
+maze (perfect or a Pac-Man-style board) with a “42” in the middle, saves it in
+hexadecimal, draws it in the terminal with a menu and packages the generation as a reusable
+<code>pip</code> module. The repo passes <code>mypy --strict</code> and, in its version with
+spaces, <code>flake8</code>; and hundreds of generated mazes pass the subject's
+<code>maze_analyzer.py</code>, including the zero-dead-ends bonus.</p>
+
+<ul class="toc">
+  <li><a href="#glosario">G — Theory glossary</a></li>
+  <li><a href="#pide">01 — What it asks for</a></li>
+  <li><a href="#repo">02 — The repository</a></li>
+  <li><a href="#config">03 — The configuration file</a></li>
+  <li><a href="#paredes">04 — The grid and the walls</a></li>
+  <li><a href="#cuarenta">05 — The “42”</a></li>
+  <li><a href="#perfecto">06 — Perfect maze: backtracker</a></li>
+  <li><a href="#pacman">07 — Pac-Man board: braiding</a></li>
+  <li><a href="#camino">08 — Shortest path and output file</a></li>
+  <li><a href="#visual">09 — The visualisation</a></li>
+  <li><a href="#paquete">10 — The mazegen package and the license</a></li>
+  <li><a href="#pruebas">11 — How it has been checked</a></li>
+  <li><a href="#delicados">12 — Pitfalls</a></li>
+  <li><a href="#fuente">13 — Source</a></li>
+  <li><a href="#preguntas">? — Likely questions</a></li>
+</ul>
+
+<div class="trasfondo"><b>What the project is about</b> — Generating mazes is a computer science
+classic because, underneath the game, it is pure graph theory: each cell is a node, each
+wall you open is an edge, and a <em>perfect maze</em> (a single path between
+any two points) is exactly a <strong>spanning tree</strong> of the grid.
+That is why the famous generation algorithms — the <em>recursive backtracker</em> (depth-first
+search), Prim or Kruskal, which the subject itself mentions — are the same ones used
+to design networks or in procedural content generation in video games. Solving the
+maze, in turn, means finding the shortest path in a graph.
+<br><br>The project is also a piece of something bigger: the subject requires the
+generator to be a package installable with <code>pip</code> because it will be reused in a
+later project, and the "non-perfect" mode has to produce a board directly
+usable in a Pac-Man-style game (which in 42next is a rank 04 project). It is the first
+project in the cursus that thinks about whoever is going to use your code afterwards.</div>
+
+<div class="card" id="glosario">
+<h2><span class="ex">G</span>Theory glossary</h2>
+<p>This page uses words from graph theory, from search algorithms and from the
+Python tools. Each one is explained here from scratch, with an example taken from
+A-Maze-ing itself. In the rest of the page, the first time one of these terms appears in each card
+it carries a link to its entry.</p>
+
+<h3>Graphs</h3>
+<details id="g-grafo">
+<summary>Graph, node and edge</summary>
+<p>A graph is a set of <em>nodes</em> (or vertices) joined by <em>edges</em>. All that
+matters is what is connected to what, not where it is drawn. It is used to model maps, networks,
+dependencies… and mazes.</p>
+<p>In A-Maze-ing each free cell is a node and each open wall between two cells is an edge.
+The maze from the default <code>config.txt</code> has 300 cells, 20 of which belong to the “42”,
+so the graph has 280 nodes.</p>
+</details>
+<details id="g-grado">
+<summary>Degree of a node</summary>
+<p>The number of edges leaving a node. In a maze, the number of open walls of
+a cell: from 0 to 4.</p>
+<p><code>_degree(cell)</code> is <code>len(self.neighbours(cell))</code>. Degree 1 is a dead
+end, degree 2 a corridor and degree 3 or 4 a junction. The “42” cells have degree 0.</p>
+</details>
+<details id="g-conexo">
+<summary>Connected graph</summary>
+<p>A graph is <em>connected</em> if from any node you can reach any other by following
+edges. If not, it is split into isolated pieces (components).</p>
+<p>It is the first thing <code>maze_analyzer.py</code> looks at: “Reachable region: 280 cells (0
+corridor(s) unreachable)”. The free border around the “42” is there so the drawing does not cut the
+maze in two.</p>
+</details>
+<details id="g-ciclo">
+<summary>Cycle and independent loops</summary>
+<p>A <em>cycle</em> is a path that returns to its starting point without repeating edges. In a
+maze, a circuit you can go round. The <em>independent loops</em> of a
+connected graph are <code>edges − nodes + 1</code>: how many edges are surplus to the minimum
+needed to keep everything connected, and therefore how many "new" cycles there are.</p>
+<p><code>_loops</code> does exactly that count. With the default configuration, the perfect
+maze gives 0 and the Pac-Man board 29, the analyser's “29 independent routes”. 29 loops with 280
+nodes means 308 edges: 279 from the tree and 29 extra.</p>
+</details>
+<details id="g-arbol">
+<summary>Tree and spanning tree</summary>
+<p>A <em>tree</em> is a connected graph with no cycles. With N nodes it always has N − 1 edges: if
+it had fewer it would be split, and if it had more there would be a cycle. A <em>spanning tree</em> of a
+graph is a tree that uses all its nodes and only edges of that graph.</p>
+<p>The grid with every wall open is the graph; a perfect maze is one of its
+spanning trees. With 280 free cells the backtracker opens exactly 279 walls.</p>
+</details>
+<details id="g-perfecto">
+<summary>Perfect maze</summary>
+<p>A maze with a single path between any two cells: no loops and no isolated areas. It is
+the same as saying that its graph is a tree.</p>
+<p>With <code>PERFECT=True</code> and seed 42, the analyser reports 0 loops and 29 real dead ends
+(plus 3 enclosed by the “42”). Every tree with more than one node has dead ends: its leaves, the
+nodes of degree 1.</p>
+</details>
+<details id="g-callejon">
+<summary>Dead end and braiding</summary>
+<p>A dead end is a cell with a single opening (degree 1). <em>Braiding</em> a
+maze means opening walls at the dead ends until none are left; the result has
+loops and looks like a Pac-Man board, where the player is never cornered with no
+way out.</p>
+<p><code>_braid</code> goes through the dead ends in random order and opens a wall in each one,
+preferably towards another dead end, because that way a single wall fixes two. With the default
+<code>config.txt</code> there are 0 real dead ends left.</p>
+</details>
+
+<h3>Algorithms</h3>
+<details id="g-dfs">
+<summary>Depth-first search (DFS) and backtracking</summary>
+<p><em>Depth-first search</em> walks a graph by always moving forward
+from the last node reached for as long as it can, and stepping back (<em>backtracking</em>) only when
+it runs out of exits. It is like walking a maze with your hand on the wall.</p>
+<p>The "recursive backtracker" is a DFS that picks the next neighbour at random and opens the wall it
+crosses. Since each step goes as far as it can before returning, you get long, twisting
+corridors.</p>
+</details>
+<details id="g-bfs">
+<summary>Breadth-first search (BFS)</summary>
+<p><em>Breadth-first search</em> explores a graph in layers: first the
+neighbours of the source, then the neighbours of those, and so on. Since it reaches each node in order of
+distance, the first time it gets there is by a path of minimum length. It works for unweighted
+graphs, where every edge costs the same.</p>
+<p><code>solution</code> is a BFS from the entry. With the default configuration, the path
+is 39 steps long: 19 east, 17 south and 3 north that force it to go 3 more down.</p>
+</details>
+<details id="g-pila">
+<summary>Stack (LIFO)</summary>
+<p>A structure where you only add and remove at the top: the last one in is the first one
+out (<em>last in, first out</em>). In Python a list with <code>append</code> and
+<code>pop</code> is enough.</p>
+<p><code>_carve_backtracker</code> keeps in <code>stack</code> the path from the entry to
+the current cell. Moving forward is <code>stack.append(nxt)</code> and going back,
+<code>stack.pop()</code>. It ends when the stack is empty.</p>
+</details>
+<details id="g-cola">
+<summary>Queue (FIFO) and <code>deque</code></summary>
+<p>A queue is the opposite of a stack: you put in at one end and take out at the other, as in a
+supermarket queue (<em>first in, first out</em>). <code>collections.deque</code> is Python's
+queue, with <code>append</code> and <code>popleft</code> in constant time.</p>
+<p>The BFS in <code>solution</code> needs it to explore in layers. With a normal list,
+<code>pop(0)</code> would shift every element one position at each step.</p>
+</details>
+<details id="g-recursion">
+<summary>Recursion and recursion limit</summary>
+<p>A recursive function calls itself with a smaller problem. Each pending call
+takes up a frame on the call stack, and Python cuts it off when there are too many: the default limit
+is 1000 (<code>sys.getrecursionlimit()</code>) and exceeding it raises <code>RecursionError</code>.</p>
+<p>A recursive backtracker would go one level deeper for each cell of the current corridor, and a
+200×200 maze has 40 000 cells. That is why the code uses an explicit stack instead of recursion.</p>
+</details>
+<details id="g-prim">
+<summary>Prim's algorithm</summary>
+<p>A classic algorithm for building a spanning tree: you start at one node and at each step
+add an edge that connects what is already built to a new node. The original picks the
+cheapest edge; the maze version picks one at random.</p>
+<p><code>_carve_prim</code> keeps the <em>frontier</em> (the walls between what is built and what is
+missing) and takes one at random at each step. It produces lots of short, branching corridors.</p>
+<p><b>Where it comes from:</b> Robert Prim published it in 1957; Vojtěch Jarník had already described it in
+1930.</p>
+</details>
+<details id="g-semilla">
+<summary>Pseudorandom and seed</summary>
+<p>A computer does not generate true randomness: a <em>pseudorandom</em> generator computes a
+sequence of numbers that looks random from an initial value, the <em>seed</em>. With
+the same seed, the same sequence. Python's is the Mersenne Twister.</p>
+<p><code>random.Random(42).random()</code> always gives 0.6394267984578837. That is why
+<code>SEED=42</code> always gives the same maze: every choice comes from a single
+<code>random.Random(self.seed)</code>. Without <code>SEED</code>, one is picked at random and shown
+so you can repeat it.</p>
+</details>
+
+<h3>Bits and format</h3>
+<details id="g-mascara">
+<summary>Bit mask</summary>
+<p>An integer used as a set of switches: each bit says yes or no to one thing. You query it with
+<code>&amp;</code> (AND), switch it on with <code>|=</code> (OR) and switch it off with <code>&amp;= ~</code>
+(AND with the complement, which has every bit set to 1 except that one).</p>
+<p>Each cell stores its closed walls in 4 bits: north 1, east 2, south 4, west 8. A cell
+with north and west closed is worth 1 + 8 = 9. Opening the east side of a cell at 15 is
+<code>15 &amp; ~2</code> = 13.</p>
+</details>
+<details id="g-hex">
+<summary>Hexadecimal</summary>
+<p>Base 16, with the digits <code>0</code>–<code>9</code> and <code>A</code>–<code>F</code>. Each
+digit is equivalent to exactly 4 bits, so a 4-bit number fits in a single digit.</p>
+<p>That is why the output file uses one hexadecimal digit per cell: <code>F</code> is all four
+walls (a “42” cell), <code>9</code> north and west, <code>0</code> none.
+<code>to_hex</code> writes it with <code>f"{walls:X}"</code>.</p>
+</details>
+<details id="g-ansi">
+<summary>ANSI escape codes</summary>
+<p>Sequences that begin with the ESC character (<code>\033</code>) and that the terminal interprets
+as commands instead of printing them: changing colours, moving the cursor, erasing. They are named after the
+ANSI X3.64 standard.</p>
+<p><code>_paint</code> writes <code>\033[48;5;Nm</code> (background in colour N of the 256-colour palette)
+followed by two spaces and <code>\033[0m</code> (back to the normal colour). A white wall block
+is colour 255.</p>
+</details>
+
+<h3>Python</h3>
+<details id="g-excepcion">
+<summary>Exception and traceback</summary>
+<p>An exception is Python's way of signalling an error: it is <em>raised</em> with
+<code>raise</code>, travels up through the calls and is <em>caught</em> with <code>try</code>/<code>except</code>.
+If nobody catches it, the program stops and prints the <em>traceback</em>: the list of calls
+it went through. In the evaluation, a traceback counts as "non-functional".</p>
+<p>The project defines two: <code>ConfigError</code> for the configuration and <code>MazeError</code>
+for impossible parameters. <code>main</code> catches those two and <code>OSError</code>, prints a
+message and returns 1: “Impossible maze: exit 10,7 falls inside the '42' pattern”.</p>
+</details>
+<details id="g-with">
+<summary>Context manager and <code>with</code></summary>
+<p>An object that knows how to set itself up and clean up after itself: <code>with</code> opens it on entering the block and
+closes it on leaving, even if an exception is raised inside. The typical case is
+files.</p>
+<p><code>read_config</code> and <code>write_maze</code> open with
+<code>with open(...) as stream:</code>, which is what the subject asks for. Without <code>with</code>,
+an exception between the <code>open</code> and the <code>close</code> would leave the file open.</p>
+</details>
+<details id="g-dataclass">
+<summary>dataclass</summary>
+<p>A standard library decorator that generates on its own the <code>__init__</code> (and the
+representation and comparison) of a class from its annotated fields. It suits classes that
+are mostly data.</p>
+<p><code>MazeConfig</code> and <code>DisplayState</code> are dataclasses: <code>MazeConfig</code>
+has eight fields, the last two with a default value (<code>seed=None</code>,
+<code>algorithm="backtracker"</code>).</p>
+</details>
+<details id="g-tipos">
+<summary>Type annotations and mypy</summary>
+<p>Annotations (<code>def _loops(self) -&gt; int:</code>, <code>visited: Set[Cell]</code>)
+say which type is expected. Python does not check them at run time; <code>mypy</code> reads them beforehand and
+warns about inconsistencies, as a compiler would. <code>--strict</code> enables all of its
+checks.</p>
+<p>The subject fixes the flags for <code>make lint</code>; the repo also passes
+<code>mypy --strict</code> without a single warning. <code>Cell = Tuple[int, int]</code> is an <em>alias</em>:
+a short name for a long type.</p>
+</details>
+<details id="g-flake8">
+<summary>flake8 and PEP 8</summary>
+<p>PEP 8 is Python's official style guide: 4-space indentation, lines of 79 characters
+at most, two blank lines between functions… <code>flake8</code> is the tool that
+checks it, with codes such as <code>W191</code> (“indentation contains tabs”) or <code>E101</code>
+(mixed tabs and spaces).</p>
+<p>The <code>.py</code> files of this repo in <code>packs/</code> use tabs on purpose, so
+<code>flake8</code> reports 1120 warnings, almost all <code>W191</code> and <code>E101</code>. The version with
+spaces, the one submitted, passes without a single one.</p>
+</details>
+<details id="g-docstring">
+<summary>Docstring and PEP 257</summary>
+<p>A docstring is the triple-quoted string that goes as the first line of a module, a
+class or a function: its documentation, accessible at run time with <code>help()</code>.
+PEP 257 sets how they are written: a first line that summarises, a blank line and then the
+details.</p>
+<p>The <code>MazeGenerator</code> docstring follows the Google style, with
+<code>Args:</code>, <code>Raises:</code> and <code>Attributes:</code> sections. Some snippets on this page
+leave it out to get to the point.</p>
+</details>
+<details id="g-paquete">
+<summary>Module, package and wheel</summary>
+<p>A <em>module</em> is a <code>.py</code> file; a <em>package</em>, a folder of modules
+with an <code>__init__.py</code>. A <em>wheel</em> (<code>.whl</code>) is a zip with the package
+ready to install with <code>pip</code>, with nothing to compile; an <em>sdist</em>
+(<code>.tar.gz</code>) is the sources to build it from.</p>
+<p><code>mazegen/</code> is the package, and its <code>__init__.py</code> decides what is exported
+(<code>__all__</code>): <code>MazeGenerator</code>, <code>MazeError</code>, the directions,
+<code>Cell</code> and <code>ALGORITHMS</code>. The wheel is
+<code>mazegen-1.0.0-py3-none-any.whl</code>.</p>
+</details>
+<details id="g-venv">
+<summary>Virtual environment</summary>
+<p>A folder with its own Python and its own packages, separate from the system. You create it with
+<code>python3 -m venv .venv</code> and activate it with <code>. .venv/bin/activate</code>; from then on,
+<code>pip install</code> installs only inside it.</p>
+<p>It is the way to test that the wheel works from a clean slate: install it in a new environment and
+import it from outside the repo. The Makefile excludes <code>.venv</code> from <code>flake8</code> and
+<code>mypy</code>.</p>
+</details>
+<details id="g-licencia">
+<summary>Software license</summary>
+<p>The text that says what others may do with your code. Without a license, the author keeps all
+rights and nobody can legally reuse it. <em>Permissive</em> ones (MIT, BSD, Apache)
+allow almost anything; <em>copyleft</em> ones (GPL) require derived works to be distributed under the
+same license.</p>
+<p><code>LICENSE.md</code> is MIT, and <code>pyproject.toml</code> declares it with
+<code>license = "MIT"</code> and <code>license-files</code>.</p>
+</details>
+</div>
+
+<div class="card" id="pide">
+<h2><span class="ex">01</span>What it asks for</h2>
+<div class="meta"><span>Rank: <b>02</b></span><span>Language: <b>Python 3.10+</b></span><span>Group: <b>team (the README asks for each member's role; size not stated)</b></span><span>Submission: <b>Git repository</b></span></div>
+<ul>
+  <li>A program <code>a_maze_ing.py</code> that is run with
+  <code>python3 a_maze_ing.py config.txt</code>.</li>
+  <li>Generate a random but <b><a href="#g-semilla">seed</a>-reproducible</b> maze, <a href="#g-perfecto">perfect</a> or not
+  depending on the configuration, with a <b>“42”</b> drawn with closed cells.</li>
+  <li>Write it to a file with one <a href="#g-hex">hexadecimal</a> digit per cell, plus the entry, the exit
+  and the shortest path.</li>
+  <li>Display it in the terminal (ASCII) or with the MiniLibX, with minimal interactions.</li>
+  <li>Encapsulate the generation in <b>a class</b> inside a standalone module,
+  packaged as <code>mazegen-*</code> (<code>.whl</code> or <code>.tar.gz</code>) at the
+  root of the repository, with its <code>LICENSE.md</code>.</li>
+  <li>The common Python rules: <b><a href="#g-flake8">flake8</a></b>, <a href="#g-tipos">type annotations</a> and <b>mypy</b>,
+  PEP 257 <a href="#g-docstring">docstrings</a>, handled <a href="#g-excepcion">exceptions</a> (a <em>traceback</em> during the evaluation is
+  "non-functional") and <em><a href="#g-with">context managers</a></em> for files.</li>
+  <li>A Makefile with <code>install</code>, <code>run</code>, <code>debug</code>,
+  <code>clean</code> and <code>lint</code> (mypy flags fixed by the subject;
+  <code>lint-strict</code> optional), and a README with specific sections.</li>
+</ul>
+<p>Suggested bonuses: a non-perfect board <b>with no <a href="#g-callejon">dead ends</a> at all</b>, several
+generation algorithms and animation during generation. This solution does the first
+two.</p>
+</div>
+
+<div class="card" id="repo">
+<h2><span class="ex">02</span>The repository</h2>
+<div class="meta"><span>Submission: <b>a_maze_ing.py</b>, <b>maze_config.py</b>, <b>maze_output.py</b>, <b>maze_display.py</b>, <b>mazegen/</b>, <b>mazegen-1.0.0-py3-none-any.whl</b>, <b>pyproject.toml</b>, <b>config.txt</b>, <b>Makefile</b>, <b>LICENSE.md</b>, <b>README.md</b>, <b>.gitignore</b></span></div>
+<p>Each file does a single thing, and only <code>mazegen/</code> knows how to generate mazes:</p>
+<table>
+  <tr><th>File</th><th>Role</th></tr>
+  <tr><td><code>a_maze_ing.py</code></td><td>main program: config → generation → file → menu</td></tr>
+  <tr><td><code>maze_config.py</code></td><td>reads and validates the configuration file</td></tr>
+  <tr><td><code>maze_output.py</code></td><td>writes the <a href="#g-hex">hexadecimal</a> file</td></tr>
+  <tr><td><code>maze_display.py</code></td><td>terminal drawing with <a href="#g-ansi">ANSI</a> colours</td></tr>
+  <tr><td><code>mazegen/generator.py</code></td><td>the <code>MazeGenerator</code> class (the reusable part)</td></tr>
+  <tr><td><code>pyproject.toml</code></td><td>metadata to rebuild the <code>.whl</code></td></tr>
+</table>
+<p>The Makefile compiles nothing: it is a menu of tasks.</p>
+<pre><code>install:
+	$(PYTHON) -m pip install --upgrade pip
+	$(PYTHON) -m pip install flake8 mypy build
+
+run:
+	$(PYTHON) $(MAIN) $(CONFIG)
+
+debug:
+	$(PYTHON) -m pdb $(MAIN) $(CONFIG)
+
+build:
+	$(PYTHON) -m build --wheel --outdir .
+	rm -rf build *.egg-info mazegen.egg-info
+
+lint:
+	flake8 . --exclude $(VENV)
+	mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports \
+		--disallow-untyped-defs --check-untyped-defs --exclude $(VENV)</code></pre>
+<p>Besides the subject's rules there are <code>build</code> (rebuilds the <a href="#g-paquete">wheel</a>) and
+<code>lint-strict</code> (<code>mypy --strict</code>), which also passes.</p>
+<p>The <code>.py</code> files in <code>packs/</code> are indented with tabs on purpose, and the
+snippets on this page show them as they are. That is why, on that copy, <a href="#g-flake8"><code>flake8</code></a> reports
+1120 warnings, almost all <code>W191</code> and <code>E101</code>. If you replace each leading
+tab with 4 spaces you get exactly the version that is submitted, and that one passes
+<code>flake8</code> without any.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — To separate the model (the maze
+as data) from everything else. Since <code>MazeGenerator</code> knows nothing about configuration
+files or colours, you can swap the ASCII drawing for the MiniLibX — or take
+the generator to the rank 04 Pac-Man — without touching a line of the generation.</div>
+</div>
+
+<div class="card" id="config">
+<h2><span class="ex">03</span>The configuration file</h2>
+<div class="meta"><span>File: <b>maze_config.py</b>, <b>config.txt</b></span></div>
+<p>One <code>KEY=VALUE</code> pair per line; those starting with <code>#</code> are
+comments. The first six keys are mandatory; <code>SEED</code> and
+<code>ALGORITHM</code> are our own additions, which the subject allows:</p>
+<table>
+  <tr><th>Key</th><th>Value</th><th>Default</th></tr>
+  <tr><td><code>WIDTH</code>, <code>HEIGHT</code></td><td>size in cells, from 1 to 200</td><td>mandatory</td></tr>
+  <tr><td><code>ENTRY</code>, <code>EXIT</code></td><td>cells <code>x,y</code> (column, row), different</td><td>mandatory</td></tr>
+  <tr><td><code>OUTPUT_FILE</code></td><td>path of the output file</td><td>mandatory</td></tr>
+  <tr><td><code>PERFECT</code></td><td><code>True</code>/<code>False</code> (also <code>1</code>/<code>0</code>, <code>yes</code>/<code>no</code>)</td><td>mandatory</td></tr>
+  <tr><td><code>SEED</code></td><td>integer ≥ 0; same <a href="#g-semilla">seed</a>, same maze</td><td>random</td></tr>
+  <tr><td><code>ALGORITHM</code></td><td><code>backtracker</code> or <code>prim</code></td><td><code>backtracker</code></td></tr>
+</table>
+<pre><code># A-Maze-ing default configuration
+# Mandatory keys
+WIDTH=20
+HEIGHT=15
+ENTRY=0,0
+EXIT=19,14
+OUTPUT_FILE=maze.txt
+PERFECT=False
+# Optional keys
+SEED=42
+ALGORITHM=backtracker</code></pre>
+<p>Reading happens in two steps. First <code>parse_lines</code> turns the lines into a
+dictionary and rejects anything that does not look like configuration:</p>
+<pre><code>def parse_lines(lines: list[str]) -&gt; Dict[str, str]:
+	values: Dict[str, str] = {}
+	for number, raw in enumerate(lines, start=1):
+		line = raw.strip()
+		if not line or line.startswith("#"):
+			continue
+		if "=" not in line:
+			raise ConfigError(
+				f"line {number}: expected KEY=VALUE, got '{line}'"
+			)
+		key, value = (part.strip() for part in line.split("=", 1))
+		key = key.upper()
+		if key not in MANDATORY_KEYS + OPTIONAL_KEYS:
+			raise ConfigError(f"line {number}: unknown key '{key}'")
+		if key in values:
+			raise ConfigError(f"line {number}: key '{key}' is repeated")
+		if not value:
+			raise ConfigError(f"line {number}: '{key}' has no value")
+		values[key] = value
+	missing = [key for key in MANDATORY_KEYS if key not in values]
+	if missing:
+		raise ConfigError(f"missing mandatory key(s): {', '.join(missing)}")
+	return values</code></pre>
+<p>An unknown or repeated key is an error on purpose: that way a <code>WIDHT=20</code>
+with a typo is not silently ignored. Then <code>build_config</code> converts each
+value and checks ranges and consistency (the entry inside the maze, different from the
+exit…). Every failure becomes a <code>ConfigError</code> with a readable message,
+including failing to open the file:</p>
+<pre><code>def read_config(path: str) -&gt; MazeConfig:
+	try:
+		with open(path, encoding="utf-8") as stream:
+			lines = stream.readlines()
+	except FileNotFoundError:
+		raise ConfigError(f"configuration file not found: {path}")
+	except IsADirectoryError:
+		raise ConfigError(f"{path} is a directory, not a file")
+	except (OSError, UnicodeDecodeError) as error:
+		raise ConfigError(f"cannot read {path}: {error}")
+	return build_config(parse_lines(lines))</code></pre>
+<p>The <code>with</code> is the <em><a href="#g-with">context manager</a></em> the subject asks for: the file
+is closed even if there is an <a href="#g-excepcion">exception</a> inside.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — To write a defensive parser:
+validate before working and turn each failure into a useful message instead of a
+<em>traceback</em>. The trick is to have <em>one</em> exception of your own
+(<code>ConfigError</code>) that <code>main</code> catches in a single place, instead of
+filling the code with <code>print</code> and <code>sys.exit</code>.</div>
+</div>
+
+<div class="card" id="paredes">
+<h2><span class="ex">04</span>The grid and the walls</h2>
+<div class="meta"><span>File: <b>mazegen/generator.py</b></span></div>
+<p>The maze is a list of lists, <code>grid[y][x]</code>, and each cell stores its
+<b>closed</b> walls in <a href="#g-mascara">4 bits</a>, the same ones as in the output file:</p>
+<pre><code>NORTH = 1
+EAST = 2
+SOUTH = 4
+WEST = 8
+ALL_WALLS = NORTH | EAST | SOUTH | WEST</code></pre>
+<p>You start with every cell at <code>ALL_WALLS</code> (15, <code>F</code>) and generating
+consists solely of <em>opening</em> walls. Opening a wall means touching two cells: the cell itself and
+its neighbour, with the opposite direction. That is why everything goes through a single method:</p>
+<pre><code>	def _open(self, cell: Cell, direction: int) -&gt; None:
+		"""Open a wall on both sides, so the encoding stays coherent."""
+		other = self._step(cell, direction)
+		self.grid[cell[1]][cell[0]] &amp;= ~direction
+		self.grid[other[1]][other[0]] &amp;= ~OPPOSITE[direction]</code></pre>
+<p><code>&amp;= ~direction</code> switches that bit off and leaves the other three as they were. Since
+no other part of the code touches <code>grid</code> directly, it is impossible for two
+neighbours to disagree: the consistency that <code>maze_analyzer.py</code> checks is
+guaranteed by construction. The outer border is never opened because walls are only opened
+towards cells that exist.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — Bit masks, now in Python:
+four booleans packed into a nibble that you query with <code>&amp;</code> and
+modify with <code>|=</code> and <code>&amp;= ~</code>. And a coordinate trap: the
+configuration uses <code>(x, y)</code> — column, row — but a list of lists is indexed
+<code>grid[row][column]</code>. Here all cells are <code>(x, y)</code> and the change
+of order happens only when indexing.</div>
+</div>
+
+<div class="card" id="cuarenta">
+<h2><span class="ex">05</span>The “42”</h2>
+<div class="meta"><span>File: <b>mazegen/generator.py</b></span></div>
+<p>The drawing is a 7×5 template where <code>#</code> is a completely closed cell:</p>
+<pre><code>PATTERN_42: Tuple[str, ...] = (
+	"#.#.###",
+	"#.#...#",
+	"###.###",
+	"..#.#..",
+	"..#.###",
+)</code></pre>
+<pre><code>	def _place_pattern(self) -&gt; None:
+		"""Close the "42" cells, centred, keeping a free border around."""
+		self.pattern_cells = set()
+		self.pattern_omitted = False
+		if not self.want_pattern:
+			return
+		if (self.width &lt; PATTERN_WIDTH + 2
+				or self.height &lt; PATTERN_HEIGHT + 2):
+			self.pattern_omitted = True
+			return
+		ox = (self.width - PATTERN_WIDTH) // 2
+		oy = (self.height - PATTERN_HEIGHT) // 2
+		cells = {
+			(ox + col, oy + row)
+			for row, line in enumerate(PATTERN_42)
+			for col, char in enumerate(line)
+			if char == "#"
+		}
+		for name, cell in (("entry", self.entry), ("exit", self.exit)):
+			if cell in cells:
+				raise MazeError(
+					f"{name} {cell[0]},{cell[1]} falls inside the '42' "
+					f"pattern"
+				)
+		self.pattern_cells = cells</code></pre>
+<ul>
+  <li>It needs at least <b>9×7</b> cells: the template plus a free border around it,
+  so that the rest of the maze can go around it without being split. If it does not fit,
+  <code>pattern_omitted</code> is set and the program prints the error message the
+  subject asks for.</li>
+  <li>The <b>central column</b> of the template (the one separating the 4 from the 2) is left free on
+  purpose: when the template is centred, that column falls right in the middle of the board, which in
+  Pac-Man mode has to be corridor (that is where the player starts). It also works with even widths and
+  heights, where the analyser accepts any of the cells around the
+  centre.</li>
+  <li>If the entry or the exit falls inside the “42”, it is a clear error.</li>
+</ul>
+<p>The algorithms treat the “42” cells as if they did not exist (<code>_free</code>
+returns <code>False</code>), so a wall is never opened towards them and they stay closed
+on all four sides.</p>
+</div>
+
+<div class="card" id="perfecto">
+<h2><span class="ex">06</span>Perfect maze: backtracker</h2>
+<div class="meta"><span>File: <b>mazegen/generator.py</b></span><span>Configuration: <b>PERFECT=True</b></span></div>
+<pre><code>	def _carve_backtracker(self) -&gt; None:
+		"""Recursive backtracker (randomized depth-first search).
+
+        Implemented with an explicit stack instead of recursion, so big
+        mazes never hit Python's recursion limit.
+        """
+		start = self.entry
+		visited: Set[Cell] = {start}
+		stack: List[Cell] = [start]
+		while stack:
+			cell = stack[-1]
+			options = [
+				d for d in DIRECTIONS
+				if self._free(self._step(cell, d))
+				and self._step(cell, d) not in visited
+			]
+			if not options:
+				stack.pop()
+				continue
+			direction = self._rng.choice(options)
+			nxt = self._step(cell, direction)
+			self._open(cell, direction)
+			visited.add(nxt)
+			stack.append(nxt)</code></pre>
+<p>You start from the entry. At each step you look at the cell on top of the <a href="#g-pila">stack</a>: if it has
+free unvisited neighbours, one is picked at random, the wall between the two is opened and you
+move forward; if it has none left, you step back (<code>pop</code>). It ends when the stack is
+empty, that is, when it has returned to the start having visited everything.</p>
+<p>Why the result is <a href="#g-perfecto">perfect</a>: every wall that is opened connects a <em>new</em> cell to the
+maze already built. With N free cells exactly N−1 walls are opened and they all end up
+<a href="#g-conexo">connected</a>: that is a <a href="#g-arbol">tree</a>, with no <a href="#g-ciclo">loops</a> at all, with a single path between any
+two cells. An open 3×3 room is impossible, because it would contain a loop.</p>
+<p>Classic <a href="#g-recursion">recursion</a> (<code>visit(cell)</code> calling itself) has been
+replaced with an explicit stack: in a 200×200 maze the path can be tens of
+thousands of steps long, and Python cuts recursion off at around 1000 levels.</p>
+<details id="prim">
+<summary>The second algorithm: randomised Prim (<code>ALGORITHM=prim</code>, bonus)</summary>
+<pre><code>	def _carve_prim(self) -&gt; None:
+		"""Randomized Prim: grow the maze from a random frontier wall."""
+		start = self.entry
+		visited: Set[Cell] = {start}
+		frontier: List[Tuple[Cell, int]] = [(start, d) for d in DIRECTIONS]
+		while frontier:
+			index = self._rng.randrange(len(frontier))
+			frontier[index], frontier[-1] = frontier[-1], frontier[index]
+			cell, direction = frontier.pop()
+			nxt = self._step(cell, direction)
+			if not self._free(nxt) or nxt in visited:
+				continue
+			self._open(cell, direction)
+			visited.add(nxt)
+			frontier.extend((nxt, d) for d in DIRECTIONS)</code></pre>
+<p>Instead of advancing along a single corridor, <a href="#g-prim">Prim</a> keeps the "frontier": all the walls that
+separate what is already built from what is missing. At each step it takes one at random (swapping with
+the last element makes the <code>pop</code> O(1)) and, if on the other side there is a free unvisited
+cell, it opens it. It also yields a tree, but with a different texture: lots of short,
+branching corridors instead of the backtracker's long, winding ones.</p>
+</details>
+<div class="trasfondo"><b>Why the backtracker</b> — It is the simplest algorithm that
+guarantees a perfect maze, it can be explained in two sentences (<a href="#g-dfs">DFS</a> with backtracking) and it gives the
+long, twisting corridors that make a maze pretty and hard. All the randomness
+comes from a single <code>random.Random(seed)</code>: with the same <a href="#g-semilla">seed</a> and the same
+parameters, the choices are identical and so is the maze. A computer's "random"
+is pseudorandom.</div>
+</div>
+
+<div class="card" id="pacman">
+<h2><span class="ex">07</span>Pac-Man board: braiding</h2>
+<div class="meta"><span>File: <b>mazegen/generator.py</b></span><span>Configuration: <b>PERFECT=False</b> (default)</span></div>
+<p>With <code>PERFECT=False</code> a <a href="#g-perfecto">perfect maze</a> is generated first and then its
+<a href="#g-callejon">dead ends</a> are removed (<em>braiding</em>):</p>
+<pre><code>	def generate(self, seed: Optional[int] = None) -&gt; List[List[int]]:
+		if seed is not None:
+			self.seed = seed
+		self._rng = random.Random(self.seed)
+		self.grid = [[ALL_WALLS] * self.width for _ in range(self.height)]
+		self._place_pattern()
+		if self.algorithm == "prim":
+			self._carve_prim()
+		else:
+			self._carve_backtracker()
+		if not self.perfect:
+			self._braid()
+			self._add_loops(2)
+		return self.grid</code></pre>
+<p>Starting from the perfect maze gives full <a href="#g-conexo">connectivity</a> for free: openings are only
+<em>added</em>, never removed, so everything that was connected still is.</p>
+<pre><code>	def _braid(self) -&gt; None:
+		"""Remove dead-ends by opening one extra wall in each of them.
+
+        Opening towards another dead-end is preferred: it fixes two
+        dead-ends with a single wall.
+        """
+		dead_ends = [c for c in self._free_cells() if self._degree(c) == 1]
+		self._rng.shuffle(dead_ends)
+		for cell in dead_ends:
+			if self._degree(cell) != 1:
+				continue
+			options = self._closed_inner_walls(cell)
+			self._rng.shuffle(options)
+			options.sort(
+				key=lambda d: self._degree(self._step(cell, d)) != 1
+			)
+			for direction in options:
+				if self._try_open(cell, direction):
+					break</code></pre>
+<p>A dead end is a cell with a single exit (<a href="#g-grado">degree</a> 1). Each one gets one more wall
+opened, preferably towards another dead end (the <code>sort</code> puts first the directions
+whose neighbour has degree 1), because that way a single wall fixes two. Each wall opened in a
+<a href="#g-arbol">tree</a> creates exactly one new <a href="#g-ciclo">loop</a>.</p>
+<p>What you cannot do is open rooms: corridors are at most 2 cells wide.
+<code>_try_open</code> opens the wall, checks whether a completely open 3×3 block
+containing it has appeared and, if so, closes it again:</p>
+<pre><code>	def _try_open(self, cell: Cell, direction: int) -&gt; bool:
+		self._open(cell, direction)
+		if self._creates_open_area(cell, direction):
+			self._close(cell, direction)
+			return False
+		return True
+
+	def _block_open(self, x0: int, y0: int) -&gt; bool:
+		if not (self._inside((x0, y0)) and self._inside((x0 + 2, y0 + 2))):
+			return False
+		for y in range(y0, y0 + 3):
+			for x in range(x0, x0 + 3):
+				if x &lt; x0 + 2 and not self.is_open((x, y), EAST):
+					return False
+				if y &lt; y0 + 2 and not self.is_open((x, y), SOUTH):
+					return False
+		return True</code></pre>
+<p>Finally, <code>_add_loops(2)</code> guarantees the subject's "two independent routes"
+on small boards where braiding is not enough. The number of independent
+loops of a connected <a href="#g-grafo">graph</a> is <code>edges − nodes + 1</code>:</p>
+<pre><code>	def _loops(self) -&gt; int:
+		cells = self._free_cells()
+		edges = sum(self._degree(c) for c in cells) // 2
+		return edges - len(cells) + 1</code></pre>
+<p>The corners and the centre are always corridor: the “42” leaves a free border and its central
+column open. And if the board is so small that two loops do not fit (a 2×2 has
+at most one), the constructor rejects it with a <code>MazeError</code> instead of handing over
+a board that does not comply.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — To leave the tree on purpose and
+reason with graphs: degree of a node (a dead end is degree 1), cycles
+(<code>E − V + 1</code>) and connectivity. The only dead ends left are cells
+enclosed by the “42” itself, which the analyser tolerates because they cannot be opened without
+touching it. Result: with the default <code>config.txt</code>, 0 real dead ends and 29
+independent routes — the <code>--max-dead-ends 0</code> bonus.</div>
+</div>
+
+<div class="card" id="camino">
+<h2><span class="ex">08</span>Shortest path and output file</h2>
+<div class="meta"><span>Files: <b>mazegen/generator.py</b>, <b>maze_output.py</b></span></div>
+<p>The shortest path in an unweighted <a href="#g-grafo">graph</a> is a <b><a href="#g-bfs">breadth-first search</a></b> (BFS):
+cells are explored in order of distance to the entry, and the first time one is
+reached it is by the shortest path. It is enough to record where you came from to rebuild it
+backwards:</p>
+<pre><code>	def solution(self) -&gt; List[Cell]:
+		self._require_grid()
+		previous: Dict[Cell, Optional[Cell]] = {self.entry: None}
+		queue: deque[Cell] = deque([self.entry])
+		while queue:
+			cell = queue.popleft()
+			if cell == self.exit:
+				break
+			for nxt in self.neighbours(cell):
+				if nxt not in previous:
+					previous[nxt] = cell
+					queue.append(nxt)
+		if self.exit not in previous:
+			return []
+		path: List[Cell] = []
+		step: Optional[Cell] = self.exit
+		while step is not None:
+			path.append(step)
+			step = previous[step]
+		path.reverse()
+		return path</code></pre>
+<p><code>solution_directions</code> turns it into letters by comparing each pair of consecutive
+cells, and <code>maze_output.py</code> assembles the file: one <a href="#g-hex">hexadecimal</a> digit per
+cell, row by row, an empty line, the entry, the exit and the path.</p>
+<pre><code>def format_maze(gen: MazeGenerator) -&gt; str:
+	lines = gen.to_hex()
+	lines.append("")
+	lines.append(f"{gen.entry[0]},{gen.entry[1]}")
+	lines.append(f"{gen.exit[0]},{gen.exit[1]}")
+	lines.append(gen.solution_directions())
+	return "\n".join(lines) + "\n"</code></pre>
+<p>Real output of the default <code>config.txt</code> (middle rows trimmed):</p>
+<pre><code>95395539555515513913
+...
+C4545456C54546C54446
+
+0,0
+19,14
+SSESSESSSSEEESENESSSSEEENNEEESEESSESEEE</code></pre>
+<p>Reading one digit: <code>9</code> = <code>1001</code> = north and west closed (the
+top-left corner); <code>F</code> = all four, a “42” cell.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — BFS with a <a href="#g-cola">queue</a>
+(<code>collections.deque</code>, which takes from the left in O(1); with a list,
+<code>pop(0)</code> would be O(n)). It is the same algorithm a Pac-Man ghost will use to
+chase the player.</div>
+</div>
+
+<div class="card" id="visual">
+<h2><span class="ex">09</span>The visualisation</h2>
+<div class="meta"><span>Files: <b>maze_display.py</b>, <b>a_maze_ing.py</b></span><span>Mode: <b>terminal, ANSI colours</b></span></div>
+<p>The drawing is a grid of <code>(2·height + 1) × (2·width + 1)</code> blocks, each one
+two spaces with a background colour. The odd/odd blocks are cells; the rest are walls or
+corners between walls:</p>
+<pre><code>██████████████████████████████████████████████████████████████████████████████████
+██EE        ██              ██                                      ██          ██
+██··██████  ██  ██████████  ██  ██████████████████  ██████████  ██  ██  ██  ██  ██
+██··            ██      ██      ██              ██          ██          ██  ██  ██
+██··██████████████  ██  ██████████  ██████████  ██████████  ██████████████  ██  ██
+██······        ██  ██              ██          ██      ██  ██              ██  ██
+██  ██··██  ██  ██  ██████████████████  ██  ██████  ██  ██  ██  ██████████  ██  ██
+██  ██··██      ██      ██      ██      ██  ██          ██      ██          ██  ██
+██  ██··██████  ██████  ██  ██  ██  ██████  ██  ██████  ██████████  ██████████  ██
+██  ██······██  ██          ██          ██              ██      ██              ██
+██  ██████··██  ██  ██████████  ██████  ██████████████  ██  ██  ██  ██████████████
+██      ██··██  ██      ██▒▒██  ██▒▒██  ██▒▒▒▒▒▒▒▒▒▒██  ██  ██                  ██
+██████  ██··██  ██  ██  ██▒▒██  ██▒▒██  ██████████▒▒██  ██  ██████████████  ██  ██
+██      ██··██  ██  ██  ██▒▒██  ██▒▒██          ██▒▒██  ██  ██      ██          ██
+██  ██████··██  ██  ██  ██▒▒██████▒▒██  ██████████▒▒██  ██  ██  ██  ██  ██████████
+██        ··██      ██  ██▒▒▒▒▒▒▒▒▒▒██  ██▒▒▒▒▒▒▒▒▒▒██  ██      ██  ██  ██      ██
+██  ██████··██████████  ██████████▒▒██  ██▒▒██████████  ██████████  ██  ██  ██  ██
+██      ██··············██······██▒▒██  ██▒▒██                      ██      ██  ██
+██  ██  ██████  ██████··██··██··██▒▒██  ██▒▒██████████  ██████████  ██  ██████  ██
+██  ██      ██      ██······██··██▒▒██  ██▒▒▒▒▒▒▒▒▒▒██      ██      ██  ██      ██
+██  ██████  ██████  ██████████··██████  ██████████████████  ██  ██████  ██  ██  ██
+██  ██      ██      ██      ██··██      ██··············██  ██      ██      ██  ██
+██  ██  ██████  ██████  ██  ██··██  ██████··██████████··██  ██████  ██  ██████  ██
+██  ██  ██              ██    ··██      ██··██      ██··········██      ██      ██
+██  ██  ██  ██████████████████··██████  ██··██  ██  ██████████··██  ██████  ██  ██
+██      ██      ██          ██··············██  ██  ██      ██··██      ██  ██  ██
+██  ██████  ██  ██  ██  ██  ██████████  ██████  ██  ██  ██  ██··██████  ██  ██  ██
+██          ██      ██  ██              ██      ██  ██  ██  ██······██  ██  ██  ██
+██  ██  ██████  ██████  ██████  ██  ██████  ██████  ██  ██  ██████··██  ██  ██  ██
+██                              ██                      ██        ············XX██
+██████████████████████████████████████████████████████████████████████████████████</code></pre>
+<p>The maze from the default <code>config.txt</code> with the path visible, in a colourless version: <code>█</code> walls, <code>▒</code> the “42”, <code>·</code> the path, <code>EE</code> the entry and <code>XX</code> the exit.</p>
+<pre><code>def _block_colour(gen: MazeGenerator, state: DisplayState, bx: int,
+				  by: int, path_cells: Set[Cell],
+				  path_links: Set[Tuple[Cell, Cell]]) -&gt; int:
+	x, y = bx // 2, by // 2
+	if bx % 2 and by % 2:                       # a cell
+		cell = (x, y)
+		if cell in gen.pattern_cells:
+			return state.pattern_colour
+		if cell == gen.entry:
+			return ENTRY_COLOUR
+		if cell == gen.exit:
+			return EXIT_COLOUR
+		return PATH_COLOUR if cell in path_cells else OPEN
+	if bx % 2:                                  # horizontal wall
+		above, below = (x, y - 1), (x, y)
+		if 0 &lt; by &lt; 2 * gen.height and gen.is_open(above, SOUTH):
+			return PATH_COLOUR if (above, below) in path_links else OPEN
+		return _wall_colour(gen, state, [above, below])
+	if by % 2:                                  # vertical wall
+		left, right = (x - 1, y), (x, y)
+		if 0 &lt; bx &lt; 2 * gen.width and gen.is_open(left, EAST):
+			return PATH_COLOUR if (left, right) in path_links else OPEN
+		return _wall_colour(gen, state, [left, right])
+	corners = [(x - 1, y - 1), (x, y - 1), (x - 1, y), (x, y)]
+	return _wall_colour(gen, state, corners)</code></pre>
+<p>Walls separating two “42” cells take the “42” colour, so the number
+looks filled in and not like a pile of little squares. After the drawing comes the menu:</p>
+<pre><code>MENU = """
+=== A-Maze-ing ===
+1. Re-generate a new maze
+2. Show/Hide path from entry to exit
+3. Change wall colour
+4. Change '42' colour
+5. Quit"""</code></pre>
+<ul>
+  <li><b>1</b> generates another maze with a new <a href="#g-semilla">seed</a> (which is shown, so you can
+  repeat it) and rewrites the output file;</li>
+  <li><b>2</b> shows or hides the shortest path;</li>
+  <li><b>3</b> cycles the wall colour (white, blue, green, magenta, orange, grey);</li>
+  <li><b>4</b> cycles the “42” colour (yellow, red, cyan, pink or the same as the
+  walls) — the subject's optional item.</li>
+</ul>
+<p>Ctrl-D (<code>EOFError</code>) exits cleanly and Ctrl-C is caught in
+<code>main</code>: not even interrupting the program produces a <em><a href="#g-excepcion">traceback</a></em>.</p>
+</div>
+
+<div class="card" id="paquete">
+<h2><span class="ex">10</span>The mazegen package and the license</h2>
+<div class="meta"><span>Files: <b>mazegen/</b>, <b>pyproject.toml</b>, <b>mazegen-1.0.0-py3-none-any.whl</b>, <b>LICENSE.md</b></span></div>
+<pre><code>[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mazegen"
+version = "1.0.0"
+readme = "mazegen/README.md"
+license = "MIT"
+license-files = ["LICENSE.md"]
+requires-python = ">=3.10"
+
+[tool.setuptools]
+packages = ["mazegen"]</code></pre>
+<p><code>python3 -m build --wheel</code> reads that file and produces
+<code>mazegen-1.0.0-py3-none-any.whl</code> (any Python 3, pure code, any
+system). For the evaluation, which asks you to rebuild it from scratch:</p>
+<pre><code>python3 -m venv .venv &amp;&amp; . .venv/bin/activate
+pip install build &amp;&amp; python3 -m build --wheel --outdir .
+pip install mazegen-1.0.0-py3-none-any.whl</code></pre>
+<p>Usage from another project, which is what the README has to document:</p>
+<pre><code>from mazegen import MazeGenerator, EAST
+
+gen = MazeGenerator(20, 15, entry=(0, 0), exit=(19, 14),
+                    perfect=True, seed=42, algorithm="backtracker")
+grid = gen.generate()            # grid[y][x] = closed walls of (x, y)
+gen.is_open((3, 2), EAST)        # is that wall open?
+gen.solution()                   # shortest path: [(0, 0), (1, 0), ...]
+gen.solution_directions()        # the same path: "EESE..."
+gen.pattern_cells                # the "42" cells
+gen.generate(seed=7)             # another maze</code></pre>
+<p>The documentation lives inside the <a href="#g-paquete">package</a> itself (<code>mazegen/README.md</code>, which is
+also the wheel description) and is repeated in the repo README. It ships
+<code>py.typed</code>, so <a href="#g-tipos"><code>mypy</code></a> also checks the types in the project
+that imports it.</p>
+<p><a href="#g-licencia">License</a>: <b>MIT</b>. It allows reusing, modifying and redistributing the generator — which is
+what the subject requires for the later project — with the single condition of keeping
+the copyright notice.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — How Python code is
+distributed: a <em>wheel</em> is a zip with the code ready to install; an <em>sdist</em>
+(<code>.tar.gz</code>), the sources to build it from; both come out of
+<code>pyproject.toml</code>. And licenses: without a license, the code is legally yours and nobody
+can reuse it; permissive ones (MIT, BSD, Apache) allow almost anything;
+<em>copyleft</em> ones (GPL) require derived works to remain free.</div>
+</div>
+
+<div class="card" id="pruebas">
+<h2><span class="ex">11</span>How it has been checked</h2>
+<div class="meta"><span>Test: <b>packs/cursus/M2/201_A-Maze-ing/test/runner.py</b> (<code>zentest</code>)</span></div>
+<ul>
+  <li><b>Lint</b>: <a href="#g-tipos"><code>mypy</code></a> with the subject's flags and <code>mypy --strict</code>,
+  without a single warning. <a href="#g-flake8"><code>flake8</code></a> passes clean on the version with spaces; on the one in
+  <code>packs/</code>, with tabs, it reports 1120 indentation warnings.</li>
+  <li><b>768 mazes</b> (sizes from 2×2 to 40×30, both modes, both algorithms,
+  several <a href="#g-semilla">seeds</a>) run through <code>maze_analyzer.py</code>, plus our own check
+  that there is no open 3×3 block. The only thing that failed was 2×2 in Pac-Man mode,
+  which is impossible and now raises an error.</li>
+  <li><b>12 configuration errors</b> (no arguments, nonexistent file, line without
+  <code>=</code>, missing key, odd numbers, entry outside, entry equal to exit,
+  entry inside the “42”, unwritable output…): all with a clear message, exit
+  code 1 and no <em><a href="#g-excepcion">traceback</a></em>.</li>
+  <li><b>Reproducibility</b>: two runs with the same <code>SEED</code> give
+  identical files.</li>
+  <li><b>The <a href="#g-paquete">package</a></b>: the wheel is installed in a clean <a href="#g-venv">virtual environment</a> and imported
+  from outside the repo.</li>
+</ul>
+<p>The runner in <code>test/</code> repeats all this (36 cases) with <code>zentest</code>. On the
+copy with tabs it gives 35 OK and 1 KO, the <code>flake8</code> one.</p>
+</div>
+
+<div class="card" id="delicados">
+<h2><span class="ex">12</span>Pitfalls</h2>
+<ul>
+  <li><b>Wall consistency.</b> Opening a wall means touching <em>two</em> cells: solved
+  with a single <code>_open</code> that everything goes through.</li>
+  <li><b>The “42” and <a href="#g-conexo">connectivity</a>.</b> Free border around it and central column open;
+  the <a href="#g-callejon">dead ends</a> it leaves inside the 4 and the 2 are the "enclosed" ones the
+  analyser tolerates.</li>
+  <li><b>Truly <a href="#g-perfecto">perfect</a>.</b> The backtracker opens N−1 walls, not one more. In
+  Pac-Man mode, removing a single wall is not enough: at least two <a href="#g-ciclo">loops</a> are needed.</li>
+  <li><b>3×3 areas.</b> When braiding it is easy to open a room by accident: each new wall
+  is checked and undone if it creates one.</li>
+  <li><b>Coordinates.</b> <code>(x, y)</code> throughout the code; <code>grid[y][x]</code>
+  only when indexing.</li>
+  <li><b><a href="#g-recursion">Recursion</a>.</b> A recursive <a href="#g-dfs">DFS</a> blows up on large mazes; here it is a
+  <a href="#g-pila">stack</a>.</li>
+  <li><b>Never a <a href="#g-excepcion">traceback</a>.</b> <code>ConfigError</code>, <code>MazeError</code> and
+  <code>OSError</code> are caught in <code>main</code>; Ctrl-C and Ctrl-D too.</li>
+  <li><b>Live modification.</b> The subject warns that a small change may be requested
+  during the evaluation: changing the “42” drawing means touching
+  <code>PATTERN_42</code>; a new colour, one line in <code>WALL_COLOURS</code>; a configuration
+  key, <code>OPTIONAL_KEYS</code> and <code>build_config</code>.</li>
+</ul>
+</div>
+
+<div class="card" id="fuente">
+<h2><span class="ex">13</span>Source</h2>
+<p>Official subject <b>A-Maze-ing “This is the way”, version 2.2</b> (slug
+<code>a-maze-ing</code>), in English: <code>packs/cursus/M2/201_A-Maze-ing/en.subject.pdf</code>
+and <code>subject.txt</code>, plus the attachments in <code>extra/</code>
+(<code>maze_analyzer.py</code> and <code>mlx-2.2.tgz</code>). The code on this page is the one in
+<code>packs/cursus/M2/201_A-Maze-ing/repo/</code>. The background on <a href="#g-grafo">graphs</a>, packaging and
+<a href="#g-licencia">licenses</a> is general knowledge, not from the subject.</p>
+</div>
+
+<div class="card" id="preguntas">
+<h2><span class="ex">?</span>Likely evaluation questions</h2>
+<p>What your evaluator is likely to ask, with a short answer and a link to the section
+where it is explained in depth. They are grouped into: generation, output and path, errors and input,
+and lint, package and live changes. Before looking at the answer, try answering yourself.</p>
+
+<h3>Generation</h3>
+<details id="q-perfecto">
+<summary>Why does the backtracker always give a perfect maze?</summary>
+<p>Because every wall it opens joins the current cell to an <em>unvisited</em> cell. With N free
+cells N − 1 walls are opened and everything ends up connected: that is a tree, with no loops, with a single
+path between two cells. With the default configuration, 280 cells and 279 open walls.
+→ <a href="#perfecto">06</a></p>
+</details>
+<details id="q-pila">
+<summary>Why an explicit stack and not recursion?</summary>
+<p>Because Python cuts recursion off at around 1000 levels and a recursive DFS goes one level deeper per
+cell of the current corridor. In a 200×200 maze (40 000 cells) it would go far past that. With a
+list as a stack the limit is memory. → <a href="#perfecto">06</a></p>
+</details>
+<details id="q-pacman">
+<summary>How do you make the non-perfect board without breaking connectivity?</summary>
+<p>You start from a perfect maze, which is already connected, and walls are only <em>opened</em>,
+never closed: what is connected stays connected. <code>_braid</code> opens a wall in each dead end
+and <code>_add_loops(2)</code> guarantees at least two loops. Each new wall that would create an open
+3×3 block is closed again. → <a href="#pacman">07</a></p>
+</details>
+<details id="q-semilla">
+<summary>How is it reproducible if it is random?</summary>
+<p>Every choice comes from a single <code>random.Random(self.seed)</code>, which is pseudorandom:
+same seed and same parameters, same choices, same maze. The tester checks it with
+two runs. Without <code>SEED</code> one is picked at random, and the legend shows it so you can
+repeat it. → <a href="#perfecto">06</a></p>
+</details>
+<details id="q-42">
+<summary>What happens to the “42” if the maze is small?</summary>
+<p>It needs 9×7 cells (the 7×5 template plus a free border). If it does not fit, it is omitted and
+“Error: the maze is too small to draw the '42' pattern (it needs at least 9x7 cells); it
+was omitted.” is printed, but the maze is still generated and saved. If the entry or the exit falls inside
+the “42”, it is a <code>MazeError</code>. → <a href="#cuarenta">05</a></p>
+</details>
+
+<h3>Output and path</h3>
+<details id="q-hex">
+<summary>Read this digit from the file: <code>9</code>. And <code>F</code>?</summary>
+<p>Each digit is 4 bits of <em>closed</em> walls: north 1, east 2, south 4, west 8.
+<code>9</code> = 8 + 1, west and north closed: the top-left corner.
+<code>F</code> = 15, all four: a “42” cell. → <a href="#paredes">04</a>,
+<a href="#camino">08</a></p>
+</details>
+<details id="q-bfs">
+<summary>How do you know the path is the shortest?</summary>
+<p>Because it is a BFS: it explores in order of distance to the entry, so the first time it reaches
+a cell it does so by a minimal path, and it records where it came from to rebuild it. It uses a
+<code>deque</code> to take from the left in constant time. → <a href="#camino">08</a></p>
+</details>
+<details id="q-coherencia">
+<summary>How do you guarantee that two neighbouring cells do not contradict each other?</summary>
+<p>Opening a wall always touches both cells at once, in <code>_open</code> (and closing it, in
+<code>_close</code>), and no other part of the code writes to <code>grid</code>. The analyser reports
+“Wall coherence: OK”. → <a href="#paredes">04</a></p>
+</details>
+
+<h3>Errors and input</h3>
+<details id="q-errores">
+<summary>What happens with a bad configuration? Can a traceback come out?</summary>
+<p>No. Every read or value failure becomes a <code>ConfigError</code> with a message
+(“line 1: unknown key 'WIDHT'”, “configuration file not found: …”) and impossible parameters a
+<code>MazeError</code>. <code>main</code> catches them, as well as <code>OSError</code> when writing, and
+returns 1. Ctrl-C exits with “Bye!” and Ctrl-D closes the menu. The tester tries 12 errors.
+→ <a href="#config">03</a>, <a href="#visual">09</a></p>
+</details>
+<details id="q-2x2">
+<summary>Why does a 2×2 with <code>PERFECT=False</code> raise an error?</summary>
+<p>Because the subject asks for at least two independent routes and a 2×2 only allows one loop. The
+constructor computes <code>(width - 1) * (height - 1)</code> (the possible 2×2 blocks) and if it is
+less than 2 it raises “a non-perfect (Pac-Man) board needs room for at least two loops”. Better a clear
+error than a board that does not comply. → <a href="#pacman">07</a></p>
+</details>
+
+<h3>Lint, package and live changes</h3>
+<details id="q-lint">
+<summary>Run <code>make lint</code> in front of me.</summary>
+<p><code>mypy</code> passes with the subject's flags and with <code>--strict</code>. <code>flake8</code>
+depends on the copy: the one in <code>packs/</code> uses tabs on purpose and reports 1120 warnings
+(<code>W191</code>, <code>E101</code>); the one submitted, with 4 spaces, reports none. Before
+the evaluation, check that the submission repo is the version with spaces.
+→ <a href="#pruebas">11</a></p>
+</details>
+<details id="q-wheel">
+<summary>Rebuild the package and use it from somewhere else.</summary>
+<p>In a clean virtual environment: <code>pip install build</code>, <code>python3 -m build --wheel
+--outdir .</code> and <code>pip install mazegen-1.0.0-py3-none-any.whl</code>. Then, from outside the
+repo, <code>from mazegen import MazeGenerator</code>. <code>pyproject.toml</code> declares the
+package, the README and the license. → <a href="#paquete">10</a></p>
+</details>
+<details id="q-cambio">
+<summary>Change the “42” drawing or add a colour.</summary>
+<p>The drawing is <code>PATTERN_42</code> in <code>generator.py</code>: changing the <code>#</code>
+is enough, and the minimum size is recalculated with <code>PATTERN_WIDTH</code> and
+<code>PATTERN_HEIGHT</code>. Watch out for the central column, which is best left free. A colour is one
+more tuple in <code>WALL_COLOURS</code> or <code>PATTERN_COLOURS</code> in
+<code>maze_display.py</code>. → <a href="#delicados">12</a></p>
+</details>
+</div>
+
+<footer>42.zenidx.com — A-Maze-ing · <a href="../../index.html#cursus">← back to the cursus</a></footer>
+</div>
+<script src="../../../toc.js?v=20261226" defer></script>
+</body>
+</html>

@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C 05 — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../index.html">Home</a>
+      <a href="../index.html#piscine" class="active">Piscine</a>
+      <a href="../index.html#cursus">Cursus</a>
+      <a href="../outercore.html">Outer core</a>
+      <a href="../galaxia.html">Galaxy</a>
+      <a href="../zen.html">Zen system</a>
+      <a class="lang" href="../../piscine/007_c05.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>C Piscine — C 05</h1>
+<p class="sub">The module of recursion and arithmetic: factorial, power, Fibonacci, square
+root, primes and a finale with the ten queens. Almost everything can be done in two ways —
+with a loop or by calling itself — and the module makes you compare both.</p>
+
+<ul class="toc">
+  <li><a href="#glosario">G — Theory glossary</a></li>
+  <li><a href="#ex00">ex00 — ft_iterative_factorial</a></li>
+  <li><a href="#ex01">ex01 — ft_recursive_factorial</a></li>
+  <li><a href="#ex02">ex02 — ft_iterative_power</a></li>
+  <li><a href="#ex03">ex03 — ft_recursive_power</a></li>
+  <li><a href="#ex04">ex04 — ft_fibonacci</a></li>
+  <li><a href="#ex05">ex05 — ft_sqrt</a></li>
+  <li><a href="#ex06">ex06 — ft_is_prime</a></li>
+  <li><a href="#ex07">ex07 — ft_find_next_prime</a></li>
+  <li><a href="#ex08">ex08 — ft_ten_queens_puzzle</a></li>
+  <li><a href="#preguntas">? — Likely questions</a></li>
+</ul>
+
+<div class="trasfondo"><b>The concept at the backbone of the module: recursion vs. iteration</b> —
+An <a href="#g-iteracion"><em>iterative</em></a> function solves the problem with a loop and a few variables: the
+memory it uses is constant. A <a href="#g-recursion"><em>recursive</em></a> function calls itself with a smaller
+case until it hits a <a href="#g-caso-base"><em>base case</em></a>; each pending call takes up a <a href="#g-pila">frame</a> (<em>stack
+frame</em>) on the stack, with its parameters and its return point. C05 deliberately pairs up
+factorial and power in iterative and recursive versions so you can see that they solve <em>the same thing</em>
+at different costs: recursion is shorter and reads like the mathematical definition, but every
+level costs stack, and if you forget the base case or don't shrink the problem, the stack overflows
+(<a href="#g-stack-overflow"><code>stack overflow</code></a>) and the program dies. Understanding this here, with three-line functions,
+is what later lets you read a tree or a <a href="#g-backtracking">backtracking</a> without getting lost. (The subject's prologue
+quotes the Sorting Hat from <em>Harry Potter</em> only to warn right away that the project
+is not about magic; it's the usual absurd humor.)</div>
+
+<div class="card" id="glosario">
+<h2><span class="ex">G</span>Theory glossary</h2>
+<p>C 05 mixes two worlds: that of how a function that calls itself executes (the stack, the
+frames, the base case) and that of integer arithmetic (factorial, primes, roots, overflows). Here
+every term is explained from scratch and with an example taken from the module itself. In the rest of the
+page, the first time one of these terms appears in each card it links to its entry.</p>
+
+<h3>Recursion and the stack</h3>
+<details id="g-iteracion">
+<summary>Iteration (iterative function)</summary>
+<p>Solving a problem by repeating a block with a loop (<code>while</code>) and a few
+variables that change on each pass. The function is called only once and does all the work
+inside its loop, so the memory it uses doesn't grow with the size of the problem.</p>
+<p>In C 05, ex00 and ex02 are iterative: <code>ft_iterative_factorial(5)</code> goes round the
+loop five times and returns 120, with the same two variables from start to finish.</p>
+</details>
+<details id="g-recursion">
+<summary>Recursion (recursive function)</summary>
+<p>A function is <em>recursive</em> when, to solve a problem, it calls itself with a
+smaller version of the same problem. It works because each call trusts that the next one
+will return the right answer for the small case, and only has to add its own part.</p>
+<p>Every correct recursion has two pieces: a <a href="#g-caso-base">base case</a> that is answered
+without calling itself again, and a <em>recursive step</em> that moves the argument closer to that base case. In ex01,
+<code>ft_recursive_factorial(3)</code> computes <code>3 * ft_recursive_factorial(2)</code>, which
+computes <code>2 * ft_recursive_factorial(1)</code>, and so on until it reaches 0, which returns 1 without
+calling anyone. Then the multiplications are resolved on the way back: 1, 1, 2, 6.</p>
+</details>
+<details id="g-caso-base">
+<summary>Base case</summary>
+<p>The case that a recursive function knows how to answer directly, without calling itself again. It is what
+makes the recursion end. If it is missing, or if the recursive step doesn't move towards it, the function
+calls itself endlessly until it exhausts the <a href="#g-pila">stack</a>.</p>
+<p>In the module: <code>0! = 1</code> in the factorial, <code>nb^0 = 1</code> in the power, and the
+two base cases of Fibonacci (<code>fib(0) = 0</code> and <code>fib(1) = 1</code>), because each
+term needs the previous two. In the queens the base case is “ten columns are already
+filled”: the solution is printed and 1 is returned.</p>
+</details>
+<details id="g-pila">
+<summary>Call stack and stack frame</summary>
+<p>Every time a function is called, the program reserves for it a chunk of memory called a
+<em>frame</em> (<em>stack frame</em>) with its parameters, its local variables and the address to
+return to when it finishes. Frames are piled on top of one another in a region of memory called the
+<em>call stack</em> (<em>stack</em>), and are removed in reverse order: the last one in is the first one
+out.</p>
+<p>In a recursion there are as many frames at once as there are pending calls:
+<code>ft_recursive_factorial(10)</code> gets to have eleven frames stacked (from 10 down to 0) before
+it starts returning. The iterative version uses just one. In the queens, each frame of
+<code>ft_q_isolver</code> keeps its own copy of the board <code>pos[10]</code> and its own
+<code>i</code>, which is why, on returning from a branch, the previous level's board is still intact.</p>
+</details>
+<details id="g-stack-overflow">
+<summary>Stack overflow</summary>
+<p>The stack has a fixed, small size: on this Linux, <code>ulimit -s</code> says 8192 KB. If
+a recursion stacks more frames than fit, the program writes outside the permitted area and the
+system kills it with a <code>Segmentation fault</code>.</p>
+<p>It happens with recursions that have no <a href="#g-caso-base">base case</a> and also with correct recursions
+that are too deep. Measured with the repo's ex01: <code>ft_recursive_factorial(1000000)</code>
+ends with <code>Segmentation fault</code> (exit code 139) before returning anything, because it
+needs a million frames. The result would already have been garbage due to
+<a href="#g-overflow">overflow</a>, but the program doesn't even get to compute it.</p>
+</details>
+<details id="g-arbol">
+<summary>Tree recursion and exponential growth</summary>
+<p>When a function calls itself <em>more than once</em> at each level, the calls form
+a tree: each one opens two branches, each branch another two… The number of calls grows
+<em>exponentially</em>: with each extra level, it is multiplied by a fixed amount.</p>
+<p>Fibonacci is the textbook example. Counting the calls the recursive version makes:</p>
+<pre><code>fib(10)  =        55      177 calls
+fib(20)  =      6765    21891 calls
+fib(30)  =    832040  2692537 calls
+fib(40)  = 102334155  331160281 calls</code></pre>
+<p>Every ten indices more, about 120 times more calls. The repo's <code>ft_fibonacci(40)</code> takes
+about 0.8 s on this machine; at the same ratio, <code>fib(50)</code> would take over a minute and a half. The reason is that
+the same things are recomputed many times: <code>fib(38)</code> is computed twice, <code>fib(37)</code>
+three times…</p>
+</details>
+<details id="g-memoizacion">
+<summary>Memoization and dynamic programming</summary>
+<p>Two ways of not repeating work in a tree recursion. <em>Memoizing</em> is writing down each
+result the first time it is computed (in an array, for example) and looking it up later instead of
+recomputing it. <em>Dynamic programming</em> goes the other way round: it computes the small cases first and
+builds the big ones from them, usually with a loop.</p>
+<p>They are not used in C 05 (the subject requires the recursive version of Fibonacci), but the
+repo's <code>ft_fibonacci.c</code> has a commented-out iterative version with two variables that keep
+overwriting each other: that is dynamic programming reduced to the bare minimum, and it costs n passes instead of hundreds of
+millions of calls.</p>
+</details>
+<details id="g-backtracking">
+<summary>Backtracking</summary>
+<p>A way of searching for all the solutions to a problem by building them step by step: at each step
+you try an option; if it breaks no rule, you move on to the next step; if it does, or when all
+the options for that step have been used up, you go back to the previous step and try its next option.
+Impossible branches are cut off as soon as they are detected, without exploring them fully.</p>
+<p>In ex08 each step is a column and each option a row. If the queen in column 3 clashes with
+an earlier one, none of the 10⁶ ways of filling columns 4 to 9 from
+there is looked at. The repo's function finds the 724 solutions; the first is <code>0257948136</code> and the
+last <code>9742051863</code>, as in the subject's example.</p>
+</details>
+
+<h3>Integer arithmetic</h3>
+<details id="g-acumulador">
+<summary>Accumulator and identity element</summary>
+<p>An <em>accumulator</em> is a variable that keeps a partial result while a loop
+goes through the data: the sum so far, the product so far. It has to start at the
+<em>identity element</em> of the operation, the value that changes nothing: 0 for addition (x + 0 = x) and
+1 for multiplication (x · 1 = x).</p>
+<p>In ex00 and ex02 the accumulator starts at 1 (<code>p = 1</code>, <code>i = 1</code> in the repo). If
+it started at 0, every factorial and every power would give 0. And along the way, if the loop makes no
+passes at all, the identity is returned: that way <code>0! = 1</code> and <code>0^0 = 1</code> come out by themselves.</p>
+</details>
+<details id="g-factorial">
+<summary>Factorial (n!)</summary>
+<p>The product of all the integers from 1 to n: <code>5! = 1·2·3·4·5 = 120</code>. By convention
+<code>0! = 1</code>, and it is not defined for negatives (the subject asks you to return 0). It counts
+how many ways n different things can be ordered.</p>
+<p>It grows very fast: <code>12! = 479001600</code> is the last one that fits in an <code>int</code>.
+<code>13!</code> is 6 227 020 800 and the repo's ex00 returns 1932053504, a meaningless value due to
+<a href="#g-overflow">overflow</a>, which the subject lets you not handle.</p>
+</details>
+<details id="g-potencia">
+<summary>Power (nb raised to power)</summary>
+<p>Multiplying a number by itself several times: <code>2^10 = 2·2·…·2</code> (ten times) = 1024.
+Exponent 0 gives 1 for any base, including <code>0^0</code>, which is debated in mathematics but
+which the subject fixes at 1. With a negative exponent the result would be a fraction (2⁻¹ = 0.5), which doesn't
+fit in an <code>int</code>: that's why you are asked to return 0.</p>
+<p>The repo's two versions give <code>(-2)^3 = -8</code>, <code>2^-1 = 0</code> and
+<code>2^31 = -2147483648</code>, the last one already due to <a href="#g-overflow">overflow</a>.</p>
+</details>
+<details id="g-fibonacci">
+<summary>Fibonacci sequence</summary>
+<p>Each term is the sum of the previous two, starting with 0 and 1:
+<code>0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55…</code> The subject counts from index 0, so
+<code>ft_fibonacci(0) = 0</code>, <code>ft_fibonacci(1) = 1</code> and
+<code>ft_fibonacci(10) = 55</code>; for a negative index it asks for −1.</p>
+<p><b>Where it comes from:</b> it was popularized by Leonardo of Pisa, “Fibonacci”, in his <em>Liber Abaci</em>
+of 1202, with a problem about how many pairs of rabbits there are each month.</p>
+</details>
+<details id="g-modulo">
+<summary>The % operator (remainder) and divisibility</summary>
+<p><code>a % b</code> is the remainder of dividing <code>a</code> by <code>b</code> with integer
+division: <code>17 % 5 = 2</code> because 17 = 3·5 + 2. If the remainder is 0, <code>b</code> divides
+<code>a</code> exactly: <code>nb % i == 0</code> is the way to ask “is i a divisor of
+nb?”.</p>
+<p>In C, with negatives the remainder takes the sign of the dividend: <code>-17 % 5 = -2</code>. That's why
+ex04 of C 07 needs <code>-(n % b)</code> to get a digit of a negative number. In ex06 the repo
+checks <code>nb % i == 0 || - nb % i == 0</code>, but the second half is redundant: that line is only
+reached with <code>nb &gt;= 2</code>, and −nb % i is 0 exactly when nb % i is.</p>
+</details>
+<details id="g-primo">
+<summary>Prime number</summary>
+<p>An integer greater than 1 whose only divisors are 1 and itself: 2, 3, 5, 7, 11, 13… 1 is not
+prime (it has only one divisor) and neither is 0, as the subject points out; negatives are not
+considered. 9 isn't because 3 divides it.</p>
+<p>The largest <code>int</code>, 2147483647, is prime. That's why <code>ft_find_next_prime</code> always
+finds an answer within the range of <code>int</code>: with any valid <code>nb</code>,
+at most it reaches 2147483647. With the repo: next prime from −5 → 2, from 4 → 5, from 13 → 13 and from 14
+→ 17.</p>
+</details>
+<details id="g-raiz">
+<summary>Integer square root and why testing up to √n is enough</summary>
+<p>The square root of n is the number that multiplied by itself gives n. It is an <em>integer</em> root if that
+number is an integer, and then n is a <em>perfect square</em>: 16 = 4·4. 15 has no integer
+root, and <code>ft_sqrt(15)</code> returns 0.</p>
+<p>The “√n” business also applies to primes: divisors come in pairs
+(<code>36 = 2·18 = 3·12 = 4·9 = 6·6</code>), and in each pair one is at most √n. If there is
+no divisor up to √n, there is none at all. For 2147483647 that means stopping at 46 340 instead of at over
+two billion. Measured: the repo's ex06, which tests up to <code>i &lt; nb</code>, takes 9.3 s with
+2147483647.</p>
+</details>
+
+<h3>Types and the C language</h3>
+<details id="g-overflow">
+<summary>Integer overflow and INT_MAX</summary>
+<p>An <code>int</code> takes 4 bytes and can only hold values between −2147483648
+(<code>INT_MIN</code>) and 2147483647 (<code>INT_MAX</code>). If an operation produces a result outside
+that range, it is said to <em>overflow</em>. In C, overflowing a signed integer is
+<a href="#g-ub">undefined behavior</a>; in practice, on these machines the value “wraps
+around” and you get a meaningless number, often negative.</p>
+<p>In C 05 it shows up everywhere: <code>13!</code>, <code>2^31</code>, and above all in
+<code>i * i</code> when looking for roots. 46340² = 2147395600 fits, but 46341² = 2147488281 no longer does. The
+subject lets you not handle overflow of the result in factorial, power and Fibonacci, but not that
+of intermediate calculations, which can leave a loop that never stops.</p>
+</details>
+<details id="g-long">
+<summary>long and casting so the product doesn't overflow</summary>
+<p><code>long</code> is an 8-byte integer on 64-bit Linux: it goes up to about 9·10¹⁸. A
+<em>cast</em> is writing the type in parentheses before an expression, <code>(long) i</code>,
+so that it is treated as that type. If one of the operands of <code>*</code> is <code>long</code>,
+the integer multiplication is done in <code>long</code>.</p>
+<p>The repo's ex05 keeps <code>i</code> as an <code>int</code> and does the comparison in
+<code>long</code>: <code>(long) i * i &lt;= (long) nb</code>. With <code>nb = INT_MAX</code> the loop
+stops at 46341 without overflowing and returns 0; with <code>2147395600</code> it returns 46340.</p>
+</details>
+<details id="g-ub">
+<summary>Undefined behavior</summary>
+<p>What the C standard does not define: the compiler may do anything at all, and “it works on my
+machine” guarantees nothing. Examples: overflowing an <code>int</code>, reading outside an array,
+dereferencing <code>NULL</code>.</p>
+<p>The subject uses it as an exception: your functions must not segfault “apart from undefined
+behaviors”, and says that with overflow “the return value will be undefined”. That's why
+nobody can ask you for a specific value of <code>ft_iterative_factorial(13)</code>.</p>
+</details>
+<details id="g-static">
+<summary>static on a function</summary>
+<p>A function declared <code>static</code> is only visible inside its own <code>.c</code> file. It is used
+for <em>helpers</em>: auxiliary functions that nobody outside should call and that can't clash with
+another of the same name in another file.</p>
+<p>In ex07 it makes sense to mark the copy of <code>ft_is_prime</code> as <code>static</code>: if someone
+compiles your ex07 together with your ex06, or with a test <code>main</code> that also defines it, two
+public functions with the same name give <code>multiple definition</code> at link time. The repo leaves
+it without <code>static</code>; since each exercise is compiled separately, it doesn't fail.</p>
+</details>
+<details id="g-complejidad">
+<summary>Cost: O(n), O(√n) and O(2ⁿ)</summary>
+<p>Big O notation says how the work grows as the input grows, ignoring constants. O(n): twice
+the input, twice the work. O(√n): grows much more slowly (for n a hundred times larger, only
+ten times more work). O(2ⁿ), exponential: each extra unit multiplies the work.</p>
+<p>In C 05: factorial and power are O(n) in the number of passes or calls; ft_sqrt and
+primality up to √nb are O(√n); primality up to nb, like the repo's, is O(n); and recursive
+Fibonacci is exponential (it grows like 1.618ⁿ, the golden ratio).</p>
+</details>
+</div>
+
+<div class="card" id="ex00">
+<h2><span class="ex">ex00</span>ft_iterative_factorial</h2>
+<div class="meta"><span>Submission: <b>ft_iterative_factorial.c</b></span><span>Allowed: nothing</span></div>
+<p><a href="#g-factorial">Factorial</a>, <a href="#g-iteracion"><em>iterative</em></a> version: <code>n! = 1·2·3·…·n</code>. If the argument is not valid
+(negative) it returns <code>0</code>; <a href="#g-overflow">overflows</a> don't need to be handled.</p>
+<pre><code>int	ft_iterative_factorial(int nb)
+{
+	int	result;
+	int	i;
+
+	if (nb &lt; 0)
+		return (0);
+	result = 1;
+	i = 1;
+	while (i &lt;= nb)
+	{
+		result *= i;
+		i++;
+	}
+	return (result);
+}</code></pre>
+<p>The <a href="#g-acumulador">accumulator</a> starts at <code>1</code> (the identity element of multiplication), not at <code>0</code> —
+if it started at zero the whole result would be zero. With <code>nb == 0</code> the loop doesn't run and
+it returns <code>1</code>, which is the correct definition of <code>0! = 1</code>.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — The <em>accumulator</em> pattern: a variable
+that holds the partial result while an index walks through the range. It is the canonical iterative form
+and the basis of almost every computation loop you will write. Constant memory, no growing stack.</div>
+</div>
+
+<div class="card" id="ex01">
+<h2><span class="ex">ex01</span>ft_recursive_factorial</h2>
+<div class="meta"><span>Submission: <b>ft_recursive_factorial.c</b></span><span>Allowed: nothing</span></div>
+<p>The same factorial, now <a href="#g-recursion"><em>recursive</em></a>.</p>
+<pre><code>int	ft_recursive_factorial(int nb)
+{
+	if (nb &lt; 0)
+		return (0);
+	if (nb &lt;= 1)
+		return (1);
+	return (nb * ft_recursive_factorial(nb - 1));
+}</code></pre>
+<p>Two guards before recursing: the <em>error case</em> (<code>nb &lt; 0 → 0</code>) and the
+<a href="#g-caso-base"><em>base case</em></a> (<code>nb &lt;= 1 → 1</code>, which covers both <code>0!</code> and <code>1!</code>).
+Only when neither holds does the function call itself with <code>nb - 1</code>.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — The structure of every recursive function:
+first the base case that <em>stops</em> the recursion, then the step that <em>shrinks</em> the
+problem towards that case. The expression <code>nb * ft_recursive_factorial(nb - 1)</code> is literally
+the mathematical definition <code>n! = n · (n-1)!</code>. Compare it with the loop in ex00: same result,
+but here there are <code>nb</code> <a href="#g-pila">frames stacked</a> at once. With a factorial it doesn't matter; with deep
+recursions it starts to.</div>
+</div>
+
+<div class="card" id="ex02">
+<h2><span class="ex">ex02</span>ft_iterative_power</h2>
+<div class="meta"><span>Submission: <b>ft_iterative_power.c</b></span><span>Allowed: nothing</span></div>
+<p><a href="#g-potencia">Iterative power</a> <code>nb^power</code>. If <code>power &lt; 0</code> it returns <code>0</code>;
+by definition <code>0^0 = 1</code>.</p>
+<pre><code>int	ft_iterative_power(int nb, int power)
+{
+	int	result;
+
+	if (power &lt; 0)
+		return (0);
+	result = 1;
+	while (power &gt; 0)
+	{
+		result *= nb;
+		power--;
+	}
+	return (result);
+}</code></pre>
+<p>Multiply <code>nb</code> by itself <code>power</code> times. The <code>0^0</code> case comes
+for free: with <code>power == 0</code> the loop is never entered and <code>result = 1</code> remains, which is the
+convention the subject asks for.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That the <a href="#g-acumulador">identity element</a> matters. Just as the
+factorial starts at 1, so does the power, because 1 is the identity of multiplication. And that edge
+cases (<code>power</code> zero or negative) are not exceptions to handle separately: they fall out
+of the design by themselves if you choose the initial value and the loop condition well.</div>
+</div>
+
+<div class="card" id="ex03">
+<h2><span class="ex">ex03</span>ft_recursive_power</h2>
+<div class="meta"><span>Submission: <b>ft_recursive_power.c</b></span><span>Allowed: nothing</span></div>
+<p>The same <a href="#g-potencia">power</a>, recursive.</p>
+<pre><code>int	ft_recursive_power(int nb, int power)
+{
+	if (power &lt; 0)
+		return (0);
+	if (power == 0)
+		return (1);
+	return (nb * ft_recursive_power(nb, power - 1));
+}</code></pre>
+<p>Base case <code>power == 0 → 1</code>; step <code>nb^p = nb · nb^(p-1)</code>. Notice that here
+the parameter that shrinks is <code>power</code>, not <code>nb</code>: <code>nb</code> travels untouched
+down the whole chain of calls.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That in a <a href="#g-recursion">recursion</a> not all arguments
+change. One is the one that <em>decreases</em> towards the <a href="#g-caso-base">base case</a> (<code>power</code>) and another is a fixed
+piece of data that is carried along (<code>nb</code>). Telling which is which is exactly what you will have to do with
+real recursions, such as the <a href="#g-backtracking">backtracking</a> in ex08.</div>
+</div>
+
+<div class="card" id="ex04">
+<h2><span class="ex">ex04</span>ft_fibonacci</h2>
+<div class="meta"><span>Submission: <b>ft_fibonacci.c</b></span><span>Allowed: nothing</span></div>
+<p>Returns element <code>index</code> of <a href="#g-fibonacci">Fibonacci</a> (0, 1, 1, 2, 3, 5…), with the first one at
+index 0. It must be <a href="#g-recursion"><em>recursive</em></a>. If <code>index &lt; 0</code> it returns <code>-1</code>.</p>
+<pre><code>int	ft_fibonacci(int index)
+{
+	if (index &lt; 0)
+		return (-1);
+	if (index == 0)
+		return (0);
+	if (index == 1)
+		return (1);
+	return (ft_fibonacci(index - 1) + ft_fibonacci(index - 2));
+}</code></pre>
+<p>Here there are <em>two</em> <a href="#g-caso-base">base cases</a> (<code>0</code> and <code>1</code>) because each term depends on
+the previous two, and <em>two</em> recursive calls per level.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — <a href="#g-arbol"><em>Tree</em></a> recursion, and its dark
+side. <code>fib(n)</code> recomputes <code>fib(n-2)</code> along two different paths, and
+<code>fib(n-3)</code> three times, and so on: the number of calls grows exponentially. <code>fib(40)</code>
+already makes 331 160 281 calls, more than three hundred million. The subject requires the recursive version precisely so
+that you <em>feel</em> that explosion, and so that later on you understand why <a href="#g-memoizacion">memoization</a> and
+dynamic programming exist. The iterative version (two variables that keep overwriting each other) would do it in <a href="#g-complejidad">O(n)</a> and
+with no stack; that the piscine forbids you from using it here is pedagogical, not practical.</div>
+</div>
+
+<div class="card" id="ex05">
+<h2><span class="ex">ex05</span>ft_sqrt</h2>
+<div class="meta"><span>Submission: <b>ft_sqrt.c</b></span><span>Allowed: nothing</span></div>
+<p><a href="#g-raiz"><em>Integer</em> square root</a>: returns the root if it is exact, or <code>0</code> if it isn't
+(or if <code>nb</code> has no integer root).</p>
+<pre><code>int	ft_sqrt(int nb)
+{
+	long	i;
+
+	if (nb &lt; 1)
+		return (0);
+	i = 1;
+	while (i * i &lt; nb)
+		i++;
+	if (i * i == nb)
+		return (i);
+	return (0);
+}</code></pre>
+<p>Candidates <code>1, 2, 3…</code> are tried until <code>i·i</code> reaches or exceeds
+<code>nb</code>. If it equals it exactly, that is the root; if it goes past without equaling it,
+<code>nb</code> is not a perfect square and the answer is <code>0</code>.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — Two things. (1) <a href="#g-overflow">Overflow</a> as
+a type problem: <code>i·i</code> can exceed the ~2.147 billion that an <code>int</code> holds
+before <code>i</code> reaches the root of a large <code>nb</code>. Declaring <code>i</code> as
+<a href="#g-long"><code>long</code></a> prevents the product from overflowing and the loop from never stopping. It is your first encounter with
+"the type matters even if the result fits". (2) That sometimes the obvious algorithm (trying in order) is
+enough; optimizing it with binary search is an improvement you can reason out later.</div>
+</div>
+
+<div class="card" id="ex06">
+<h2><span class="ex">ex06</span>ft_is_prime</h2>
+<div class="meta"><span>Submission: <b>ft_is_prime.c</b></span><span>Allowed: nothing</span></div>
+<p>Returns <code>1</code> if <code>nb</code> is <a href="#g-primo">prime</a>, <code>0</code> if not. Neither <code>0</code> nor
+<code>1</code> is prime (nor are negatives).</p>
+<pre><code>int	ft_is_prime(int nb)
+{
+	long	i;
+
+	if (nb &lt; 2)
+		return (0);
+	i = 2;
+	while (i * i &lt;= nb)
+	{
+		if (nb % i == 0)
+			return (0);
+		i++;
+	}
+	return (1);
+}</code></pre>
+<p>The key is in the condition <code>i·i &lt;= nb</code>: there is no need to test divisors beyond
+the <a href="#g-raiz">square root</a> of <code>nb</code>, because if <code>nb</code> had a divisor larger than its root,
+its partner would be a smaller one that we would already have found.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — Optimization through mathematical reasoning, not
+through code tricks. Checking divisors up to <code>nb</code> works but is slow; stopping at
+<code>√nb</code> turns an <a href="#g-complejidad">O(n)</a> into O(√n) and only requires understanding <em>why</em> divisors
+come in pairs. Once again <a href="#g-long"><code>long</code></a> so that <code>i·i</code> doesn't overflow with large
+primes. The <a href="#g-modulo"><code>%</code> (remainder)</a> arithmetic is the divisibility detector of the whole module.</div>
+</div>
+
+<div class="card" id="ex07">
+<h2><span class="ex">ex07</span>ft_find_next_prime</h2>
+<div class="meta"><span>Submission: <b>ft_find_next_prime.c</b></span><span>Allowed: nothing</span></div>
+<p>Returns the <a href="#g-primo">prime</a> immediately <em>greater than or equal to</em> <code>nb</code>.</p>
+<pre><code>static int	ft_is_prime(int nb)
+{
+	/* … identical to ex06 … */
+}
+
+int	ft_find_next_prime(int nb)
+{
+	while (!ft_is_prime(nb))
+		nb++;
+	return (nb);
+}</code></pre>
+<p><code>nb</code> is tested, and if it isn't prime you go up one by one until you find the first one that
+is. Since <code>nb</code> itself counts, if it is already prime it is returned as is.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — <em>Reuse</em> as design: instead
+of rewriting primality, you wrap it in a <em>helper</em> and call it. Since the helper must not
+be visible from outside the file, it is declared <a href="#g-static"><code>static</code></a> — your first conscious decision about
+<em>scope</em> (what is public and what is private inside a <code>.c</code>). The Norm limits you to 5
+functions per file and this is a good example of why splitting a problem into small pieces helps
+each one fit and be readable.</div>
+</div>
+
+<div class="card" id="ex08">
+<h2><span class="ex">ex08</span>ft_ten_queens_puzzle</h2>
+<div class="meta"><span>Submission: <b>ft_ten_queens_puzzle.c</b></span><span>Allowed: <b>write</b></span></div>
+<p>Display every way of placing ten queens on a 10×10 board so that none attacks another,
+and return the total number of solutions (there are 724). Each solution is printed as ten digits: the
+<em>n</em>-th digit is the row of the queen in column <em>n</em>.</p>
+<pre><code>static int	is_valid(int *board, int col, int row)
+{
+	int	i;
+
+	i = 0;
+	while (i &lt; col)
+	{
+		if (board[i] == row)
+			return (0);
+		if (col - i == row - board[i] || col - i == board[i] - row)
+			return (0);
+		i++;
+	}
+	return (1);
+}
+
+static int	solve(int *board, int col)
+{
+	int	row;
+	int	count;
+
+	if (col == 10)
+	{
+		print_board(board);
+		return (1);
+	}
+	row = 0;
+	count = 0;
+	while (row &lt; 10)
+	{
+		if (is_valid(board, col, row))
+		{
+			board[col] = row;
+			count += solve(board, col + 1);
+		}
+		row++;
+	}
+	return (count);
+}</code></pre>
+<p>The trick of the representation: since each column holds exactly one queen,
+<code>board[col] = row</code> is enough to describe the board, and so two queens never share
+a column by construction. <code>is_valid</code> only has to check, against the queens already
+placed, the same <em>row</em> (<code>board[i] == row</code>) and the two <em>diagonals</em>
+(when the distance in columns equals the distance in rows).</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — <a href="#g-backtracking"><em>Backtracking</em></a>, which is the synthesis of
+all of C05. <code>solve</code> advances column by column trying rows; when a row is valid it fixes it
+and goes down one level (<a href="#g-recursion">recursion</a>), and when it runs out of the ten rows of a column it simply returns —
+it "undoes" — and tries the previous level's next option. The <a href="#g-pila">call stack</a> <em>is</em> the
+partial board: you don't need to save and restore state by hand because each frame remembers its own
+<code>col</code> and its own <code>row</code>. Placing the <a href="#g-caso-base">base case</a> (<code>col == 10</code>: complete
+solution, print it and add 1) and accumulating the returns of the branches is the same skeleton as the recursive
+factorial, but branched. If you understand why this explores exactly all the valid
+combinations and no invalid ones, you hold the key to mazes, sudokus and parsers.</div>
+</div>
+
+<div class="card" id="preguntas">
+<h2><span class="ex">?</span>Likely evaluation questions</h2>
+<p>What your evaluator is likely to ask, with a short answer and a link to the section
+where it is explained. They are grouped into: recursion, edge cases, performance and the Norm. The
+answers are about the code in your submission (<code>repo/</code>), which is not always the same as the code
+shown in the cards. Before looking at the answer, try answering yourself.</p>
+
+<h3>Recursion</h3>
+<details id="q-rec-vs-it">
+<summary>What is the difference between your iterative factorial and the recursive one?</summary>
+<p>The result is the same. The iterative one uses a loop and an <a href="#g-acumulador">accumulator</a>
+that starts at 1: a single frame on the stack, constant memory. The recursive one calls itself with
+<code>nb - 1</code> down to the base case <code>nb == 0</code>, so with <code>nb = 10</code> there are
+eleven frames stacked at once and the multiplications are done on the way back.
+→ <a href="#ex00">ex00</a>, <a href="#ex01">ex01</a>, <a href="#g-pila">call stack</a></p>
+</details>
+<details id="q-sin-base">
+<summary>What happens if you remove the base case from a recursive function?</summary>
+<p>It never stops calling itself: each call adds a frame until the stack fills up and the program
+dies with <code>Segmentation fault</code>. You don't even need to remove it: with the base case properly
+in place, <code>ft_recursive_factorial(1000000)</code> also blows up the stack (code 139) because
+it needs a million frames. → <a href="#g-stack-overflow">stack overflow</a></p>
+</details>
+<details id="q-fib-lento">
+<summary>Why does <code>ft_fibonacci(40)</code> take almost a second? How would you improve it?</summary>
+<p>Because each call makes two calls, and the same terms are recomputed over and over:
+<code>fib(40)</code> makes 331 160 281 calls. It is fixed by storing the results (memoization) or
+with a two-variable loop, like the commented-out version in your file, which makes 40 passes. The
+subject requires the recursive one, so that is what gets submitted. → <a href="#ex04">ex04</a>,
+<a href="#g-arbol">tree recursion</a></p>
+</details>
+<details id="q-reinas">
+<summary>Explain your ten queens to me. How do you detect the diagonals?</summary>
+<p><code>pos[col] = row</code>: one queen per column, so they never share a column.
+<code>ft_q_isolver</code> tries the ten rows of column <code>p</code>; if
+<code>ft_q_ava</code> accepts it, it goes down to <code>p + 1</code>, and on reaching <code>p == 10</code>
+it prints and returns 1. Two queens are on the same diagonal when the difference in rows equals
+the difference in columns (<code>pos[i] ± (p - i) == pos[p]</code>). The still-empty columns hold −100 and never
+clash. Total: 724. → <a href="#ex08">ex08</a>, <a href="#g-backtracking">backtracking</a></p>
+</details>
+
+<h3>Edge cases</h3>
+<details id="q-negativos">
+<summary>What does each function return with a negative argument?</summary>
+<p>Whatever each subject asks for: the factorials, 0; the powers with <code>power &lt; 0</code>, 0;
+<code>ft_fibonacci</code>, −1; <code>ft_sqrt</code> and <code>ft_is_prime</code>, 0;
+<code>ft_find_next_prime(-5)</code>, 2, because it goes up to the first prime. Checked with the repo.
+→ <a href="#ex00">ex00</a>, <a href="#ex04">ex04</a>, <a href="#ex07">ex07</a></p>
+</details>
+<details id="q-cero">
+<summary>What are <code>0!</code>, <code>0^0</code> and <code>ft_is_prime(1)</code>?</summary>
+<p><code>0! = 1</code> and <code>0^0 = 1</code>: the loop makes no passes and the initial
+value, 1, is returned, which is the identity of multiplication. In the recursive version they are the base case.
+<code>ft_is_prime(0)</code> and <code>ft_is_prime(1)</code> give 0: the subject says so
+explicitly. → <a href="#g-acumulador">accumulator and identity element</a>, <a href="#g-primo">prime</a></p>
+</details>
+<details id="q-sqrt-overflow">
+<summary>Why doesn't <code>ft_sqrt(2147483647)</code> hang?</summary>
+<p>Because the condition is computed in <code>long</code>: <code>(long) i * i &lt;= (long) nb</code>.
+With <code>int</code>, 46341² would overflow, come out negative and the loop would go on forever. With
+<code>long</code>, at 46341 the product exceeds <code>nb</code>, the loop stops and it returns 0.
+→ <a href="#ex05">ex05</a>, <a href="#g-long">long and casting</a></p>
+</details>
+<details id="q-factorial-13">
+<summary>What does <code>ft_iterative_factorial(13)</code> return?</summary>
+<p>1932053504, which is not 13! (6 227 020 800): it doesn't fit in an <code>int</code>. The subject says
+overflow doesn't need to be handled and that the value is undefined; the last correct factorial is
+<code>12! = 479001600</code>. → <a href="#g-factorial">factorial</a>, <a href="#g-overflow">overflow</a></p>
+</details>
+
+<h3>Performance (better have the answer ready)</h3>
+<details id="q-primo-lento">
+<summary>How long does your <code>ft_is_prime(2147483647)</code> take?</summary>
+<p>About 9 seconds as measured, because the repo tests divisors up to <code>i &lt; nb</code>: more than two
+billion divisions. If the test has a time limit, it may time out, and so may
+<code>ft_find_next_prime</code>, which uses the same function. The improvement is to stop at
+<code>(long) i * i &lt;= nb</code>: about 46 000 passes, as in the ex06 card.
+→ <a href="#ex06">ex06</a>, <a href="#g-raiz">why up to √n is enough</a></p>
+</details>
+<details id="q-static">
+<summary>Why does ex07 carry its own copy of <code>ft_is_prime</code>?</summary>
+<p>Because each exercise is submitted and compiled on its own: ex07 can't use the ex06 file. The
+clean thing is to mark it <code>static</code>, so that it isn't visible outside the file and doesn't clash with another
+<code>ft_is_prime</code>; in the repo it isn't. → <a href="#ex07">ex07</a>,
+<a href="#g-static">static</a></p>
+</details>
+
+<h3>Norm and submission</h3>
+<details id="q-norma">
+<summary>Does it pass the Norm? What is <code>-R CheckForbiddenSourceHeader</code>?</summary>
+<p>The subject asks you to pass norminette with that flag, and the Moulinette uses it too. With the installed
+version 3.3.59, all nine files give <code>OK!</code>. Allowed functions: none from ex00 to
+ex07 and only <code>write</code> in ex08; the <code>#include &lt;unistd.h&gt;</code> that they all carry
+calls nothing, but it is only needed in ex08. The test <code>main</code> in
+<code>ft_fibonacci.c</code> is commented out, which is what the subject allows.
+→ <a href="#ex08">ex08</a></p>
+</details>
+</div>
+
+<footer>42.zenidx.com — C 05 · <a href="006_c04.html">← C 04</a> · <a href="008_c06.html">C 06 →</a></footer>
+</div>
+<script src="../../toc.js?v=20261226" defer></script>
+</body>
+</html>

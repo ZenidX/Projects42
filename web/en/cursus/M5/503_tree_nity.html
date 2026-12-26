@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tree_nity — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../../index.html">Home</a>
+      <a href="../../index.html#piscine">Piscine</a>
+      <a href="../../index.html#cursus" class="active">Cursus</a>
+      <a href="../../outercore.html">Outer core</a>
+      <a href="../../galaxia.html">Galaxy</a>
+      <a href="../../zen.html">Zen system</a>
+      <a class="lang" href="../../../cursus/M5/503_tree_nity.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>Cursus — tree_nity <span class="tag pend">pending</span></h1>
+<p class="sub">“treenity — Message Queue System”: a message queue system with
+<em>topics</em>, producers and consumers, talking through inter-process IPC, with a
+hand-made hashmap and prefix filtering. A 42next project, rank 05.</p>
+
+<ul class="toc">
+  <li><a href="#pide">What it asks for</a></li>
+  <li><a href="#modelo">Topics, messages and offsets</a></li>
+  <li><a href="#ipc">IPC: choosing the transport</a></li>
+  <li><a href="#concurrencia">Concurrency and clean shutdown</a></li>
+  <li><a href="#estructuras">Hashmap and prefix lookup</a></li>
+  <li><a href="#cli">The exact interface</a></li>
+  <li><a href="#git">Git, tests and README</a></li>
+  <li><a href="#delicados">Pitfalls</a></li>
+  <li><a href="#fuente">Source</a></li>
+</ul>
+
+<div class="trasfondo"><b>Where it comes from</b> — As soon as a system has several parts, they
+don't all move at the same pace: a user signing up generates an event, analytics processes it
+later and billing gets to it when it can. A <strong>message queue</strong> is the hallway
+where those messages wait, so that whoever produces them doesn't have to wait for whoever
+consumes them. The model in this project, with <em>topics</em>, key-value messages numbered with
+an <em>offset</em> and consumers that remember how far they got, is that of <strong>Apache
+Kafka</strong>, created at LinkedIn in 2011. The subject's preamble plays on the name:
+it quotes Franz Kafka and his protagonists lost among go-betweens and messages that arrive
+late or never. The difference from Kafka is that here everything happens on a single machine,
+between processes, using the classic Unix inter-process communication (IPC) mechanisms. The
+project's name points at the other half: the trees used to filter by prefix.</div>
+
+<div class="card" id="pide">
+<h2>What it asks for</h2>
+<div class="meta"><span>Rank: <b>05</b></span><span>Language: <b>C++ (C++17 or later) or Go</b></span><span>Mode: <b>group</b> (the subject doesn't say; the repos I've seen are 2–3 people)</span><span>Version: <b>2.0</b></span></div>
+<ul>
+  <li>Two programs, <code>server</code> and <code>client</code>, with a Makefile providing
+  <code>all</code>, <code>clean</code>, <code>re</code> and <code>test</code>. In interpreted
+  or JVM languages you would generate scripts with a shebang, although the only languages
+  allowed are C++ and Go.</li>
+  <li>The server creates an IPC entry point, accepts several clients, keeps each topic's
+  messages in memory and sends them to the consumers.</li>
+  <li>The client has three roles: <b>management</b> (create and list topics, query a client's
+  data), <b>producer</b> (send messages to a topic, as text or binary) and
+  <b>consumer</b> (subscribe to a topic, filter by key prefix, start at a specific
+  offset and keep its position across reconnections).</li>
+  <li>Several servers can run at once without interfering; the server's PID serves as a
+  unique identifier.</li>
+  <li>Two test binaries are provided, <code>ft_aquarium</code> (a consumer that draws the
+  messages as fish) and <code>ft_fish</code> (a producer of random fish), which are also
+  used in the evaluation along with other automated tests.</li>
+</ul>
+</div>
+
+<div class="card" id="modelo">
+<h2><span class="ex">01</span>Topics, messages and offsets</h2>
+<p>A <b>topic</b> is a named channel that stores messages. Each <b>message</b> has a
+key, a value (arbitrary client data; key plus value at most 1024 bytes) and an
+<b>offset</b>, a 32-bit integer the server assigns in increasing order. A new consumer
+starts at offset 0; when it receives a message it <em>acknowledges</em> it by sending the
+offset back to the server, and if it returns later it picks up where it left off, unless it asks
+for a different offset to re-read or skip messages.</p>
+<p>The convention matters: the stored offset is always <b>the next one</b> the client
+wants to read, not the last one received. After processing message N you acknowledge N + 1.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — The idea of an append-only
+<em>log</em>: messages aren't deleted when read, as in a classic queue; they stay
+numbered and each consumer keeps its own cursor. That lets several consumers read
+the same topic at different speeds, lets one crash and resume, or lets someone reprocess
+the past. It also introduces the concept of <em>acknowledgement</em>: a sent message doesn't
+count as delivered until the receiver confirms it.</div>
+</div>
+
+<div class="card" id="ipc">
+<h2><span class="ex">02</span>IPC: choosing the transport</h2>
+<p>You have to pick one of three mechanisms, and defend the choice in the evaluation:</p>
+<ul>
+  <li><b>System V message queues</b> (<code>msgget</code>, <code>msgsnd</code>…).</li>
+  <li><b>POSIX message queues</b> (<code>mq_open</code>, <code>mq_send</code>…).</li>
+  <li><b>Named pipes</b> (FIFO, <code>mkfifo</code>).</li>
+</ul>
+<p>The main entry point is used for management and client registration; each subscribed
+consumer has <b>its own channel</b> to receive messages. Since these mechanisms are usually
+one-way, the subject asks you to design how replies get back. External IPC libraries are not
+allowed.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — The Unix IPC mechanisms and their
+differences. FIFOs (which already show up in pipex or minitalk on the old path) are a special
+file through which bytes flow with no message boundaries. System V queues come from AT&amp;T's
+Unix of the 1980s and are identified by numeric keys that outlive the process if nobody
+removes them; POSIX queues are their more modern version, with path-like names and
+notifications. Which one you pick determines how you delimit messages, how you create a return
+channel and what you have to clean up when you finish.</div>
+</div>
+
+<div class="card" id="concurrencia">
+<h2><span class="ex">03</span>Concurrency and clean shutdown</h2>
+<ul>
+  <li>At least <b>one thread or goroutine per topic</b> to process its messages; processing
+  within a topic can be synchronous or asynchronous.</li>
+  <li>Safe access to shared structures: in C++, <code>std::thread</code>,
+  <code>std::mutex</code>, <code>std::condition_variable</code> and, if useful,
+  <code>std::shared_mutex</code>; in Go, goroutines, channels and <code>sync.RWMutex</code>.</li>
+  <li>Order is guaranteed only within the same producer; between different producers it isn't.
+  Consumers receive in offset order.</li>
+  <li>On <code>SIGINT</code> or <code>SIGTERM</code>, both programs shut down cleanly:
+  they free resources, wait for clients to acknowledge and, after <b>5 seconds</b>, exit
+  anyway. The server must remove all its IPC resources and make every subscribed consumer
+  exit with code 0 instead of hanging; the method is up to you and you explain it in the
+  evaluation.</li>
+</ul>
+<div class="trasfondo"><b>What it forces you to learn</b> — Real concurrency patterns:
+producer-consumer, readers-writers, condition variables. And a systems lesson that tends to
+catch people off guard: closing your end of a one-way channel doesn't necessarily wake the
+process blocked reading the other end, so “shutting down” requires actively notifying it.
+Also, IPC resources don't always disappear when the process dies: if you don't clean them up,
+they stay in the system (<code>ipcs</code> shows them).</div>
+</div>
+
+<div class="card" id="estructuras">
+<h2><span class="ex">04</span>Hashmap and prefix lookup</h2>
+<p>Each client's data (ID, topic, offset, optional prefix and the path of its channel) is
+indexed in a <b>hand-implemented hashmap</b>, with explicit collision resolution
+(chaining or open addressing). Standard library maps don't count for this part.</p>
+<p>For filtering, each topic keeps an efficient structure of consumers indexed by prefix;
+the choice is free (AVL, red-black, trie, hash table with prefix logic…) and is discussed in
+the evaluation. The rules: <code>user</code> matches
+<code>user</code> and <code>user.login</code> but not <code>admin</code>; the empty prefix
+matches everything, and those consumers are added straight to the delivery list without
+traversing the structure. Several consumers can share a prefix.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — How a hash table works inside
+(hash function, buckets, collisions, load factor, resizing), precisely the structure you take
+for granted in Python or Go. And why the <strong>trie</strong>, or prefix tree
+(Fredkin, 1960), exists: given a message key, walking its characters through a trie yields
+every prefix that covers it in a single pass, instead of comparing against each consumer one
+by one.</div>
+</div>
+
+<div class="card" id="cli">
+<h2><span class="ex">05</span>The exact interface</h2>
+<p>The automated tests depend on the arguments, standard output and exit codes being exactly
+those in the subject. The usage forms are:</p>
+<pre><code>./server
+./client &lt;ipc&gt; create &lt;topic&gt;
+./client &lt;ipc&gt; list
+./client &lt;ipc&gt; produce &lt;topic&gt; [--raw]
+./client &lt;ipc&gt; subscribe &lt;topic&gt; &lt;name&gt; [--prefix &lt;p&gt;] [--offset &lt;n&gt;] [--raw]
+./client &lt;ipc&gt; info &lt;name&gt;</code></pre>
+<ul>
+  <li>The server prints its IPC identifier (in the example,
+  <code>/tmp/operator.server.1337</code>).</li>
+  <li>In text mode, the producer reads <code>key:value</code> lines from stdin and the consumer
+  writes them out the same way. With <code>--raw</code> records are binary: 32-bit
+  <b>little-endian</b> sizes followed by the bytes, with no separators; the consumer prefixes
+  the offset.</li>
+  <li><code>info</code> returns a JSON with client, topic, offset, prefix and channel.</li>
+  <li>Exit codes: 0 success, 1 general error, 2 topic or client error, 3 IPC communication
+  error, with precedence 1 &gt; 3 &gt; 2 if several occur. What gets evaluated goes to
+  stdout; logs and errors go to stderr.</li>
+  <li>Client IDs and topic names: <code>^[a-zA-Z0-9_.-]{1,32}$</code>. Two subscribers with
+  the same name can't be active at the same time.</li>
+</ul>
+<div class="trasfondo"><b>What it forces you to learn</b> — Designing a binary format and
+reading it from a stream: with <code>--raw</code> there are no newlines to mark the end, so
+it's the size field that says how many bytes to read, and a record cut off at the end is an
+error. <em>Endianness</em> (the order of an integer's bytes in memory) stops being a
+curiosity as soon as two programs have to understand each other.</div>
+</div>
+
+<div class="card" id="git">
+<h2><span class="ex">06</span>Git, tests and README</h2>
+<ul>
+  <li>A separate document applies in full, the <b>Git Workflow Guidelines</b>: commits
+  following <a href="https://www.conventionalcommits.org/">Conventional Commits</a>
+  (<code>feat(broker): …</code>, <code>fix(consumer): …</code>), one logical change per commit,
+  one branch per feature with names like <code>feat/…</code>, no
+  <em>squash</em>, and only minor fixes directly on <code>main</code>. It is checked with the
+  <code>gitinette</code> tool; not complying is a <b>0</b>.</li>
+  <li>Complete <b>unit tests</b> for the prefix filtering, with Google Test in C++ or the
+  <code>testing</code> package in Go, run with <code>make test</code>.</li>
+  <li>README in English with the sections Architecture, IPC Choice, Data Structures and
+  Testing, on top of the common ones.</li>
+</ul>
+</div>
+
+<div class="card" id="delicados">
+<h2>Pitfalls</h2>
+<ul>
+  <li><b>The offset convention</b> (N + 1 is stored) is easy to implement backwards, and the
+  tests will catch it in the output of <code>info</code>.</li>
+  <li><b>Shutdown</b>: blocked consumers that never find out the server is gone, and IPC
+  resources left orphaned in the system.</li>
+  <li><b>The return channel</b>: with one-way mechanisms you have to design how the server
+  replies to each client without mixing up replies.</li>
+  <li><b>Detecting a nonexistent topic when producing</b>: the producer must exit with code 2
+  instead of silently accepting messages.</li>
+  <li><b>The Git history</b> counts from the first commit: read the guidelines before you
+  start.</li>
+  <li><b>External libraries</b> are tolerated for data structures or argument parsing if
+  justified, but never for the client hashmap or the IPC.</li>
+</ul>
+</div>
+
+<div class="card" id="fuente">
+<h2>Source</h2>
+<ul>
+  <li><b>treenity v2.0</b> subject (en.subject.pdf) and <b>Git Workflow Guidelines v2.0</b>
+  (en.git_guidelines.pdf), public copy at
+  <a href="https://github.com/0xS3RA/tree_nity">github.com/0xS3RA/tree_nity</a>.</li>
+  <li>Cross-checked against other groups' READMEs, which follow the same mandatory sections:
+  <a href="https://github.com/mpouillo/42-tree-nity">github.com/mpouillo/42-tree-nity</a>,
+  <a href="https://github.com/khaled7172/Tree_nity">github.com/khaled7172/Tree_nity</a>,
+  <a href="https://github.com/mpadronrz/tree_nity">github.com/mpadronrz/tree_nity</a>.</li>
+</ul>
+</div>
+
+<footer>42.zenidx.com — tree_nity · <a href="../../index.html#cursus">← back to the cursus</a></footer>
+</div>
+<script src="../../../toc.js?v=20261226" defer></script>
+</body>
+</html>

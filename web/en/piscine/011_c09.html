@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C 09 — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../index.html">Home</a>
+      <a href="../index.html#piscine" class="active">Piscine</a>
+      <a href="../index.html#cursus">Cursus</a>
+      <a href="../outercore.html">Outer core</a>
+      <a href="../galaxia.html">Galaxy</a>
+      <a href="../zen.html">Zen system</a>
+      <a class="lang" href="../../piscine/011_c09.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>C Piscine — C 09</h1>
+<p class="sub">The <strong>compilation</strong> module. This is where you stop compiling by hand: you
+create a <em>static library</em> (<code>libft.a</code>) and automate its build with a
+<code>Makefile</code>. You learn what the linker does and why <code>make</code> exists.
+3 exercises (ex00–ex02).</p>
+
+<ul class="toc">
+  <li><a href="#glosario">G — Theory glossary</a></li>
+  <li><a href="#ex00">ex00 — libft</a></li>
+  <li><a href="#ex01">ex01 — Makefile</a></li>
+  <li><a href="#ex02">ex02 — ft_split</a></li>
+  <li><a href="#preguntas">? — Likely questions</a></li>
+</ul>
+
+<div class="trasfondo"><b>The introduction</b> — The subject quotes an excerpt from Andy Weir's <em>Project Hail
+Mary</em>: a human teacher and an alien (an "Eridian") try to build a shared
+vocabulary out of gestures, starting with "yes" and "no" and getting muddled right away. It ends with the
+usual tagline: "this subject has nothing to do with learning Eridian". The
+parallel is a neat one — this module is about exactly that: giving the machine a <em>vocabulary</em>
+(<code>make</code> rules) so that it knows what to build and how.</div>
+
+<div class="card" id="glosario">
+<h2><span class="ex">G</span>Theory glossary</h2>
+<p>C 09 is the first module where what matters is not what the code does, but how it is
+built. The words come from the C compilation toolchain and from <code>make</code>. Here is
+each one explained from scratch, with an example taken from the module itself. In the rest of the page,
+the first time one of these terms appears in each card it carries a link to its entry. The
+outputs shown were obtained by running the script and the <code>Makefile</code> on this page
+with five test sources.</p>
+
+<h3>Compiling and linking</h3>
+<details id="g-compilar">
+<summary>Compilation (from <code>.c</code> to <code>.o</code>)</summary>
+<p><code>cc</code> actually performs several steps in a row: the preprocessor resolves the
+<code>#include</code> and <code>#define</code> lines, the compiler translates the C into machine code and,
+at the end, the linker puts it all together into an executable. With <code>-c</code> it stops before linking and
+leaves an <a href="#g-objeto">object file</a> for each <code>.c</code>.</p>
+<p>Each <code>.c</code> is compiled on its own, without seeing the others: <code>ft_putstr.c</code> can call
+<code>ft_putchar</code> because it includes the prototype, even though the code is in another file.</p>
+</details>
+<details id="g-objeto">
+<summary>Object file (<code>.o</code>)</summary>
+<p>The result of compiling a <code>.c</code> with <code>-c</code>: the machine code of its functions,
+plus a list of what it defines and of what it uses without defining. It cannot be run because it is missing
+what comes from outside (and, here, it has no <code>main</code>).</p>
+<p>If you try to create an executable from <code>ft_putchar.c</code> without <code>-c</code>,
+it compiles fine but fails at link time:</p>
+<pre><code>(.text+0x1b): undefined reference to `main'
+collect2: error: ld returned 1 exit status</code></pre>
+</details>
+<details id="g-simbolo">
+<summary>Symbol and <code>undefined reference</code></summary>
+<p>A <em>symbol</em> is the name of a function or global variable as the linker sees it.
+Each <code>.o</code> carries the symbols it defines (<code>ft_strlen</code> in
+<code>ft_strlen.o</code>) and those it needs from others (if your <code>ft_putstr</code> calls
+<code>ft_putchar</code>, that is a symbol <code>ft_putstr.o</code> needs and does not define).
+<code>nm file.o</code> lists them: <code>T</code> in front of the defined ones, <code>U</code> in front
+of the missing ones.</p>
+<p>If at link time nobody defines one that is needed, the linker reports <code>undefined
+reference</code>. A <code>main</code> that calls <code>ft_putstr</code>, compiled without the
+library:</p>
+<pre><code>m.c:(.text+0x13): undefined reference to `ft_putstr'</code></pre>
+</details>
+<details id="g-enlazar">
+<summary>Linking and the linker (<code>ld</code>)</summary>
+<p>The last step: the linker puts the <code>.o</code> files together, matches each symbol used with the one that
+defines it and writes the executable. On Linux it is <code>ld</code>, and <code>cc</code> calls it for you
+(<code>collect2</code> is the go-between that shows up in the errors).</p>
+<p>To use <code>libft.a</code>: <code>cc main.c -L. -lft</code>. <code>-L.</code> says where to
+look and <code>-lft</code> looks for <code>libft.a</code> (the <code>lib</code> prefix and the extension are
+added for you). Order matters: the linker goes through the files from left to right and from a
+library it only takes what somebody has asked for <em>before</em>. With
+<code>cc -L. -lft main.c</code> it fails with the same <code>undefined reference to `ft_putstr'</code>.</p>
+</details>
+<details id="g-libreria-estatica">
+<summary>Static library (<code>.a</code>) and <code>ar rcs</code></summary>
+<p>A file that stores several <code>.o</code> files together, with an index of the symbols it defines.
+It is created with <code>ar</code>, the “archiver”: <code>r</code> puts the <code>.o</code> files in (replacing
+any already there), <code>c</code> creates the <code>.a</code> without warning if it did not exist and
+<code>s</code> writes the index. <code>ar t libft.a</code> lists what is inside:</p>
+<pre><code>ft_putchar.o
+ft_swap.o
+ft_putstr.o
+ft_strlen.o
+ft_strcmp.o</code></pre>
+<p>“Static” means that at link time the <code>.o</code> files you use are copied into the
+executable; afterwards the program no longer needs the <code>.a</code>. The alternative is a
+<em>dynamic</em> library (<code>.so</code>): the executable only points to it and the system loads it when
+starting the program, so several programs share the same copy, as happens with libc.</p>
+</details>
+<details id="g-flags">
+<summary><code>-Wall -Wextra -Werror</code></summary>
+<p><code>-Wall</code> and <code>-Wextra</code> turn on <em>warnings</em> about code that is
+legal but suspicious: an unused variable, a comparison between signed and unsigned, a
+function that returns nothing on some path. <code>-Werror</code> turns every warning into an error, so
+nothing gets generated.</p>
+<p>The Moulinette always compiles with all three, and the ex01 subject asks you to put them “in that order”.
+A warning you ignore at home is, at grading time, an exercise that does not compile and a 0.</p>
+</details>
+<details id="g-script">
+<summary>Shell script</summary>
+<p>A text file with shell commands, one after another, which run as if you had
+typed them. <code>sh libft_creator.sh</code> launches a <code>sh</code> that reads it and executes its
+lines. The first one, <code>#!/bin/sh</code> (the <em>shebang</em>), is only used if you run it
+directly as <code>./libft_creator.sh</code>, and then it needs execute permission.</p>
+<p>A script knows nothing about what has changed: it repeats all the commands every time. That is the
+difference from <code>make</code>.</p>
+</details>
+
+<h3>make</h3>
+<details id="g-regla">
+<summary>Makefile: rule, target, prerequisites and recipe</summary>
+<p>A <code>Makefile</code> is a list of <em>rules</em>. Each one says what you want to get
+(the <em>target</em>), what it depends on (the <em>prerequisites</em>) and how it is made (the
+<em>recipe</em>, on the following lines, which must start with a tab):</p>
+<pre><code>$(NAME): $(OBJS)              ← target: prerequisites
+	ar rcs $(NAME) $(OBJS)    ← recipe (tab in front)</code></pre>
+<p><code>make</code> with nothing else builds the first target in the file; that is why <code>all</code> goes
+first and <code>make</code> is equivalent to <code>make all</code>, as the subject asks. And
+<code>make</code> prints each command before running it, which is what “your makefile must show
+every command” is about.</p>
+</details>
+<details id="g-dependencias">
+<summary>Dependency graph and modification dates</summary>
+<p>The rules form a graph: <code>all</code> needs <code>libft.a</code>, which needs five
+<code>.o</code> files, each of which needs its <code>.c</code>. <code>make</code> walks it and
+only remakes a target if it does not exist or if some prerequisite is newer than it (it compares the
+modification dates of the files).</p>
+<p>With the ex01 <code>Makefile</code>, a second <code>make</code> answers
+<code>make: Nothing to be done for 'all'.</code>, and after a <code>touch srcs/ft_swap.c</code> it only
+recompiles that file and runs <code>ar</code> again. The flip side: <code>make</code> only
+knows what you put in the rules. <code>includes/ft.h</code> is not listed as a prerequisite, so if
+you change it, it does nothing either.</p>
+</details>
+<details id="g-patron">
+<summary>Pattern rule and automatic variables (<code>%.o: %.c</code>, <code>$&lt;</code>, <code>$@</code>)</summary>
+<p>A rule with <code>%</code> serves many files at once: <code>%.o: %.c</code> says “to
+make any <code>X.o</code>, start from <code>X.c</code>”. Inside the recipe,
+<code>$@</code> is the current target and <code>$&lt;</code> its first prerequisite.</p>
+<p>For <code>srcs/ft_swap.o</code>, the recipe becomes
+<code>cc -Wall -Wextra -Werror -I includes -c srcs/ft_swap.c -o srcs/ft_swap.o</code>. Since the
+<code>.o</code> is written with the same path as the <code>.c</code>, it ends up next to it, which is what
+the subject asks for.</p>
+</details>
+<details id="g-variables">
+<summary>Make variables and the <code>$(SRCS:.c=.o)</code> substitution</summary>
+<p><code>NAME = libft.a</code> defines a variable and <code>$(NAME)</code> uses it. They save you from
+repeating lists and options: changing the flags means touching one line. <code>$(SRCS:.c=.o)</code> is the
+same list as <code>SRCS</code> with each trailing <code>.c</code> changed to <code>.o</code>:
+<code>srcs/ft_putchar.o srcs/ft_swap.o …</code>.</p>
+<p><code>CC</code> and <code>CFLAGS</code> are names that <code>make</code> already knows, but in
+ex01 they are used explicitly in the pattern rule, so the command you see is exactly
+the one written.</p>
+</details>
+<details id="g-phony">
+<summary><code>.PHONY</code></summary>
+<p>Declares targets that are not files, but names of actions: <code>all</code>,
+<code>clean</code>, <code>fclean</code>, <code>re</code>. Without it, <code>make</code> treats them as
+files and, if one with that name happens to exist, it thinks it is already done. Tried with an
+empty file called <code>clean</code> and the <code>.PHONY</code> removed:</p>
+<pre><code>make: 'clean' is up to date.</code></pre>
+<p>and it deletes nothing. With <code>.PHONY</code> the recipe always runs.</p>
+</details>
+<details id="g-wildcard">
+<summary>Wildcard</summary>
+<p>A pattern such as <code>*.c</code> that expands to all the files that match. In a
+<code>Makefile</code> you would write <code>$(wildcard srcs/*.c)</code>. It is convenient, but it compiles
+whatever is in the folder, not what should be there: a forgotten test <code>main.c</code> ends up
+inside the library, and a missing one raises no error.</p>
+<p>That is why the subject warns “Watch out for wildcards!”: only your
+<code>Makefile</code> is collected and it is tested with the Moulinette's files, so it has to name
+exactly the five sources it asks for.</p>
+</details>
+
+<h3>Strings and memory (ft_split)</h3>
+<details id="g-doble-puntero">
+<summary><code>char **</code>: pointer to pointer and array of strings</summary>
+<p>A C string is a <code>char *</code>, the address of its first character. An array of
+strings is then an array of <code>char *</code>, and the address of its first element is a
+<code>char **</code>. <code>argv</code> is the usual example.</p>
+<p><code>ft_split</code> returns one: <code>tab[0]</code> is the first word (a
+<code>char *</code>) and <code>tab[0][0]</code> its first letter (a <code>char</code>). It takes
+two levels of allocation: one for the array of pointers and one for each word.</p>
+</details>
+<details id="g-malloc">
+<summary>Dynamic memory: <code>malloc</code></summary>
+<p><code>malloc(n)</code> reserves n bytes on the <em>heap</em> and returns their address, or
+<code>NULL</code> if there is no memory. That memory stays alive after leaving the function and until
+someone calls <code>free</code>. It is the only way to return a result whose size is not
+known before running.</p>
+<p>In <code>ft_split</code>, for <code>"hello world"</code> with <code>" "</code> there are three allocations:
+3 pointers (two words and the <code>NULL</code>), 6 bytes for <code>"hello"</code> and 6 for
+<code>"world"</code>, always with one extra for the <code>'\0'</code>. Only <code>malloc</code> is
+authorized, not <code>free</code>: freeing is up to whoever receives the result.</p>
+</details>
+<details id="g-centinela">
+<summary><code>NULL</code> sentinel</summary>
+<p>A special value that marks the end of a sequence, so that you do not have to return its length
+separately. The subject asks for the last element of the <code>ft_split</code> array to be 0: whoever
+receives it advances with <code>while (tab[i])</code> until finding it. It is the same trick as the
+<code>'\0'</code> of strings or the <code>NULL</code> after the last <code>argv</code>.</p>
+</details>
+<details id="g-dos-pasadas">
+<summary>Two-pass pattern: count and then allocate</summary>
+<p>When you have to allocate memory for a result you do not know yet, you go through the input
+twice: the first pass only counts and the second fills the memory already allocated with the exact size.
+It costs one more pass, but avoids over-allocating or having to grow the array along the way (and
+<code>realloc</code> is not authorized).</p>
+<p>In <code>ft_split</code>: count words in order to allocate <code>words + 1</code> pointers, and for
+each word measure its length before allocating <code>length + 1</code> bytes.</p>
+</details>
+<details id="g-palabra">
+<summary>Word, separator and empty string</summary>
+<p>For <code>ft_split</code>, a <em>separator</em> is any character that appears in
+<code>charset</code>, and a <em>word</em> is a run of one or more characters that are not. An
+<em>empty string</em> is <code>""</code>: a single <code>'\0'</code>, length 0.</p>
+<p>If you cut blindly at every separator, <code>",,a,"</code> with <code>","</code> would give
+<code>""</code>, <code>""</code>, <code>"a"</code> and <code>""</code>. The subject forbids empty
+strings, so the only word is <code>"a"</code>: separators at the start, at the end and
+repeated ones produce nothing. A word begins where a non-separator character follows a
+separator or the start.</p>
+</details>
+<details id="g-fuga">
+<summary>Memory leak</summary>
+<p>Memory reserved with <code>malloc</code> that nobody frees and whose address has been lost. In
+<code>ft_split</code> there is a classic case: if the <code>malloc</code> for the third word fails, the
+first two and the array are already allocated. Simply returning <code>NULL</code> loses them; the
+right thing is to free them first. Since <code>free</code> is not authorized in this exercise, most
+piscine solutions just return <code>NULL</code>, and you should be able to explain it.</p>
+</details>
+</div>
+
+<div class="card" id="ex00">
+<h2><span class="ex">ex00</span>libft</h2>
+<div class="meta"><span>Files to submit: <b>libft_creator.sh</b> + 5 <code>.c</code></span><span>Functions: <b>write</b></span></div>
+<p>Create the <code>libft.a</code> library with five functions (<code>ft_putchar</code>,
+<code>ft_swap</code>, <code>ft_putstr</code>, <code>ft_strlen</code>, <code>ft_strcmp</code>) and a
+<a href="#g-script">script</a> that builds it:</p>
+<pre><code>#!/bin/sh
+cc -Wall -Wextra -Werror -c ft_putchar.c ft_swap.c ft_putstr.c ft_strlen.c \
+	ft_strcmp.c
+ar rcs libft.a ft_putchar.o ft_swap.o ft_putstr.o ft_strlen.o ft_strcmp.o</code></pre>
+<p><code>cc -c</code> compiles each <code>.c</code> into an <a href="#g-objeto"><code>.o</code> object</a> (machine code,
+but not linked). <a href="#g-libreria-estatica"><code>ar rcs</code></a> packs those objects into a single file,
+<code>libft.a</code>.</p>
+<div class="trasfondo"><b>What a static library is</b> — Compiling a program has two phases:
+<a href="#g-compilar"><strong>compiling</strong></a> (each <code>.c</code> → an <code>.o</code> with the code of its functions)
+and <a href="#g-enlazar"><strong>linking</strong></a> (putting the <code>.o</code> files together and resolving who calls whom). A
+<code>.a</code> library is, literally, an <em>archive</em> (that is what <code>ar</code> is, from
+<em>archiver</em>, the same lineage as <code>tar</code>) that groups several <code>.o</code> files so you do not have to
+pass them around one by one. The <code>s</code> in <code>rcs</code> writes a <a href="#g-simbolo">symbol index</a> so that
+the linker can find each function quickly. "Static" means that, at link time, the code of
+the functions you use is <em>copied into</em> your executable (as opposed to dynamic
+<code>.so</code> ones, which are loaded separately at startup). It is the first step towards no longer rewriting
+<code>ft_strlen</code> in every project.</div>
+</div>
+
+<div class="card" id="ex01">
+<h2><span class="ex">ex01</span>Makefile</h2>
+<div class="meta"><span>File to submit: <b>Makefile</b></span><span>Rules: <b>all, clean, fclean, re</b></span></div>
+<p>The same result as the script, but with a <code>Makefile</code>: it looks for the sources in
+<code>srcs/</code> and the header in <code>includes/</code>, compiles with
+<a href="#g-flags"><code>-Wall -Wextra -Werror</code></a> and creates <code>libft.a</code>. No unnecessary recompiling, no
+<a href="#g-wildcard">wildcards</a>.</p>
+<pre><code>NAME = libft.a
+CC = cc
+CFLAGS = -Wall -Wextra -Werror
+INCLUDES = -I includes
+SRCS = srcs/ft_putchar.c srcs/ft_swap.c srcs/ft_putstr.c \
+       srcs/ft_strlen.c srcs/ft_strcmp.c
+OBJS = $(SRCS:.c=.o)
+
+all: $(NAME)
+
+$(NAME): $(OBJS)
+	ar rcs $(NAME) $(OBJS)
+
+%.o: %.c
+	$(CC) $(CFLAGS) $(INCLUDES) -c $&lt; -o $@
+
+clean:
+	rm -f $(OBJS)
+
+fclean: clean
+	rm -f $(NAME)
+
+re: fclean all
+
+.PHONY: all clean fclean re</code></pre>
+<div class="trasfondo"><b>Why <code>make</code> and its dependency graph exist</b> — The
+script from the previous exercise recompiles <em>everything</em> every time. In a large project that is
+unbearable. <code>make</code> solves the problem with a <a href="#g-dependencias"><strong>dependency graph</strong></a>:
+each <a href="#g-regla">target</a> (<code>libft.a</code>) depends on some prerequisites (the <code>.o</code> files), and each
+<code>.o</code> depends on its <code>.c</code>. Before redoing something, <code>make</code> compares the
+modification dates: if the <code>.c</code> has not changed since the <code>.o</code> was generated,
+it does not recompile it. That is why touching a single source only recompiles that one, and running
+<code>make</code> again without changes answers "nothing to be done". The rules <code>clean</code> (deletes
+the <code>.o</code> files), <code>fclean</code> (also deletes the library) and <code>re</code> (everything from
+scratch) are the 42 convention. The <code>%.o: %.c</code> rule is a <a href="#g-patron"><em>pattern</em></a>: "to make
+any <code>.o</code>, compile its <code>.c</code>", with <code>$&lt;</code> = the prerequisite and
+<code>$@</code> = the target. And the "watch out for wildcards" warning: listing the sources by hand instead
+of <code>*.c</code> keeps a stray file from sneaking into the build.</div>
+</div>
+
+<div class="card" id="ex02">
+<h2><span class="ex">ex02</span>ft_split</h2>
+<div class="meta"><span>File to submit: <b>ft_split.c</b></span><span>Functions: <b>malloc</b></span></div>
+<p>Split a string into pieces using any character of a <a href="#g-palabra"><em>charset</em></a> as a separator, and
+return an array of strings terminated by <a href="#g-centinela"><code>NULL</code></a>. No empty pieces.</p>
+<pre><code>char	**ft_split(char *str, char *charset);</code></pre>
+<p>The solution breaks down into small pieces (Norm: at most 25 lines per function): detecting whether
+a character is a separator, counting how many words there are, duplicating a word by allocating its exact
+size, and filling the array. Room is allocated for <code>number of words + 1</code> and the last entry
+is set to <code>NULL</code> as a sentinel.</p>
+<div class="trasfondo"><b>The classic that brings it all together</b> — <code>ft_split</code> is the exercise
+where almost all the earlier concepts converge: <a href="#g-doble-puntero">pointers to pointers</a> (<code>char **</code>, an
+array of strings), <a href="#g-malloc">dynamic memory</a> (one <code>malloc</code> for the array and one for each word),
+walking strings with a sentinel, and breaking a problem down into short functions to respect the
+Norm. The "no empty strings" rule forces you to think about edge cases: separators at the start, at the
+end, or several in a row ("draw the appropriate conclusions", the subject says wryly).
+Counting first and allocating exactly — instead of growing the array as you go — is the <a href="#g-dos-pasadas">two-pass pattern</a>
+that avoids realloc and <a href="#g-fuga">leaks</a>.</div>
+</div>
+
+<div class="card" id="preguntas">
+<h2><span class="ex">?</span>Likely evaluation questions</h2>
+<p>What your evaluator is likely to ask, with a short answer and a link to the section
+where it is explained in depth. They are grouped into: the library, the <code>Makefile</code> and
+<code>ft_split</code>. Before looking at the answer, try answering yourself.</p>
+
+<h3>The library</h3>
+<details id="q-c">
+<summary>What is the <code>-c</code> in the script for?</summary>
+<p>To compile without linking: each <code>.c</code> yields its <code>.o</code> and no attempt is made to create an
+executable. Without <code>-c</code>, <code>cc</code> would try to link the five files into a
+program, and would fail with <code>undefined reference to `main'</code> because none of them has a
+<code>main</code>. → <a href="#ex00">ex00</a>, <a href="#g-objeto">object file</a></p>
+</details>
+<details id="q-ar">
+<summary>What does <code>ar rcs</code> do? What does each letter mean?</summary>
+<p>It packs the <code>.o</code> files into <code>libft.a</code>. <code>r</code>: adds or replaces the
+<code>.o</code> files; <code>c</code>: creates the archive without warning if it does not exist; <code>s</code>: writes the
+symbol index the linker uses. <code>ar t libft.a</code> shows what is inside.
+→ <a href="#g-libreria-estatica">static library</a></p>
+</details>
+<details id="q-usar">
+<summary>How do you use the library from a program?</summary>
+<p><code>cc main.c -L. -lft</code>, with the header included in <code>main.c</code>. The library goes
+<em>after</em> the files that use it: with <code>cc -L. -lft main.c</code> you get
+<code>undefined reference to `ft_putstr'</code>, because the linker goes from left to right and,
+when it goes past the library, nobody has asked for anything yet. → <a href="#g-enlazar">linking</a></p>
+</details>
+<details id="q-so">
+<summary>What is the difference between a static library and a dynamic one?</summary>
+<p>The static one (<code>.a</code>) is copied into the executable at link time: the program does not
+need it afterwards, but each program carries its own copy. The dynamic one (<code>.so</code>) is loaded at
+startup: the executables are smaller and share a single copy, but it has to be
+installed where the program runs. → <a href="#ex00">ex00</a></p>
+</details>
+
+<h3>The Makefile</h3>
+<details id="q-relink">
+<summary>If I run <code>make</code> twice in a row, what happens?</summary>
+<p>The second time does nothing: <code>make: Nothing to be done for 'all'.</code> All the
+<code>.o</code> files are newer than their <code>.c</code> files and the library is newer than the
+<code>.o</code> files. If it recompiled, it would break “it must not compile files needlessly”.
+→ <a href="#ex01">ex01</a>, <a href="#g-dependencias">dependencies</a></p>
+</details>
+<details id="q-touch">
+<summary>And if I modify only <code>ft_swap.c</code>?</summary>
+<p>It recompiles <code>srcs/ft_swap.o</code> and runs <code>ar</code> again, nothing else: it is the only
+<code>.o</code> whose prerequisite is newer, and the library depends on it. You can check it with
+<code>touch srcs/ft_swap.c</code> and <code>make</code>. → <a href="#g-dependencias">dependencies</a></p>
+</details>
+<details id="q-header">
+<summary>And if I modify <code>includes/ft.h</code>?</summary>
+<p>With the <code>Makefile</code> on this page, nothing: <code>ft.h</code> is not a prerequisite of any
+rule, and <code>make</code> answers <code>Nothing to be done</code>. It is enough for the exercise (the
+subject only talks about sources), but the honest answer is that you should add the header as a
+prerequisite of the <code>.o</code> files, for example <code>%.o: %.c includes/ft.h</code>.
+→ <a href="#g-dependencias">dependencies</a></p>
+</details>
+<details id="q-reglas">
+<summary>What is the difference between <code>clean</code>, <code>fclean</code> and <code>re</code>?</summary>
+<p><code>clean</code> deletes the <code>.o</code> files; <code>fclean</code> does <code>clean</code> and also
+deletes <code>libft.a</code>; <code>re</code> is <code>fclean</code> followed by <code>all</code>,
+rebuilding from scratch. They are chained by making one rule a prerequisite of another
+(<code>fclean: clean</code>, <code>re: fclean all</code>). → <a href="#ex01">ex01</a></p>
+</details>
+<details id="q-phony">
+<summary>What is <code>.PHONY</code> for?</summary>
+<p>To tell <code>make</code> that <code>all</code>, <code>clean</code>, <code>fclean</code> and
+<code>re</code> are not files. Otherwise, a file called <code>clean</code> in the folder is enough
+for <code>make clean</code> to answer <code>'clean' is up to date</code> and delete nothing.
+→ <a href="#g-phony">.PHONY</a></p>
+</details>
+<details id="q-wildcard">
+<summary>Why don't you write <code>SRCS = $(wildcard srcs/*.c)</code>?</summary>
+<p>Because the <a href="#g-variables">variable</a> <code>SRCS</code> would compile whatever is in the folder and not what the subject asks for: a test file
+would sneak into the library and a missing one would raise no error. The subject warns about wildcards and the
+Moulinette tests the <code>Makefile</code> with its own files. → <a href="#g-wildcard">wildcard</a></p>
+</details>
+
+<h3>ft_split</h3>
+<details id="q-vacias">
+<summary>What does your <code>ft_split</code> return with separators at the start, at the end or repeated, or with a string made only of separators?</summary>
+<p>Just the words: with <code>",,a,"</code> and <code>","</code>, an array with <code>"a"</code> and
+<code>NULL</code>. With an empty string or one made only of separators, an array with a single
+<code>NULL</code> element (not a <code>NULL</code> pointer: the array exists and is empty). A word
+begins where a non-separator follows a separator or the start.
+→ <a href="#ex02">ex02</a>, <a href="#g-palabra">word and separator</a></p>
+</details>
+<details id="q-split-malloc">
+<summary>How many <code>malloc</code> calls does it make and what happens if one fails halfway?</summary>
+<p>One for the array (words + 1 pointers) and one per word (length + 1 bytes). If one fails
+halfway, what was already allocated is never freed if you just return <code>NULL</code>; the subject
+only authorizes <code>malloc</code>, so you have to be able to explain what is lost and how it would be fixed
+with <code>free</code>. → <a href="#g-dos-pasadas">two passes</a>, <a href="#g-fuga">leak</a></p>
+</details>
+</div>
+
+<footer>42.zenidx.com — C 09 · <a href="012_c10.html">continue with C 10 →</a></footer>
+</div>
+<script src="../../toc.js?v=20261226" defer></script>
+</body>
+</html>

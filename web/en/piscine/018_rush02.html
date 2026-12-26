@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rush 02 — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../index.html">Home</a>
+      <a href="../index.html#piscine" class="active">Piscine</a>
+      <a href="../index.html#cursus">Cursus</a>
+      <a href="../outercore.html">Outer core</a>
+      <a href="../galaxia.html">Galaxy</a>
+      <a href="../zen.html">Zen system</a>
+      <a class="lang" href="../../piscine/018_rush02.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>C Piscine — Rush 02</h1>
+<p class="sub">A program that writes numbers out in words: <code>42</code> →
+<code>forty two</code>. The words are not in the code, they come from a dictionary in a
+file that can be swapped. It is the first program of the piscine that reads a file, parses
+it, stores what it read in dynamic memory and frees it all.</p>
+
+<ul class="toc">
+  <li><a href="#glosario">G — Theory glossary</a></li>
+  <li><a href="#main">main — arguments and standard input</a></li>
+  <li><a href="#leer">ft_read_file — the whole file in one string</a></li>
+  <li><a href="#parse">ft_parse_dict — from text to table</a></li>
+  <li><a href="#grupos">write_num — groups of three digits</a></li>
+  <li><a href="#grupo">write_group — from 1 to 999</a></li>
+  <li><a href="#pasadas">ft_write_nbr — two passes</a></li>
+  <li><a href="#memoria">Memory and Makefile</a></li>
+  <li><a href="#ojo">Watch out: what it doesn't meet</a></li>
+  <li><a href="#preguntas">? — Likely questions</a></li>
+</ul>
+
+<div class="trasfondo"><b>The subject</b> — Executable <code>rush-02</code>, compiled with
+a Makefile (rules <code>$(NAME)</code>, <code>clean</code> and <code>fclean</code>). With one
+argument, it is the number; with two, the first is another dictionary. If the number is not an
+unsigned integer, <code>Error</code>; if the dictionary is wrong or not enough to write the number,
+<code>Dict Error</code>. And a boxed sentence: <em>“your program must go beyond
+unsigned int”</em>. The dictionary has lines of the form <code>number : word</code>, with optional
+spaces that have to be trimmed:
+<pre><code>$&gt; ./rush-02 42
+forty two
+$&gt; ./rush-02 100000
+one hundred thousand
+$&gt; ./rush-02 10.4
+Error</code></pre>
+As a bonus you can add “and” and hyphens, another language with another dictionary, or read numbers
+from standard input if the argument is <code>-</code>. This group did the last one. Group
+work; the code is in <code>packs/piscine/018_rush02/repo/ex00/</code>.</div>
+
+<div class="card" id="glosario">
+<h2><span class="ex">G</span>Theory glossary</h2>
+<p>Rush 02 is the first “real” program of the piscine: it reads a file, breaks it up, stores
+what it read in dynamic memory, frees it and is compiled with a Makefile. This page uses the vocabulary
+of all that; here each term is explained from scratch with an example taken from the rush itself. In
+the rest of the page, the first time one of these terms appears in each card it carries a link
+to its entry.</p>
+
+<h3>Files and input/output</h3>
+<details id="g-fd">
+<summary>File descriptor, stdin and stdout</summary>
+<p>A <em>file descriptor</em> (fd) is a small number the program uses to refer to
+something it can read from or write to. Every program starts with three: 0 is standard input
+(stdin), 1 standard output (stdout) and 2 standard error (stderr). With a pipe
+(<code>printf "42\n" | ./rush-02 -</code>) the output of one program becomes the stdin of the
+next.</p>
+<p>In the rush, <code>ft_putstr</code> always writes to 1, including the <code>Error</code> and
+<code>Dict Error</code> messages (the examples in the subject show them going through
+<code>| cat -e</code>, so they go to stdout). The bonus reads from 0 with the same
+<code>ft_read_file</code> that reads the dictionary.</p>
+</details>
+<details id="g-open-read">
+<summary><code>open</code>, <code>read</code> and <code>close</code></summary>
+<p><code>open(name, O_RDONLY)</code> opens a file for reading and returns its descriptor, or −1 if
+it can't (it doesn't exist, no permission). <code>read(fd, buf, n)</code> reads <em>at most</em>
+<code>n</code> bytes and returns how many it actually read: it can be fewer than <code>n</code>, 0
+on reaching the end and −1 if there is an error. <code>close(fd)</code> closes it when it is no longer
+needed.</p>
+<p><code>ft_read_dict</code> calls <code>open</code>, returns <code>NULL</code> if it gives −1 (that is why
+<code>./rush-02 nonexistent.dict 42</code> gives <code>Dict Error</code>), reads with
+<code>ft_read_file</code> and closes before parsing.</p>
+</details>
+<details id="g-buffer">
+<summary>Buffer</summary>
+<p>An area of memory where data is held in transit, while it is being read or written. Its size
+is fixed, so if the data doesn't fit you have to work in chunks.</p>
+<p><code>ft_read_file</code> uses <code>char buffer[255]</code> and reads 254 bytes at a time; the byte
+left over is for the <code>'\0'</code>. The reference dictionary is bigger than that, so it is
+read in several iterations, appending each chunk.</p>
+</details>
+<details id="g-terminador">
+<summary>Null terminator</summary>
+<p>In C a string is a row of <code>char</code> that ends in the byte <code>'\0'</code> (value
+0). The length is not stored: you know where it ends because the zero is there. <code>read</code> doesn't
+put it, because it reads bytes, not strings.</p>
+<p>That is why <code>ft_read_file</code> does <code>buffer[n] = '\0'</code> after each read, before
+passing it to <code>ft_strcat</code>, which looks for the end using that zero. Without it, <code>ft_strcat</code>
+would carry on reading garbage past the chunk.</p>
+</details>
+
+<h3>Memory</h3>
+<details id="g-heap">
+<summary>Dynamic memory: <code>malloc</code> and <code>free</code></summary>
+<p>Local variables live on the call <em>stack</em> and disappear on leaving their
+function; their size is fixed at compile time. <code>malloc(n)</code> allocates <code>n</code> bytes in another
+area, the <em>heap</em>, which lasts until <code>free</code> is called and whose size is decided
+while the program runs. If there is no memory, <code>malloc</code> returns <code>NULL</code>.</p>
+<p>The rush doesn't know how big the dictionary is or how many lines it has until it reads it, so everything
+it keeps is on the heap: the file string, the <code>ft_split</code> arrays, each trimmed
+word and the <code>t_dict</code> table.</p>
+</details>
+<details id="g-fuga">
+<summary>Memory leak and valgrind</summary>
+<p>A <em>memory leak</em> (<em>leak</em>) is heap memory that can no longer be freed because no
+pointer to it remains. The system reclaims it when the process ends, but at 42 it counts as
+an error, and the subject warns that it is checked. Valgrind runs the program watching every
+<code>malloc</code> and every <code>free</code> and at the end reports what was left unfreed.</p>
+<p>With <code>valgrind --leak-check=full ./rush-02 123456</code>, and also with a dictionary that
+gives <code>Dict Error</code>, the report ends in <code>All heap blocks were freed -- no leaks are
+possible</code>.</p>
+</details>
+<details id="g-propiedad">
+<summary>Memory ownership</summary>
+<p>For every <code>malloc</code> block there has to be a clear party responsible for its
+<code>free</code>: whoever allocated it, whoever received it or the function it is passed to. If two
+parties think it is their job, there is a double <code>free</code>; if neither does, there is a leak. That is why it is
+documented.</p>
+<p>The rush's <code>ft_strcat</code> <em>consumes</em> its first argument: it frees it and returns a
+new block. The caller loses ownership of the old one and gains that of the new one; that is why it is used as
+<code>s = ft_strcat(s, chunk)</code> and never with a literal. <code>ft_strifcpy</code> does the
+opposite: it allocates, and ownership passes to whoever takes the return value.</p>
+</details>
+<details id="g-centinela">
+<summary>Sentinel</summary>
+<p>A special value at the end of an array that marks where it ends, so you don't have to store its
+length separately. C strings use <code>'\0'</code>; <code>argv</code> and the
+<code>ft_split</code> arrays end in <code>NULL</code>.</p>
+<p>The dictionary table ends in an entry with <code>nbr</code> set to 0. <code>find_word</code> and
+<code>ft_free_dict</code> walk it until they find it, and on the error path
+<code>ft_parse_error</code> puts it in entry <code>i</code> so that only what had already been
+filled in gets freed.</p>
+</details>
+<details id="g-struct">
+<summary><code>struct</code> and <code>typedef</code></summary>
+<p>A <code>struct</code> groups several variables under one name, like a record with fields.
+<code>typedef</code> gives the type a short name so you don't have to write <code>struct s_dict</code> every
+time. Under the Norm, structs start with <code>s_</code> and typedefs with <code>t_</code>.</p>
+<p><code>rush02.h</code> defines <code>t_dict</code> with two strings, <code>nbr</code> and
+<code>word</code>: one dictionary entry. <code>dict[i].word</code> is the word of
+entry <code>i</code>.</p>
+</details>
+
+<h3>Text</h3>
+<details id="g-parseo">
+<summary>Parsing</summary>
+<p>Turning text in a given format into data the program can use, checking along the way
+that the format is respected. If it isn't, that is a parse error.</p>
+<p><code>ft_parse_dict</code> turns the <code>number : word</code> lines into the
+<code>t_dict</code> table; a line that doesn't give exactly two pieces when split on <code>':'</code> is
+a <code>Dict Error</code>.</p>
+</details>
+<details id="g-split">
+<summary>Split (breaking into pieces)</summary>
+<p>Breaking a string into pieces wherever a separator appears, and returning them as an array of
+strings. In this <code>ft_split</code> several consecutive separators count as one, so no
+empty pieces come out.</p>
+<p>The rush uses it twice: on <code>"\n"</code> to get the lines (empty ones disappear
+by themselves, as the subject asks) and on <code>":"</code> to separate key and value. That second time
+is what makes <code>20: a:b</code> give three pieces.</p>
+</details>
+<details id="g-trim">
+<summary>Trimming</summary>
+<p>Removing the spaces (or other characters) from the start and end of a string, without touching the
+ones in the middle.</p>
+<p><code>ft_outspace</code> moves one index from the front and another from the back while there are
+spaces, and copies what is left between them. <code>"   forty  "</code> becomes
+<code>"forty"</code>; <code>"hey     everybody !"</code> stays the same, because the spaces are
+in the middle.</p>
+</details>
+<details id="g-strcmp">
+<summary>Comparing strings</summary>
+<p><code>==</code> between two <code>char *</code> compares addresses, not contents: two copies of
+<code>"42"</code> in different places would come out as “different”. To compare the text you walk through
+both at once up to the first difference; <code>ft_strcmp</code> returns 0 if they are equal.</p>
+<p>All the dictionary lookups use <code>ft_strcmp</code>, and that is why the keys can
+be as long as you like: <code>"1000000000000000000000000000000000000"</code> is compared
+just like <code>"7"</code>.</p>
+</details>
+<details id="g-busqueda-lineal">
+<summary>Linear search</summary>
+<p>Looking for an element by checking one by one from the start until you find it or reach the end.
+It doesn't need the data to be sorted, and the cost grows in proportion to the size.</p>
+<p><code>find_word</code> walks the table up to the sentinel. With the 41 entries of
+<code>numbers.dict</code> you don't notice, and besides the subject says the entries can come in
+any order, so you couldn't binary search without sorting first.</p>
+</details>
+
+<h3>Numbers</h3>
+<details id="g-posicional">
+<summary>Positional notation and groups of three</summary>
+<p>In base 10 each digit is worth according to its position: in 345, the 3 is worth 300. To read them aloud,
+in both English and Spanish the digits are grouped in threes from the right, and each group takes
+its scale: 1 234 567 is “one million, two hundred thirty four thousand, five hundred sixty
+seven”.</p>
+<p><code>write_num</code> does exactly that: <code>exp</code> goes in steps of 3 (… 6, 3, 0),
+<code>group_value</code> extracts the three digits at that position and <code>scale_key</code> builds the
+key for the scale.</p>
+</details>
+<details id="g-escala-corta">
+<summary>Short scale</summary>
+<p>In English, each new scale word multiplies by a thousand: million is 10<sup>6</sup>, billion
+10<sup>9</sup>, trillion 10<sup>12</sup>. This is the <em>short scale</em>. Spanish uses the
+<em>long</em> one, where billón is 10<sup>12</sup> (a million million) and in between you say
+“mil millones”.</p>
+<p><code>numbers.dict</code> goes up to <code>undecillion</code>, 10<sup>36</sup>. For a Spanish
+dictionary, changing the words would not be enough: the program's groups-of-three structure gives “mil
+millones” only if there is a key <code>1000000000</code> that says so.</p>
+</details>
+<details id="g-unsigned">
+<summary><code>unsigned int</code> and its limit</summary>
+<p>A 32-bit <code>unsigned int</code> holds integers from 0 to 4 294 967 295 (2<sup>32</sup> −
+1). If a calculation goes over, the value wraps around and starts again from 0, without warning. That is why
+the subject insists that the program has to “go beyond unsigned int”.</p>
+<p><code>./rush-02 4294967296</code>, one more than the maximum, writes <code>four billion two hundred
+ninety four million nine hundred sixty seven thousand two hundred ninety six</code>: the number
+is never converted, it is treated as a string.</p>
+</details>
+<details id="g-precision-arbitraria">
+<summary>Numbers as strings of digits</summary>
+<p>If a number doesn't fit in any C type, it can be stored as text, one digit per character.
+“Arbitrary precision” libraries take this to the extreme and add or multiply digit by digit.
+If all you have to do is read the number, you don't even need that.</p>
+<p>The rush never does arithmetic on the whole number: it validates it with <code>ft_is_positive</code>
+(digits only), strips the leading zeros and walks it by positions. The only integer it
+computes is the value of a group, which is at most 999. The real limit comes from the dictionary:
+up to 39 digits it writes the number; with 40, <code>Dict Error</code>.</p>
+</details>
+
+<h3>Compiling and checking</h3>
+<details id="g-dos-pasadas">
+<summary>Validate before writing (two passes)</summary>
+<p>If a process can fail halfway through, it is sometimes worth doing it first as a “dry run”, only
+checking, and then for real. That way either everything comes out or nothing does. Databases call that
+guarantee a <em>transaction</em>.</p>
+<p><code>ft_write_nbr</code> calls <code>write_num</code> with <code>do_write = 0</code>, which only
+looks up the keys; if any is missing, it writes <code>Dict Error</code> without having written half a sentence.
+Only if the first pass succeeds is it repeated with <code>do_write = 1</code>.</p>
+</details>
+<details id="g-makefile">
+<summary>Makefile, rules and relink</summary>
+<p>A Makefile describes how to build a program: each <em>rule</em> says which file it produces,
+what it depends on and which command generates it. <code>make</code> only rebuilds what is older than its
+dependencies. If, when you run <code>make</code> twice, the second run compiles or links again,
+there is a <em>relink</em>, and at 42 that is an error.</p>
+<p>The rush's one has <code>all</code>, <code>$(NAME)</code>, <code>clean</code>,
+<code>fclean</code> and <code>re</code>, all in <code>.PHONY</code> except <code>$(NAME)</code>.
+A second <code>make</code> replies <code>make: Nothing to be done for 'all'.</code>, and
+after <code>touch rush02.h</code> it recompiles all the <code>.o</code> files, because they all depend on the
+header.</p>
+</details>
+<details id="g-regla-patron">
+<summary>Pattern rule: <code>%</code>, <code>$&lt;</code> and <code>$@</code></summary>
+<p>A rule with <code>%</code> serves for many files at once: <code>%.o: %.c</code> says
+“any <code>.o</code> is made from the <code>.c</code> of the same name”. Inside the
+command, <code>$&lt;</code> is the first dependency and <code>$@</code> the file being
+generated.</p>
+<p>In the rush, <code>%.o: %.c rush02.h</code> with <code>$(CC) $(FLAGS) -c $&lt; -o $@</code>
+turns, for <code>rush02.o</code>, into <code>cc -Wall -Wextra -Werror -c rush02.c -o
+rush02.o</code>: <code>$&lt;</code> is the <code>.c</code> (it goes first) and the header is only there so
+that a change in it triggers the rule.</p>
+</details>
+<details id="g-asan">
+<summary>AddressSanitizer</summary>
+<p>A compiler tool enabled with <code>-fsanitize=address</code>: it watches every
+memory access and, if one goes out of bounds or uses memory already freed, it stops the program and says
+where. It finds overflows that would go unnoticed without it.</p>
+<p>With a 49-digit number, the report starts with <code>AddressSanitizer:
+stack-buffer-overflow</code> in <code>scale_key</code>: the scale key doesn't fit in the
+<code>char buf[48]</code> of <code>write_num</code>.</p>
+</details>
+</div>
+
+<div class="card" id="main">
+<h2><span class="ex">main</span>main, get_args and read_stdin</h2>
+<div class="meta"><span>Submission: <b>ex00/rush02.c</b>, <b>ex00/rush02.h</b></span><span>Authorised: <b>write</b>, <b>malloc</b>, <b>free</b>, <b>open</b>, <b>read</b>, <b>close</b></span></div>
+<p>The order in <code>main</code> is: decide what is a dictionary and what is a number, validate the
+number <em>before</em> opening the dictionary, load the dictionary and write.</p>
+<pre><code>	get_args(argc, argv, &amp;dict_name, &amp;num);
+	if (!is_stdin(num) &amp;&amp; !ft_is_positive(num))
+	{
+		ft_putstr("Error\n");
+		return (0);
+	}
+	dict = ft_read_dict(dict_name);
+	if (dict == NULL)
+	{
+		ft_putstr("Dict Error\n");
+		return (0);
+	}
+	if (is_stdin(num))
+		read_stdin(dict);
+	else
+		ft_write_nbr(num, dict);
+	ft_free_dict(dict);</code></pre>
+<p>The standard input bonus reuses pieces: <code>ft_read_file(0)</code> reads from
+<a href="#g-fd">descriptor 0</a> just as from a file, and <code>ft_split(content, "\n")</code> <a href="#g-split">breaks</a> it into
+lines. Each line is validated and written separately.</p>
+<pre><code>$&gt; printf "42\n7\n\n1000001\n" | ./rush-02 -
+forty two
+seven
+one million one</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — That standard input is just another
+descriptor (0). If <code>ft_read_file</code> takes an <code>fd</code> instead of a
+file name, the bonus comes almost for free. And that the number is never converted to
+<code>int</code>: it is validated and treated as a <a href="#g-precision-arbitraria">string of digits</a>, which is the only way to “go
+beyond <a href="#g-unsigned">unsigned int</a>” without big types.</div>
+</div>
+
+<div class="card" id="leer">
+<h2><span class="ex">read</span>ft_read_file and ft_strcat</h2>
+<div class="meta"><span>Submission: <b>ex00/ft_read_dict.c</b>, <b>ex00/ft_strutils.c</b></span><span>Authorised: <b>read</b>, <b>malloc</b>, <b>free</b></span></div>
+<p>The file size isn't known in advance, so it is read in <a href="#g-buffer">254-byte chunks</a>, appending
+each chunk to what has been accumulated. The <code>ft_strcat</code> in this rush is not the libc one:
+it returns a new block and <a href="#g-propiedad"><em>frees the first</em></a>, designed to be used as
+<code>s = ft_strcat(s, chunk)</code>. That is why the initial string is an empty string on the <a href="#g-heap">heap</a> and
+not the literal <code>""</code>.</p>
+<pre><code>	dict_str = ft_strifcpy("", 0, 0);
+	n = read(fd, buffer, sizeof(buffer) - 1);
+	while (n &gt; 0)
+	{
+		buffer[n] = '\0';
+		dict_str = ft_strcat(dict_str, buffer);
+		n = read(fd, buffer, sizeof(buffer) - 1);
+	}
+	if (n == -1)
+	{
+		free(dict_str);
+		return (0);
+	}</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — <a href="#g-open-read"><code>read</code></a> doesn't read “the
+file”: it reads <em>at most</em> n bytes and tells you how many it read (0 at the end, −1 if it fails).
+The <code>sizeof(buffer) - 1</code> reserves room for the <a href="#g-terminador"><code>'\0'</code></a> so each
+chunk can be treated as a string. And the memory ownership rule: a function that frees its argument has
+to say so, because whoever calls it with a literal gets an invalid <code>free</code>. The
+comment in the code puts it in writing.</div>
+</div>
+
+<div class="card" id="parse">
+<h2><span class="ex">parse</span>ft_parse_dict and ft_outspace</h2>
+<div class="meta"><span>Submission: <b>ex00/ft_read_dict.c</b>, <b>ex00/ft_split.c</b></span><span>Authorised: <b>malloc</b>, <b>free</b></span></div>
+<p>The text is turned into an array of <a href="#g-struct"><code>t_dict</code></a> (<code>nbr</code> /
+<code>word</code> pairs, both strings) <a href="#g-centinela">terminated by an entry with <code>nbr</code> set to 0</a>, just as
+<code>argv</code> ends in <code>NULL</code>. First it is <a href="#g-split">split</a> on <code>'\n'</code> (empty
+lines disappear by themselves in the split), then each line on <code>':'</code>. If you don't get
+exactly two pieces, it is a <code>Dict Error</code>.</p>
+<pre><code>	while (dict_lines[i])
+	{
+		dict_split = ft_split(dict_lines[i], ":");
+		if (ft_arrlen(dict_split) != 2)
+			return (ft_parse_error(dict, dict_lines, dict_split, i));
+		dict[i].nbr = ft_outspace(dict_split[0]);
+		dict[i].word = ft_outspace(dict_split[1]);
+		ft_free_split(dict_split);
+		i++;
+	}
+	dict[i].nbr = 0;
+	dict[i].word = 0;</code></pre>
+<p><code>ft_outspace</code> <a href="#g-trim">trims spaces</a> at both ends by moving two indexes
+inwards, and copies what is left with <code>ft_strifcpy(str, ini, fin)</code>, which allocates and copies
+the slice <code>[ini, fin)</code>. The error path, <code>ft_parse_error</code>, puts the
+sentinel in entry <code>i</code> so that <code>ft_free_dict</code> knows how far to
+free.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — To design your own data
+structure (the C11 <code>struct</code> in a real case) and to decide how you know where a
+dynamic array ends: here with a sentinel. And that the error path also has to free everything
+allocated up to that point, which is where <a href="#g-fuga">leaks</a> usually show up.</div>
+</div>
+
+<div class="card" id="grupos">
+<h2><span class="ex">key</span>write_num, group_value and scale_key</h2>
+<div class="meta"><span>Submission: <b>ex00/ft_write_nbr.c</b>, <b>ex00/ft_write_utils.c</b></span><span>Authorised: <b>write</b></span></div>
+<p>This is how numbers are read in English (and in Spanish): in <a href="#g-posicional">groups of three digits</a>, each
+followed by its scale. <code>123456789</code> is “123 million, 456 thousand, 789”. The number
+never becomes an integer: <code>exp</code> is the power of 10 of the group (0, 3, 6…), and
+<code>group_value</code> extracts the three digits at those positions of the string. Those do fit in
+an <code>int</code>, because they never exceed 999.</p>
+<pre><code>	len = ft_strlen(nbr);
+	exp = ((len + 2) / 3 - 1) * 3;
+	while (exp &gt;= 0)
+	{
+		v = group_value(nbr, len, exp);
+		if (v &gt; 0)
+		{
+			if (!write_group(v, dict, do_write, first))
+				return (0);
+			if (exp &gt; 0)
+			{
+				if (!put_word(dict, scale_key(buf, exp), do_write, first))
+					return (0);
+			}
+		}
+		exp -= 3;
+	}</code></pre>
+<p>To look up the scale in the dictionary there is no need to compute 10<sup>exp</sup>:
+<code>scale_key</code> writes the key as text, a <code>'1'</code> and <code>exp</code>
+zeros. The dictionary keys are strings and are <a href="#g-strcmp">compared with <code>ft_strcmp</code></a>, so
+<code>"1000000000000000000000000000000000000"</code> (undecillion) works just like
+<code>"1000"</code>. All-zero groups are skipped entirely: that is why <code>1000000</code> gives
+<code>one million</code> and not “one million zero thousand”.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That a number is a
+<a href="#g-precision-arbitraria"><em>representation</em></a>: if the problem doesn't call for arithmetic, there is no need to convert it, and
+working with the digits as text removes the size limit. It is the same positional
+decomposition as <code>ft_putnbr</code> (C00), but three digits at a time and without division.</div>
+</div>
+
+<div class="card" id="grupo">
+<h2><span class="ex">group</span>write_group and find_word</h2>
+<div class="meta"><span>Submission: <b>ex00/ft_write_nbr.c</b>, <b>ex00/ft_write_utils.c</b></span><span>Authorised: <b>write</b></span></div>
+<p>A group from 1 to 999: the hundreds as “digit + hundred”, and for the last two digits
+the whole number is first looked up in the dictionary. 0 to 20 and the tens have their own
+key; if it isn't there (21, 47…), it is composed from tens + units.</p>
+<pre><code>	if (d &gt;= 100)
+	{
+		if (!put_word(dict, ft_itokey(buf, d / 100), do_write, first))
+			return (0);
+		if (!put_word(dict, "100", do_write, first))
+			return (0);
+	}
+	r = d % 100;
+	if (r == 0)
+		return (1);
+	if (find_word(dict, ft_itokey(buf, r)))
+		return (put_word(dict, ft_itokey(buf, r), do_write, first));
+	if (!put_word(dict, ft_itokey(buf, (r / 10) * 10), do_write, first))
+		return (0);</code></pre>
+<p>Looking up the exact key first has a nice effect: if someone adds
+<code>42: the answer</code> to a dictionary, the program uses it. <code>find_word</code> is a
+<a href="#g-busqueda-lineal">linear search</a> through the table, good enough for forty entries.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — Not to put data in the code. The
+program doesn't know English: it knows the <em>structure</em> of numbers (hundreds, tens,
+scales) and asks the dictionary for the words. Changing the file changes the language, which is the
+idea behind the bonus. The separation between logic and data is the one you will later see in
+configurations, translations and templates.</div>
+</div>
+
+<div class="card" id="pasadas">
+<h2><span class="ex">output</span>ft_write_nbr and put_word — two passes</h2>
+<div class="meta"><span>Submission: <b>ex00/ft_write_nbr.c</b></span><span>Authorised: <b>write</b></span></div>
+<p>If the dictionary is missing a word partway through a number, you shouldn't get half a sentence and
+then <code>Dict Error</code>. The group's solution: <code>write_num</code> takes a
+<code>do_write</code>, and is called twice. The first time <a href="#g-dos-pasadas">as a dry run</a>, only checking that all the
+keys exist; the second, writing. <code>put_word</code> puts the space
+<em>before</em> each word except the first (<code>first</code>).</p>
+<pre><code>	while (nbr[0] == '0' &amp;&amp; nbr[1])
+		nbr++;
+	...
+	if (!write_num(nbr, dict, 0, &amp;first))
+	{
+		ft_putstr("Dict Error\n");
+		return ;
+	}
+	first = 1;
+	write_num(nbr, dict, 1, &amp;first);
+	write(1, "\n", 1);</code></pre>
+<p>Leading zeros are skipped (<code>007</code> → <code>seven</code>) and zero, which
+has no groups, is handled separately with the key <code>"0"</code>.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That half an output is worse than
+a clean error, and that validating everything before writing anything is a general technique (databases
+call it a transaction). Also the fencepost problem from C00, again: the separator goes
+<em>between</em> words, and the <code>first</code> flag is the way to avoid putting one space too
+many.</div>
+</div>
+
+<div class="card" id="memoria">
+<h2><span class="ex">extra</span>Memory and Makefile</h2>
+<div class="meta"><span>Submission: <b>ex00/Makefile</b>, <b>ex00/numbers.dict</b></span><span>Tested with: <b>-fsanitize=address</b></span></div>
+<p>Everything allocated is freed: the split of lines, each line's split, the file
+string and the dictionary. Compiled with <a href="#g-asan">AddressSanitizer</a> and tested with normal numbers,
+zero, errors and the alternative dictionary, no <a href="#g-fuga">leaks</a> show up. The <a href="#g-makefile">Makefile</a> makes every
+<code>.o</code> <a href="#g-regla-patron">also depend on</a> <code>rush02.h</code>, so that changing the header recompiles
+whatever uses it:</p>
+<pre><code>%.o: %.c rush02.h
+	$(CC) $(FLAGS) -c $&lt; -o $@</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — The subject warns that memory
+is checked in the evaluation. It is the first time that “it works” isn't enough: you also have to show
+that nothing is lost along the way, and for that you have to know, for every <code>malloc</code>,
+who is responsible for its <code>free</code>.</div>
+</div>
+
+<div class="card" id="ojo">
+<h2><span class="ex">watch out</span>What it doesn't meet</h2>
+<div class="meta"><span>Tested: <b>compiled and run as is</b></span></div>
+<ul>
+<li><b>Inner spaces.</b> The subject's example has <code>20    :     hey     everybody !</code>
+and expects <code>hey everybody !</code>, with a single space. <code>ft_outspace</code> only <a href="#g-trim">trims</a>
+the ends, so the program writes <code>hey     everybody !</code> as is.</li>
+<li><b>Colons in the value.</b> The value can be “any printable character”, but the
+line is <a href="#g-split">split</a> on <em>every</em> <code>':'</code>: <code>20: a:b</code> gives three pieces and
+<code>Dict Error</code>.</li>
+<li><b>Numbers of 49 digits or more.</b> Watch out: <code>write_num</code> uses <code>char buf[48]</code>
+for the scale key, and <code>scale_key</code> writes <code>exp + 2</code> bytes without looking at the
+size. Up to 39 digits it writes the number; from 40 to 48, <code>Dict Error</code> as it should; with
+49 or more, <a href="#g-asan">AddressSanitizer</a> flags a <em>stack-buffer-overflow</em> in <code>scale_key</code>
+during the dry run.</li>
+<li><b>Unvalidated keys.</b> It doesn't check that the left-hand side is a number, or that a
+line of only spaces is “empty” (it gives <code>Dict Error</code>).</li>
+<li><b>Stray file.</b> In <code>ex00/</code> there is a <code>.ft_read_dict.c.swp</code> (a vim
+working copy); it is not in git, so it doesn't reach the submission.</li>
+</ul>
+<div class="trasfondo"><b>What it forces you to learn</b> — To read the examples in the subject as
+test cases. The first two points are literally in it; the third is the other side of
+“going beyond <a href="#g-unsigned">unsigned int</a>”: removing one limit (the type's) and leaving another hidden (that of a
+fixed buffer).</div>
+</div>
+
+<div class="card" id="preguntas">
+<h2><span class="ex">?</span>Likely evaluation questions</h2>
+<p>What your evaluator is likely to ask, with a short answer and a link to the section
+where it is explained in depth. The subject warns that memory is checked in the evaluation, so
+expect questions about <code>malloc</code> and <code>free</code>. Before looking at the answer,
+try answering yourself.</p>
+
+<h3>Design</h3>
+<details id="q-grandes">
+<summary>How do you go “beyond unsigned int”?</summary>
+<p>By never converting the number: it is validated as a string of digits and walked in groups of
+three digits. The only integer computed is the value of a group, from 0 to 999. The scale
+keys are built as text (<code>'1'</code> and <code>exp</code> zeros) and compared with
+<code>ft_strcmp</code>. <code>4294967296</code> is written without any problem.
+→ <a href="#grupos">write_num</a>, <a href="#g-unsigned">unsigned int</a></p>
+</details>
+<details id="q-dict-error">
+<summary>How do you avoid writing half a sentence and then <code>Dict Error</code>?</summary>
+<p>With <a href="#g-dos-pasadas">two passes</a>: <code>write_num</code> is first called with
+<code>do_write = 0</code>, which only looks up the keys. If any is missing, <code>Dict Error</code> comes out
+without anything having been written; otherwise, it is repeated, writing. → <a href="#pasadas">ft_write_nbr</a></p>
+</details>
+<details id="q-idioma">
+<summary>How would you change the language?</summary>
+<p>With another dictionary as the first argument: the program doesn't know English, only the structure of
+hundreds, tens and scales, and the words come from the file (in Spanish, moreover, the <a href="#g-escala-corta">scale</a> is different). If the dictionary has the exact
+key for a two-digit number (for example <code>42</code>), it is used before breaking it down.
+→ <a href="#grupo">write_group</a></p>
+</details>
+
+<h3>Edge cases</h3>
+<details id="q-errores">
+<summary>What gives <code>Error</code> and what gives <code>Dict Error</code>?</summary>
+<p><code>Error</code>: a number that isn't made up of digits only (<code>10.4</code>, <code>-5</code>,
+<code>+5</code>, <code>""</code>). It is checked <em>before</em> opening the dictionary.
+<code>Dict Error</code>: the dictionary can't be opened, a line doesn't give exactly two pieces
+when <a href="#g-parseo">parsing</a> it by splitting on <code>':'</code>, or a key is missing for the requested number (from 40 digits
+upwards with <code>numbers.dict</code>). Both go to stdout, as in the examples in the subject.
+→ <a href="#main">main</a>, <a href="#parse">ft_parse_dict</a></p>
+</details>
+<details id="q-cero">
+<summary>What happens with <code>0</code> and with <code>007</code>?</summary>
+<p><code>0</code> gives <code>zero</code>: since it has no groups, it is handled separately with the key
+<code>"0"</code>. <code>007</code> has its leading zeros stripped and gives <code>seven</code>.
+→ <a href="#pasadas">ft_write_nbr</a></p>
+</details>
+<details id="q-espacios">
+<summary>With <code>20    :     hey     everybody !</code>, what comes out?</summary>
+<p><code>hey     everybody !</code>, with the spaces in the middle, and the subject expects
+<code>hey everybody !</code>. <code>ft_outspace</code> only <a href="#g-trim">trims</a> the
+ends. It is the most visible weak point, because it is in the subject's own example.
+→ <a href="#ojo">what it doesn't meet</a></p>
+</details>
+<details id="q-49">
+<summary>And a 49-digit number?</summary>
+<p>It overflows <code>char buf[48]</code> in <code>scale_key</code> during the dry run
+(<a href="#g-asan">AddressSanitizer</a> flags it). Up to 39 digits it writes the number and from 40 to 48
+it gives <code>Dict Error</code>. The fix is to stop building the key when it doesn't fit, or to give
+<code>Dict Error</code> as soon as <code>exp</code> exceeds the buffer size.
+→ <a href="#ojo">what it doesn't meet</a></p>
+</details>
+
+<h3>Memory and Makefile</h3>
+<details id="q-leaks">
+<summary>Are there leaks? Who frees each thing?</summary>
+<p>Valgrind reports no leaks, either with a normal number or with a <code>Dict Error</code>. Each split is
+freed with <code>ft_free_split</code>, the file string in <code>ft_read_dict</code> after
+parsing, and the table with <code>ft_free_dict</code> at the end of <code>main</code>. On the error
+path, <code>ft_parse_error</code> puts the <a href="#g-centinela">sentinel</a> where it got to in order to
+free only what was filled in. → <a href="#memoria">memory</a>, <a href="#parse">ft_parse_dict</a></p>
+</details>
+<details id="q-strcat">
+<summary>Why does <code>ft_strcat</code> free its first argument?</summary>
+<p>To accumulate in a loop: <code>s = ft_strcat(s, chunk)</code> creates a new block with the two
+joined, and the old one is no longer any use. That is why the initial string is <code>ft_strifcpy("", 0, 0)</code>,
+on the heap: with the literal <code>""</code> the <code>free</code> would be invalid.
+→ <a href="#leer">ft_read_file</a>, <a href="#g-propiedad">memory ownership</a></p>
+</details>
+<details id="q-malloc">
+<summary>And if a <code>malloc</code> fails?</summary>
+<p>It isn't fully covered. If the one for the table in <code>ft_parse_dict</code> fails, it returns
+<code>NULL</code> (you get <code>Dict Error</code>) but the lines from <code>ft_split</code> are not
+freed; and the return value of <code>ft_split</code> isn't checked anywhere, so if it were
+<code>NULL</code>, <code>ft_arrlen</code> would read it. Better to admit it than to defend it.
+→ <a href="#parse">ft_parse_dict</a></p>
+</details>
+<details id="q-relink">
+<summary>Does the Makefile relink?</summary>
+<p>No: a second <code>make</code> replies <code>Nothing to be done for 'all'.</code> And since each
+<code>.o</code> also depends on <code>rush02.h</code>, changing the header recompiles everything
+that includes it. It has the rules the subject asks for (<code>$(NAME)</code>,
+<code>clean</code>, <code>fclean</code>) plus <code>all</code> and <code>re</code>.
+→ <a href="#memoria">Makefile</a>, <a href="#g-makefile">relink</a></p>
+</details>
+
+<h3>About the group work</h3>
+<details id="q-grupo">
+<summary>Who did what? Which bonus did you do?</summary>
+<p>You have to prepare the division of work yourself; in the defense anyone in the group has to be able to
+explain any file. The bonus done is standard input: with <code>-</code> as the number,
+each line of stdin is converted separately (<code>printf "1\n2\n" | ./rush-02 -</code> gives
+<code>one</code> and <code>two</code>). Neither “and” nor hyphens. → <a href="#main">main</a></p>
+</details>
+</div>
+
+<footer>42.zenidx.com — Rush 02 · <a href="019_bsq.html">continue with BSQ →</a></footer>
+</div>
+<script src="../../toc.js?v=20261226" defer></script>
+</body>
+</html>

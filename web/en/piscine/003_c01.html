@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C 01 — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../index.html">Home</a>
+      <a href="../index.html#piscine" class="active">Piscine</a>
+      <a href="../index.html#cursus">Cursus</a>
+      <a href="../outercore.html">Outer core</a>
+      <a href="../galaxia.html">Galaxy</a>
+      <a href="../zen.html">Zen system</a>
+      <a class="lang" href="../../piscine/003_c01.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>C Piscine — C 01</h1>
+<p class="sub">The pointer module: nine exercises to drive home that in C everything is
+memory with an address, and that a pointer is nothing more (and nothing less) than that address stored in
+a variable.</p>
+
+<ul class="toc">
+  <li><a href="#glosario">G — Theory glossary</a></li>
+  <li><a href="#ex00">ex00 — ft_ft</a></li>
+  <li><a href="#ex01">ex01 — ft_ultimate_ft</a></li>
+  <li><a href="#ex02">ex02 — ft_swap</a></li>
+  <li><a href="#ex03">ex03 — ft_div_mod</a></li>
+  <li><a href="#ex04">ex04 — ft_ultimate_div_mod</a></li>
+  <li><a href="#ex05">ex05 — ft_putstr</a></li>
+  <li><a href="#ex06">ex06 — ft_strlen</a></li>
+  <li><a href="#ex07">ex07 — ft_rev_int_tab</a></li>
+  <li><a href="#ex08">ex08 — ft_sort_int_tab</a></li>
+  <li><a href="#preguntas">? — Likely questions</a></li>
+</ul>
+
+<div class="trasfondo"><b>Why a whole module on pointers</b> — C passes <em>everything</em> <a href="#g-paso-por-valor">by
+value</a>: when you call <code>f(x)</code>, the function receives a copy and cannot touch your
+variable. The only way for a function to modify something of the caller's is to give it the
+<em><a href="#g-direccion">address</a></em> of that something. This limitation — a deliberate one, C dates from 1972 and maps almost
+directly onto assembly — is where this whole module comes from: <a href="#g-puntero">pointers</a> are not an advanced C topic,
+they are <em>the</em> mechanism the language has for sharing memory between functions. (The foreword
+of the subject attributes the Royale with Cheese dialogue to "A Night at the Opera by the Marx
+Brothers"… when it is from Pulp Fiction. A deliberate error: checking your sources is also part
+of the job.)</div>
+
+<div class="card" id="glosario">
+<h2><span class="ex">G</span>Theory glossary</h2>
+<p>C01 is the module where the words you will hear for the rest of the cursus show up all at once:
+address, pointer, dereference, pass by value… Here is each one explained from scratch, with an
+example taken from the exercises themselves. In the rest of the page, the first time one of
+these terms appears in each card it carries a link to its entry.</p>
+
+<h3>Memory and pointers</h3>
+<details id="g-direccion">
+<summary>Memory, address and the <code>&amp;</code> operator</summary>
+<p>The program's memory is a huge row of one-byte cells, numbered. The number of a
+cell is its <em>address</em>. Each variable takes up a few consecutive cells (an
+<code>int</code> usually takes 4) and its address is that of the first one.</p>
+<p>The <code>&amp;</code> operator in front of a variable gives its address: if you have
+<code>int n;</code>, <code>&amp;n</code> is “where <code>n</code> lives”. That is what the test
+main for ex00 does: <code>ft_ft(&amp;n)</code> does not pass it the value of <code>n</code>, but the place where
+it is stored.</p>
+</details>
+<details id="g-puntero">
+<summary>Pointer</summary>
+<p>A variable that holds an address. <code>int *nbr</code> reads “<code>nbr</code> is a
+pointer to <code>int</code>”: what it contains is not an integer, but the address of an integer. The
+type (<code>int *</code>, <code>char *</code>…) tells the compiler what is at that address and
+how many bytes to read when it goes there.</p>
+<p>In C01 all the prototypes take pointers: <code>ft_ft(int *nbr)</code>,
+<code>ft_swap(int *a, int *b)</code>, <code>ft_putstr(char *str)</code>. A pointer takes up the same space
+whatever it points to (8 bytes on a 64-bit system).</p>
+</details>
+<details id="g-desreferencia">
+<summary>Dereferencing and indirection (the <code>*</code> when used)</summary>
+<p>The <code>*</code> has two roles. In a declaration (<code>int *nbr</code>) it says “this is a
+pointer”. When used (<code>*nbr = 42</code>) it means “go to the address that
+<code>nbr</code> holds and work with what is there”. That is <em>dereferencing</em>, and accessing something
+through its address is called <em>indirection</em>.</p>
+<p><code>&amp;</code> and <code>*</code> are opposites: <code>*&amp;n</code> is <code>n</code>. In ex00,
+<code>*nbr = 42</code> writes 42 into the caller's variable, not into <code>nbr</code>.</p>
+</details>
+<details id="g-puntero-a-puntero">
+<summary>Pointer to pointer (several levels of indirection)</summary>
+<p>A pointer is just another variable, so it has an address too, and that address can be stored
+in another pointer: <code>int **pp</code> points to an <code>int *</code>, which points to an
+<code>int</code>. Each <code>*</code> in the type is one hop; each <code>*</code> when used undoes
+one.</p>
+<p>ex01 takes it to nine: <code>int *********nbr</code>. Testing it takes an
+<code>int</code> and eight intermediate pointers, each holding the address of the previous one; at the end you
+call <code>ft_ultimate_ft(&amp;p8)</code>. The truly practical use is the double pointer
+(<code>t_list **</code> in C12): a function that has to change the caller's pointer, not what it
+points to.</p>
+</details>
+<details id="g-paso-por-valor">
+<summary>Pass by value</summary>
+<p>When you call a function, C copies each argument into the corresponding parameter. The function
+works with that copy: if it changes it, the original variable never finds out. It is the only way of passing
+arguments that C has.</p>
+<p>That is why a <code>swap(int a, int b)</code> is useless: it swaps its copies and, on return, everything
+is as before. Pointers are also passed by value, but what gets copied is the address, and with
+a copy of the address you reach the same variable. Other languages have “pass by
+reference” (C++ with <code>int &amp;a</code>); C imitates it like this.</p>
+</details>
+<details id="g-parametro-salida">
+<summary>Output parameter</summary>
+<p>A pointer parameter that is not there to give data to the function, but for the function to leave
+a result in it. This is how C returns more than one value: <code>return</code> can only return
+one.</p>
+<p>In ex03, <code>div</code> and <code>mod</code> are outputs: the caller declares two
+<code>int</code>s, passes their addresses and the function fills them in. In ex04 <code>a</code> and
+<code>b</code> are input and output at once: they are read and then overwritten.</p>
+</details>
+<details id="g-aliasing">
+<summary>Aliasing</summary>
+<p>There is <em>aliasing</em> when two names reach the same memory: two pointers with the same
+address, or a pointer and the variable it points to. If you write through one, what you read through
+the other changes, and the order of the operations starts to matter.</p>
+<p>ex04 is the small example: <code>*a</code> is used to compute the quotient and the remainder, and it is also
+where the quotient is stored. If you wrote <code>*a = *a / *b</code> before computing the
+remainder, the remainder would come from the new value. Another case: <code>ft_swap(&amp;x, &amp;x)</code> works with
+the temporary, but the XOR swap trick without a temporary would leave <code>x</code> at 0.</p>
+</details>
+<details id="g-segfault">
+<summary>Null pointer and segfault</summary>
+<p><code>NULL</code> is a pointer that points to nothing (its value is 0). Dereferencing it, or dereferencing
+any address that does not belong to the program, makes the system kill the process with the
+<code>SIGSEGV</code> signal: the famous <em>segmentation fault</em>.</p>
+<p>No C01 function checks whether it is given <code>NULL</code>: <code>ft_putstr(NULL)</code> or
+<code>ft_strlen(NULL)</code> crash, just like the libc ones. The subject allows it: the
+functions must not quit unexpectedly “apart from undefined
+behaviour”, and passing <code>NULL</code> where a string is expected is exactly that.</p>
+</details>
+
+<h3>Arrays and strings</h3>
+<details id="g-array">
+<summary>Array</summary>
+<p>A block of elements of the same type, one after another in memory. <code>int tab[5]</code>
+reserves 5 consecutive <code>int</code>s; <code>tab[0]</code> is the first and <code>tab[4]</code> the
+last. C does not check the bounds: <code>tab[5]</code> compiles and reads the neighbouring memory.</p>
+<p>ex07 and ex08 receive an array of integers and modify it: <code>{1, 2, 3, 4, 5}</code> becomes
+<code>{5, 4, 3, 2, 1}</code> with <code>ft_rev_int_tab</code>.</p>
+</details>
+<details id="g-indexacion">
+<summary>Indexing and pointer arithmetic: <code>tab[i]</code> is <code>*(tab + i)</code></summary>
+<p>Adding an integer to a pointer moves it forward by that many <em>elements</em>, not bytes:
+<code>tab + 1</code> with <code>int *tab</code> moves 4 bytes, and with <code>char *str</code>, 1. The
+square brackets are just another way of writing it: <code>tab[i]</code> means exactly
+<code>*(tab + i)</code>.</p>
+<p>That is why in ex05 <code>&amp;str[i]</code> is the address of character <code>i</code>, which is what
+<code>write</code> needs. You could just as well write <code>str + i</code>.</p>
+</details>
+<details id="g-decaimiento">
+<summary>An array “decays” to a pointer</summary>
+<p>When you pass an array to a function, the array is not copied: what gets passed is the address of its first
+element. Inside the function the parameter is a pointer, and however much you write
+<code>int tab[]</code> in the prototype, the compiler treats it as <code>int *tab</code>.</p>
+<p>The consequence: the function cannot know how many elements there are. <code>sizeof(tab)</code> inside
+<code>ft_rev_int_tab</code> would give 8 (the size of a pointer), not the size of the array. That is why
+ex07 and ex08 receive <code>size</code> separately.</p>
+</details>
+<details id="g-cadena">
+<summary>C string</summary>
+<p>C has no string type. A string is an array of <code>char</code> that ends with a 0 byte, and it is
+handled with a <code>char *</code> pointing to its first character. A string literal such as
+<code>"Hello"</code> takes 6 bytes: the five letters and the final 0.</p>
+<p>Literals are read-only: <code>char *s = "Hello"; s[0] = 'h';</code> compiles but
+usually ends in a segfault. For a string that can be modified you have to use an array:
+<code>char s[] = "Hello";</code>. In C01 it does not matter because <code>ft_putstr</code> and
+<code>ft_strlen</code> only read.</p>
+</details>
+<details id="g-terminador">
+<summary>Null terminator (<code>'\0'</code>)</summary>
+<p>The byte with value 0 that marks the end of a string. It is written <code>'\0'</code> and it is the
+number 0; it has nothing to do with the character <code>'0'</code>, whose value is 48.</p>
+<p>Since 0 is “false” in C, <code>while (str[i])</code> reads “as long as it has not reached the
+terminator”. <code>ft_strlen("Hello")</code> returns 5: it counts the letters, not the terminator. If a
+string is missing its 0, any function that walks it keeps reading memory until it happens to find
+one.</p>
+</details>
+<details id="g-write">
+<summary><code>write</code> and standard output</summary>
+<p><code>write(fd, dir, n)</code> is a system call: it asks the operating system to write
+<code>n</code> bytes, starting at address <code>dir</code>, to the file descriptor
+<code>fd</code>. Descriptor 1 is standard output (usually the terminal); 2 is standard
+error. It is in <code>&lt;unistd.h&gt;</code>.</p>
+<p><code>ft_putstr</code> calls <code>write(1, &amp;str[i], 1)</code> once per character: one
+byte at a time. It is the only authorized function in the module, and only in ex05.</p>
+</details>
+
+<h3>Arithmetic</h3>
+<details id="g-division-entera">
+<summary>Integer division and remainder (<code>/</code> and <code>%</code>)</summary>
+<p>Between two <code>int</code>s, <code>/</code> gives the quotient without decimals and <code>%</code> the remainder:
+<code>10 / 3</code> is 3 and <code>10 % 3</code> is 1. Since C99 the quotient is truncated towards zero
+(the fractional part is thrown away), and the remainder takes the sign of the dividend, so that it always holds that
+<code>(a / b) * b + a % b == a</code>.</p>
+<p>With negatives you get what not everyone expects (run with the ft_div_mod from ex03):</p>
+<table>
+<tr><th>a, b</th><th>div</th><th>mod</th></tr>
+<tr><td>-10, 3</td><td>-3</td><td>-1</td></tr>
+<tr><td>10, -3</td><td>-3</td><td>1</td></tr>
+<tr><td>-10, -3</td><td>3</td><td>-1</td></tr>
+</table>
+<p>The test in <code>test/</code> checks exactly those three cases, plus <code>INT_MAX</code> and
+<code>INT_MIN</code> divided by 7.</p>
+</details>
+<details id="g-ub">
+<summary>Undefined behaviour</summary>
+<p>What the C standard does not define: the compiler can do anything at all and the program may
+fail, produce garbage or appear to work. It is not a compilation error; you find out when
+running it, or you never find out.</p>
+<p>In C01: dividing by 0 (<code>ft_div_mod(10, 0, …)</code>), <code>INT_MIN / -1</code> (the
+result, 2147483648, does not fit in an <code>int</code>), dereferencing <code>NULL</code> or reading
+outside an array. On this computer, both divisions kill the program with
+<code>SIGFPE</code> (“Floating point exception”, exit status 136), even though there is no
+decimal number involved.</p>
+</details>
+
+<h3>Algorithms</h3>
+<details id="g-swap">
+<summary>Swap and temporary variable</summary>
+<p>Swapping two values takes a third place: if you do <code>*a = *b</code> first,
+the value of <code>*a</code> is lost. The recipe is to save one in a temporary, copy the other
+over it and put the temporary into the second:</p>
+<pre><code>tmp = *a;
+*a = *b;
+*b = tmp;</code></pre>
+<p>That is ex02, and the same three lines come back inside ex07 and ex08, with <code>tab[i]</code> instead
+of <code>*a</code>.</p>
+</details>
+<details id="g-in-place">
+<summary>In place</summary>
+<p>An algorithm works <em>in place</em> when it modifies the data where it is, using only a
+few extra variables, instead of building the result in other memory. It is said to use constant
+memory, O(1), because the extra it spends does not depend on the size of the input.</p>
+<p><code>ft_rev_int_tab</code> and <code>ft_sort_int_tab</code> are in place: there is no auxiliary array,
+only <code>i</code> and <code>tmp</code>. Besides, without <code>malloc</code> (not authorized) there would be
+no other option anyway.</p>
+</details>
+<details id="g-complejidad">
+<summary>Complexity: O(n), O(n²), O(n³)</summary>
+<p><em>Complexity</em> says how the work grows when the input grows, without counting
+constants. O(n) (linear): twice the data, twice the work; that is <code>ft_strlen</code>, which
+looks at each character once. O(n²) (quadratic): twice the data, four times the work; it is usually
+a loop inside another. O(n³): twice the data, eight times the work.</p>
+<p>Measuring confirms it. <code>ft_rev_int_tab</code> does <code>size / 2</code> swaps: O(n).
+<code>ft_sort_int_tab</code> is discussed in the next entry.</p>
+</details>
+<details id="g-gnome">
+<summary>Sorting by swapping neighbours (gnome sort and the ex08 version)</summary>
+<p>The simplest family of sorts: look at pairs of neighbours and, if they are the wrong way round,
+swap them. Bubble sort goes through the whole array again and again; <em>gnome sort</em> (named
+after a garden gnome sorting flower pots) moves forward while everything is fine and, when it swaps a
+pair, steps back <em>one</em> position to see whether the one that moved down is still out of place. Both are
+O(n²).</p>
+<p>The ex08 solution is similar, but after each swap it goes back to <code>i = 0</code>, the
+start of the array, not one position back. That makes it slower: each swap can cost
+a whole pass. Counting comparisons with the same code, a reversed array of 100 elements
+needs 166 749 and one of 1000, 166 667 499 (about n³/6): it is O(n³) in the worst case. With the small
+arrays the Moulinette uses you do not notice; the result is correct all the same.</p>
+</details>
+<details id="g-invariante">
+<summary>Invariant</summary>
+<p>A statement that is true every time the program passes through a given point of the loop. It serves to
+convince yourself that the code is correct without trying every input.</p>
+<p>In ex08: “when <code>i</code> is k, <code>tab[0..k]</code> is sorted”. At the start
+(<code>i = 0</code>) it is true; moving forward only happens if <code>tab[i] &lt;= tab[i + 1]</code>, so
+it stays true; and after a swap it goes back to 0, where it is true again. When the loop
+ends, <code>i</code> is <code>size - 1</code> and the whole array is sorted. And it does end, because each
+swap removes one out-of-order pair.</p>
+</details>
+
+<h3>The piscine</h3>
+<details id="g-norma">
+<summary>The Norm and norminette</summary>
+<p>The mandatory style rules at 42. Among others: functions of at most 25 lines, at
+most 5 functions per file, declarations at the start of the function and one per line, and
+<code>for</code>, <code>do…while</code>, <code>switch</code> and the ternary operator are forbidden. That is
+why all the loops on this page are <code>while</code> with <code>i = 0;</code> before them.</p>
+<p><code>norminette</code> is the program that checks a good part of those rules, including the
+42 header in every file. The subject warns that it is not exhaustive: if your evaluator spots
+a Norm error, it is a 0 even if norminette says nothing.</p>
+</details>
+<details id="g-moulinette">
+<summary>Moulinette</summary>
+<p>42's automatic grader. After the peer evaluation, it compiles your files
+with <code>cc -Wall -Wextra -Werror</code> together with its own test <code>main</code> and compares
+the results. There is no arguing with it: a compiler warning, one file too many or a failure on
+an edge case, and the exercise counts as failed.</p>
+<p>If your file brings its own <code>main</code>, it clashes with its one and does not link. The runner in
+this pack's <code>test/</code> warns about exactly that: «el fuente todavía define main(): quítalo antes
+de entregar».</p>
+</details>
+</div>
+
+<div class="card" id="ex00">
+<h2><span class="ex">ex00</span>ft_ft</h2>
+<div class="meta"><span>Submission: <b>ft_ft.c</b></span><span>Authorized: none</span></div>
+<pre><code>void	ft_ft(int *nbr)
+{
+	*nbr = 42;
+}</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — The pair of operators that defines C:
+<code>&amp;</code> ("give me the <a href="#g-direccion">address</a> of") and <code>*</code> ("go to this address"). Writing
+<code>*nbr = 42</code> means: take the address you were handed, go to that memory cell and
+write 42 in it. The caller sees their variable changed without you having "returned" it.
+One line of code, but it is the complete mental model of <a href="#g-desreferencia">indirection</a>.</div>
+</div>
+
+<div class="card" id="ex01">
+<h2><span class="ex">ex01</span>ft_ultimate_ft</h2>
+<div class="meta"><span>Submission: <b>ft_ultimate_ft.c</b></span><span>Authorized: none</span></div>
+<pre><code>void	ft_ultimate_ft(int *********nbr)
+{
+	*********nbr = 42;
+}</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — Nobody uses nine levels of
+<a href="#g-desreferencia">indirection</a>; the absurdity is the message. Each <code>*</code> in the type adds a hop ("<a href="#g-puntero-a-puntero">pointer to
+pointer to…</a>"), and each <code>*</code> when used undoes exactly one. If you understand that
+<code>*********nbr</code> is nine chained hops down to the int at the bottom — and that
+the test main needs nine intermediate variables, each holding the address of the
+previous one — the double pointers of C12 (<code>t_list **</code>) will seem trivial to you. It is
+vaccination by overdose.</div>
+</div>
+
+<div class="card" id="ex02">
+<h2><span class="ex">ex02</span>ft_swap</h2>
+<div class="meta"><span>Submission: <b>ft_swap.c</b></span><span>Authorized: none</span></div>
+<pre><code>void	ft_swap(int *a, int *b)
+{
+	int	tmp;
+
+	tmp = *a;
+	*a = *b;
+	*b = tmp;
+}</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — The canonical exercise on "why
+pointers exist": a <a href="#g-swap">swap</a> <a href="#g-paso-por-valor">by value</a> (<code>void swap(int a, int b)</code>) compiles,
+runs and does <em>nothing</em> visible — it swaps the copies. Only with <a href="#g-direccion">addresses</a> does the effect
+survive the return. It also introduces the <a href="#g-swap">temporary variable</a> pattern: you cannot overwrite a
+value without saving it first. This swap will reappear inside rev_int_tab, sort_int_tab and every
+sort you write.</div>
+</div>
+
+<div class="card" id="ex03">
+<h2><span class="ex">ex03</span>ft_div_mod</h2>
+<div class="meta"><span>Submission: <b>ft_div_mod.c</b></span><span>Authorized: none</span></div>
+<pre><code>void	ft_div_mod(int a, int b, int *div, int *mod)
+{
+	*div = a / b;
+	*mod = a % b;
+}</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — C can return only ONE value with
+<code>return</code>. What if an operation produces two (<a href="#g-division-entera">quotient and remainder</a>)? The classic idiom:
+<em><a href="#g-parametro-salida">output parameters</a></em> — the caller reserves the variables and passes you their addresses
+for you to fill in. Half of libc and all the system APIs work this way
+(<code>pipe(int fd[2])</code>, <code>waitpid(&amp;status)</code>…). Modern languages
+return tuples; C shows you what lies beneath that sugar.</div>
+</div>
+
+<div class="card" id="ex04">
+<h2><span class="ex">ex04</span>ft_ultimate_div_mod</h2>
+<div class="meta"><span>Submission: <b>ft_ultimate_div_mod.c</b></span><span>Authorized: none</span></div>
+<pre><code>void	ft_ultimate_div_mod(int *a, int *b)
+{
+	int	div;
+	int	mod;
+
+	div = *a / *b;
+	mod = *a % *b;
+	*a = div;
+	*b = mod;
+}</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — Now the <a href="#g-puntero">pointers</a> are input
+<em>and</em> output at once, and a new danger appears: order. If you write
+<code>*a = *a / *b</code> and compute the remainder afterwards, you have already destroyed the original value of
+<code>*a</code> — the remainder will come out wrong. You have to read everything before writing anything (hence the
+<a href="#g-swap">temporaries</a>). It is the first lesson in <em><a href="#g-aliasing">aliasing</a></em>: when you read and write through
+pointers, the order of operations is part of correctness.</div>
+</div>
+
+<div class="card" id="ex05">
+<h2><span class="ex">ex05</span>ft_putstr</h2>
+<div class="meta"><span>Submission: <b>ft_putstr.c</b></span><span>Authorized: <b><a href="#g-write">write</a></b></span></div>
+<pre><code>void	ft_putstr(char *str)
+{
+	int	i;
+
+	i = 0;
+	while (str[i])
+	{
+		write(1, &amp;str[i], 1);
+		i++;
+	}
+}</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — That in C <em>there is no <a href="#g-cadena">string type</a></em>.
+A "string" is just the <a href="#g-direccion">address</a> of its first character, plus the convention that it ends wherever
+the <a href="#g-terminador">0 byte</a> (<code>'\0'</code>) appears. The condition <code>while (str[i])</code> is
+literally "as long as the byte is not zero". Out of that 1972 design decision —
+a compromise, but extremely cheap in memory — come strlen, buffer overflows and half a century
+of bugs; it is worth understanding well because it is the foundation of modules C02-C04 and of C07.</div>
+</div>
+
+<div class="card" id="ex06">
+<h2><span class="ex">ex06</span>ft_strlen</h2>
+<div class="meta"><span>Submission: <b>ft_strlen.c</b></span><span>Authorized: none</span></div>
+<pre><code>int	ft_strlen(char *str)
+{
+	int	i;
+
+	i = 0;
+	while (str[i])
+		i++;
+	return (i);
+}</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — The direct consequence of the design
+seen in ex05: since the length is not stored anywhere, <em>measuring it costs walking the
+whole <a href="#g-cadena">string</a></em>, <a href="#g-complejidad">O(n)</a>. In languages that store the length, len() is O(1). Understanding
+this cost explains patterns found all over real-world C: why you do not call strlen inside the
+condition of a loop, why APIs pass the length along with the pointer, why
+strlcpy/strlcat exist. The first exercise of the module that <em>returns</em> something: `return (i);`.</div>
+</div>
+
+<div class="card" id="ex07">
+<h2><span class="ex">ex07</span>ft_rev_int_tab</h2>
+<div class="meta"><span>Submission: <b>ft_rev_int_tab.c</b></span><span>Authorized: none</span></div>
+<pre><code>void	ft_rev_int_tab(int *tab, int size)
+{
+	int	i;
+	int	tmp;
+
+	i = 0;
+	while (i &lt; size / 2)
+	{
+		tmp = tab[i];
+		tab[i] = tab[size - 1 - i];
+		tab[size - 1 - i] = tmp;
+		i++;
+	}
+}</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — Two things. (1) An <a href="#g-array">array</a> going into
+a function <em><a href="#g-decaimiento">decays to a pointer</a></em>: inside you only have the <a href="#g-indexacion">address of the first element</a>,
+which is why the size travels as a separate parameter — C does not know it. Losing the size = reading
+someone else's memory. (2) The pattern of two indices moving in from both ends
+(<code>i</code> and <code>size-1-i</code>) while swapping — stopping at <code>size/2</code> so as
+not to reverse it back, and checking that the odd middle element stays put by itself. Reversing
+<em><a href="#g-in-place">in place</a></em>, with no auxiliary array, is the first time you think in terms of constant memory.</div>
+</div>
+
+<div class="card" id="ex08">
+<h2><span class="ex">ex08</span>ft_sort_int_tab</h2>
+<div class="meta"><span>Submission: <b>ft_sort_int_tab.c</b></span><span>Authorized: none</span></div>
+<pre><code>void	ft_sort_int_tab(int *tab, int size)
+{
+	int	i;
+	int	tmp;
+
+	i = 0;
+	while (i &lt; size - 1)
+	{
+		if (tab[i] &gt; tab[i + 1])
+		{
+			tmp = tab[i];
+			tab[i] = tab[i + 1];
+			tab[i + 1] = tmp;
+			i = 0;
+		}
+		else
+			i++;
+	}
+}</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — Your first real algorithm: there is no
+recipe in the subject, just "sort". The solution above (<a href="#g-gnome">gnome sort</a>) fits within the <a href="#g-norma">Norm</a> and
+can be reasoned about with a simple <a href="#g-invariante">invariant</a>: if I find an out-of-order pair, I fix it and start
+over; if I reach the end, it is sorted. It is <a href="#g-gnome">O(n²)</a> — and that is fine: the piscine
+wants you to write a correct sort first and <em>later</em>, when sorting 100,000
+elements hurts, have a reason to learn quicksort. It also wraps up the module:
+<a href="#g-swap">swap</a> (ex02) + traversal with indices (ex07) + <a href="#g-in-place">in place</a> mutation = sorting.</div>
+</div>
+
+<div class="card" id="preguntas">
+<h2><span class="ex">?</span>Likely evaluation questions</h2>
+<p>What your evaluator is likely to ask about C01, with a short answer and a link to where it
+is explained. They are grouped into: pointers, edge cases and submission. Before looking at the answer,
+try answering yourself.</p>
+
+<h3>Pointers</h3>
+<details id="q-puntero">
+<summary>What is a pointer? What do <code>&amp;</code> and <code>*</code> do?</summary>
+<p>A variable that holds a memory address. <code>&amp;n</code> gives the address of
+<code>n</code>; <code>*p</code> goes to the address that <code>p</code> holds. In ex00,
+<code>*nbr = 42</code> writes into the caller's variable. → <a href="#g-puntero">pointer</a>,
+<a href="#ex00">ex00</a></p>
+</details>
+<details id="q-swap-valor">
+<summary>Why does <code>ft_swap</code> take pointers and not two <code>int</code>s?</summary>
+<p>Because C passes arguments by value: with <code>int a, int b</code> the function swaps its
+copies and on return nothing has changed. With the addresses it reaches the original variables.
+→ <a href="#g-paso-por-valor">pass by value</a>, <a href="#ex02">ex02</a></p>
+</details>
+<details id="q-ultimate">
+<summary>How do you test <code>ft_ultimate_ft</code>?</summary>
+<p>With an <code>int n</code> and eight chained pointers: <code>p1 = &amp;n</code>,
+<code>p2 = &amp;p1</code>… up to <code>p8 = &amp;p7</code>, and you call
+<code>ft_ultimate_ft(&amp;p8)</code>. The nine <code>*</code> in the function undo the nine
+hops and reach <code>n</code>. → <a href="#g-puntero-a-puntero">pointer to pointer</a>,
+<a href="#ex01">ex01</a></p>
+</details>
+<details id="q-orden">
+<summary>In <code>ft_ultimate_div_mod</code>, why do you use <code>div</code> and <code>mod</code> instead of writing straight into <code>*a</code>?</summary>
+<p>Because <code>*a</code> is needed to compute the remainder. If you write the quotient into
+<code>*a</code> first, <code>*a % *b</code> already uses the new value and the remainder comes out wrong. First you
+read everything, then you write. → <a href="#g-aliasing">aliasing</a>, <a href="#ex04">ex04</a></p>
+</details>
+
+<h3>Edge cases</h3>
+<details id="q-div0">
+<summary>What happens if <code>b</code> is 0 in <code>ft_div_mod</code>?</summary>
+<p>Dividing by 0 is undefined behaviour; here the program dies with <code>SIGFPE</code>. The
+subject does not ask you to check it and the prototype has no way of reporting the error, so it is not
+checked. The same goes for <code>INT_MIN</code> divided by <code>-1</code>. → <a href="#g-ub">undefined
+behaviour</a></p>
+</details>
+<details id="q-negativos">
+<summary>What does <code>ft_div_mod(-10, 3, &amp;div, &amp;mod)</code> give?</summary>
+<p><code>div = -3</code> and <code>mod = -1</code>: the quotient is truncated towards zero and the remainder takes
+the sign of the dividend. There is nothing special to do: it is what <code>/</code> and
+<code>%</code> give in C. → <a href="#g-division-entera">integer division</a></p>
+</details>
+<details id="q-null">
+<summary>And what if <code>NULL</code> is passed to <code>ft_putstr</code> or <code>ft_strlen</code>?</summary>
+<p>Segfault, as with the libc ones. Passing <code>NULL</code> where a string is expected is
+undefined behaviour, and the subject only requires you not to crash outside those cases.
+→ <a href="#g-segfault">segfault</a></p>
+</details>
+<details id="q-size">
+<summary>Do <code>ft_rev_int_tab</code> and <code>ft_sort_int_tab</code> work with <code>size</code> 0 or 1, or with an odd size?</summary>
+<p>Yes. With 0 or 1, <code>size / 2</code> is 0 and <code>size - 1</code> is -1 or 0, so the loop
+is never entered and no memory is touched. With an odd size, the ex07 loop stops at <code>size / 2</code>
+and the middle element stays where it is. The test in <code>test/</code> checks <code>size</code> 0 and
+1. → <a href="#ex07">ex07</a>, <a href="#ex08">ex08</a></p>
+</details>
+<details id="q-sort">
+<summary>What algorithm is your <code>ft_sort_int_tab</code> and what is its complexity?</summary>
+<p>Swapping neighbours: if a pair is the wrong way round, it is swapped and you start again from
+<code>i = 0</code>. It is correct because of its invariant, but since it goes back to the start and not one step back
+it costs O(n³) in the worst case, not O(n²): 166 749 comparisons for 100 numbers in reverse. A true
+gnome sort would do <code>i--</code>. → <a href="#g-gnome">gnome sort</a>,
+<a href="#g-invariante">invariant</a></p>
+</details>
+
+<h3>Submission</h3>
+<details id="q-main">
+<summary>Can you submit the file with a test <code>main</code>?</summary>
+<p>Only commented out. The subject says that a <code>main</code> is submitted only if a
+program is asked for; here functions are asked for, and the Moulinette compiles them with its own <code>main</code>.
+A second <code>main</code> does not link. → <a href="#g-moulinette">Moulinette</a></p>
+</details>
+<details id="q-norma">
+<summary>Why is there not a single <code>for</code>?</summary>
+<p>Because the Norm forbids it, just like <code>do…while</code>, <code>switch</code> and the ternary.
+All the loops are <code>while</code> with the counter initialized beforehand, and declarations go
+at the start of the function. → <a href="#g-norma">the Norm</a></p>
+</details>
+<details id="q-printf">
+<summary>Could you use <code>printf</code> in <code>ft_putstr</code>?</summary>
+<p>No: the only authorized function in ex05 is <code>write</code>, and in the rest of the module, none.
+Using another one means a failed exercise even if the output is the same. → <a href="#g-write">write</a>,
+<a href="#ex05">ex05</a></p>
+</details>
+</div>
+
+<footer>42.zenidx.com — C 01 · <a href="002_c00.html">← C 00</a> · <a href="004_c02.html">C 02 →</a></footer>
+</div>
+<script src="../../toc.js?v=20261226" defer></script>
+</body>
+</html>

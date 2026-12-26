@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Answer Protocol — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../../index.html">Home</a>
+      <a href="../../index.html#piscine">Piscine</a>
+      <a href="../../index.html#cursus" class="active">Cursus</a>
+      <a href="../../outercore.html">Outer core</a>
+      <a href="../../galaxia.html">Galaxy</a>
+      <a href="../../zen.html">Zen system</a>
+      <a class="lang" href="../../../cursus/M5/502_The_Answer_Protocol.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>Cursus — The Answer Protocol <span class="tag pend">pending</span></h1>
+<p class="sub">“TAP — A shared-world retro text adventure”: a multiplayer text adventure
+game with a TCP server and two clients (a terminal one and a graphical one) that speak
+a protocol described in its own RFC. 42next group project, rank 05.</p>
+
+<ul class="toc">
+  <li><a href="#pide">What it asks for</a></li>
+  <li><a href="#rfc">The protocol: RFC 42TAP</a></li>
+  <li><a href="#servidor">The server</a></li>
+  <li><a href="#mundo">The world, combat and quests</a></li>
+  <li><a href="#logs">Server logs</a></li>
+  <li><a href="#clientes">The two clients</a></li>
+  <li><a href="#readme">README and group work</a></li>
+  <li><a href="#delicados">Pitfalls</a></li>
+  <li><a href="#fuente">Source</a></li>
+</ul>
+
+<div class="trasfondo"><b>Where it comes from</b> — Before online games with graphics
+there were <strong>MUDs</strong> (<em>Multi-User Dungeons</em>): worlds made of nothing but text
+where several players connected over a network explored rooms, chatted and fought. The first one,
+MUD1, was written by Roy Trubshaw and Richard Bartle at the University of Essex in 1978, and
+during the 80s and 90s they ran on university servers (the subject tells how in 1990
+one was so addictive that the administrators programmed “blackouts” to save the campus
+network). Technically, a MUD is a textbook case of a concurrent server: many connections
+open at once, a shared state and messages that have to be delivered to whoever they concern.
+The other pillar of the project is the <strong>RFC</strong> format: Internet protocols
+(TCP, HTTP, SMTP…) are defined in “Request for Comments” documents with a formal grammar and
+keywords such as MUST and SHOULD. Here you are given an invented one, RFC 42TAP, and you have
+to comply with it as if it were a real standard, to the point that one group's clients
+must work with another group's server.</div>
+
+<div class="card" id="pide">
+<h2>What it asks for</h2>
+<div class="meta"><span>Rank: <b>05</b></span><span>Language: <b>C, C++, Rust, Go or Zig</b> (Python forbidden)</span><span>Format: <b>group of 2–3</b></span><span>Version: <b>1.4</b></span></div>
+<ul>
+  <li>A <b>server</b> that implements all the commands and events of the protocol.</li>
+  <li>A <b>command-line client</b>.</li>
+  <li>A <b>graphical client</b> with whatever toolkit you like (Qt, GTK, web…; curses does not
+  count as a graphical interface).</li>
+  <li><b>Static world data</b> in YAML or JSON: rooms, objects and characters.</li>
+  <li>A build tool proper to the language (Makefile, Cargo, Go modules…)
+  with targets to install dependencies, <code>run-server</code>, <code>run-client</code>,
+  <code>run-client-gui</code>, <code>lint</code> and <code>clean</code>.</li>
+  <li>Global rules: TCP sockets, UTF-8, one message per line terminated by
+  <code>\n</code>; follow the language's style conventions, with type annotations where
+  possible; no persistence is needed (the state may be lost on restart). Using Python is an
+  automatic fail.</li>
+</ul>
+</div>
+
+<div class="card" id="rfc">
+<h2><span class="ex">01</span>The protocol: RFC 42TAP</h2>
+<p>The RFC attached to the subject defines a text protocol with three kinds of line: the
+client's <b>commands</b> (<code>CONNECT</code>, <code>LOOK</code>, <code>MOVE</code>,
+<code>CHAT</code>, <code>TAKE</code>, <code>DROP</code>, <code>INVENTORY</code>,
+<code>TALK</code>, <code>ATTACK</code>, <code>STATUS</code>, <code>QUEST</code>,
+<code>QUESTS</code>, <code>WHO</code>, <code>GROUP</code>, <code>QUIT</code>), the server's
+<b>responses</b>, which start with <code>OK</code> or with <code>ERR</code> followed by a
+three-digit code, and the asynchronous <b>events</b>, which start with <code>EVT</code>.
+On connection, the server greets with the protocol version and the client identifies itself
+with a name that must be unique. An example from the subject itself:</p>
+<pre><code>S: OK hello proto=1
+C: CONNECT alice
+S: OK connected
+C: CHAT GLOBAL Hello everyone
+S: OK
+S: EVT GLOBAL CHAT alice Hello everyone</code></pre>
+<p>The syntax is written in <b>ABNF</b> and the error codes are grouped by
+families (2xx for names, 3xx for movement, 4xx for groups, objects and characters, 9xx for
+connection). The RFC deliberately leaves combat and quests unspecified: each group decides
+those and justifies them in the README.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — To read a formal specification and
+implement it without interpreting it your own way. ABNF (RFC 5234) is the notation used to
+describe most Internet protocols; the words MUST, SHOULD and MAY have a
+precise meaning defined in RFC 2119. And a key idea of any network protocol
+shows up: a response message (it answers what you asked) is not the same as an event
+(it arrives when another player does something), and both travel mixed over the same connection.</div>
+</div>
+
+<div class="card" id="servidor">
+<h2><span class="ex">02</span>The server</h2>
+<ul>
+  <li>Loads the world from YAML or JSON and <b>validates</b> that all exits and references
+  exist.</li>
+  <li>Answers malformed commands with protocol-compliant errors.</li>
+  <li>Keeps delivering messages even if a client disconnects in the middle of a send, and when a
+  player disconnects it deletes their state <b>before</b> announcing their departure.</li>
+  <li><b>Unique objects</b>: each object exists only once in the world; taking it removes it
+  from the room and dropping it leaves it available to others. They can be referred to by ID
+  (<code>item.herbs</code>) or by visible name, including multi-word names.</li>
+</ul>
+<div class="trasfondo"><b>What it forces you to learn</b> — Concurrency with shared state.
+Several clients may try to take the same object at once and only one can win, so
+you have to choose a model: one thread per client with mutual exclusion, a single thread with
+<code>poll</code>/<code>epoll</code>, or an asynchronous runtime. The README asks you to justify
+that choice. It also forces you to treat TCP as what it is, a <em>stream</em> of bytes and not of
+messages: the RFC requires keeping incomplete lines until the <code>\n</code> arrives and
+processing separately several lines that arrive together. It is the same problem that
+get_next_line solved, now with sockets.</div>
+</div>
+
+<div class="card" id="mundo">
+<h2><span class="ex">03</span>The world, combat and quests</h2>
+<p>World minimums: at least <b>8 rooms</b> connected to form one or more loops plus one
+optional branch (no straight-line maps), <b>3 distinct character roles</b> (for
+example, conversation, quest giver and enemy), <b>4 objects</b> (2 obtainable within the
+game) and <b>2 simple quests</b>. The subject includes a minimal YAML just to illustrate
+the structure; the format is free.</p>
+<p>Combat: players start with <b>100 health points</b>, enemies have health
+according to their type, <code>ATTACK</code> deals damage and may provoke a counterattack,
+<code>STATUS</code> shows health, whoever reaches 0 respawns in a safe place with less
+health, and the results are recorded and communicated to the affected players. The turn
+system, the damage formulas, initiative and extra commands such as <code>DEFEND</code> or
+<code>FLEE</code> are designed by the group.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — To model a world as a graph
+(rooms as nodes, exits as edges) and to validate external data before trusting it.
+And to make design decisions and defend them: the subject leaves gaps on purpose and the
+evaluation looks at the justification as much as at the code.</div>
+</div>
+
+<div class="card" id="logs">
+<h2><span class="ex">04</span>Server logs</h2>
+<p>You have to record connections and disconnections (with time and IP), every command received with
+player and parameters, every response and error code, changes to the world, quest
+progress and possible abuse (command flooding, connections in rapid succession). Structured
+format (JSON is recommended), INFO, WARN and ERROR levels, and without penalising the server's
+performance.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — Observability: a server that
+serves many clients cannot be debugged with stray <code>printf</code>s. A structured log
+can be filtered and analysed with tools, and writing it without blocking the server is another
+small concurrency problem.</div>
+</div>
+
+<div class="card" id="clientes">
+<h2><span class="ex">05</span>The two clients</h2>
+<ul>
+  <li><b>CLI</b>: shows messages in real time and keeps receiving events while
+  it waits for what you type. It can send the commands exactly as the RFC defines them or translate
+  friendlier commands into protocol packets; the choice is documented.</li>
+  <li><b>GUI</b>: shows the room, objects, characters and exits with real-time
+  updates; the inventory with buttons to take and drop; buttons for all the actions;
+  counters of players in the room and on the server; dialogues with characters; and the chat
+  (global, room, group) separate from the event log.</li>
+</ul>
+<div class="trasfondo"><b>What it forces you to learn</b> — That a network client cannot
+stay blocked reading the keyboard while messages arrive over the socket, nor block
+the graphical interface waiting for the server. You have to handle two input sources at once
+(threads, multiplexing or the toolkit's event loop). And since clients must be
+interchangeable between groups, any “shortcut” outside the protocol breaks
+compatibility.</div>
+</div>
+
+<div class="card" id="readme">
+<h2><span class="ex">06</span>README and group work</h2>
+<p>Besides the common sections, the README (in English) must have: Architecture, Protocol
+Implementation (with any deviation from the RFC justified), Combat System, Quest System,
+World Design, Server Logging, Group Contributions, Building and Running and Testing. All
+members must have commits in the repository. The subject suggests a split: one person
+on the server and the CLI, another on the GUI and the world design.</p>
+</div>
+
+<div class="card" id="delicados">
+<h2>Pitfalls</h2>
+<ul>
+  <li><b>TCP fragmentation and coalescing</b>: one <code>recv</code> may bring half a
+  command or three commands together.</li>
+  <li><b>Abrupt disconnections</b>: writing to a closed socket can raise
+  <code>SIGPIPE</code> and bring down the whole server if it is not handled.</li>
+  <li><b>The RFC and the subject do not always agree</b>: for example, the RFC says that
+  <code>WHO</code> answers <code>OK players=&lt;n&gt;</code>, whereas the example in the
+  subject returns a JSON with the players in the room and the total; the ABNF syntax speaks
+  of <code>CRLF</code> in one place and of <code>LF</code> everywhere else; and code 404 is
+  repeated with three meanings. You have to decide and document your interpretation, as the
+  subject asks.</li>
+  <li><b>Control characters and limits</b>: the RFC recommends rejecting control
+  characters (to prevent manipulating other players' terminals) and limiting lines to 1024
+  bytes.</li>
+  <li><b>Duplicated objects</b> from race conditions between two players taking the
+  same thing at once.</li>
+</ul>
+</div>
+
+<div class="card" id="fuente">
+<h2>Source</h2>
+<ul>
+  <li><b>TAP v1.4</b> subject (en.subject.pdf) and the attached RFC
+  (<code>protocol-rfc.html</code>), public copy at
+  <a href="https://github.com/0xS3RA/TheAnswerProtocol">github.com/0xS3RA/TheAnswerProtocol</a>.</li>
+  <li>The same RFC, in another repo that identifies the project as “Milestone 5 — 42 CC”:
+  <a href="https://github.com/0xS4cha/the-answer-protocol">github.com/0xS4cha/the-answer-protocol</a>.</li>
+  <li>Context: <a href="https://www.rfc-editor.org/rfc/rfc5234">RFC 5234 (ABNF)</a>,
+  <a href="https://www.rfc-editor.org/rfc/rfc2119">RFC 2119 (MUST/SHOULD)</a>.</li>
+</ul>
+</div>
+
+<footer>42.zenidx.com — The Answer Protocol · <a href="../../index.html#cursus">← back to the cursus</a></footer>
+</div>
+<script src="../../../toc.js?v=20261226" defer></script>
+</body>
+</html>

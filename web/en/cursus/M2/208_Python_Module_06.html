@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Module 06 — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../../index.html">Home</a>
+      <a href="../../index.html#piscine">Piscine</a>
+      <a href="../../index.html#cursus" class="active">Cursus</a>
+      <a href="../../outercore.html">Outer core</a>
+      <a href="../../galaxia.html">Galaxy</a>
+      <a href="../../zen.html">Zen system</a>
+      <a class="lang" href="../../../cursus/M2/208_Python_Module_06.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>Cursus — Python Module 06 <span class="tag pend">pending</span></h1>
+<p class="sub">“The Codex”: how <code>import</code> really works (packages,
+<code>__init__.py</code>, absolute and relative paths, circular dependencies). It is Module 06
+of the classic rank 02 route; its alternative on the bis route, “Code Nexus”, has its own page:
+<a href="208_Python_Module_06_bis.html">Python Module 06 bis</a>.</p>
+
+<ul class="toc">
+  <li><a href="#pide">What it asks for</a></li>
+  <li><a href="#codex">Module 06: The Codex</a></li>
+  <li><a href="#codex-1">Part I — The Alembic</a></li>
+  <li><a href="#codex-2">Part II — Distillation</a></li>
+  <li><a href="#codex-3">Part III — The Great Transmutation</a></li>
+  <li><a href="#codex-4">Part IV — Avoid the Explosion</a></li>
+  <li><a href="#codex-trampas">Codex pitfalls</a></li>
+  <li><a href="#fuente">Source</a></li>
+</ul>
+
+<div class="trasfondo"><b>Two paths over the same stretch</b> — The rank 02 Python modules
+exist in two versions. The “classic” route goes like this: Module 05 (Code Nexus,
+polymorphism), Module 06 (The Codex, imports), Module 07 (DataDeck, design patterns) and
+Module 08 (The Matrix, virtual environments and dependencies). The “bis” route compresses the
+same into two: <em>05 bis</em> is another “The Codex” that combines the imports of 06 with the
+environments and configuration of 08, and <em>06 bis</em> is another “Code Nexus” that combines
+the polymorphism of 05 with the factories and strategies of 07. That is why Python Module 09
+literally requires <code>1 of python-module-06-bis and python-module-08</code>: it is enough to
+have reached the end of either of the two paths. This page covers 06; 06 bis is on
+<a href="208_Python_Module_06_bis.html">its own page</a>.</div>
+
+<div class="card" id="pide">
+<h2>What it asks for</h2>
+<div class="meta"><span>Rank: <b>02</b></span><span>Python: <b>3.10 or later</b></span><span>Mandatory: <b>flake8</b>, <b>mypy</b> (complete type annotations)</span><span>Forbidden: <b>eval()</b>, <b>exec()</b></span></div>
+<p>Both subjects share the general rules of all the Python modules: code
+that passes <code>flake8</code>, type annotations everywhere, checked with
+<code>mypy</code>, built-in collections and functions allowed except <code>eval</code> and
+<code>exec</code>. From there on they diverge:</p>
+<table>
+<tr><th></th><th>Module 06 — The Codex</th><th>Module 06 bis — Code Nexus</th></tr>
+<tr><td>Topic</td><td>The import system</td><td>ABC, polymorphism, <code>Protocol</code>, abstract factory, strategy</td></tr>
+<tr><td>Version</td><td>2.0</td><td>1.0</td></tr>
+<tr><td>Allowed imports</td><td>Only the modules you create</td><td><code>abc</code> and <code>typing</code></td></tr>
+<tr><td>Special ban</td><td>Modifying <code>sys.path</code></td><td>External libraries</td></tr>
+<tr><td>Structure</td><td>An <code>alchemy/</code> package and 13 test scripts</td><td>Three standalone files and two packages (<code>ex3/</code>, <code>ex4/</code>)</td></tr>
+</table>
+<p>06 bis itself warns that its exercises 3 and 4 are packages that import each other,
+and recommends doing “the packaging project” first if you are not comfortable with
+<code>__init__.py</code> and with what a package decides to expose.</p>
+</div>
+
+<h2 id="codex">Module 06: The Codex</h2>
+
+<div class="trasfondo"><b>Why a whole module about <code>import</code></b> — In C,
+“importing” was the preprocessor pasting in the text of a <code>.h</code> and the linker
+joining <code>.o</code> files. In Python, <code>import</code> is a statement that gets
+<em>executed</em>: it looks for the module in the <code>sys.path</code> entries (the first one is
+the folder of the script you run), runs its code from top to bottom only once, stores the
+resulting module object in <code>sys.modules</code> and binds a name in your
+namespace. Almost all the mysteries in the subject —what is visible from where, why a relative
+import fails, why two modules that import each other blow up— come from there. A
+<em>package</em> is a folder of modules; the <code>__init__.py</code> file is the code
+that runs when the folder is imported, and it decides which names the package offers to the
+outside. The subject sets it in an alchemy lab and forbids you from touching
+<code>sys.path</code>: you have to achieve everything with the right folder structure and
+imports.</div>
+
+<p>In the end you need to have exactly this tree at the root of the repository (all the
+functions are simple and return strings; what is evaluated are the imports, not the
+logic):</p>
+<pre><code>.
+|-- alchemy
+|   |-- __init__.py
+|   |-- elements.py
+|   |-- grimoire
+|   |   |-- __init__.py
+|   |   |-- dark_spellbook.py
+|   |   |-- dark_validator.py
+|   |   |-- light_spellbook.py
+|   |   `-- light_validator.py
+|   |-- potions.py
+|   `-- transmutation
+|       |-- __init__.py
+|       `-- recipes.py
+|-- elements.py
+|-- ft_alembic_0.py … ft_alembic_5.py
+|-- ft_distillation_0.py, ft_distillation_1.py
+|-- ft_kaboom_0.py, ft_kaboom_1.py
+`-- ft_transmutation_0.py … ft_transmutation_2.py</code></pre>
+
+<div class="card" id="codex-1">
+<h2><span class="ex">I</span>The Alembic</h2>
+<div class="meta"><span>Submission: <b>elements.py</b>, <b>alchemy/elements.py</b>, <b>alchemy/__init__.py</b>, <b>ft_alembic_0.py</b> … <b>ft_alembic_5.py</b></span></div>
+<p>Two files with the same name in different places: <code>elements.py</code> at the root
+(with <code>create_fire()</code> and <code>create_water()</code>) and
+<code>alchemy/elements.py</code> (with <code>create_earth()</code> and
+<code>create_air()</code>). Each function returns a fixed sentence such as “Fire element
+created”. Then six scripts that reach them in six ways:</p>
+<ul>
+<li><code>ft_alembic_0</code> and <code>_1</code>: the root <code>elements.py</code>, with
+<code>import …</code> and with <code>from … import …</code>.</li>
+<li><code>ft_alembic_2</code> and <code>_3</code>: <code>alchemy/elements.py</code>
+directly, with the same two forms.</li>
+<li><code>ft_alembic_4</code>: only <code>import alchemy</code>. From there
+<code>create_air</code> has to work, but <code>create_earth</code>
+must <em>not</em> be exposed: calling it has to raise an <code>AttributeError</code>
+(you can catch it or let it propagate) and mypy will also complain, on purpose.</li>
+<li><code>ft_alembic_5</code>: <code>from alchemy import …</code> to create air.</li>
+</ul>
+<p>The key piece is <code>alchemy/__init__.py</code>, which must contain “whatever it takes”
+for the package to expose part of its content. The two forms of import, in
+general:</p>
+<pre><code>import package.module          # binds the name “package”; you use package.module.f()
+from package.module import f   # binds “f” directly</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — That importing a package does not
+import its submodules: <code>import alchemy</code> runs only <code>alchemy/__init__.py</code>, and
+the <code>alchemy</code> object has only the names that file defines or brings in.
+That is why <code>__init__.py</code> is the package's “public interface”: what it does not
+re-export is not visible from outside. And that a name imported in <code>__init__.py</code> that
+is not used there is, for flake8, an “imported but unused” warning; the subject asks you to
+follow the usual conventions for that case (the <code>__all__</code> list, explicit
+re-export or the <code>noqa</code> comment, depending on what you choose and can
+justify).</div>
+</div>
+
+<div class="card" id="codex-2">
+<h2><span class="ex">II</span>Distillation</h2>
+<div class="meta"><span>Submission: <b>alchemy/potions.py</b>, <b>ft_distillation_0.py</b>, <b>ft_distillation_1.py</b> (plus improvements in <b>alchemy/__init__.py</b>)</span></div>
+<p><code>alchemy/potions.py</code> has two functions whose text is built from the
+results of the element functions: <code>healing_potion()</code> uses earth and air,
+<code>strength_potion()</code> fire and water. In other words, a module inside the package needs
+code from its own package <em>and</em> from the root <code>elements.py</code>.</p>
+<ul>
+<li><code>ft_distillation_0</code> accesses <code>alchemy/potions.py</code> with
+<code>from … import …</code> and brews both potions.</li>
+<li><code>ft_distillation_1</code> only does <code>import alchemy</code> and uses
+<code>strength_potion</code> and a <code>heal()</code> that is a <em>package alias</em>
+for the healing potion: you have to extend <code>__init__.py</code> so that that
+name exists.</li>
+</ul>
+<div class="trasfondo"><b>What it forces you to learn</b> — That import paths are
+resolved from <code>sys.path</code>, not from the importing file: when you run
+<code>python3 ft_distillation_0.py</code> from the root, the root is what everyone
+sees, including <code>alchemy/potions.py</code>. And that in Python an alias is just another
+name pointing to the same function object: <code>import x as y</code> or a simple
+assignment in <code>__init__.py</code> create new names without copying anything.</div>
+</div>
+
+<div class="card" id="codex-3">
+<h2><span class="ex">III</span>The Great Transmutation</h2>
+<div class="meta"><span>Submission: <b>alchemy/transmutation/__init__.py</b>, <b>alchemy/transmutation/recipes.py</b>, <b>ft_transmutation_0.py</b> … <b>_2.py</b></span></div>
+<p>A subpackage inside the package. <code>recipes.py</code> defines
+<code>lead_to_gold()</code>, which combines air, the strength potion and fire, and the subject
+requires it to contain <em>at least one absolute and one relative import</em>. The three scripts
+reach the recipe from three levels: the <code>recipes.py</code> file directly, the
+<code>transmutation</code> module and the plain <code>alchemy</code> package. The subject
+warns that you will have to create or tweak some other file for them to work.</p>
+<p>The syntax of the two kinds, in general:</p>
+<pre><code>from alchemy.potions import something   # absolute: from the root of sys.path
+from ..potions import something         # relative: one dot = this package, two = the parent</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — The question the subject itself
+leaves you with: when is each kind of path better? The absolute import is explicit and reads the
+same from anywhere; the relative one does not depend on the package name (you can rename or
+move it without touching its insides), but it only works inside a package: if you run a
+module with relative imports as a standalone script, Python does not know what its “parent
+package” is and it fails. PEP 8 recommends absolute ones and accepts explicit relative ones in
+complex packages. You will also see that importing <code>alchemy</code> does not make
+<code>alchemy.transmutation</code> appear unless some <code>__init__.py</code> brings it in.</div>
+</div>
+
+<div class="card" id="codex-4">
+<h2><span class="ex">IV</span>Avoid the Explosion</h2>
+<div class="meta"><span>Submission: <b>alchemy/grimoire/</b> (<b>__init__.py</b>, <b>light_spellbook.py</b>, <b>light_validator.py</b>, <b>dark_spellbook.py</b>, <b>dark_validator.py</b>), <b>ft_kaboom_0.py</b>, <b>ft_kaboom_1.py</b></span></div>
+<p>Two modules that need each other. The <em>spellbook</em> has the list of
+allowed ingredients and <code>light_spell_record(spell_name: str, ingredients: str)</code>,
+which decides whether to record or reject the spell depending on what the validator says. The
+<em>validator</em> has <code>validate_ingredients(ingredients: str)</code>, which returns
+the ingredients and “VALID” or “INVALID”: valid if they include at least one of those allowed
+by the spellbook, case-insensitively. Light magic uses “earth”, “air”, “fire” and
+“water”; dark magic, in renamed copies of the two files, “bats”, “frogs”, “arsenic”
+and “eyeball”.</p>
+<ul>
+<li><code>ft_kaboom_0</code> uses the <code>grimoire</code> module and records a light
+spell <em>without problems</em>: you choose how to avoid the circular dependency, and at the
+evaluation you will have to explain the different ways of doing it.</li>
+<li><code>ft_kaboom_1</code> accesses <code>dark_spellbook.py</code> directly and
+<em>must blow up</em> with an <code>ImportError</code> due to a circular import (caught or
+not, as you choose).</li>
+</ul>
+<div class="trasfondo"><b>What it forces you to learn</b> — Why a circular import sometimes
+fails and sometimes does not. When A imports B and B imports A, Python does not loop: when it
+starts running A it has already registered it in <code>sys.modules</code>, so B receives a
+<em>half-initialised</em> module A. If B only needs the module, it may work out; if it
+asks for a specific name with <code>from A import name</code> and that name has not been
+defined yet, you get <code>ImportError: cannot import name … from partially initialized
+module</code>. The usual ways out are conceptual: reorganise (move the shared part into
+a third module that both depend on), delay the import to inside the function that
+uses it, or import the module and access the attribute at the moment of use. The subject asks
+you to show both the version that works and the one that blows up.</div>
+</div>
+
+<div class="card" id="codex-trampas">
+<h2>Codex pitfalls</h2>
+<ul>
+<li><strong>Where you run it from.</strong> All the scripts are at the root and are run
+as <code>python3 ft_x.py</code> from there; that folder is the one that goes into
+<code>sys.path</code>. Trying to run an internal module on its own is the quickest way to
+see why a relative import fails.</li>
+<li><strong>Two <code>elements.py</code>.</strong> The root one and the one in
+<code>alchemy/</code> have the same name; the import path decides which one gets loaded. It
+pays to be clear about which one each file sees.</li>
+<li><strong>What <code>__init__.py</code> exposes.</strong> In <code>ft_alembic_4</code>
+the <code>create_earth</code> failure is part of the subject: if you export it “for
+convenience”, the exercise stops demonstrating what it asks for.</li>
+<li><strong>flake8 and mypy in the <code>__init__.py</code> files.</strong> The subject already
+warns that warnings will appear and asks you to resolve them “according to the usual
+conventions”; being able to explain which one you use and why is part of the defense. The mypy
+error in <code>ft_alembic_4</code>, on the other hand, is intentional.</li>
+<li><strong>No <code>sys.path</code>.</strong> Modifying it is forbidden, and you may only
+import modules created in the project itself.</li>
+<li><strong>The four questions.</strong> The evaluation may ask you to explain the import
+mechanisms, demonstrate different styles or modify the laboratory live: the
+subject insists on understanding, not just on it working.</li>
+</ul>
+</div>
+
+<div class="card" id="fuente">
+<h2>Source</h2>
+<p>Module 06, “The Codex — Mastering Python’s Import Mysteries”, version 2.0:
+<code>packs/cursus/M2/208_Python_Module_06/en.subject.pdf</code> (text in
+<code>subject.txt</code>). It exists only in English. Intra slug:
+<code>python-module-06</code>.</p>
+</div>
+
+<footer>42.zenidx.com — Python Module 06 · <a href="../../index.html#cursus">← back to the cursus</a></footer>
+</div>
+<script src="../../../toc.js?v=20261226" defer></script>
+</body>
+</html>

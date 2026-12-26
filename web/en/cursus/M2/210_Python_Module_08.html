@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Module 08 — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../../index.html">Home</a>
+      <a href="../../index.html#piscine">Piscine</a>
+      <a href="../../index.html#cursus" class="active">Cursus</a>
+      <a href="../../outercore.html">Outer core</a>
+      <a href="../../galaxia.html">Galaxy</a>
+      <a href="../../zen.html">Zen system</a>
+      <a class="lang" href="../../../cursus/M2/210_Python_Module_08.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>Cursus — Python Module 08 <span class="tag pend">pending</span></h1>
+<p class="sub">“The Matrix”: the module that leaves the language and steps into the ecosystem.
+Virtual environments, dependency management with pip and Poetry, and configuration through
+environment variables with <code>.env</code> files. Rank 02.</p>
+
+<ul class="toc">
+  <li><a href="#pide">What it asks for</a></li>
+  <li><a href="#ex0">ex0 — construct</a></li>
+  <li><a href="#ex1">ex1 — loading</a></li>
+  <li><a href="#ex2">ex2 — oracle</a></li>
+  <li><a href="#delicados">Pitfalls</a></li>
+  <li><a href="#fuente">Source</a></li>
+</ul>
+
+<div class="trasfondo"><b>The red pill</b> — Everything done in Python so far used the system
+installation and the standard library. In the real world a project depends on dozens of
+third-party packages at specific versions, and two projects on the same machine may need
+incompatible versions of the same package. Python's answer is
+<em>virtual environments</em>: folders with their own interpreter and their own
+<code>site-packages</code>, isolated from the system. The <code>venv</code> module has been part
+of the standard library since Python 3.3 (PEP 405); <code>pip</code> installs packages from
+PyPI, and <strong>Poetry</strong> goes one step further: it declares the project in
+<code>pyproject.toml</code> (the standard format of PEP 518 and PEP 621), resolves the
+versions and freezes them in a lock file. The third leg is configuration: passwords and keys
+aren't written into the code, they are read from the environment, a practice popularised by
+the <em>Twelve-Factor App</em> methodology. All set in the Matrix, with Morpheus, Neo and the
+Oracle, and with “data engineering” on the horizon.</div>
+
+<div class="card" id="pide">
+<h2>What it asks for</h2>
+<div class="meta"><span>Rank: <b>02</b></span><span>Python: <b>3.10 or later</b></span><span>Mandatory: <b>flake8</b>, <b>mypy</b> (complete type annotations)</span><span>Tools: <b>venv</b>, <b>pip</b>, <b>Poetry</b>, <b>python-dotenv</b></span></div>
+<p>Three exercises in <code>ex0/</code>, <code>ex1/</code> and <code>ex2/</code>. The usual
+general rules (flake8, annotations checked with mypy, collections and built-in functions
+allowed), with two additions: exception handling must protect the data streams, and you have
+to test the programs in different environments, with and without a virtual environment and
+with and without the dependencies installed. Unlike other modules, here
+<em>all</em> built-in functions are allowed.</p>
+<p>What gets assessed in the evaluation, according to the subject: understanding what virtual
+environments are and why they matter, the differences between pip and Poetry, how environment
+variables make an application secure and configurable, and being able to explain it to
+others.</p>
+</div>
+
+<div class="card" id="ex0">
+<h2><span class="ex">ex0</span>construct</h2>
+<div class="meta"><span>Submission: <b>ex0/construct.py</b></span><span>Authorized: <b>sys</b>, <b>os</b>, <b>site</b>, <b>print()</b></span></div>
+<p>“The Construct”, the isolated training space. A program that:</p>
+<ul>
+<li>detects whether it is running inside a virtual environment;</li>
+<li>shows information about the current Python environment (which interpreter is used);</li>
+<li>if there is no virtual environment, explains how to create and activate one;</li>
+<li>shows the difference between where packages are installed in the global environment and in
+the virtual one.</li>
+</ul>
+<p>It must work both inside and outside an environment, with different output: outside, a
+warning that “the machines can see everything you install” and the instructions; inside, the
+name and path of the environment and the package installation path. The virtual environment is
+<em>not</em> pushed to the repository: during the evaluation you must be able to create a new
+one. The commands the subject suggests:</p>
+<pre><code>python3 -m venv matrix_env
+source matrix_env/bin/activate      # on Unix
+python3 construct.py</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — What a virtual environment
+really is: not a virtual machine or a container, just a folder with a link to the
+interpreter, its own <code>site-packages</code> and a <code>pyvenv.cfg</code>. “Activating” it
+barely does more than change your shell's <code>PATH</code> so that <code>python</code> and
+<code>pip</code> point into that folder. From inside, Python gives it away in the
+<code>sys</code> module: in a virtual environment <code>sys.prefix</code> (where the
+environment is) and <code>sys.base_prefix</code> (where the original installation is) no longer
+match. The <code>site</code> module is the one that adds the package directories to
+<code>sys.path</code> at startup.</div>
+</div>
+
+<div class="card" id="ex1">
+<h2><span class="ex">ex1</span>loading</h2>
+<div class="meta"><span>Submission: <b>ex1/loading.py</b>, <b>requirements.txt</b>, <b>pyproject.toml</b></span><span>Authorized: <b>pandas</b>, <b>requests</b>, <b>matplotlib</b>, <b>numpy</b>, <b>sys</b>, <b>importlib</b></span></div>
+<p>“Loading programs”, like Neo asking for guns. A small data analysis tool that:</p>
+<ul>
+<li>uses <strong>pandas</strong> to manipulate the data;</li>
+<li>uses <strong>numpy</strong> for the calculations and to <em>generate</em> the simulated
+“Matrix data”: it has to be the source of the dataset, not hand-written lists or
+<code>range()</code>;</li>
+<li>uses <strong>matplotlib</strong> to produce a simple visualisation (the example saves it
+to <code>matrix_analysis.png</code>);</li>
+<li>optionally uses <strong>requests</strong> if you prefer to fetch real data from an API,
+and only then does it show up in the output;</li>
+<li>gracefully handles missing dependencies: it detects which packages are there and gives
+helpful messages with instructions for pip and for Poetry;</li>
+<li>includes a comparison function that shows the installed versions, and its output
+must make the differences between pip and Poetry visible.</li>
+</ul>
+<p>You have to submit both dependency files, one per tool. The workflows that must work:</p>
+<pre><code>pip install -r requirements.txt    # pip
+python3 loading.py
+
+poetry install                     # Poetry
+poetry run python loading.py</code></pre>
+<p>Exceptionally, in this exercise flake8 and mypy warnings are accepted, but only those
+related to imports; the subject adds that there are mechanisms to avoid them if you're
+curious.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — The difference between declaring
+dependencies and locking them. A <code>requirements.txt</code> is a flat list of
+packages (with pinned versions or not) that pip installs as is into the active environment.
+Poetry starts from <code>pyproject.toml</code>, where you declare version ranges, resolves a
+compatible set, records it in <code>poetry.lock</code> so that everyone installs
+exactly the same thing, and creates and manages its own virtual environment (hence
+<code>poetry run</code>). It also introduces imports that can fail: an
+<code>import</code> of a package that isn't installed raises <code>ModuleNotFoundError</code>,
+which you can catch, and <code>importlib</code> lets you import or query modules by
+name at runtime. And along the way, a first contact with the basic trio of data
+science in Python: numpy, pandas and matplotlib.</div>
+</div>
+
+<div class="card" id="ex2">
+<h2><span class="ex">ex2</span>oracle</h2>
+<div class="meta"><span>Submission: <b>ex2/oracle.py</b>, <b>requirements.txt</b>, <b>.env.example</b>, <b>.gitignore</b></span><span>Authorized: <b>os</b>, <b>sys</b>, <b>python-dotenv</b>, file operations</span></div>
+<p>The Oracle knows everything because it has access to the configuration. A program that:</p>
+<ul>
+<li>loads the configuration from environment variables;</li>
+<li>uses a <code>.env</code> file for development settings, read with
+<strong>python-dotenv</strong> (the subject makes clear this is not about writing your own
+parser);</li>
+<li>demonstrates different configurations for development and production, visibly in the
+output (how is up to you);</li>
+<li>carefully handles missing configuration.</li>
+</ul>
+<p>The variables it must handle: <code>MATRIX_MODE</code> (“development” or
+“production”), <code>DATABASE_URL</code>, <code>API_KEY</code>, <code>LOG_LEVEL</code> and
+<code>ZION_ENDPOINT</code>. Three test scenarios: with no configuration (warnings or default
+values), with <code>.env</code> copied from <code>.env.example</code>, and with variables
+on the command line, which must <em>take precedence</em> over <code>.env</code>:</p>
+<pre><code>cp .env.example .env
+MATRIX_MODE=production API_KEY=secret123 python3 oracle.py</code></pre>
+<p>The real <code>.env</code> goes in <code>.gitignore</code>, never into the repository, and
+you need to be able to explain why.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That code and configuration
+are different things. The same program must be able to run on your laptop and in production
+by changing only the environment, and a key written into the code ends up in the git history
+forever (deleting it in a later commit doesn't remove it from the history). Environment
+variables are an operating system mechanism: each process inherits its parent's, and in
+Python you read them with <code>os.environ</code> or <code>os.getenv</code>. A
+<code>.env</code> is just a convenience for development; python-dotenv loads it into the
+environment and, by default, <em>doesn't override</em> variables that already exist, which is
+exactly the precedence the subject asks for. The <code>.env.example</code> documents which
+variables are needed without revealing any real value.</div>
+</div>
+
+<div class="card" id="delicados">
+<h2>Pitfalls</h2>
+<ul>
+<li><strong>No environments in the repo.</strong> Neither <code>matrix_env/</code> nor any
+other: a new one is created from scratch during the evaluation.</li>
+<li><strong>Test in both worlds.</strong> The subject asks you to test with and without a
+virtual environment and with and without dependencies; a program that only works in your
+environment doesn't comply.</li>
+<li><strong>Missing dependencies.</strong> <code>loading.py</code> without pandas or numpy must
+not crash with a traceback: it has to say what is missing and how to install it with pip and
+with Poetry.</li>
+<li><strong>numpy is the data source.</strong> No hand-written lists or
+<code>range()</code> for the dataset.</li>
+<li><strong>Both dependency files.</strong> <code>requirements.txt</code> and
+<code>pyproject.toml</code>: each one has to be enough to install what is needed with its
+tool.</li>
+<li><strong>The flake8/mypy exception</strong> in ex1 covers only import errors;
+the rest of the code has to pass cleanly.</li>
+<li><strong>Configuration precedence.</strong> Variables passed on the command line
+beat <code>.env</code>, as the subject's test scenario shows.</li>
+<li><strong><code>.env</code> in <code>.gitignore</code>.</strong> And no real secret in
+<code>.env.example</code> or in the code.</li>
+<li><strong>In the evaluation</strong> you are asked to explain the concepts; the subject
+insists on understanding the why of each tool, not just making it work.</li>
+</ul>
+</div>
+
+<div class="card" id="fuente">
+<h2>Source</h2>
+<p>“The Matrix — Welcome to the Real World of Data Engineering”, version 3.1:
+<code>packs/cursus/M2/210_Python_Module_08/en.subject.pdf</code> (text in
+<code>subject.txt</code>). It only exists in English. Intra slug:
+<code>python-module-08</code>. Python Module 09 requires having completed this module or
+<a href="../M2/208_Python_Module_06_bis.html#nexus">Module 06 bis</a>.</p>
+</div>
+
+<footer>42.zenidx.com — Python Module 08 · <a href="../../index.html#cursus">← back to the cursus</a></footer>
+</div>
+<script src="../../../toc.js?v=20261226" defer></script>
+</body>
+</html>

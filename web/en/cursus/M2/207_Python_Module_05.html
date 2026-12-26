@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Module 05 — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../../index.html">Home</a>
+      <a href="../../index.html#piscine">Piscine</a>
+      <a href="../../index.html#cursus" class="active">Cursus</a>
+      <a href="../../outercore.html">Outer core</a>
+      <a href="../../galaxia.html">Galaxy</a>
+      <a href="../../zen.html">Zen system</a>
+      <a class="lang" href="../../../cursus/M2/207_Python_Module_05.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>Cursus — Python Module 05 <span class="tag pend">not being done</span></h1>
+<p class="sub">“Code Nexus”: abstract classes, method overriding and polymorphism, in
+three rank 02 exercises that grow a single program. The intra offers two projects
+for this slot, <code>python-module-05</code> and <code>python-module-05-bis</code>, and doing
+one is enough. The one chosen is the bis, “The Codex”, with its own page:
+<a href="207_Python_Module_05_bis.html">Python Module 05 bis</a>. This page summarizes the
+subject that is not being done.</p>
+
+<ul class="toc">
+  <li><a href="#n-pide">What it asks for</a></li>
+  <li><a href="#n-ex0">ex0 — data_processor</a></li>
+  <li><a href="#n-ex1">ex1 — data_stream</a></li>
+  <li><a href="#n-ex2">ex2 — data_pipeline</a></li>
+  <li><a href="#n-delicados">Pitfalls</a></li>
+  <li><a href="#fuente">Source</a></li>
+</ul>
+
+<div class="trasfondo"><b>Many types, a single flow</b> — Polymorphism means “many
+forms”: the same code handling objects of different classes through a common interface,
+without asking what class each one is. In C you imitated it in the piscine with function
+pointers and <code>void *</code> (C 11): a table of functions per type, by hand. In Python
+inheritance gives it to you: a parent class declares the methods and each child
+<em>overrides</em> them with its own behaviour. An <strong>abstract class</strong>
+(<code>abc</code> module, since Python 2.6 and 3.0) goes one step further: it declares
+methods without implementing them, cannot be instantiated and forces the children to
+complete them. And the last exercise brings out the other side of polymorphism in
+Python, <em>duck typing</em> — “if it walks like a duck and quacks like a duck, it is a
+duck” —, formalized for mypy with <code>typing.Protocol</code> (Python 3.8): an object is
+valid if it has the right methods, whoever it inherits from.</div>
+
+<div class="card" id="n-pide">
+<h2>What it asks for</h2>
+<div class="meta"><span>Rank: <b>02</b></span><span>Python: <b>3.10 or later</b></span><span>Mandatory: <b>flake8</b>, <b>mypy</b></span><span>Exercises: <b>3</b> (ex0–ex2)</span></div>
+<ul>
+  <li>Code that passes <strong>flake8</strong> and complete type annotations, checked
+  with <strong>mypy</strong>.</li>
+  <li>Exception handling must protect the data streams from getting corrupted.</li>
+  <li>Authorized imports: only <code>abc</code> and <code>typing</code>.</li>
+  <li>All standard classes and collections with their methods, and all built-in
+  functions, are authorized.</li>
+  <li>Each exercise starts from the previous one's code and extends it.</li>
+</ul>
+</div>
+
+<div class="card" id="n-ex0">
+<h2><span class="ex">ex0</span>data_processor</h2>
+<div class="meta"><span>Submission: <b>ex0/data_processor.py</b></span><span>Authorized: <b>builtins, standard types, import typing, import abc</b></span></div>
+<p>The base architecture:</p>
+<ul>
+  <li>An abstract class <code>DataProcessor</code> inheriting from <code>ABC</code>, with two
+  abstract methods — <code>validate(self, data: Any) -&gt; bool</code>, which says whether the
+  data suits that processor, and <code>ingest(self, data: Any) -&gt; None</code>, which processes
+  it — and a regular method, <code>output(self) -&gt; tuple[int, str]</code>.</li>
+  <li>Three children, <code>NumericProcessor</code>, <code>TextProcessor</code> and
+  <code>LogProcessor</code>, which override <code>validate</code> and <code>ingest</code>.
+  <code>validate</code> keeps the same signature (it cannot know what it will get); each
+  <code>ingest</code>, on the other hand, has its own signature reflecting the types it accepts.</li>
+  <li><code>NumericProcessor</code> accepts <code>int</code>, <code>float</code> and lists of
+  both (also mixed); <code>TextProcessor</code>, <code>str</code> and lists of strings;
+  <code>LogProcessor</code>, dictionaries of strings to strings and lists of them. All three
+  internally store each element separately, as a string.</li>
+  <li>If someone calls <code>ingest</code> with invalid data without validating first, an
+  exception must be raised.</li>
+  <li><code>output</code> is not overridden: it takes the <strong>oldest</strong> stored
+  element, together with its sequence number within the processor, and removes it.</li>
+</ul>
+<p>The tests: one instance of each child, valid and invalid data with
+<code>validate</code>, at least one invalid <code>ingest</code> without validating that raises
+the exception (which leaves a mypy warning <em>on purpose</em>) and several pieces of data
+ingested and then extracted with <code>output</code>.</p>
+<p>The syntax of an abstract method, with an example unrelated to the exercise:</p>
+<pre><code>from abc import ABC, abstractmethod
+
+class Shape(ABC):
+    @abstractmethod
+    def area(self) -&gt; float:
+        ...</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — To separate the <em>interface</em>
+(what any processor can do) from the <em>implementation</em> (how each one does it), and that
+an abstract class is a contract: <code>Shape()</code> raises a <code>TypeError</code>, and a
+child that forgets an abstract method cannot be instantiated either. Also a classic data
+structure: storing and taking out “the oldest first” is a <em>queue</em> (FIFO). And a typing
+nuance: <code>Any</code> is compatible with everything in both directions, and that is what
+allows the children to narrow the signature of <code>ingest</code> without mypy
+complaining.</div>
+</div>
+
+<div class="card" id="n-ex1">
+<h2><span class="ex">ex1</span>data_stream</h2>
+<div class="meta"><span>Submission: <b>ex1/data_stream.py</b></span><span>Authorized: <b>builtins, standard types, import typing, import abc</b></span></div>
+<p>A <code>DataStream</code> class that receives a stream with data of mixed types and sends
+each element to the appropriate processor through polymorphism. It implements:</p>
+<ul>
+  <li><code>register_processor(self, proc: DataProcessor) -&gt; None</code>, to register a
+  new processor;</li>
+  <li><code>process_stream(self, stream: list[typing.Any]) -&gt; None</code>, which analyses
+  each element and sends it to a registered processor able to handle it, with an error message
+  if none can;</li>
+  <li><code>print_processors_stats(self) -&gt; None</code>, which shows statistics: for each
+  processor, how many elements it has processed in total and how many it has left.</li>
+</ul>
+<p>The test scenario shows the statistics, registers processors, processes a stream,
+consumes elements with <code>output</code> and shows them again. In the example, with only
+the numeric processor registered, the text and the logs give errors; after registering the
+other two, the same batch is now fully distributed.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — Polymorphism in action:
+<code>DataStream</code> does not know which processors exist or how each one works; it just
+asks them all the same thing (<code>validate</code>) and hands the data to the one that says
+yes. Adding a new processor does not require touching <code>DataStream</code>. These are
+exactly the subject's questions: how polymorphism lets you handle different types without
+knowing their implementation and what advantages that design has.</div>
+</div>
+
+<div class="card" id="n-ex2">
+<h2><span class="ex">ex2</span>data_pipeline</h2>
+<div class="meta"><span>Submission: <b>ex2/data_pipeline.py</b></span><span>Authorized: <b>builtins, standard types, import typing, import abc</b></span></div>
+<p>The output end of the pipeline, with a system of export <em>plugins</em>
+that are compatible through duck typing:</p>
+<ul>
+  <li>An <code>ExportPlugin</code> class that inherits from <code>Protocol</code> and defines
+  the method every plugin must have:
+  <code>process_output(self, data: list[tuple[int, str]]) -&gt; None</code>, whose parameter
+  matches what <code>output</code> returns.</li>
+  <li>A new method in <code>DataStream</code>,
+  <code>output_pipeline(self, nb: int, plugin: ExportPlugin) -&gt; None</code>, which, after
+  <code>process_stream</code>, consumes <code>nb</code> elements from each registered processor
+  and exports them with the plugin it receives.</li>
+  <li>At least one CSV plugin and one JSON plugin, building the strings by hand, without
+  importing anything specific to those formats.</li>
+</ul>
+<div class="trasfondo"><b>What it forces you to learn</b> — The difference between
+<em>nominal</em> typing (you are a <code>DataProcessor</code> because you inherit from it)
+and <em>structural</em> typing (you are an <code>ExportPlugin</code> because you have
+<code>process_output</code> with that signature). A plugin does not need to inherit from
+<code>ExportPlugin</code>: mypy checks the shape. And two interchange formats you are going
+to see everywhere: CSV, comma-separated values, and JSON, JavaScript Object Notation, with
+its strict rules (always double quotes).</div>
+</div>
+
+<div class="trasfondo" id="n-delicados"><b>Pitfalls</b>
+<ul>
+  <li><b>The signatures are the subject's.</b> <code>validate</code>, <code>ingest</code>,
+  <code>output</code>, <code>register_processor</code>, <code>process_stream</code>,
+  <code>print_processors_stats</code>, <code>process_output</code> and
+  <code>output_pipeline</code> are given with their types.</li>
+  <li><b>Lists count too.</b> A list of numbers ingested into the numeric processor
+  is several elements, not one: in the example, <code>[3.14, -1, 2.71]</code> and
+  <code>42</code> add up to 4.</li>
+  <li><b>Mixed lists.</b> The numeric processor accepts lists with mixed <code>int</code> and
+  <code>float</code>, but a list of strings is not for it, and neither is a list of
+  dictionaries.</li>
+  <li><b><code>bool</code> is an <code>int</code>.</b> In Python <code>True</code> passes
+  <code>isinstance(x, int)</code>; you should decide what to do with it.</li>
+  <li><b>The sequence number does not reset.</b> In the ex2 example, after consuming three
+  elements, the numeric processor's JSON starts at <code>item_3</code>: the rank is the
+  arrival position within the processor.</li>
+  <li><b>The mypy warning in ex0 is intentional</b>: it is the call to <code>ingest</code> with
+  invalid data to check that it raises the exception.</li>
+  <li><b>CSV and JSON by hand.</b> You have to generate valid strings: in JSON, keys and
+  strings go in double quotes; in CSV, a value containing commas would break the columns.</li>
+  <li><b>What the evaluation asks.</b> According to the subject, that you explain
+  polymorphism, demonstrate method overriding, extend the system with new data types or change
+  the behaviour of a processor.</li>
+</ul>
+</div>
+
+<div class="card" id="fuente">
+<h2>Source</h2>
+<p>Official subject in English, <em>Code Nexus — Polymorphic Data Streams in the Digital
+Matrix</em> (Module 05), version 3.1:
+<code>packs/cursus/M2/207_Python_Module_05/en.subject.pdf</code>, with the extracted text in
+<code>subject.txt</code> in the same folder.</p>
+</div>
+
+<footer>42.zenidx.com — Python Module 05 · <a href="../../index.html#cursus">← back to the cursus</a></footer>
+</div>
+<script src="../../../toc.js?v=20261226" defer></script>
+</body>
+</html>

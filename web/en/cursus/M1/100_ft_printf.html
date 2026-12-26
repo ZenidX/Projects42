@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ft_printf — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../../index.html">Home</a>
+      <a href="../../index.html#piscine">Piscine</a>
+      <a href="../../index.html#cursus" class="active">Cursus</a>
+      <a href="../../outercore.html">Outer core</a>
+      <a href="../../galaxia.html">Galaxy</a>
+      <a href="../../zen.html">Zen system</a>
+      <a class="lang" href="../../../cursus/M1/100_ft_printf.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>Cursus — ft_printf</h1>
+<p class="sub">Reimplement <code>printf</code> with nine conversions (<code>cspdiuxX%</code>) and
+package it in <code>libftprintf.a</code>. The project looks like it is about text formatting, but
+what it really teaches is how a C function can receive a number of arguments it does not know
+— and how to build one library on top of another.</p>
+
+<ul class="toc">
+  <li><a href="#glosario">G — Theory glossary</a></li>
+  <li><a href="#variadicas">Variadic functions</a></li>
+  <li><a href="#despacho">Dispatching by conversion</a></li>
+  <li><a href="#retorno">The return value</a></li>
+  <li><a href="#chars">%c, %s and %%</a></li>
+  <li><a href="#numeros">%d, %i and %u</a></li>
+  <li><a href="#hex">%x, %X and %p</a></li>
+  <li><a href="#makefile">The Makefile and libft</a></li>
+  <li><a href="#preguntas">? — Likely questions</a></li>
+</ul>
+
+<div class="trasfondo"><b>Why printf</b> — In the piscine everything went to the screen with
+<code>write</code> and hand-made functions: <code>ft_putnbr</code>, <code>ft_putstr</code>
+(hence the subtitle of the subject: “because ft_putnbr() and ft_putstr() are not enough”).
+<code>printf</code> is the function every C programmer uses daily and almost nobody has looked
+inside. The subject forbids managing the internal buffer of the original printf (every character
+goes straight out with <code>write</code>) and only allows <code>malloc</code>, <code>free</code>,
+<code>write</code> and the <code>va_*</code> family; libft is allowed. The result is compared
+byte by byte with the real printf, return value included. And once you pass,
+<code>ft_printf</code> joins your toolbox for all the projects that follow.</div>
+
+<div class="card" id="glosario">
+<h2><span class="ex">G</span>Theory glossary</h2>
+<p>This page uses words that come from how C passes arguments, how it stores numbers and how a
+library is put together. Each one is explained here from scratch, with an example taken from
+ft_printf itself. In the rest of the page, the first time one of these terms appears in each card
+it links to its entry.</p>
+
+<h3>Arguments and format</h3>
+<details id="g-variadica">
+<summary>Variadic function</summary>
+<p>A function that accepts a variable number of arguments. It is declared with <code>...</code> at
+the end of the parameter list, after at least one named parameter. Neither the function nor the
+compiler knows how many arguments will arrive or of what type: the function itself has to work
+that out from the ones that do have a name.</p>
+<p>In ft_printf, <code>int ft_printf(const char *format, ...)</code>. In
+<code>ft_printf("%d|%c|%s", INT_MIN, 'A', NULL)</code> three unnamed arguments arrive, and it is
+the format, with its three conversions, that says there are three and how to read each one. It
+prints <code>-2147483648|A|(null)</code> and returns 20.</p>
+<p><b>Where it comes from:</b> <code>&lt;stdarg.h&gt;</code> arrived with the 1989 ANSI C
+standard. Before that each system had its own version, the most widespread being
+<code>&lt;varargs.h&gt;</code>, which did not require any named parameter.</p>
+</details>
+<details id="g-va">
+<summary><code>va_list</code>, <code>va_start</code>, <code>va_arg</code> and <code>va_end</code></summary>
+<p>The pieces of <code>&lt;stdarg.h&gt;</code> for walking through the unnamed arguments.
+<code>va_list</code> is the type of the “cursor”; <code>va_start(ap, ultimo)</code> places it after
+the last named parameter; <code>va_arg(ap, tipo)</code> returns the next argument read as
+<code>tipo</code> and advances; <code>va_end(ap)</code> closes the traversal. There is a fifth one,
+<code>va_copy</code>, which duplicates the cursor so you can go through the list twice.</p>
+<p>ft_printf uses the first four: <code>va_start(ap, format)</code> at the start, one
+<code>va_arg</code> in each branch of <code>ft_conv</code> and <code>va_end</code> at both exits
+(the normal one and the error one). <code>va_copy</code> is allowed but not needed, because the
+arguments are read only once.</p>
+</details>
+<details id="g-promocion">
+<summary>Default argument promotions</summary>
+<p>When an argument falls in the <code>...</code> part of a call, C converts it before passing it:
+<code>char</code> and <code>short</code> become <code>int</code>, and <code>float</code> becomes
+<code>double</code>. The function never receives a <code>char</code>, so asking for one with
+<code>va_arg(ap, char)</code> is wrong; gcc even warns that “<code>char</code>
+is promoted to <code>int</code>”.</p>
+<p>That is why <code>%c</code> is read with <code>va_arg(*ap, int)</code> and
+<code>ft_print_char</code> receives an <code>int</code> that it then converts to <code>unsigned
+char</code>. With <code>ft_printf("%c", 'B' + 256)</code> the <code>int</code> 322 arrives, the
+conversion keeps the low byte (322 − 256 = 66) and out comes <code>B</code>.</p>
+</details>
+<details id="g-formato">
+<summary>Format string and conversion</summary>
+<p>The format string is printf's first argument: text that is copied as is with
+<em>conversions</em> mixed in, each one a <code>%</code> followed by a letter that says what type
+of argument is coming and how to write it. In the full printf, there can be more things between
+the <code>%</code> and the letter: flags (<code>-0#+ </code>), width (<code>%5d</code>), precision
+(<code>%.3s</code>) and size (<code>%ld</code>).</p>
+<p>ft_printf only understands the letter: the nine in <code>cspdiuxX%</code>. <code>%%</code> is
+the only one that does not consume an argument: <code>ft_printf("%d%%", 42)</code> writes
+<code>42%</code> and returns 3, just like printf.</p>
+</details>
+<details id="g-despachador">
+<summary>Dispatcher</summary>
+<p>A piece of code that decides, based on a value, which function to call. It can be written with a
+chain of <code>if</code>s, with a <code>switch</code> or with a <em>dispatch table</em>: an array
+of function pointers indexed by that value.</p>
+<p><code>ft_conv</code> is a dispatcher built with <code>if</code> (the Norm forbids
+<code>switch</code>): it looks at the letter, takes the argument with the right type and calls the
+function that prints it. Adding a conversion means adding an <code>if</code> and a function.</p>
+</details>
+<details id="g-indefinido">
+<summary>Undefined behaviour</summary>
+<p>Situations in which the C standard does not say what must happen: the program may give the
+expected result, a different one or crash, and it may change with the compiler or the
+optimisations. It is not an error that gets caught at compile time.</p>
+<p>printf has plenty of them: an unknown conversion (<code>%k</code>), a lone <code>%</code> at the
+end, passing a <code>double</code> to <code>%d</code> or <code>NULL</code> to <code>%s</code>.
+Each libc does whatever it likes and so does ft_printf: <code>ft_printf("abc%")</code> writes
+<code>abc%</code> and returns 4, while glibc's printf writes <code>abc</code> and returns
+−1. The repo's tester does not test any of these cases.</p>
+</details>
+
+<h3>Numbers and bases</h3>
+<details id="g-base">
+<summary>Number base</summary>
+<p>Writing a number in base b means expressing it with b symbols, where each position is worth b
+times the one to its right. In base 10, 255 is 2·100 + 5·10 + 5. In base 16, 255 = 15·16 + 15,
+and since 15 is written <code>f</code>, you get <code>ff</code>.</p>
+<p>To get the digits you divide by the base again and again: the remainder (<code>n % b</code>) is
+the rightmost digit and the quotient (<code>n / b</code>) is what is left to write.
+<code>ft_itoa_base</code> receives the base as a string of symbols, so the same function works for
+<code>"0123456789"</code>, <code>"0123456789abcdef"</code> and
+<code>"0123456789ABCDEF"</code>.</p>
+</details>
+<details id="g-hex">
+<summary>Hexadecimal</summary>
+<p>Base 16, with the digits <code>0</code>–<code>9</code> and <code>a</code>–<code>f</code> (from
+10 to 15). It is so widely used because each hexadecimal digit corresponds to exactly 4 bits: a
+byte is two digits and a 32-bit <code>int</code>, eight. The <code>0x</code> prefix is how C marks
+a number written in hexadecimal.</p>
+<p>In ft_printf, <code>%x</code> of −1 gives <code>ffffffff</code>: all 32 bits set to 1, eight
+f's. <code>%X</code> of 255 gives <code>FF</code>, and <code>%p</code> of <code>(void *)255</code>,
+<code>0xff</code>.</p>
+</details>
+<details id="g-signo">
+<summary>Signed and unsigned</summary>
+<p>An <code>int</code> and an <code>unsigned int</code> take up the same 32 bits, but they are read
+differently. <code>unsigned</code> goes from 0 to 4,294,967,295. <code>int</code> uses
+<em>two's complement</em>: the most significant bit counts as negative, and the range is from
+−2,147,483,648 (<code>INT_MIN</code>) to 2,147,483,647 (<code>INT_MAX</code>).</p>
+<p>The same bits give different things depending on the conversion: −1 with <code>%d</code> comes
+out as <code>-1</code>, with <code>%u</code> as <code>4294967295</code> and with <code>%x</code>,
+as <code>ffffffff</code>. And <code>INT_MIN</code> has no opposite within <code>int</code>
+(2,147,483,648 does not fit), which is why the <code>ft_itoa</code> in this libft never does
+<code>-n</code>: it writes each digit as <code>-(n % 10)</code>.</p>
+</details>
+<details id="g-tamanos">
+<summary>Type sizes</summary>
+<p>C does not fix how many bytes each type takes; it only sets minimums. On 64-bit Linux (the
+model called LP64) they are: <code>int</code> and <code>unsigned int</code>, 4 bytes;
+<code>long</code>, <code>unsigned long</code> and any pointer, 8. On 64-bit Windows
+<code>long</code> stays at 4.</p>
+<p>Measured with <code>sizeof</code> on the computer where this ft_printf was tested: 4, 4, 8 and
+8. That is why <code>ft_print_hex</code> receives an <code>unsigned long</code>: an 8-byte address
+does not fit in an <code>unsigned int</code>.</p>
+</details>
+<details id="g-cast">
+<summary>Type conversion (cast)</summary>
+<p>Turning a value of one type into another. It can be <em>explicit</em>, writing the type in
+parentheses (<code>(unsigned char)c</code>), or <em>implicit</em>, when C does it on its own, for
+example when passing an argument to a function that expects another type.</p>
+<p>ft_printf has both. Explicit: <code>(unsigned char)c</code> in
+<code>ft_print_char</code> and <code>(unsigned long)p</code> in <code>ft_print_ptr</code>.
+Implicit: in <code>ft_print_hex(va_arg(*ap, unsigned int), 0)</code> the <code>unsigned
+int</code> is widened to <code>unsigned long</code> by padding with zeros on the left, without
+changing the value.</p>
+</details>
+<details id="g-recursion">
+<summary>Recursion</summary>
+<p>A function is recursive if it calls itself with a smaller problem, until it reaches a
+<em>base case</em> that is solved without calling itself again. Each pending call takes up room on
+the call stack until it returns.</p>
+<p><code>ft_itoa_base</code> is one. With 255 in base 16: the first call (d = 0) sees that
+255 / 16 = 15 is not 0 and calls itself with 15 (d = 1). There 15 / 16 = 0: this is the base case,
+which now knows there are d + 1 = 2 digits, allocates 3 bytes and leaves them as
+<code>"00"</code>. It writes its digit, <code>f</code>, at position 0, returns, and the first call
+writes its own (255 % 16 = 15, another <code>f</code>) at position 1: <code>"ff"</code>.</p>
+</details>
+
+<h3>Memory and output</h3>
+<details id="g-puntero">
+<summary>Pointer and address</summary>
+<p>A pointer holds an <em>address</em>: the number of the memory location where a piece of data
+is. Printing it with <code>%p</code> means writing that number in hexadecimal with
+<code>0x</code> in front.</p>
+<p>The address of a local variable comes out as something like <code>0x7ffcb2d749d0</code>, and it
+changes on every run because Linux places the stack somewhere different each time (ASLR). To see a
+fixed value you can turn a number into a pointer: <code>ft_printf("%p", (void *)255)</code> gives
+<code>0xff</code>.</p>
+</details>
+<details id="g-null">
+<summary><code>NULL</code></summary>
+<p>The pointer that points to nothing; its value is 0. Reading through it is undefined behaviour
+and almost always a segfault.</p>
+<p>ft_printf never reads it: it checks first. <code>%s</code> with <code>NULL</code> prints
+<code>(null)</code> and <code>%p</code> with <code>NULL</code> prints <code>(nil)</code>, which is
+what glibc does. The macOS printf writes <code>0x0</code> for the null pointer.</p>
+</details>
+<details id="g-heap">
+<summary><code>malloc</code>, <code>free</code> and the heap</summary>
+<p><code>malloc(n)</code> allocates n bytes on the <em>heap</em>, a memory area that is not freed
+by itself when the function returns, and returns their address, or <code>NULL</code> if there is no
+room. <code>free</code> gives that memory back. Each <code>malloc</code> needs exactly one
+<code>free</code>.</p>
+<p>In ft_printf each printed number costs a <code>malloc</code>: <code>ft_itoa</code> and
+<code>ft_itoa_base</code> return the allocated string and <code>ft_print_free</code> prints it and
+frees it. It is the only <code>free</code> in the project.</p>
+</details>
+<details id="g-fuga">
+<summary>Memory leak and valgrind</summary>
+<p>A <em>leak</em> is allocated memory that can no longer be freed because no pointer to it is
+left. Valgrind runs the program watching every <code>malloc</code> and every
+<code>free</code> and at the end reports what was left unfreed.</p>
+<p>A program that calls ft_printf with <code>%d</code>, <code>%u</code>, <code>%x</code>,
+<code>%p</code> and <code>%s</code> ends under valgrind with “in use at exit: 0 bytes in 0 blocks”.
+The repo's tester also makes the k-th <code>malloc</code> of a call fail, for every k, and checks
+that it neither crashes nor loses memory.</p>
+</details>
+<details id="g-write">
+<summary><code>write</code>, descriptors and stdout</summary>
+<p><code>write(fd, buf, n)</code> sends n bytes to the descriptor <code>fd</code> and returns how
+many it wrote, or −1 if it fails. It returns a <code>ssize_t</code>, a signed integer the size of
+<code>size_t</code>, precisely so that it can return −1. Descriptor 1 is standard output
+(stdout), the terminal unless redirected.</p>
+<p>ft_printf writes everything with <code>write(1, …)</code> and returns −1 as soon as one fails.
+You can provoke this by closing stdout when launching the program: with <code>./a.out &gt;&amp;-</code>, a
+<code>ft_printf("hola %d\n", 42)</code> that normally returns 8 returns −1.</p>
+</details>
+<details id="g-buffer">
+<summary>Output buffer</summary>
+<p>A buffer is a memory area where data piles up before being sent all at once. The libc printf
+does not call <code>write</code> for every character: it stores the output and flushes it when a
+<code>'\n'</code> arrives (if stdout is a terminal), when it fills up (if it is a file or a pipe)
+or when the program ends. That way it makes far fewer system calls.</p>
+<p>The subject forbids implementing it, and ft_printf writes each piece right away. One practical
+consequence: if <code>printf</code> and <code>ft_printf</code> are mixed in the same program, the
+<code>printf</code> output may show up later than expected unless you call
+<code>fflush(stdout)</code>.</p>
+</details>
+<details id="g-glibc">
+<summary>glibc and “the implementation”</summary>
+<p>The C standard says what printf must do, but the one that actually implements it is each C
+library (libc). On Linux it is almost always glibc, the GNU one; macOS uses its own, which comes
+from BSD. Wherever the standard leaves things open, each one decides.</p>
+<p>ft_printf imitates glibc, which is what testers compare against on Linux: <code>(null)</code>
+for <code>%s</code> of <code>NULL</code> and <code>(nil)</code> for <code>%p</code> of
+<code>NULL</code>. The repo's tester compares each case with glibc's <code>snprintf</code>.</p>
+</details>
+
+<h3>Compilation and libraries</h3>
+<details id="g-objeto">
+<summary>Object file, symbols and linking</summary>
+<p>Compiling with <code>cc -c</code> turns each <code>.c</code> into a <code>.o</code>: machine
+code with a list of <em>symbols</em>, the ones it defines (its functions) and the ones it uses
+without defining. The <em>linker</em> joins the <code>.o</code> files and the libraries and matches
+each use with its definition; if one is missing, you get “undefined reference”.</p>
+<p><code>nm libftprintf.a</code> shows that list. The symbols marked <code>U</code> (used and not
+defined in that object) that come from outside the library are <code>malloc</code>,
+<code>free</code> and <code>write</code>, plus <code>__stack_chk_fail</code>, which is not called by
+the code but by the stack protection that the compiler adds.</p>
+</details>
+<details id="g-libreria">
+<summary>Static library and <code>ar</code></summary>
+<p>A static library (<code>.a</code>) is an archive that holds several <code>.o</code> files, like
+an uncompressed zip. When linking, the linker takes from it only the objects the program needs and
+copies them into the executable. <code>ar</code> is the tool that creates and modifies those
+archives.</p>
+<p><code>ar rcs</code>: <code>r</code> puts in the <code>.o</code> files (replacing those with the
+same name), <code>c</code> creates the archive without warning if it does not exist and
+<code>s</code> writes the symbol index. The Makefile copies <code>libft.a</code> as
+<code>libftprintf.a</code> and adds the four ft_printf objects to it.</p>
+</details>
+<details id="g-makefile">
+<summary>Makefile: target, prerequisites and recipe</summary>
+<p>A Makefile rule says <code>objetivo: dependencias</code> and, below, preceded by a tab, the
+recipe: the commands that build it. <code>make</code> rebuilds the target only if it does not exist
+or if some prerequisite is newer. In pattern rules such as <code>%.o: %.c</code>,
+<code>$&lt;</code> is the first prerequisite and <code>$@</code> the target.</p>
+<p>Here each <code>.o</code> depends on its <code>.c</code>, on <code>ft_printf.h</code> and on
+<code>libft/libft.h</code>, so touching a header recompiles the objects that use it.</p>
+</details>
+<details id="g-phony">
+<summary><code>.PHONY</code></summary>
+<p>Marks targets that are not files, such as <code>all</code> or <code>clean</code>. Without it, if
+someone creates a file called <code>clean</code>, <code>make clean</code> would say it is already
+done and would not delete anything.</p>
+<p>The Makefile also marks <code>libft</code>: it is a phony target that always runs
+<code>$(MAKE) -C libft</code>, and it is libft's Makefile that decides whether it has anything to
+recompile.</p>
+</details>
+<details id="g-relink">
+<summary>Relink</summary>
+<p>Linking again (or rebuilding the library) when nothing has changed. At 42 it is checked by
+running <code>make</code> twice: the second time must neither recompile nor rebuild the
+<code>.a</code>.</p>
+<p>With this Makefile the second time it only goes into <code>libft/</code>, which answers “Nothing
+to be done for 'all'”, and <code>libftprintf.a</code> is not touched. The repo's tester checks it
+(“make otra vez no recompila nada”).</p>
+</details>
+<details id="g-norma">
+<summary>The Norm and norminette</summary>
+<p>The Norm is the mandatory style for C at 42: at most 25 lines per function, 5 functions per
+file, 4 parameters and 5 variables per function, no <code>for</code>, <code>switch</code> or
+<code>do while</code>, tabs for indentation and the 42 header in every file.
+<code>norminette</code> is the program that checks it.</p>
+<p>In ft_printf all 50 files pass, libft included. The Norm explains part of the design: the split
+into four <code>.c</code> files and why <code>ft_conv</code> is a chain of <code>if</code>s.</p>
+</details>
+</div>
+
+<div class="card" id="variadicas">
+<h2><span class="ex">va_*</span>Variadic functions</h2>
+<div class="meta"><span>Submit: <b>ft_printf.c</b>, <b>ft_printf.h</b></span><span>Allowed: <b>va_start, va_arg, va_copy, va_end, write</b></span></div>
+<p>The prototype is set by the subject: <code>int ft_printf(char const *, ...);</code>. The three
+dots say “after <code>format</code> come as many arguments as you like, of whatever type you
+like”. The user's main loop:</p>
+<pre><code>int	ft_printf(const char *format, ...)
+{
+	va_list	ap;
+	int		count;
+	int		ret;
+
+	if (!format)
+		return (-1);
+	va_start(ap, format);
+	count = 0;
+	while (*format)
+	{
+		if (*format == '%' &amp;&amp; *(format + 1))
+			ret = ft_conv(*(++format), &amp;ap);
+		else
+			ret = ft_print_char(*format);
+		if (ret &lt; 0)
+		{
+			va_end(ap);
+			return (-1);
+		}
+		count += ret;
+		format++;
+	}
+	va_end(ap);
+	return (count);
+}</code></pre>
+<p>The four pieces of <code>&lt;stdarg.h&gt;</code>:</p>
+<ul>
+  <li><code>va_list ap</code> — the “cursor” over the unnamed arguments.</li>
+  <li><code>va_start(ap, format)</code> — places it right after the last named
+  parameter. That is why a <a href="#g-variadica">variadic</a> function needs at least one.</li>
+  <li><code>va_arg(ap, tipo)</code> — returns the next argument, interpreting it as
+  <code>tipo</code>, and advances. Nobody checks that the type is right: the <a href="#g-formato">format</a> says what it is.</li>
+  <li><code>va_end(ap)</code> — closes the traversal. Here it is called at both exits: the normal
+  one and the error one.</li>
+</ul>
+<p>A fine point: <code>ap</code> is passed to <code>ft_conv</code> as <code>&amp;ap</code>
+(a <code>va_list *</code>). That way each <a href="#g-va"><code>va_arg</code></a> done by the helper function advances the
+same cursor that <code>ft_printf</code> sees. Passing the <code>va_list</code> by value and carrying
+on using it afterwards in the calling function is not portable.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That in C arguments carry no type
+label: only bytes travel in the call, and it is the format that says how to read them.
+If you write <code>%d</code> and pass a <code>double</code>, <code>va_arg</code> will read garbage
+without complaining — which is why the compiler warns with <code>-Wformat</code> for the real
+printf, but not for yours (unless you mark it with <code>__attribute__((format))</code>). The <em><a href="#g-promocion">default argument promotions</a></em> also show up: in the variadic
+part of a call, every <code>char</code> and <code>short</code> becomes
+<code>int</code>, and every <code>float</code> becomes <code>double</code>. That is why
+<code>%c</code> is read with <code>va_arg(*ap, int)</code> and not with <code>char</code>: the
+<code>char</code> never arrives as a <code>char</code>.</div>
+</div>
+
+<div class="card" id="despacho">
+<h2><span class="ex">cspdiuxX%</span>Dispatching by conversion</h2>
+<div class="meta"><span>Submit: <b>ft_printf.c</b></span><span>Allowed: <b>va_arg</b></span></div>
+<pre><code>static int	ft_conv(char c, va_list *ap)
+{
+	if (c == 'c')
+		return (ft_print_char(va_arg(*ap, int)));
+	if (c == 's')
+		return (ft_print_str(va_arg(*ap, char *)));
+	if (c == 'p')
+		return (ft_print_ptr(va_arg(*ap, void *)));
+	if (c == 'd' || c == 'i')
+		return (ft_print_nbr(va_arg(*ap, int)));
+	if (c == 'u')
+		return (ft_print_unsigned(va_arg(*ap, unsigned int)));
+	if (c == 'x')
+		return (ft_print_hex(va_arg(*ap, unsigned int), 0));
+	if (c == 'X')
+		return (ft_print_hex(va_arg(*ap, unsigned int), 1));
+	if (c == '%')
+		return (ft_print_char('%'));
+	return (-1);
+}</code></pre>
+<p>Each letter decides two things at once: <em>with what type</em> the argument is taken out and
+<em>which function</em> prints it.</p>
+<table>
+  <tr><th>Conversion</th><th>va_arg</th><th>Prints with</th></tr>
+  <tr><td><code>%c</code></td><td><code>int</code></td><td><code>ft_print_char</code></td></tr>
+  <tr><td><code>%s</code></td><td><code>char *</code></td><td><code>ft_print_str</code></td></tr>
+  <tr><td><code>%p</code></td><td><code>void *</code></td><td><code>ft_print_ptr</code></td></tr>
+  <tr><td><code>%d</code> <code>%i</code></td><td><code>int</code></td><td><code>ft_print_nbr</code></td></tr>
+  <tr><td><code>%u</code></td><td><code>unsigned int</code></td><td><code>ft_print_unsigned</code></td></tr>
+  <tr><td><code>%x</code> <code>%X</code></td><td><code>unsigned int</code></td><td><code>ft_print_hex</code> (lowercase / uppercase)</td></tr>
+  <tr><td><code>%%</code></td><td>— (consumes no argument)</td><td><code>ft_print_char('%')</code></td></tr>
+</table>
+<p>Notice that <code>%%</code> does not call <a href="#g-va"><code>va_arg</code></a>: if it did, it would shift all
+the following arguments by one position.</p>
+<p>Watch out for two cases outside the subject. An unknown letter (<code>%k</code>) makes
+<code>ft_conv</code> return <code>-1</code> and <code>ft_printf</code> stops there, returning
+<code>-1</code>, with everything before it already written. And a lone <code>%</code> at the end of
+the string does not go into the conversion branch (because of the <code>*(format + 1)</code> check)
+and is printed as is: <code>ft_printf("abc%")</code> writes <code>abc%</code> and returns 4, while <a href="#g-glibc">glibc</a>
+returns <code>-1</code>. Both situations are <a href="#g-indefinido">undefined behaviour</a> in the standard, so
+there is no “correct” answer, but it is worth knowing what your version does in case it comes up
+in the evaluation.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — To separate the <em>parsing</em> of the
+<a href="#g-formato">format</a> from the <em>printing</em>: the main loop knows nothing about numbers or strings, it only
+<a href="#g-despachador">hands out work</a>. This is the “extensible structure” the subject asks for: adding a conversion means
+adding one line here and one function. It also makes clear that the type of each argument is a
+contract between whoever writes the format and whoever reads it, with no safety net.</div>
+</div>
+
+<div class="card" id="retorno">
+<h2><span class="ex">return</span>The return value</h2>
+<div class="meta"><span>Submit: <b>ft_printf.c</b></span><span>Allowed: <b>write</b></span></div>
+<p><code>printf</code> returns the number of characters written, or a negative value if something
+fails. The user solves it with a single rule for all the printing functions: <em>each one
+returns how many characters it has written, or <code>-1</code> if <a href="#g-write"><code>write</code></a> has failed</em>.
+The loop just adds them up:</p>
+<pre><code>		if (ret &lt; 0)
+		{
+			va_end(ap);
+			return (-1);
+		}
+		count += ret;</code></pre>
+<p>That is why <code>ft_print_char</code> and <code>ft_print_str</code> directly return what
+<code>write</code> returns (a <code>ssize_t</code>), and the number functions return the
+length of the string they print. <code>%p</code> adds the two characters of
+<code>0x</code> by hand (see below).</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That the return value is as much part
+of the interface as what appears on screen, and that errors must be propagated upwards
+instead of ignored. <code>write</code> can fail (for example, if you close stdout
+with <code>./a.out &gt;&amp;-</code>) and a serious printf has to find out. Defining a common
+contract for all the helper functions is what lets the counting fit in two
+lines.</div>
+</div>
+
+<div class="card" id="chars">
+<h2><span class="ex">%c %s %%</span>Characters and strings</h2>
+<div class="meta"><span>Submit: <b>ft_print_chars.c</b></span><span>Allowed: <b>write, free</b> (+ libft: <b>ft_strlen</b>)</span></div>
+<pre><code>ssize_t	ft_print_char(int c)
+{
+	unsigned char	chr;
+
+	chr = (unsigned char) c;
+	return (write(1, &amp;chr, 1));
+}
+
+ssize_t	ft_print_str(char *str)
+{
+	if (!str)
+		str = "(null)";
+	return (write(1, str, ft_strlen(str)));
+}</code></pre>
+<p><code>ft_print_char</code> receives an <code>int</code> (because of <a href="#g-promocion">promotion</a>) and <a href="#g-cast">converts it to</a>
+<code>unsigned char</code> before writing, which is exactly what the real printf does with
+<code>%c</code>. The string is written in one go using its length, not character by character.</p>
+<p><code>printf("%s", NULL)</code> is <a href="#g-indefinido">undefined behaviour</a> according to the standard, but <a href="#g-glibc">glibc</a>
+prints <code>(null)</code> and testers compare against it; the user reproduces that result.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That “imitating printf” means imitating
+a specific implementation (here, glibc on Linux) even in cases the standard leaves
+open. And that the conversion to <code>unsigned char</code> is not decorative: that is how exactly
+one byte with the value the caller asked for gets passed to
+<a href="#g-write"><code>write</code></a>.</div>
+</div>
+
+<div class="card" id="numeros">
+<h2><span class="ex">%d %i %u</span>Base 10 numbers</h2>
+<div class="meta"><span>Submit: <b>ft_print_nbrs.c</b>, <b>ft_print_chars.c</b></span><span>Allowed: <b>malloc, free</b> (+ libft: <b>ft_itoa</b>, <b>ft_itoa_base</b>)</span></div>
+<pre><code>int	ft_print_nbr(int n)
+{
+	return (ft_print_free(ft_itoa(n)));
+}
+
+int	ft_print_unsigned(unsigned int n)
+{
+	return (ft_print_free(ft_itoa_base(n, "0123456789", 10, 0)));
+}</code></pre>
+<p>Instead of rewriting <code>putnbr</code>, the user reuses their libft: it turns the number
+into a string allocated with <a href="#g-heap"><code>malloc</code></a> and prints it. To avoid repeating the
+“print and free” everywhere, everything goes through a single helper:</p>
+<pre><code>int	ft_print_free(char *str)
+{
+	int	ret;
+
+	if (!str)
+		return (-1);
+	ret = ft_print_str(str);
+	free(str);
+	return (ret);
+}</code></pre>
+<p>If <code>malloc</code> failed, the string is <a href="#g-null"><code>NULL</code></a> and <code>-1</code> is returned.
+Otherwise, it is printed and <em>always</em> freed, whether the <a href="#g-write"><code>write</code></a> went well or not. It is the
+only <code>free</code> in the project, and that is why there is no way to leave a <a href="#g-fuga">leak</a> along an error
+path.</p>
+<p><code>%d</code> and <code>%i</code> use <code>ft_itoa</code>, which already handles <a href="#g-signo">the sign</a> and
+<code>INT_MIN</code>. <code>%u</code> uses <code>ft_itoa_base</code>, a function from the piscine
+(C07) adapted to <code>unsigned long</code> and added to this repo's libft:</p>
+<pre><code>char	*ft_itoa_base(unsigned long n, char *base, int b, int d)
+{
+	char	*r;
+	int		dd;
+
+	if (n / b != 0)
+		r = ft_itoa_base(n / b, base, b, d + 1);
+	else
+	{
+		r = (char *)malloc(sizeof(char) * (d + 2));
+		r = ft_char_init(r, d + 1);
+	}
+	if (!r)
+		return (NULL);
+	dd = ft_strlen(r);
+	r[dd - 1 - d] = base[n % b];
+	return (r);
+}</code></pre>
+<p>The parameter <code>d</code> counts the depth. The deepest call (the one for the most
+significant digit) already knows how many digits there are in total, <code>d + 1</code>, and
+allocates the string just once, filled with <code>'0'</code> by <code>ft_char_init</code>. Then, on
+the way back from the <a href="#g-recursion">recursion</a>, each level writes its digit (<code>n % b</code>) in its position, counting
+from the end.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — To reuse instead of rewriting:
+that is what libft is for. In exchange a new responsibility appears, because each printed
+number costs a <code>malloc</code> and someone has to free it; centralising the
+<code>free</code> in a single place is the way to not have to think about it in every
+conversion. And it revisits the digit decomposition from C 00: recursion once again reverses the
+“last digit to first” order for free, this time in any <a href="#g-base">base</a>.</div>
+</div>
+
+<div class="card" id="hex">
+<h2><span class="ex">%x %X %p</span>Hexadecimal and pointers</h2>
+<div class="meta"><span>Submit: <b>ft_print_hex.c</b></span><span>Allowed: <b>write, malloc, free</b> (+ libft: <b>ft_itoa_base</b>)</span></div>
+<pre><code>int	ft_print_hex(unsigned long n, int upper)
+{
+	char	*hex;
+
+	if (upper)
+		hex = "0123456789ABCDEF";
+	else
+		hex = "0123456789abcdef";
+	return (ft_print_free(ft_itoa_base(n, hex, 16, 0)));
+}
+
+/* "0x" + the address in hex; NULL prints as "(nil)", like in glibc. */
+int	ft_print_ptr(void *p)
+{
+	int	ret;
+
+	if (!p)
+		return (ft_print_str("(nil)"));
+	if (ft_print_str("0x") &lt; 0)
+		return (-1);
+	ret = ft_print_hex((unsigned long)p, 0);
+	if (ret &lt; 0)
+		return (-1);
+	return (ret + 2);
+}</code></pre>
+<p>The <a href="#g-base">base</a> is not a number but a <em>string of symbols</em>: the digit <code>k</code> is
+written as <code>base[k]</code>. Switching from lowercase to uppercase means switching strings; the
+same <code>ft_itoa_base</code> works for base 10 and base 16.</p>
+<p><code>ft_print_hex</code> receives an <code>unsigned long</code> even though <code>%x</code> takes out an
+<code>unsigned int</code>: this is so that <code>%p</code> can reuse it. On <a href="#g-tamanos">64-bit</a> Linux
+an address takes 8 bytes and does not fit in a 4-byte <code>unsigned int</code>; the
+<code>unsigned int</code> from <code>%x</code> <a href="#g-cast">is widened</a> without loss when passed. So, with
+<code>-1</code> you get <code>ffffffff</code> (the <code>int</code> reinterpreted as
+<code>unsigned int</code>), not <code>ffffffffffffffff</code>.</p>
+<p>For a <a href="#g-puntero">pointer</a> that is <a href="#g-null"><code>NULL</code></a> the user prints <code>(nil)</code>, which is what
+<a href="#g-glibc">glibc</a> does. Careful: this is specific to glibc; the macOS printf prints
+<code>0x0</code>. If the evaluator tests on another system, the expected result changes.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That a pointer is, in the end, a number
+— an address — and that printing it means printing that number in base 16. Along the way it forces
+you to think about sizes: <code>int</code>, <code>unsigned int</code> and <code>unsigned long</code>
+are not interchangeable, and choosing the parameter's type (here, the widest) is what allows a
+single function to serve two conversions. And that “<a href="#g-hex">hexadecimal</a>” is nothing special: any
+base is a table of symbols plus successive divisions.</div>
+</div>
+
+<div class="card" id="makefile">
+<h2><span class="ex">make</span>The Makefile and libft</h2>
+<div class="meta"><span>Submit: <b>Makefile</b>, <b>libft/</b></span><span>Allowed: <b>ar</b> (libtool forbidden)</span></div>
+<pre><code>NAME	= libftprintf.a
+
+LIBFT_DIR	= libft
+LIBFT	= $(LIBFT_DIR)/libft.a
+
+SRCS	= ft_printf.c ft_print_chars.c ft_print_nbrs.c ft_print_hex.c
+OBJS	= $(SRCS:.c=.o)
+
+all: libft $(NAME)
+
+libft:
+	$(MAKE) -C $(LIBFT_DIR)
+
+$(LIBFT): libft
+
+$(NAME): $(OBJS) $(LIBFT)
+	cp $(LIBFT) $(NAME)
+	ar rcs $(NAME) $(OBJS)
+
+%.o: %.c ft_printf.h $(LIBFT_DIR)/libft.h
+	$(CC) $(CFLAGS) -c $&lt; -o $@</code></pre>
+<p>The subject says that, if you use your libft, you must copy it into a <code>libft/</code> directory with
+its own <a href="#g-makefile">Makefile</a>, and that the project's Makefile must compile it first. That is what the phony
+(<a href="#g-phony"><code>.PHONY</code></a>) rule <code>libft</code> does: it delegates with <code>$(MAKE) -C libft</code>, and it is libft
+that decides whether it has anything to recompile.</p>
+<p>The trick is in the <code>$(NAME)</code> rule: it copies <code>libft.a</code> under the name
+<code>libftprintf.a</code> and then <code>ar rcs</code> <em>adds</em> the ft_printf <a href="#g-objeto">objects</a> to it.
+Since a <code>.a</code> is nothing more than an archive of <code>.o</code> files, the result is
+a single <a href="#g-libreria">library</a> with everything inside, and whoever uses it links with just <code>-lftprintf</code>. Without
+this, <code>ft_print_str</code> would call an <code>ft_strlen</code> that is not in
+<code>libftprintf.a</code> and linking would fail.</p>
+<p>The <code>.o</code> files also depend on the two headers, so touching
+<code>ft_printf.h</code> or <code>libft.h</code> recompiles what is needed. Running
+<code>make</code> twice in a row only goes back into <code>libft/</code> (which answers
+“Nothing to be done”) and does not <a href="#g-relink">relink</a>. <code>clean</code> and <code>fclean</code> also delegate to
+libft.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That a static library is a
+container of objects that can be extended, and that dependencies between projects are resolved
+with Makefiles that call one another (<code>make -C</code>), each responsible for its own part.
+It is the first time libft stops being an isolated project and becomes a piece that another
+project consumes, which is what it exists for.</div>
+</div>
+
+<div class="card" id="preguntas">
+<h2><span class="ex">?</span>Likely questions in the evaluation</h2>
+<p>What your evaluator is likely to ask, with a short answer and a link to the section
+where it is explained in depth. They are grouped into: variable arguments, edge cases, memory and
+errors, and Makefile and Norm. Before looking at the answer, try answering yourself.</p>
+
+<h3>Variable arguments</h3>
+<details id="q-cuantos">
+<summary>How does <code>ft_printf</code> know how many arguments it is given?</summary>
+<p>It doesn't: the format says so. Each conversion, except <code>%%</code>, consumes one argument
+with <code>va_arg</code>. If the format asks for more than were passed, garbage is read, and nobody
+checks it. → <a href="#variadicas">va_*</a></p>
+</details>
+<details id="q-char-int">
+<summary>Why is <code>%c</code> read with <code>va_arg(*ap, int)</code> and not with <code>char</code>?</summary>
+<p>Because of the default promotions: in the <code>...</code> part of a call, a
+<code>char</code> arrives converted to <code>int</code>. Asking for a <code>char</code> would be
+reading a type that is not there. Then <code>ft_print_char</code> converts it to <code>unsigned
+char</code> and writes that byte. → <a href="#variadicas">va_*</a>, <a href="#chars">%c %s %%</a></p>
+</details>
+<details id="q-ap">
+<summary>Why do you pass <code>&amp;ap</code> to <code>ft_conv</code> instead of <code>ap</code>?</summary>
+<p>So that the <code>va_arg</code> done by <code>ft_conv</code> advances the same cursor that
+<code>ft_printf</code> uses. If it is passed by value, the standard does not guarantee what state
+<code>ap</code> is left in within the calling function after the other one has used it. → <a href="#variadicas">va_*</a></p>
+</details>
+<details id="q-hex-long">
+<summary>Why does <code>ft_print_hex</code> receive an <code>unsigned long</code> if <code>%x</code> is <code>unsigned int</code>?</summary>
+<p>To reuse it for <code>%p</code>: an address takes 8 bytes on 64-bit Linux and does not
+fit in a 4-byte <code>unsigned int</code>. The <code>unsigned int</code> from <code>%x</code> is
+widened without changing its value, so <code>%x</code> of −1 still gives <code>ffffffff</code>.
+→ <a href="#hex">%x %X %p</a></p>
+</details>
+
+<h3>Edge cases</h3>
+<details id="q-null">
+<summary>What do you print for <code>%s</code> and <code>%p</code> with <code>NULL</code>?</summary>
+<p><code>(null)</code> and <code>(nil)</code>, like glibc. The standard does not define it: on macOS
+the null pointer comes out as <code>0x0</code>, so if the evaluator compares on a Mac they will see
+something else.
+→ <a href="#chars">%c %s %%</a>, <a href="#hex">%x %X %p</a></p>
+</details>
+<details id="q-limites">
+<summary>What comes out with <code>INT_MIN</code>, and with −1 in <code>%u</code> and <code>%x</code>?</summary>
+<p><code>-2147483648</code>, <code>4294967295</code> and <code>ffffffff</code>. With
+<code>INT_MIN</code> the danger is doing <code>-n</code>, which overflows; the <code>ft_itoa</code>
+in this libft never does it: it writes each digit as <code>-(n % 10)</code>.
+→ <a href="#numeros">%d %i %u</a></p>
+</details>
+<details id="q-raros">
+<summary>What happens with <code>ft_printf("abc%")</code> or with <code>%k</code>?</summary>
+<p>They are undefined behaviour in printf. With <code>"abc%"</code> it prints
+<code>abc%</code> and returns 4 (glibc writes <code>abc</code> and returns −1). With
+<code>%k</code>, <code>ft_conv</code> returns −1 and <code>ft_printf</code> stops there, returning
+−1, with everything before it already written. → <a href="#despacho">dispatch</a></p>
+</details>
+<details id="q-bonus">
+<summary>Did you do the bonus? What does it do with <code>%-5d</code>?</summary>
+<p>No: there is no <code>bonus</code> rule and no flags. The <code>-</code> is taken as an unknown
+conversion: <code>ft_printf("[%-5d]", 42)</code> writes <code>[</code> and returns −1. The repo's
+tester runs the 113 bonus cases for information and they all fail, without counting as a failure.
+→ <a href="#despacho">dispatch</a></p>
+</details>
+
+<h3>Memory and errors</h3>
+<details id="q-retorno">
+<summary>What does <code>ft_printf</code> return and when does it return −1?</summary>
+<p>The number of characters written. −1 if the format is <code>NULL</code>, if a
+<code>write</code> fails (for example with stdout closed, <code>./a.out &gt;&amp;-</code>), if
+a <code>malloc</code> fails while converting a number, or with an unknown conversion. Each printing
+function returns what it wrote or −1, and the loop just adds them up. → <a href="#retorno">return</a></p>
+</details>
+<details id="q-leaks">
+<summary>Are there leaks? What happens if a <code>malloc</code> fails?</summary>
+<p>No. Each number is turned into an allocated string and <code>ft_print_free</code> always frees
+it after printing it, whether the <code>write</code> went well or not. If the
+<code>malloc</code> fails, the string is <code>NULL</code>, nothing is printed and −1 is returned.
+The tester makes a <code>malloc</code> fail at every possible point (6 cases, all OK) and valgrind
+finishes with 0 bytes in use. → <a href="#numeros">%d %i %u</a></p>
+</details>
+<details id="q-buffer">
+<summary>Why don't you use a buffer, like the real printf?</summary>
+<p>Because the subject forbids managing the buffer of the original printf: each piece goes straight
+out with <code>write</code>. It is slower (more system calls) but simpler, and the output is never
+held back. → <a href="#g-buffer">output buffer</a></p>
+</details>
+
+<h3>Makefile and Norm</h3>
+<details id="q-libft">
+<summary>How does libft get into <code>libftprintf.a</code>?</summary>
+<p>The <code>$(NAME)</code> rule copies <code>libft/libft.a</code> under the name
+<code>libftprintf.a</code> and then <code>ar rcs</code> adds the ft_printf objects to it. You end
+up with a single library with everything, and whoever uses it only links with <code>-lftprintf</code>. Without that,
+<code>ft_strlen</code> or <code>ft_itoa</code> would be missing at link time. → <a href="#makefile">make</a></p>
+</details>
+<details id="q-relink">
+<summary>Does it relink? Run <code>make</code> twice.</summary>
+<p>No. The second time only <code>make -C libft</code> runs (the <code>libft</code> rule is
+<code>.PHONY</code>), which answers “Nothing to be done for 'all'”, and the library is not rebuilt.
+Touching <code>ft_printf.h</code> does recompile the objects, because it is a prerequisite of the
+<code>%.o</code> rule. → <a href="#makefile">make</a></p>
+</details>
+<details id="q-extender">
+<summary>If you are asked to add a new conversion, what do you touch?</summary>
+<p>One more <code>if</code> in <code>ft_conv</code>, with its <code>va_arg</code> of the right type, and
+a printing function that returns the amount written or −1. The <code>ft_printf</code> loop and the
+return value calculation do not change. Watch out for the Norm: <code>ft_conv</code> cannot go over
+25 lines. → <a href="#despacho">dispatch</a></p>
+</details>
+</div>
+
+<footer>42.zenidx.com — ft_printf · <a href="../M1/101_get_next_line.html">continue with get_next_line →</a></footer>
+</div>
+<script src="../../../toc.js?v=20261226" defer></script>
+</body>
+</html>

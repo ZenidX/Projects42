@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ft_transcendence — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../../index.html">Home</a>
+      <a href="../../index.html#piscine">Piscine</a>
+      <a href="../../index.html#cursus" class="active">Cursus</a>
+      <a href="../../outercore.html">Outer core</a>
+      <a href="../../galaxia.html">Galaxy</a>
+      <a href="../../zen.html">Zen system</a>
+      <a class="lang" href="../../../cursus/M6/600_ft_transcendence.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>Cursus — ft_transcendence <span class="tag pend">pending</span></h1>
+<p class="sub">The last project of the common core (rank 06): a complete web application
+—frontend, backend and database— built by a team of 4 or 5 people, around an idea
+chosen by the team itself and a system of modules that you have to add up to 14 points.
+This page describes <strong>version 21.2</strong> of the subject, the most recent one that
+could be found.</p>
+
+<ul class="toc">
+  <li><a href="#pide">What it asks for</a></li>
+  <li><a href="#equipo">The team and its roles</a></li>
+  <li><a href="#obligatorio">The mandatory part</a></li>
+  <li><a href="#modulos">How modules work</a></li>
+  <li><a href="#web">Web</a></li>
+  <li><a href="#a11y">Accessibility and i18n</a></li>
+  <li><a href="#usuarios">User management</a></li>
+  <li><a href="#ia">Artificial intelligence</a></li>
+  <li><a href="#ciber">Cybersecurity</a></li>
+  <li><a href="#juego">Gaming and user experience</a></li>
+  <li><a href="#devops">DevOps</a></li>
+  <li><a href="#datos">Data and analytics</a></li>
+  <li><a href="#blockchain">Blockchain</a></li>
+  <li><a href="#libre">Modules of choice</a></li>
+  <li><a href="#readme">The README</a></li>
+  <li><a href="#evaluacion">Bonus and evaluation</a></li>
+  <li><a href="#delicados">Pitfalls</a></li>
+  <li><a href="#fuente">Source</a></li>
+</ul>
+
+<div class="trasfondo"><b>From a Pong to “whatever you like”</b> — ft_transcendence has existed
+since the early years of the 42cursus and its subject has changed many times. For a long time
+the project was always the same: a multiplayer Pong in the browser —the Atari game from
+1972, the first big commercial hit in video games— with users, chat and tournaments, and what
+changed from one version to another was the imposed tech stack and the list of modules.
+Version 21 breaks with that: the subtitle of the subject is literally <em>“Surprise.”</em> and
+the team decides the content. Pong remains as just one more example (“if you choose to make a
+Pong, as in the original project…”). What stays is the intention: to bring together in a single
+project everything you have learned —networking, containers, security, databases— and to do it
+the way it is done in a company, with roles, division of work and documentation. It is by far
+the longest project of the common core, and the subject warns that bad decisions at the
+start and lack of coordination cost a lot of time.</div>
+
+<div class="card" id="pide">
+<h2>What it asks for</h2>
+<div class="meta"><span>Rank: <b>06</b></span><span>Stack: <b>free</b> (web: frontend + backend + DB)</span><span>Group: <b>4–5 people</b></span><span>Subject: <b>v21.2</b></span></div>
+<ul>
+  <li>A <b>web application</b> with a frontend, a backend and a database. The idea is yours:
+  the subject suggests examples such as a Pong with tournaments, a real-time collaborative
+  platform, a social network, an online game with matchmaking or a project
+  manager.</li>
+  <li>A fixed <b>mandatory part</b>, in which the whole team has to take part.</li>
+  <li><b>Modules</b> chosen from a list until they add up to <b>14 points</b>
+  (<em>major</em> module = 2, <em>minor</em> = 1).</li>
+  <li>A very thorough <b>README.md</b>, in English, with mandatory sections.</li>
+  <li>Defined and documented team roles.</li>
+</ul>
+<p>The subject also devotes a whole chapter to project ideas with the combination of
+modules that would give the 14 points, grouped into games, social, creative,
+productivity and specialised projects.</p>
+</div>
+
+<div class="card" id="equipo">
+<h2>The team and its roles</h2>
+<p>These roles have to be assigned (with 4 people, someone takes on several):</p>
+<ul>
+  <li><b>Product Owner (PO)</b>: product vision, priorities, maintains the
+  <em>backlog</em>, validates finished work and talks to the evaluators.</li>
+  <li><b>Project Manager / Scrum Master</b>: organises meetings and planning, tracks
+  deadlines and progress, manages risks and blockers.</li>
+  <li><b>Technical Lead / Architect</b>: architecture, choice of technologies, code
+  quality, reviews critical changes.</li>
+  <li><b>Developers</b> (everyone): implement, review code, test and document.</li>
+</ul>
+<p>As a recommendation (not mandatory): regular meetings, a task board (GitHub
+Issues, Trello…), splitting work into small tasks, code reviews, decision notes and a
+communication channel (Discord, Slack…). At the evaluation they will ask how the roles were
+shared out, how the work was organised and divided, how you communicated and what each
+person contributed, and everyone must be able to explain the project.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — The names come from
+<em>Scrum</em>, the agile framework that Ken Schwaber and Jeff Sutherland presented in 1995 and
+that a large part of the industry uses today. The PO decides <em>what</em> gets built, the team
+decides <em>how</em>, and the Scrum Master makes sure the process does not get stuck. Until now,
+group projects at 42 were for two people who split the files between them; with five, without
+someone deciding priorities and someone watching over the architecture, each one ends up
+building their own application.</div>
+</div>
+
+<div class="card" id="obligatorio">
+<h2>The mandatory part</h2>
+<p><b>General requirements</b> (if they are not met, the project is rejected):</p>
+<ul>
+  <li>Web application with a frontend, a backend and a database.</li>
+  <li>Git with clear and meaningful messages; the history must show commits from all
+  members and a real division of the work.</li>
+  <li>Deployment with containers (Docker, Podman or equivalent) and with <b>a single
+  command</b>.</li>
+  <li>Compatible with the latest stable version of Google Chrome, with no JavaScript
+  warnings or errors in the browser console.</li>
+  <li><b>Privacy Policy</b> and <b>Terms of Service</b> pages that are accessible
+  (for example, from the footer) and have real content, not filler. If they are missing or
+  inadequate, the project is rejected.</li>
+  <li><b>Multi-user</b>: several users connected at once, concurrent actions handled
+  properly, real-time updates where relevant and no data corruption or
+  race conditions.</li>
+</ul>
+<p><b>Technical requirements</b>:</p>
+<ul>
+  <li>A clear, <em>responsive</em> frontend, accessible on any device, with whatever
+  framework or styling solution you like (Tailwind, Bootstrap, Material-UI…).</li>
+  <li>Credentials in a local <code>.env</code> ignored by Git, and a
+  <code>.env.example</code>.</li>
+  <li>Database with a clear schema and well-defined relations.</li>
+  <li>Basic user management: secure sign-up and log-in, at least with email
+  and a <b>hashed and salted</b> password. OAuth, 2FA, etc. count as modules.</li>
+  <li>Validation of all forms and inputs on the frontend <b>and</b> on the
+  backend.</li>
+  <li><b>HTTPS</b> on every connection to the backend (browser, scripts, external APIs).
+  Inside the backend (web server ↔ database, between containers) it may be
+  unencrypted.</li>
+</ul>
+<p>The subject also defines what counts as a <em>framework</em>: something with its own
+architecture and conventions, built-in features (routing, state…) and an ecosystem. React, Vue,
+Angular, Svelte or Next.js do; Express, Fastify, NestJS, Django, Flask or Rails also do; jQuery,
+Lodash or Axios do not. React counts as a framework for this purpose even though technically it is
+a library.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — Almost every line is a lesson in
+security or operations. <em>Salted hash</em>: the password is never stored; what is stored is the
+result of a slow derivation function (bcrypt, scrypt, Argon2) applied to the
+password plus a random value that is different for each user, so that two identical passwords do
+not give the same hash and precomputed tables are useless. To illustrate the concept,
+in Python:
+<pre><code>import hashlib, os
+salt = os.urandom(16)
+h = hashlib.scrypt(b"password", salt=salt, n=2**14, r=8, p=1)
+# salt and h are stored; never the password</code></pre>
+<em>Validate on the backend too</em>: the user controls the frontend, so
+any check made only in the browser can be bypassed with a <code>curl</code>.
+<em>HTTPS</em>: the TLS you configured in NGINX for Inception, now in front of a
+real application. <em>A single command</em>: what Inception taught with Docker Compose.
+<em>Race conditions</em>: the same threads and mutex problem from the concurrency
+projects, now between HTTP requests that touch the same database row.</div>
+</div>
+
+<div class="card" id="modulos">
+<h2>How modules work</h2>
+<ul>
+  <li>You need <b>14 points</b>: each <em>major</em> is worth 2 and each <em>minor</em> 1.
+  Modules from any category can be combined.</li>
+  <li>The subject recommends choosing them once the idea is clear, and aiming for more than 14
+  in case one is not validated.</li>
+  <li>There are <b>dependencies</b>: the game modules (AI opponent, tournament, customisation,
+  spectator, 3+ multiplayer, second game) and the statistics one require having a game
+  first; the advanced chat requires the basic chat from the user interaction module;
+  SSR is incompatible with the backend on the ICP blockchain.</li>
+  <li>Each module has to be demonstrated at the evaluation. Only those that work
+  completely count: an incomplete module is worth 0.</li>
+</ul>
+<p>The subject gives an example with the classic Pong: web game (2) + remote players (2) +
+tournament (1) + customisation (1) + standard user management (2) + OAuth (1) +
+front and back frameworks (2) + ORM (1) + AI opponent (2) = 14.</p>
+</div>
+
+<div class="card" id="web">
+<h2><span class="ex">IV.1</span>Web</h2>
+<table>
+<tr><th>Type</th><th>Module</th></tr>
+<tr><td>Major</td><td>Framework on frontend and backend (a full-stack one such as Next.js, Nuxt or SvelteKit counts as both if both of its parts are used)</td></tr>
+<tr><td>Minor</td><td>Framework on the frontend only</td></tr>
+<tr><td>Minor</td><td>Framework on the backend only</td></tr>
+<tr><td>Major</td><td>Real time with WebSockets or similar: updates across clients, connections and disconnections handled properly, efficient broadcasting</td></tr>
+<tr><td>Major</td><td>User interaction: basic chat, profiles and friends system</td></tr>
+<tr><td>Major</td><td>Public API with a secured key, rate limiting, documentation and at least 5 endpoints (GET, POST, PUT, DELETE…)</td></tr>
+<tr><td>Minor</td><td>ORM for the database</td></tr>
+<tr><td>Minor</td><td>Notifications for every creation, update and deletion</td></tr>
+<tr><td>Minor</td><td>Real-time collaborative features (shared workspaces, live editing, drawing…)</td></tr>
+<tr><td>Minor</td><td>Server-Side Rendering (SSR)</td></tr>
+<tr><td>Minor</td><td>Progressive Web App (PWA) with offline mode and installable</td></tr>
+<tr><td>Minor</td><td>Custom design system: palette, typography, icons and at least 10 reusable components</td></tr>
+<tr><td>Minor</td><td>Advanced search with filters, sorting and pagination</td></tr>
+<tr><td>Minor</td><td>File upload and management: several types, client and server validation, storage with access control, preview, progress and deletion</td></tr>
+</table>
+<p>The subject does not make clear whether the “framework on front and back” major can be added to
+the two separate framework minors; logically it cannot, but this is not confirmed.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — The HTTP request-response model
+does not work for a chat or a game: the server cannot notify the client unless the client asks.
+<em>WebSocket</em> (RFC 6455, 2011) solves that by opening a permanent two-way channel
+over the same TCP connection, after an HTTP <em>handshake</em>. It is the good old multi-client
+socket server, brought to the browser. The ORM translates tables into objects; the public API
+with <em>rate limiting</em> forces you to think about who calls it and how many times.</div>
+</div>
+
+<div class="card" id="a11y">
+<h2><span class="ex">IV.2</span>Accessibility and internationalisation</h2>
+<table>
+<tr><th>Type</th><th>Module</th></tr>
+<tr><td>Major</td><td>Complete accessibility according to WCAG 2.1 AA: screen reader, keyboard navigation and assistive technologies</td></tr>
+<tr><td>Minor</td><td>Multiple languages (at least 3): i18n system, complete translations, language switcher and all text translatable</td></tr>
+<tr><td>Minor</td><td>Right-to-left languages (Arabic, Hebrew…), with the whole layout mirrored, not just the text direction</td></tr>
+<tr><td>Minor</td><td>At least 2 additional browsers (Firefox, Safari, Edge…), tested and with limitations documented</td></tr>
+</table>
+<div class="trasfondo"><b>What it forces you to learn</b> — The <em>WCAG</em> (Web Content
+Accessibility Guidelines) are the W3C standard for web accessibility; 2.1 dates from 2018
+and level AA is what laws usually require, such as the European accessibility directive.
+Meeting them means semantic HTML, sufficient contrast, visible focus and everything working
+without a mouse. Internationalisation teaches you never to write visible text directly
+in the code, but a key that gets translated.</div>
+</div>
+
+<div class="card" id="usuarios">
+<h2><span class="ex">IV.3</span>User management</h2>
+<table>
+<tr><th>Type</th><th>Module</th></tr>
+<tr><td>Major</td><td>Standard management: edit profile, avatar (with a default one), friends with online status and a profile page</td></tr>
+<tr><td>Minor</td><td>Match statistics and history: wins, losses, level, achievements, leaderboard (requires a game)</td></tr>
+<tr><td>Minor</td><td>Remote authentication with OAuth 2.0 (Google, GitHub, 42…)</td></tr>
+<tr><td>Major</td><td>Advanced permissions: user CRUD, roles (admin, user, guest, moderator…) and different views depending on the role</td></tr>
+<tr><td>Major</td><td>Organisations: create, edit and delete, add and remove users, and actions within an organisation</td></tr>
+<tr><td>Minor</td><td>Complete two-factor authentication (2FA)</td></tr>
+<tr><td>Minor</td><td>User activity analytics dashboard</td></tr>
+</table>
+<div class="trasfondo"><b>What it forces you to learn</b> — <em>OAuth 2.0</em> (RFC 6749,
+2012) is the protocol behind “Sign in with Google”: your application never sees the
+user's password, only a code that it exchanges for a token. The 42 intra itself offers
+OAuth, and it was the way to log in on older versions of the project. The typical 2FA is
+<em>TOTP</em> (RFC 6238): a shared secret and the current time generate a six-digit
+code that changes every 30 seconds. Role-based permissions are the access control that in
+Born2beroot was done with groups and <code>sudo</code>, now inside the application.</div>
+</div>
+
+<div class="card" id="ia">
+<h2><span class="ex">IV.4</span>Artificial intelligence</h2>
+<table>
+<tr><th>Type</th><th>Module</th></tr>
+<tr><td>Major</td><td>AI-controlled opponent: able to win sometimes, imitating a human (not perfect play) and using the customisation options if there are any (requires a game)</td></tr>
+<tr><td>Major</td><td>Complete RAG system over a large dataset</td></tr>
+<tr><td>Major</td><td>LLM interface: generate text or images, streaming responses, error handling and rate limiting</td></tr>
+<tr><td>Major</td><td>Machine learning recommendations (collaborative or content-based filtering) that improve over time</td></tr>
+<tr><td>Minor</td><td>Automatic content moderation</td></tr>
+<tr><td>Minor</td><td>Voice (recognition or synthesis) for accessibility or interaction</td></tr>
+<tr><td>Minor</td><td>Sentiment analysis of user content</td></tr>
+<tr><td>Minor</td><td>Image recognition and tagging</td></tr>
+</table>
+<div class="trasfondo"><b>What it forces you to learn</b> — RAG (<em>Retrieval-Augmented
+Generation</em>, proposed by Lewis and others in 2020) is the same thing you work on in the
+rank 04 project “RAG against the machine”: first find the relevant fragments and
+give them to the model as context. The AI opponent has a curious requirement: it must not play
+perfectly. In a Pong, computing where the ball will arrive is easy; the hard part is making the
+opponent miss in a believable way (reaction time, prediction error), which is what
+commercial games do.</div>
+</div>
+
+<div class="card" id="ciber">
+<h2><span class="ex">IV.5</span>Cybersecurity</h2>
+<table>
+<tr><th>Type</th><th>Module</th></tr>
+<tr><td>Major</td><td>Hardened WAF/ModSecurity + HashiCorp Vault for secrets (API keys, credentials, environment variables), encrypted and isolated</td></tr>
+</table>
+<div class="trasfondo"><b>What it forces you to learn</b> — A WAF (<em>Web Application
+Firewall</em>) inspects HTTP requests before they reach the application and blocks
+known attack patterns (SQL injection, XSS…); ModSecurity is the open source
+classic and usually runs as an NGINX or Apache module. Vault goes one step further than the
+mandatory <code>.env</code>: secrets do not live in files, but in a service that
+hands them out encrypted and under access control.</div>
+</div>
+
+<div class="card" id="juego">
+<h2><span class="ex">IV.6</span>Gaming and user experience</h2>
+<table>
+<tr><th>Type</th><th>Module</th></tr>
+<tr><td>Major</td><td>Complete web game between users (Pong, chess, tic-tac-toe, cards…), with live matches, clear rules and win conditions; 2D or 3D</td></tr>
+<tr><td>Major</td><td>Remote players: two computers in the same match in real time, with latency, disconnections and reconnection handled properly</td></tr>
+<tr><td>Major</td><td>Multiplayer for three or more players, synchronised and fair (requires a game)</td></tr>
+<tr><td>Major</td><td>A second game, with history and matchmaking (requires the first one)</td></tr>
+<tr><td>Major</td><td>Advanced 3D graphics with Three.js, Babylon.js or similar</td></tr>
+<tr><td>Minor</td><td>Advanced chat: block users, invite to games from the chat, tournament notifications, profiles from the chat, history, “typing…” and read receipts (requires the basic chat; invitations and notifications also require a game)</td></tr>
+<tr><td>Minor</td><td>Tournaments: bracket, matchmaking and registration (requires a game)</td></tr>
+<tr><td>Minor</td><td>Game customisation: power-ups, maps or themes, settings, with default options (requires a game)</td></tr>
+<tr><td>Minor</td><td>Persistent gamification: at least 3 of achievements, badges, leaderboards, XP/levels, daily challenges or rewards</td></tr>
+<tr><td>Minor</td><td>Real-time spectator mode (requires a game)</td></tr>
+</table>
+<div class="trasfondo"><b>What it forces you to learn</b> — The central problem of networked
+games: two players see the same match with tens of milliseconds of delay between them.
+The usual solution is an <em>authoritative server</em> —the server computes the state and
+the clients only send their inputs and draw what they receive— so that nobody can
+cheat by modifying their browser; prediction and interpolation techniques are added on top
+so the delay goes unnoticed. It is the direct legacy of the Pong of earlier
+versions, which required exactly this.</div>
+</div>
+
+<div class="card" id="devops">
+<h2><span class="ex">IV.7</span>DevOps</h2>
+<table>
+<tr><th>Type</th><th>Module</th></tr>
+<tr><td>Major</td><td>Log management with ELK: Elasticsearch to store and index, Logstash to collect and transform, Kibana to visualise; retention, archiving and secure access</td></tr>
+<tr><td>Major</td><td>Monitoring with Prometheus and Grafana: metrics, exporters, custom dashboards, alerts and secure access</td></tr>
+<tr><td>Major</td><td>Backend as loosely coupled microservices, each with one responsibility, communicating via REST or message queues</td></tr>
+<tr><td>Minor</td><td>Status page and health checks, with automated backups and a disaster recovery procedure</td></tr>
+</table>
+<div class="trasfondo"><b>What it forces you to learn</b> — That an application in production
+has to be observable: logs to know what happened, metrics to know how it is doing. Prometheus
+was born at SoundCloud in 2012 and works the opposite way to what you would expect: you do not
+send it metrics, it <em>collects</em> them periodically from each service. Microservices take to
+the extreme Inception's idea of one container per service, with its cost: every call between
+services can fail.</div>
+</div>
+
+<div class="card" id="datos">
+<h2><span class="ex">IV.8</span>Data and analytics</h2>
+<table>
+<tr><th>Type</th><th>Module</th></tr>
+<tr><td>Major</td><td>Analytics dashboard with interactive charts, real-time data, export (PDF, CSV…) and date filters</td></tr>
+<tr><td>Minor</td><td>Data export and import (JSON, CSV, XML…) with validation and bulk operations</td></tr>
+<tr><td>Minor</td><td>GDPR compliance: request your own data, delete it with confirmation, export it in a readable format and confirmation emails</td></tr>
+</table>
+<div class="trasfondo"><b>What it forces you to learn</b> — The GDPR (General Data
+Protection Regulation, applicable in the EU since 2018) grants rights such as access,
+erasure and portability. Implementing them forces you to know where every piece of a
+user's data is in your database, which in a badly designed schema is not obvious.</div>
+</div>
+
+<div class="card" id="blockchain">
+<h2><span class="ex">IV.9</span>Blockchain</h2>
+<table>
+<tr><th>Type</th><th>Module</th></tr>
+<tr><td>Major</td><td>Store tournament scores on a test blockchain with Avalanche and Solidity contracts</td></tr>
+<tr><td>Minor</td><td>Backend running on a blockchain with ICP (Internet Computer Protocol); incompatible with SSR</td></tr>
+</table>
+<div class="trasfondo"><b>What it forces you to learn</b> — A <em>smart contract</em> is a
+program deployed on a blockchain whose state cannot be altered after the fact.
+Storing a tournament's results there is the classic demonstration of integrity: not
+even the application's administrator can change who won.</div>
+</div>
+
+<div class="card" id="libre">
+<h2><span class="ex">IV.10</span>Modules of choice</h2>
+<ul>
+  <li><b>Major</b>: a module of your own that is not on the list, substantial and technically
+  complex. In the README you have to justify why it was chosen, what technical challenges it
+  solves, what it adds and why it deserves 2 points. Shortcuts or trivial features are rejected.</li>
+  <li><b>Minor</b>: the same with a smaller scope, also justified.</li>
+</ul>
+</div>
+
+<div class="card" id="readme">
+<h2>The README</h2>
+<p>In addition to the part common to all new projects (first line in italics
+<em>“This project has been created as part of the 42 curriculum by &lt;login1&gt;,
+&lt;login2&gt;…”</em>, and <em>Description</em>, <em>Instructions</em> and
+<em>Resources</em> sections with how AI was used), this one requires:</p>
+<ul>
+  <li><b>Team Information</b>: each member's role or roles and responsibilities.</li>
+  <li><b>Project Management</b>: how you organised yourselves, tools and channels.</li>
+  <li><b>Technical Stack</b>: front, back and database technologies, and why.</li>
+  <li><b>Database Schema</b>: tables, relations, fields and types.</li>
+  <li><b>Features List</b>: what the application does and who did each thing.</li>
+  <li><b>Modules</b>: list, point calculation, justification, implementation and
+  authors.</li>
+  <li><b>Individual Contributions</b>: what each person contributed and what difficulties
+  they ran into.</li>
+</ul>
+<p>It has to be in English, and the subject warns that a poor README can hurt
+the evaluation.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — To document for someone who was
+not there: an evaluator, a teammate who joins later or a recruiter looking at the
+repository. The individual contributions sections, together with the Git history, are
+also the way to check that the work really was shared.</div>
+</div>
+
+<div class="card" id="evaluacion">
+<h2>Bonus and evaluation</h2>
+<ul>
+  <li>The bonus only counts if the 14 mandatory points are complete. Each extra validated
+  module adds (major 2, minor 1) up to a <b>maximum of 5 points</b>; it must work
+  fully, meet its description, add real value and be justified in the README.</li>
+  <li>At the evaluation you may be asked for a small live modification (changing a
+  behaviour, a few lines of code, an easy-to-add function) to check that you
+  understand the project.</li>
+  <li>As in all the new subjects, there is a chapter about AI: you may use it, but
+  only what you understand and can defend.</li>
+</ul>
+</div>
+
+<div class="card" id="delicados">
+<h2>Pitfalls</h2>
+<ul>
+  <li><b>Choose the idea before the modules.</b> The subject insists: loose modules that
+  do not fit together do not make a project, and the dependencies (everything game-related hangs
+  from having a game) shape the plan.</li>
+  <li><b>Incomplete module = 0.</b> Better a few finished modules than many half-done ones;
+  aiming a bit above 14 gives you some margin.</li>
+  <li><b>The legal pages.</b> Privacy policy and terms of service look like a
+  detail, but their absence or placeholder text gets the project rejected.</li>
+  <li><b>A clean Chrome console.</b> A single JavaScript error or warning is enough to
+  fail a general requirement.</li>
+  <li><b>Real HTTPS.</b> Every external connection to the backend, including
+  WebSockets (<code>wss://</code>) and calls from scripts.</li>
+  <li><b>Secrets out of Git.</b> The <code>.env</code> in the <code>.gitignore</code> from
+  the first commit; a secret pushed once stays in the history.</li>
+  <li><b>Commits from everyone.</b> The history has to reflect the division of work; a repository
+  where one person pushes everything fails a requirement.</li>
+  <li><b>Concurrency.</b> Two users modifying the same thing at once is the case you have to
+  test, not the rare one.</li>
+  <li><b>Subject versions.</b> If a classmate or a tutorial talks about mandatory
+  NestJS, about “7 major modules” or about Pong being mandatory, they are referring to earlier
+  versions. Always check the version on your intra.</li>
+</ul>
+</div>
+
+<div class="card" id="fuente">
+<h2>Source</h2>
+<p>Official subject in English, <b>version 21.2</b> (subtitle <em>“Surprise.”</em>),
+obtained from student repositories that include it. Copies of versions 21.0 and 21.1,
+with the same structure, have also been found. There are two copies of 21.2 with
+minimal differences (one of them details the advanced chat dependencies further); this
+page follows the more complete one. No version later than 21.2 has been found, but
+the subject may have changed on the intra.</p>
+<ul>
+  <li><a href="https://github.com/Stacy314/ft_transcendence">github.com/Stacy314/ft_transcendence</a>
+  — <code>en.subject.pdf</code>, v21.2</li>
+  <li><a href="https://github.com/Azaria-git/ft_transcendence">github.com/Azaria-git/ft_transcendence</a>
+  — <code>docs/en.subject.pdf</code>, v21.2</li>
+  <li><a href="https://github.com/Aztaban/ft_transcendence">github.com/Aztaban/ft_transcendence</a>
+  — <code>Info/en.subject.pdf</code>, v21.1</li>
+  <li><a href="https://github.com/eg-delacruz/42_ft_transcendence">github.com/eg-delacruz/42_ft_transcendence</a>
+  — <code>en.subject.pdf</code>, v21.0</li>
+  <li><a href="https://github.com/viceda-s/42-cursus-level-6">github.com/viceda-s/42-cursus-level-6</a>
+  — summary of milestone 6 that matches v21</li>
+  <li>Project page on the intra (login required):
+  <a href="https://projects.intra.42.fr/projects/ft_transcendence">projects.intra.42.fr/projects/ft_transcendence</a></li>
+</ul>
+</div>
+
+<footer>42.zenidx.com — ft_transcendence · <a href="../../index.html#cursus">← back to the cursus</a></footer>
+</div>
+<script src="../../../toc.js?v=20261226" defer></script>
+</body>
+</html>

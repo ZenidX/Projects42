@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Libft — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../../index.html">Home</a>
+      <a href="../../index.html#piscine">Piscine</a>
+      <a href="../../index.html#cursus" class="active">Cursus</a>
+      <a href="../../outercore.html">Outer core</a>
+      <a href="../../galaxia.html">Galaxy</a>
+      <a href="../../zen.html">Zen system</a>
+      <a class="lang" href="../../../cursus/M0/001_Libft.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>Cursus — Libft</h1>
+<p class="sub">The first common core project: a static library, <code>libft.a</code>, with
+43 functions written by hand. Half of libc rebuilt from scratch, eleven new utilities for strings and
+descriptors, and a generic linked list with <code>t_list</code> — all packaged with a
+Makefile and <code>ar</code>.</p>
+
+<ul class="toc">
+  <li><a href="#glosario">G — Theory glossary</a></li>
+  <li><a href="#libc-char">is* / to* — classifying characters</a></li>
+  <li><a href="#libc-str">strlen, strchr, strrchr</a></li>
+  <li><a href="#libc-cmp">strncmp, strnstr</a></li>
+  <li><a href="#strlcpy">strlcpy / strlcat</a></li>
+  <li><a href="#libc-mem">memset, bzero, memcpy, memchr, memcmp</a></li>
+  <li><a href="#memmove">memmove and overlap</a></li>
+  <li><a href="#atoi">atoi</a></li>
+  <li><a href="#calloc">calloc / strdup</a></li>
+  <li><a href="#substr">substr / strjoin</a></li>
+  <li><a href="#strtrim">strtrim</a></li>
+  <li><a href="#split">split</a></li>
+  <li><a href="#itoa">itoa and INT_MIN</a></li>
+  <li><a href="#strmapi">strmapi / striteri</a></li>
+  <li><a href="#put">put*_fd</a></li>
+  <li><a href="#lst-basic">lstnew, lstadd_front, lstsize, lstlast</a></li>
+  <li><a href="#lstadd_back">lstadd_back</a></li>
+  <li><a href="#lstclear">lstdelone, lstclear, lstiter</a></li>
+  <li><a href="#lstmap">lstmap and freeing on failure</a></li>
+  <li><a href="#makefile">Makefile and static library</a></li>
+  <li><a href="#preguntas">? — Likely questions</a></li>
+</ul>
+
+<div class="trasfondo"><b>Why a library of your own</b> — In almost every C project of the
+cursus the libc functions are forbidden except for a handful (<code>malloc</code>,
+<code>free</code>, <code>write</code>…). Libft is the answer: you write
+<code>strlen</code>, <code>memcpy</code> or <code>split</code> once, properly, and from then on you
+link them into ft_printf, get_next_line or push_swap. The subject (version 19.3, 42next track)
+splits it into three mandatory parts: <strong>Part 1</strong>, libc functions with the same
+prototype and the same behaviour described in their <code>man</code>, but with the
+<code>ft_</code> prefix; <strong>Part 2</strong>, additional functions that are not in libc or exist
+there in a different form; and <strong>Part 3</strong>, linked lists. In this version the
+<code>ft_lst*</code> are no longer a bonus: they are normal functions, in <code>ft_lstX.c</code>
+files, compiled by the usual <code>make</code>. The technical rules weigh as much as the code:
+no global variables, helpers always <code>static</code>, everything at the root of the repo,
+<code>-Wall -Wextra -Werror</code>, <code>ar</code> mandatory (libtool forbidden), zero leaks and
+no segfault outside undefined behaviour. Plus a README.md with a description, instructions,
+resources and AI usage, which this repo includes.</div>
+
+<div class="card" id="glosario">
+<h2><span class="ex">G</span>Theory glossary</h2>
+<p>Libft is your first serious contact with how C stores strings, memory and numbers, and with
+how a library is compiled and packaged. Here every term is explained from scratch, with an
+example taken from this libft. In the rest of the page, the first time one of these
+terms appears in each card it carries a link to its entry.</p>
+
+<h3>Characters and strings</h3>
+<details id="g-ascii">
+<summary>ASCII and EOF</summary>
+<p>ASCII is the table that assigns a number to each character: from 0 to 127, with the control ones
+(<code>'\n'</code> is 10, <code>'\t'</code> is 9), space at 32, digits from 48 to 57,
+uppercase letters from 65 to 90 and lowercase letters from 97 to 122. To C a <code>char</code> is just a
+small number, so <code>'a' + 1</code> is <code>'b'</code>. <code>EOF</code> is a special
+value (usually -1) that reading functions return when there is nothing left to read; it is not
+any character in the table.</p>
+<p>That is why the <code>ft_is*</code> functions take an <code>int</code>: they have to accept any byte and
+also <code>EOF</code>. <code>ft_isprint</code> is the range 32..126 (from space to
+<code>~</code>), <code>ft_isascii</code> is 0..127, and <code>ft_toupper</code> adds
+<code>'A' - 'a'</code> (which equals -32) instead of writing the number by hand. <code>ft_atoi</code>
+skips the whitespace characters 9 to 13: <code>\t \n \v \f \r</code>.</p>
+</details>
+<details id="g-terminador">
+<summary>Null terminator (<code>'\0'</code>)</summary>
+<p>In C a string is a row of <code>char</code> that ends with the byte <code>'\0'</code> (value 0).
+The length is not stored: you know where it ends because the zero is there. <code>"hola"</code> takes 5
+bytes, not 4, which is why every function that creates a string allocates <code>length + 1</code>.</p>
+<p><code>ft_strlen</code> counts up to the <code>'\0'</code> without including it; <code>ft_strdup</code> and
+<code>ft_substr</code> allocate <code>l + 1</code> and write the zero at the end;
+<code>ft_strchr(s, '\0')</code> returns a pointer to the terminator, because the <code>man</code> says it
+counts as part of the string. The <code>mem*</code> functions, on the other hand, ignore zeros: they work with
+exactly <code>n</code> bytes.</p>
+</details>
+<details id="g-const">
+<summary><code>const</code></summary>
+<p>A qualifier that promises something will not be modified through that name. In
+<code>const char *s</code> what is constant are the characters pointed to: <code>s++</code> is
+allowed, <code>*s = 'x'</code> does not compile. It works as documentation (the function will not touch your
+string) and as a safety net: the compiler warns you if you try.</p>
+<p><code>ft_strchr(const char *s, int c)</code> promises not to touch <code>s</code> but returns a
+<code>char *</code> into it, so it has to strip the <code>const</code> with the cast
+<code>(char *) s</code>. It is the libc prototype and it has to be copied as is.</p>
+</details>
+<details id="g-unsigned-char">
+<summary><code>unsigned char</code> and signed bytes</summary>
+<p>A byte can be read as <code>signed char</code> (-128..127) or as <code>unsigned char</code>
+(0..255). A plain <code>char</code> is one or the other depending on the platform; on x86 it is signed. The
+same byte <code>0x80</code> is -128 signed and 128 unsigned, and that changes the result of
+any comparison or subtraction.</p>
+<p>The <code>man</code> of <code>strncmp</code> and <code>memcmp</code> requires an unsigned comparison, and
+that is why <code>ft_strncmp</code> subtracts <code>(unsigned char) s1[i] - (unsigned char) s2[i]</code>:
+<code>ft_strncmp("\200", "a", 1)</code> gives a positive value, just like the libc one (tested). The
+<code>mem*</code> functions convert the <code>void *</code> to <code>unsigned char *</code> for the same reason: that way
+each byte is a number from 0 to 255.</p>
+</details>
+
+<h3>Memory</h3>
+<details id="g-void">
+<summary><code>void *</code>: untyped memory</summary>
+<p>A generic pointer: it holds an address but says nothing about what is there. Any pointer
+converts to <code>void *</code> and back without a cast, but you cannot dereference it
+(<code>*p</code>) or advance it (<code>p + 1</code>), because nobody knows how many bytes each
+element takes. Before using it you have to decide how to read it.</p>
+<p>The <code>mem*</code> functions take <code>void *</code> so they can work with any memory, and the first thing
+they do is <code>p = dest</code> with <code>unsigned char *p</code>. The <code>content</code> of
+<code>t_list</code> is also <code>void *</code>: the list does not know what it holds, which is why it needs
+you to pass it <code>del</code> in order to free it.</p>
+</details>
+<details id="g-size-t">
+<summary><code>size_t</code> and unsigned wraparound</summary>
+<p><code>size_t</code> is the unsigned integer type C uses for sizes: <code>sizeof</code>
+returns it, <code>malloc</code> takes it, and on 64-bit Linux it goes from 0 to 2⁶⁴ - 1. Since it has
+no negatives, a subtraction that “should” give -1 wraps around and yields the largest possible number.
+That wraparound is defined by the standard (arithmetic modulo 2⁶⁴), so there is no error: you get an
+enormous, silent result.</p>
+<p>It is the source of the trickiest edge cases in libft: in <code>ft_strlcpy</code>,
+<code>siz - 1</code> with <code>siz == 0</code> would copy without limit, which is why that case goes first. In
+<code>ft_memmove</code> you walk backwards with <code>i = n; while (i &gt; 0) { i--; … }</code>,
+because <code>while (i &gt;= 0)</code> with <code>size_t</code> is always true.</p>
+</details>
+<details id="g-solapamiento">
+<summary>Memory overlap</summary>
+<p>Two memory areas overlap when they share bytes, for example two chunks of the same array.
+If you copy from one to the other in the wrong direction, you overwrite source bytes before having
+read them.</p>
+<p>With <code>m = "123456"</code>, <code>ft_memmove(m + 1, m, 4)</code> gives <code>"112346"</code>
+(tested): since the destination is ahead, it copies from the last byte to the first. A forward loop
+would read an already copied <code>'1'</code> at every step and give <code>"111116"</code>.
+<code>memcpy</code> promises nothing with overlapping areas; <code>memmove</code> does.</p>
+</details>
+<details id="g-heap">
+<summary>Heap, <code>malloc</code> and <code>free</code></summary>
+<p>The <em>heap</em> is the memory area the program requests and returns by hand while
+it runs. <code>malloc(n)</code> allocates n bytes and returns their address, or <code>NULL</code> if it
+cannot; <code>free(p)</code> gives them back. What is allocated there outlives the function that
+asked for it, unlike local variables, which live on the call stack and disappear on
+return.</p>
+<p>That is why <code>ft_strdup</code>, <code>ft_substr</code> or <code>ft_lstnew</code> can return
+new memory: it is on the heap. And that is why every <code>malloc</code> is followed by
+<code>if (!p) return (NULL)</code>. <code>ft_calloc</code> adds zeroing it with
+<code>ft_bzero</code>.</p>
+</details>
+<details id="g-propiedad">
+<summary>Memory ownership</summary>
+<p>It is not a word of the language but a way of reasoning: at any moment, each heap block
+has an <em>owner</em>, the piece of code that must free it. If nobody owns it, it gets lost (a
+leak); if two do, it gets freed twice.</p>
+<p>In libft, the functions that allocate pass ownership to the caller: whoever calls
+<code>ft_split</code> must free each word and then the array. In lists, the list owns
+its nodes, but the content is freed by <code>del</code>, supplied by the caller. And in
+<code>ft_lstmap</code> there is a moment when the <code>content</code> just created by
+<code>f</code> belongs to no node: that is why it is freed separately if <code>ft_lstnew</code> fails.</p>
+</details>
+<details id="g-fuga">
+<summary>Memory leak, double <code>free</code> and valgrind</summary>
+<p>A <em>memory leak</em> (<em>leak</em>) is allocated memory that can no longer be freed because no
+pointer to it remains. A <em>double free</em> is freeing the same block twice: it is
+undefined behaviour, and glibc usually aborts the program with <code>free(): double free
+detected</code>. Valgrind runs the program watching every <code>malloc</code> and every
+<code>free</code> and warns you about both.</p>
+<p>A test main that calls <code>ft_split</code>, <code>ft_itoa</code>,
+<code>ft_strtrim</code> and <code>ft_substr</code> and frees what it gets back passes
+<code>valgrind --leak-check=full</code> with no warnings. The README recounts that an earlier version
+of <code>ft_lstmap</code> had a double free on the error path.</p>
+</details>
+<details id="g-indefinido">
+<summary>Undefined behaviour</summary>
+<p>What the C standard does not define: reading outside an array, dereferencing <code>NULL</code>,
+freeing twice, overflowing a signed <code>int</code>. The program may work, produce garbage or
+crash, and it may differ from one compiler to another. The subject asks for no segfaults “apart from
+undefined behavior”: if you are passed <code>NULL</code> where libc does not accept it either, nothing
+is required of you.</p>
+<p>Examples in this libft: <code>ft_strlen(NULL)</code> crashes, just like <code>strlen</code>;
+<code>ft_strnstr</code> reads <code>big</code> up to its <code>'\0'</code> even if <code>len</code> is
+smaller, which with an unterminated buffer would be reading out of bounds; and <code>ft_lstmap</code> with
+a null <code>del</code> would call a null pointer if a <code>malloc</code> fails.</p>
+</details>
+
+<h3>Numbers</h3>
+<details id="g-complemento-a-dos">
+<summary>Two's complement and <code>INT_MIN</code></summary>
+<p>The way the processor stores signed integers. With 32 bits, an <code>int</code> goes from
+<code>INT_MIN</code> = -2147483648 to <code>INT_MAX</code> = 2147483647: there is one more negative than
+positives, because 0 takes a slot from the positive half. Consequence: <code>-INT_MIN</code> does not
+fit in an <code>int</code>.</p>
+<p>It is the most evaluated edge case in libft. <code>ft_putnbr_fd</code> solves it by copying into a
+<code>long</code> before negating; <code>ft_itoa</code> and <code>ft_atoi</code>, without <code>long</code>:
+they work with the number in negative form and never compute +2147483648.
+<code>ft_itoa(-2147483648)</code> gives <code>"-2147483648"</code> (tested).</p>
+</details>
+<details id="g-desbordamiento">
+<summary>Integer overflow</summary>
+<p>It happens when the result of an operation does not fit in the type. Signed (<code>int</code>) it is
+undefined behaviour; unsigned (<code>size_t</code>) it wraps around and carries on as if nothing had happened. The
+danger is that it gives no warning: the program carries on with a wrong number.</p>
+<p>In <code>ft_calloc</code>, <code>nmemb * size</code> may not fit in 64 bits: the product would
+wrap around, a tiny block would be allocated and whoever used it would write out of bounds. That is why
+<code>s / nmemb != size</code> is checked: <code>ft_calloc((size_t)-1, 2)</code> returns <code>NULL</code>
+(tested).</p>
+</details>
+<details id="g-division">
+<summary>Division and modulo with negatives</summary>
+<p>Since C99, integer division truncates towards zero: <code>7 / -2</code> gives -3, not -4. And the remainder
+takes the sign of the dividend: <code>-7 % 10</code> gives -7. It always holds that
+<code>(a / b) * b + a % b == a</code>.</p>
+<p><code>ft_itoa</code> relies on this to never negate the number: with a negative
+<code>n</code>, <code>n % 10</code> is between -9 and 0, so <code>-(n % 10)</code> is the digit.
+With <code>-2147483648</code> the last digit is <code>-(-8) = 8</code>.</p>
+</details>
+
+<h3>Functions and parameter passing</h3>
+<details id="g-paso-valor">
+<summary>Pass by value</summary>
+<p>In C arguments are copied: the function receives its own copy of each parameter, and changing it
+does not affect the caller's variable. For a function to change something outside, you have to pass it
+its address and write through it.</p>
+<p>In <code>ft_lstadd_back</code>, the branch <code>lst = &amp;new;</code> changes the local copy of
+<code>lst</code> and has no effect outside. <code>ft_striteri</code> passes
+<code>&amp;s[i]</code> precisely so that <code>f</code> can change the character, whereas
+<code>ft_strmapi</code> passes the character by value.</p>
+</details>
+<details id="g-doble-puntero">
+<summary>Double pointer (<code>t_list **</code>)</summary>
+<p>A pointer to a pointer. If the caller has <code>t_list *lista</code> and the function has to
+change which node <code>lista</code> points to (because it changes the head or leaves it as
+<code>NULL</code>), it must receive <code>&amp;lista</code>, of type <code>t_list **</code>, and
+write to <code>*lst</code>. It is pass by value applied to a pointer.</p>
+<p>The three functions that can change the head use it: <code>ft_lstadd_front</code> (the new
+node becomes the head), <code>ft_lstadd_back</code> (if the list was empty) and
+<code>ft_lstclear</code> (leaves it as <code>NULL</code>). <code>ft_lstsize</code> or
+<code>ft_lstlast</code> only read and take <code>t_list *</code>. <code>ft_split</code> returns
+a <code>char **</code>, an array of pointers to strings.</p>
+</details>
+<details id="g-puntero-funcion">
+<summary>Function pointer</summary>
+<p>A variable that holds the address of a function, so it can be called later. It is declared with the
+shape of the function: <code>void (*del)(void *)</code> is “a pointer called <code>del</code> to a
+function that takes a <code>void *</code> and returns nothing”. It is called with <code>del(x)</code> or
+<code>(*del)(x)</code>, which are equivalent.</p>
+<p>It lets the library leave part of the work to whoever uses it: <code>ft_strmapi</code> and
+<code>ft_striteri</code> receive what to do with each character, <code>ft_lstiter</code> and
+<code>ft_lstmap</code> what to do with each content, and <code>ft_lstdelone</code> and
+<code>ft_lstclear</code> how to free it (for a <code>content</code> made with
+<code>malloc</code>, passing <code>free</code> is enough).</p>
+<p>There are two classic ways of using it to traverse a collection: <em>map</em> builds a
+new collection with the results and leaves the original intact (<code>ft_strmapi</code>,
+<code>ft_lstmap</code>); <em>for-each</em> calls the function with each element and returns nothing,
+and if something changes, it changes in place (<code>ft_striteri</code>, <code>ft_lstiter</code>).</p>
+</details>
+<details id="g-static">
+<summary><code>static</code> functions</summary>
+<p>A function declared <code>static</code> is only visible inside its <code>.c</code> file:
+the linker does not see it from outside and it does not clash with another of the same name in another file. The subject
+requires all helpers to be static, and the pack's tester checks that every global symbol
+starts with <code>ft_</code>.</p>
+<p>The libft helpers are <code>static</code>: <code>ft_trim_r</code> and
+<code>ft_trim_l</code> in strtrim, the four in split, and <code>ft_char_init</code> and
+<code>ft_itoa_real</code> in itoa. With <code>nm libft.a</code> they show up with a lowercase
+<code>t</code> (local) and the 43 public ones with <code>T</code>.</p>
+</details>
+<details id="g-cortocircuito">
+<summary>Short-circuit evaluation</summary>
+<p><code>&amp;&amp;</code> and <code>||</code> evaluate from left to right and stop as soon as
+they know the result: in <code>A &amp;&amp; B</code>, if A is false, B is not even evaluated. That is how you write
+conditions where the second part is only safe if the first one holds.</p>
+<p><code>ft_memchr</code> does <code>while (i &lt; n &amp;&amp; p[i] != c)</code>: with
+<code>i == n</code> the byte <code>p[n]</code> is never read. <code>ft_lstlast</code> does
+<code>while (n &amp;&amp; n-&gt;next != NULL)</code>, and that is why it accepts an empty list. If you
+swap the order, the read happens before the limit is checked.</p>
+</details>
+<details id="g-recursion">
+<summary>Recursion</summary>
+<p>A function is recursive if it calls itself with a smaller problem, until it reaches a
+<em>base case</em> that is solved without calling itself again. Each pending call takes up a slice of the
+call stack, and if too many are nested, it runs out (<em>stack overflow</em>).</p>
+<p>This libft has three: <code>ft_putnbr_fd</code> (prints <code>n / 10</code> before its
+last digit), <code>ft_itoa_real</code> (the base case, the highest digit, allocates the string) and
+<code>ft_lstclear</code> (deletes the rest of the list before the current node). The first two
+nest at most 10 times; <code>ft_lstclear</code>, once per node.</p>
+</details>
+<details id="g-maquina-estados">
+<summary>State machine</summary>
+<p>A way of writing a traversal: the program is always in one of a few
+<em>states</em> and everything it reads moves it from one to another. Instead of many nested
+<code>if</code>s, a variable says “where I am”.</p>
+<p><code>ft_count_words</code> and <code>ft_add_word</code> use two states, “outside a word” (0) and
+“inside” (1), stored in a variable (<code>f</code> in <code>ft_count_words</code>, <code>i[1]</code> in <code>ft_add_word</code>). A character other than <code>c</code> goes from 0 to 1 and
+marks the start; a <code>c</code> or the <code>'\0'</code> go from 1 to 0 and close the word. That
+is why <code>"  a bb  ccc "</code> gives <code>a</code>, <code>bb</code> and <code>ccc</code> with no empty
+words (tested).</p>
+</details>
+
+<h3>Structures, cost and system</h3>
+<details id="g-lista-enlazada">
+<summary>Linked list</summary>
+<p>A sequence made of separate nodes in memory, each with its data and a pointer to the next one;
+the last one points to <code>NULL</code>. The list is handled through a pointer to the first node (the head),
+and an empty list is simply that pointer set to <code>NULL</code>.</p>
+<p>Compared with an array, inserting a node at the front is immediate (<code>ft_lstadd_front</code> is two
+assignments), but reaching the end requires walking the whole thing: <code>ft_lstlast</code>,
+<code>ft_lstsize</code> and <code>ft_lstadd_back</code> walk to <code>NULL</code>. libft's
+<code>t_list</code> is <em>singly linked</em> (each node only knows the next one) and generic
+(<code>void *content</code>).</p>
+</details>
+<details id="g-o-grande">
+<summary>Cost: O(n) and O(n²)</summary>
+<p>Big O notation says how the work grows as the input grows, ignoring
+constants. O(1) is fixed cost; O(n), proportional to the size (twice the nodes, twice the
+work); O(n²), proportional to the square (twice the nodes, four times as much).</p>
+<p><code>ft_lstadd_front</code> is O(1); <code>ft_lstadd_back</code> is O(n), because it walks the
+list to find the last node. <code>ft_lstmap</code> calls <code>ft_lstadd_back</code> for each
+node on a list that keeps growing: 1 + 2 + … + n steps, O(n²). Keeping a pointer to the last
+node would make it O(n).</p>
+</details>
+
+<details id="g-fd">
+<summary>File descriptor</summary>
+<p>An integer with which the operating system identifies something the process has open: a
+file, a pipe, the terminal. Every process starts with three: 0 is standard input (stdin),
+1 standard output (stdout) and 2 standard error (stderr). <code>write(fd, buf, n)</code>
+writes <code>n</code> bytes to whichever one you say.</p>
+<p>The <code>ft_put*_fd</code> functions take the descriptor as a parameter: <code>ft_putstr_fd("hola", 1)</code>
+writes to the screen, with 2 it goes to stderr (which does not slip into a <code>|</code> pipe), and with the
+number returned by <code>open</code> it would go to a file.</p>
+</details>
+
+<h3>Compilation and library</h3>
+<details id="g-objeto">
+<summary>Object file (<code>.o</code>)</summary>
+<p>The result of compiling a <code>.c</code> without linking it (<code>cc -c</code>): machine code
+for its functions plus a symbol table with what it defines and what it needs from outside. It cannot
+be run yet, because the calls to functions in other files are unresolved.</p>
+<p>The Makefile compiles each <code>ft_*.c</code> into its own <code>.o</code>. <code>nm -u</code>
+on the library lists what they need from outside: only <code>malloc</code>, <code>free</code>,
+<code>write</code> and <code>__stack_chk_fail</code>, which the compiler adds to protect the
+stack, not the code.</p>
+</details>
+<details id="g-libreria">
+<summary>Static library and <code>ar</code></summary>
+<p>A static library (<code>.a</code>) is an archive that keeps several object files together with
+an index of which symbol is in which. When you link a program against it, the objects that are
+needed are copied into the executable and nothing else. The alternative is a dynamic library
+(<code>.so</code>), which is loaded at run time.</p>
+<p><code>ar rcs libft.a *.o</code> creates it: <code>r</code> inserts or replaces, <code>c</code> creates
+the archive without warning and <code>s</code> writes the index. <code>ar t libft.a</code> lists the 43
+objects, and <code>nm -s</code> shows the index (<code>ft_isalpha in ft_isalpha.o</code>…).</p>
+</details>
+<details id="g-enlazador">
+<summary>Linker (<code>-L</code>, <code>-l</code>, <code>-I</code>)</summary>
+<p>The <em>linker</em> is the last stage of compilation: it joins the object files and
+the libraries and resolves each call to the address of its function. If one is missing, you get
+<code>undefined reference</code>. <code>-I</code> says where to look for headers (that belongs to the
+compiler), <code>-L</code> where to look for libraries and <code>-lft</code> to use
+<code>libft.a</code>: the name without <code>lib</code> or extension.</p>
+<p>To use libft: <code>cc main.c -I. -L. -lft</code>. Order matters: the library goes after
+the files that use it, because the linker only takes from it what it already knows is missing.</p>
+</details>
+<details id="g-relink">
+<summary>Makefile dependencies and relinking</summary>
+<p>A Makefile rule says which file is built (<em>target</em>), what it depends on and with
+what command. <code>make</code> only runs the command if the target does not exist or some dependency
+is newer. A Makefile is said to <em>relink</em> when a second <code>make</code> with no
+changes compiles or creates the library again: at 42 that counts as a failure.</p>
+<p>Here <code>libft.a</code> depends on the <code>.o</code> files and each <code>.o</code> on its
+<code>.c</code> and on <code>libft.h</code>. A second <code>make</code> answers <code>Nothing to be
+done for 'all'</code>; after <code>touch ft_strlen.c</code> it recompiles only
+<code>ft_strlen.o</code> and runs <code>ar</code> again (tested). <code>.PHONY</code> marks
+<code>all</code>, <code>clean</code>, <code>fclean</code> and <code>re</code> as rules that are not
+files.</p>
+</details>
+<details id="g-include-guard">
+<summary>Include guard</summary>
+<p>An <code>#ifndef NOMBRE</code> / <code>#define NOMBRE</code> / <code>#endif</code> wrapping a
+header so that, if it is included twice in the same <code>.c</code> (directly or indirectly), the
+second time it comes out empty. Without it, the <code>typedef</code> of <code>t_list</code> would be defined
+twice and it would not compile.</p>
+<p><code>libft.h</code> begins with <code>#ifndef LIBFT_H</code> and <code># define LIBFT_H</code>
+(the Norm requires indenting with a space after the <code>#</code> whatever goes inside the guard) and includes
+<code>&lt;unistd.h&gt;</code> and <code>&lt;stdlib.h&gt;</code>, which provide <code>size_t</code>,
+<code>write</code>, <code>malloc</code> and <code>free</code>.</p>
+</details>
+<details id="g-norma">
+<summary>The Norm and norminette</summary>
+<p>The Norm is 42's mandatory style for C, and <code>norminette</code> the program that
+checks it. Among other things: functions of 25 lines at most, 5 functions per file, 4
+parameters and 5 variables per function, declarations at the top and separated from the code, no
+<code>for</code>, <code>switch</code> or <code>do while</code>, and tabs for indentation. A norm
+error means a 0 at the evaluation.</p>
+<p>It explains several decisions in the code: why <code>ft_split</code> is broken into four helpers, or
+why <code>ft_add_word</code> keeps its four counters in <code>int i[4]</code> to save
+lines. <code>norminette</code> on the repo gives OK for every file.</p>
+</details>
+</div>
+
+<h2>Part 1 — Libc functions</h2>
+
+<div class="card" id="libc-char">
+<h2><span class="ex">is* / to*</span>isalpha, isdigit, isalnum, isascii, isprint, toupper, tolower</h2>
+<div class="meta"><span>Submission: <b>ft_isalpha.c</b> … <b>ft_tolower.c</b></span><span>Allowed: <b>none</b></span></div>
+<p>Seven one-comparison functions. They all take an <code>int</code> (not a
+<code>char</code>, so they can receive <a href="#g-ascii"><code>EOF</code></a>) and, according to the subject, the classification ones
+return exactly <code>1</code> or <code>0</code>:</p>
+<pre><code>int	ft_isalpha(int c)
+{
+	if ((c &gt;= 'A' &amp;&amp; c &lt;= 'Z') || (c &gt;= 'a' &amp;&amp; c &lt;= 'z'))
+		return (1);
+	else
+		return (0);
+}
+
+int	ft_isalnum(int c)
+{
+	if (ft_isdigit(c) || ft_isalpha(c))
+		return (1);
+	else
+		return (0);
+}
+
+int	ft_toupper(int c)
+{
+	if (c &gt;= 'a' &amp;&amp; c &lt;= 'z')
+		return (c + 'A' - 'a');
+	return (c);
+}</code></pre>
+<p><code>ft_isprint</code> uses the range <code>c &gt; 31 &amp;&amp; c &lt; 127</code> (from space to
+<code>~</code>) and <code>ft_isascii</code> uses <code>0..127</code>. <code>ft_isalnum</code>
+reuses the other two instead of repeating the ranges. Note a style quirk: the five
+<code>ft_is*.c</code> include <code>&lt;unistd.h&gt;</code> instead of <code>"libft.h"</code>, and
+<code>ft_isalnum.c</code> declares the prototypes of <code>ft_isalpha</code> and
+<code>ft_isdigit</code> by hand; it compiles all the same, but the rest of the repo relies on the common header.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — The same as in
+<a href="../../piscine/004_c02.html">C 02</a>, but now with the libc contract: read the
+<code>man</code> and respect the exact type (<code>int</code>, not <code>char</code>) and the exact return
+value. The <code>c + 'A' - 'a'</code> trick avoids writing the number 32 outright: it expresses
+the distance between uppercase and lowercase in terms of the ASCII table itself.</div>
+</div>
+
+<div class="card" id="libc-str">
+<h2><span class="ex">str</span>strlen, strchr, strrchr</h2>
+<div class="meta"><span>Submission: <b>ft_strlen.c</b>, <b>ft_strchr.c</b>, <b>ft_strrchr.c</b></span><span>Allowed: <b>none</b></span></div>
+<pre><code>char	*ft_strchr(const char *s, int c)
+{
+	char	*p;
+
+	p = (char *) s;
+	while (*p != (char) c &amp;&amp; *p)
+		p++;
+	if (*p == (char) c)
+		return (p);
+	return (NULL);
+}
+
+char	*ft_strrchr(const char *s, int c)
+{
+	char	*p;
+
+	p = ((char *) s) + ft_strlen(s);
+	while (*p != (char)c &amp;&amp; p != s)
+		p--;
+	if (*p != (char) c &amp;&amp; p == s)
+		return (NULL);
+	else
+		return (p);
+}</code></pre>
+<p>Two details the <code>man</code> asks for and the code honours. The final <a href="#g-terminador"><code>'\0'</code></a>
+counts as part of the string: <code>ft_strchr(s, '\0')</code> returns a pointer to the terminator,
+because the loop stops on it and the final comparison matches. And <code>c</code> is converted to
+<code>(char)</code> before comparing, so <code>ft_strchr(s, 'a' + 256)</code> finds the
+<code>'a'</code>. <code>ft_strrchr</code> goes the other way round: it starts <em>at</em> the terminator and moves back
+until it finds <code>c</code> or hits the beginning.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — The cast <code>(char *) s</code> is your
+first run-in with <a href="#g-const"><code>const</code></a>: libc receives a string it promises not to modify but
+returns a modifiable <code>char *</code> into it. It is a historical decision of the standard
+(if it returned <code>const char *</code> it would be awkward to use with non-constant strings) and here
+you have to reproduce it as is.</div>
+</div>
+
+<div class="card" id="libc-cmp">
+<h2><span class="ex">cmp</span>strncmp, strnstr</h2>
+<div class="meta"><span>Submission: <b>ft_strncmp.c</b>, <b>ft_strnstr.c</b></span><span>Allowed: <b>none</b></span></div>
+<pre><code>int	ft_strncmp(const char *s1, const char *s2, size_t n)
+{
+	size_t	i;
+
+	if (n == 0)
+		return (0);
+	i = 0;
+	while (s1[i] &amp;&amp; s2[i] &amp;&amp; s1[i] == s2[i] &amp;&amp; i &lt; n &amp;&amp; i &lt; n - 1)
+		i++;
+	if (i != n)
+		return ((unsigned char) s1[i] - (unsigned char) s2[i]);
+	return (0);
+}</code></pre>
+<p>The subtraction is done with <a href="#g-unsigned-char"><code>unsigned char</code></a>: the <code>man</code> requires comparing the bytes as
+unsigned, so that <code>'\200'</code> is <em>greater</em> than <code>'a'</code> and not a negative
+number. The loop stops at <code>n - 1</code> so that the last comparison is that of the
+<code>n</code>-th character. Note a harmless quirk: <code>i &lt; n</code> is redundant (implied by
+<code>i &lt; n - 1</code>) and, since the loop never leaves <code>i == n</code>, the final
+<code>return (0)</code> is never executed.</p>
+<pre><code>	i = 0;
+	while (p[i])
+	{
+		j = 0;
+		while (i + j &lt; len &amp;&amp; q[j] &amp;&amp; p[i + j] &amp;&amp; p[i + j] == q[j])
+			j++;
+		if (!(q[j]))
+			return (&amp;p[i]);
+		i++;
+	}
+	return (NULL);</code></pre>
+<p><code>ft_strnstr</code> searches for <code>little</code> within the first <code>len</code>
+characters of <code>big</code>: at each starting position it tries to match the whole needle without
+going past <code>len</code>. Note: the outer loop only stops at the <a href="#g-terminador"><code>'\0'</code></a> of
+<code>big</code>, not at <code>len</code>. The result is correct (past <code>len</code> the inner
+loop does not advance and there is never a match), but it keeps reading <code>big</code> to its end;
+with a buffer that has no <code>'\0'</code> within the <code>len</code> bytes, it <a href="#g-indefinido">would read out of bounds</a>.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — It is the second round of
+<a href="../../piscine/005_c03.html">C 03</a> (strncmp, strstr), with two new nuances: the
+comparison with <code>unsigned char</code> and the <code>len</code> limit. The "n" functions of
+libc exist to work with memory whose size you know, and the challenge is that the limit be
+respected in <em>all</em> reads, not just in the result.</div>
+</div>
+
+<div class="card" id="strlcpy">
+<h2><span class="ex">strl*</span>strlcpy / strlcat</h2>
+<div class="meta"><span>Submission: <b>ft_strlcpy.c</b>, <b>ft_strlcat.c</b></span><span>Allowed: <b>none</b></span></div>
+<p>The BSD "safe" copies: they receive the <em>total</em> size of the destination buffer
+(<code>siz</code>), never write past it, always end with a <a href="#g-terminador"><code>'\0'</code></a> if there is room, and
+return the length of the string they <em>tried</em> to create. If the returned value is
+<code>&gt;= siz</code>, truncation happened.</p>
+<pre><code>size_t	ft_strlcpy(char *dst, const char *src, size_t siz)
+{
+	size_t	i;
+
+	if (siz == 0)
+		return (ft_strlen(src));
+	i = 0;
+	while (i &lt; siz - 1 &amp;&amp; src[i])
+	{
+		dst[i] = src[i];
+		i++;
+	}
+	dst[i] = '\0';
+	return (ft_strlen(src));
+}</code></pre>
+<p>The <code>siz == 0</code> case goes first for a specific reason: <code>siz</code> is a
+<a href="#g-size-t"><code>size_t</code></a>, and <code>siz - 1</code> with <code>siz == 0</code> does not give -1, it gives the
+maximum <code>size_t</code> — the loop would copy without limit.</p>
+<pre><code>size_t	ft_strlcat(char *dst, const char *src, size_t siz)
+{
+	size_t	n_dst;
+	size_t	i;
+
+	n_dst = 0;
+	while (n_dst &lt; siz &amp;&amp; dst[n_dst])
+		n_dst++;
+	if (n_dst == siz)
+		return (siz + ft_strlen(src));
+	n_dst = ft_strlen(dst);
+	i = 0;
+	while (i + n_dst &lt; siz - 1 &amp;&amp; src[i])
+	{
+		dst[n_dst + i] = src[i];
+		i++;
+	}
+	dst[n_dst + i] = '\0';
+	return (n_dst + ft_strlen(src));
+}</code></pre>
+<p><code>ft_strlcat</code> has the famous trap: if there is no <code>'\0'</code> in the first <code>siz</code> bytes of
+<code>dst</code>, the destination "does not fit" and it must return
+<code>siz + strlen(src)</code> without touching anything. That is why the first loop measures <code>dst</code>
+<em>bounded</em> by <code>siz</code> instead of just calling <code>ft_strlen</code>. Once past
+that filter we know that <code>siz &gt; n_dst</code>, so <code>siz - 1</code> can no longer wrap
+around. Example: with <code>dst = "abc"</code>, <code>siz = 6</code> and <code>src = "defghijkl"</code>
+you get <code>"abcde"</code> and it returns 12.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — Unsigned arithmetic as a source of
+bugs: with <code>size_t</code> there are no negatives, and every subtraction has to be justified before
+you write it. Also the design of the return value: returning "what it would have taken" lets you
+detect truncation and allocate exactly enough on a second try. strlcpy already appeared in
+<a href="../../piscine/004_c02.html">C 02</a>; here strlcat and the degenerate case of the
+full destination are added. The subject reminds you that glibc does not ship them: to compare them you need
+<code>&lt;bsd/string.h&gt;</code> and <code>-lbsd</code>.</div>
+</div>
+
+<div class="card" id="libc-mem">
+<h2><span class="ex">mem</span>memset, bzero, memcpy, memchr, memcmp</h2>
+<div class="meta"><span>Submission: <b>ft_memset.c</b>, <b>ft_bzero.c</b>, <b>ft_memcpy.c</b>, <b>ft_memchr.c</b>, <b>ft_memcmp.c</b></span><span>Allowed: <b>none</b></span></div>
+<p>The <code>mem*</code> functions know nothing about strings: they work with <code>n</code> bytes of any
+memory, received as <a href="#g-void"><code>void *</code></a>, and they do not stop at any <a href="#g-terminador"><code>'\0'</code></a>. The first thing
+they all do is convert that generic pointer into <a href="#g-unsigned-char"><code>unsigned char *</code></a> so they can
+walk it byte by byte:</p>
+<pre><code>void	*ft_memcpy(void *dest, const void *src, size_t n)
+{
+	unsigned char		*p;
+	const unsigned char	*q;
+	size_t				i;
+
+	if (dest == NULL &amp;&amp; src == NULL)
+		return (dest);
+	p = dest;
+	q = src;
+	i = 0;
+	while (i &lt; n)
+	{
+		p[i] = q[i];
+		i++;
+	}
+	return (dest);
+}</code></pre>
+<p>The guard <code>dest == NULL &amp;&amp; src == NULL</code> mimics what the system libc does
+with two null pointers (nothing) and it is what testers usually check.
+<code>ft_memset</code> and <code>ft_bzero</code> are the same loop writing
+<code>(unsigned char) c</code> or <code>0</code>. In <code>ft_memchr</code> the condition
+<code>i &lt; n</code> comes <em>before</em> the byte read, so it never touches
+<code>p[n]</code>:</p>
+<pre><code>	while (i &lt; n &amp;&amp; (unsigned char) p[i] != (unsigned char)c)
+		i++;
+	if (i == n)
+		return (NULL);
+	else
+		return (&amp;p[i]);</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — That <code>void *</code> is "untyped
+memory": you cannot dereference it or do arithmetic with it, you have to decide how to read it. And that the
+order of the conditions in an <code>&amp;&amp;</code> matters: <a href="#g-cortocircuito">short-circuit evaluation</a> is
+what guarantees that the limit check protects the read. The repo's own README
+mentions exactly that bug (reading <code>p[n]</code> after the memchr loop) among those that had to
+be fixed, and a test that places the buffers right against a protected memory page to catch
+out-of-range reads.</div>
+</div>
+
+<div class="card" id="memmove">
+<h2><span class="ex">memmove</span>memmove and overlap</h2>
+<div class="meta"><span>Submission: <b>ft_memmove.c</b></span><span>Allowed: <b>none</b></span></div>
+<p><code>memcpy</code> guarantees nothing if source and destination <a href="#g-solapamiento">overlap</a>; <code>memmove</code> does.
+The problem: if you copy forwards and the destination starts <em>inside</em> the source, you clobber
+bytes you have not read yet.</p>
+<pre><code>void	*ft_memmove(void *dest, const void *src, size_t n)
+{
+	unsigned char		*p;
+	const unsigned char	*q;
+	size_t				i;
+
+	if (dest == NULL &amp;&amp; src == NULL)
+		return (NULL);
+	p = dest;
+	q = src;
+	if (dest &gt; src)
+	{
+		i = n;
+		while (i &gt; 0)
+		{
+			i--;
+			p[i] = q[i];
+		}
+	}
+	else
+		return (ft_memcpy(dest, src, n));
+	return (dest);
+}</code></pre>
+<p>The solution is to choose the direction of the copy. If <code>dest</code> is behind
+<code>src</code>, copying front to back is safe and it is delegated to <code>ft_memcpy</code>. If
+<code>dest</code> is ahead, you copy back to front: the last byte first, so the ones
+being overwritten have already been read. With <code>"123456"</code> and
+<code>ft_memmove(m + 1, m, 4)</code> you get <code>"112346"</code>; a naive memcpy would give
+<code>"111116"</code>. The pattern <code>i = n; while (i &gt; 0) { i--; … }</code> avoids the classic
+<code>while (i &gt;= 0)</code>, which with <a href="#g-size-t"><code>size_t</code></a> would be an infinite loop.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — To visualise memory as a strip of
+bytes where two "variables" can be pieces of the same strip. It is the first time the order of
+a loop changes the result and not just the performance. (Comparing pointers with <code>&gt;</code> <a href="#g-indefinido">is only
+guaranteed by the standard</a> within the same object; in practice all implementations
+of memmove do exactly this.)</div>
+</div>
+
+<div class="card" id="atoi">
+<h2><span class="ex">atoi</span>ft_atoi</h2>
+<div class="meta"><span>Submission: <b>ft_atoi.c</b></span><span>Allowed: <b>none</b></span></div>
+<pre><code>	while (nptr[i] == ' ' || (nptr[i] &gt;= 9 &amp;&amp; nptr[i] &lt;= 13))
+		i++;
+	if (nptr[i] == '+' || nptr[i] == '-')
+	{
+		if (nptr[i] == '-')
+			s = -s;
+		i++;
+	}
+	while (nptr[i] &gt;= '0' &amp;&amp; nptr[i] &lt;= '9' &amp;&amp; nptr[i])
+	{
+		r = r * 10 + s * (nptr[i] - '0');
+		i++;
+	}
+	return (r);</code></pre>
+<p>Whitespace (including <code>\t \n \v \f \r</code>, 9 to 13), a single optional sign and
+digits. The interesting bit is <code>r * 10 + s * digito</code>: the sign is applied to each digit
+instead of at the end, so with <code>"-2147483648"</code> the accumulator goes down through the
+negatives and reaches <a href="#g-complemento-a-dos"><code>INT_MIN</code></a> without ever passing through <code>+2147483648</code>, which does not fit
+in an <code>int</code>. The <code>&amp;&amp; nptr[i]</code> condition is redundant: a digit is already not
+<code>'\0'</code>.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — It is the atoi from
+<a href="../../piscine/006_c04.html">C 04</a>, but adjusted to the libc one: a single sign (the piscine
+accepted several), and the <code>INT_MIN</code> edge case solved by accumulating with sign. The underlying
+lesson is the usual one: the two's complement range is asymmetric.</div>
+</div>
+
+<div class="card" id="calloc">
+<h2><span class="ex">malloc</span>calloc / strdup</h2>
+<div class="meta"><span>Submission: <b>ft_calloc.c</b>, <b>ft_strdup.c</b></span><span>Allowed: <b>malloc</b></span></div>
+<pre><code>void	*ft_calloc(size_t nmemb, size_t size)
+{
+	void	*p;
+	long	s;
+
+	if (nmemb == 0 || size == 0)
+		return (malloc(0));
+	s = nmemb * size;
+	if (nmemb != 0 &amp;&amp; s / nmemb != size)
+		return (NULL);
+	p = (void *)malloc(sizeof(char) * s);
+	if (!p)
+		return (NULL);
+	ft_bzero(p, nmemb * size);
+	return (p);
+}</code></pre>
+<p>calloc has two responsibilities besides zeroing: (1) detecting that
+<code>nmemb * size</code> <a href="#g-desbordamiento">overflows</a> — if dividing the product by <code>nmemb</code> does not give
+<code>size</code>, the multiplication wrapped around and <code>NULL</code> is returned instead of
+allocating a tiny chunk; and (2) the rule added by the subject: with <code>nmemb</code> or
+<code>size</code> equal to 0 it must return a unique pointer that can be passed to <a href="#g-heap"><code>free</code></a>. The
+code delegates to <code>malloc(0)</code>, which in glibc satisfies that (although the standard allows it
+to return <code>NULL</code>). Note a quirk: <code>s</code> is a <code>long</code> and not a
+<a href="#g-size-t"><code>size_t</code></a>; the check works all the same because in <code>s / nmemb</code> the
+<code>long</code> is converted to <code>size_t</code>, but the natural type would be
+<code>size_t</code>. The <code>nmemb != 0</code> is redundant after the first <code>if</code>.</p>
+<p><code>ft_strdup</code> is the one from <a href="../../piscine/009_c07.html">C 07</a>:
+<code>ft_strlen</code>, <code>malloc(l + 1)</code>, check <code>NULL</code>, copy and close with
+<code>'\0'</code>.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That unsigned integer multiplication
+overflows silently, and that an overflowed size does not give an error but an allocation that is too small,
+followed by a buffer overflow: a classic security flaw. And that "what the man says" and
+"what your system does" do not always match — which is why the subject fixes the zero rule.</div>
+</div>
+
+<h2>Part 2 — Additional functions</h2>
+
+<div class="card" id="substr">
+<h2><span class="ex">alloc</span>substr / strjoin</h2>
+<div class="meta"><span>Submission: <b>ft_substr.c</b>, <b>ft_strjoin.c</b></span><span>Allowed: <b>malloc</b></span></div>
+<pre><code>char	*ft_substr(char const *s, unsigned int start, size_t len)
+{
+	char	*p;
+	size_t	i;
+
+	if (ft_strlen(s) &lt; start)
+		len = 0;
+	if (len &gt; ft_strlen(s) - (size_t) start)
+		len = ft_strlen(s) - (size_t) start;
+	p = (char *)malloc(sizeof(char) * (len + 1));
+	…</code></pre>
+<p>Before allocating, <code>len</code> is trimmed to what is actually left from
+<code>start</code>, so you do not ask for a megabyte when someone calls
+<code>ft_substr("hola", 1, 1000000)</code>. If <code>start</code> is past the end, an
+allocated empty string is returned (not <code>NULL</code>), which is what testers expect. Watch
+the second <code>if</code>: when <code>start</code> goes past, the subtraction
+<code>ft_strlen(s) - start</code> <a href="#g-size-t">wraps around</a> and yields an enormous number; it breaks nothing because
+<code>len</code> is already 0 and the comparison comes out false, but it works more by the luck of the order than by
+design.</p>
+<p><code>ft_strjoin</code> measures both strings, allocates <code>l1 + l2 + 1</code> and copies one
+after the other writing to <code>p[l1 + i]</code>.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — The pattern of the whole of Part 2: <em>measure,
+allocate exactly enough, check <code>NULL</code>, fill, terminate with <code>'\0'</code></em>. And that
+<a href="#g-propiedad">the caller is the one who frees</a>: each of these functions returns new memory whose ownership passes
+to whoever called it, as already seen with join in <a href="../../piscine/009_c07.html">C 07</a>.</div>
+</div>
+
+<div class="card" id="strtrim">
+<h2><span class="ex">strtrim</span>ft_strtrim</h2>
+<div class="meta"><span>Submission: <b>ft_strtrim.c</b></span><span>Allowed: <b>malloc</b></span></div>
+<pre><code>static int	ft_trim_r(char const *s1, char const *set)
+{
+	int	l;
+
+	l = ft_strlen(s1) - 1;
+	while (l &gt; 0 &amp;&amp; ft_strchr(set, s1[l]))
+		l--;
+	return (l);
+}
+
+static int	ft_trim_l(char const *s1, char const *set, int l)
+{
+	int	i;
+
+	i = 0;
+	while (i &lt; l + 1 &amp;&amp; ft_strchr(set, s1[i]))
+		i++;
+	return (i);
+}
+
+	…
+	l = ft_trim_r(s1, set);
+	i = ft_trim_l(s1, set, l);
+	return (ft_substr(s1, i, l - i + 1));</code></pre>
+<p>First it searches from the right for the last character that is not in <code>set</code>, then from
+the left for the first one, without crossing the previous one, and extracts what is in between with
+<code>ft_substr</code>. "Being in the set" is solved by reusing <code>ft_strchr</code>. The empty
+string is handled separately (it allocates a <code>""</code>), because <code>ft_strlen(s1) - 1</code> would give -1.
+When the whole of <code>s1</code> is made of set characters, <code>i</code> ends up at
+<code>l + 1</code> and the length <code>l - i + 1</code> is 0: the result is <code>""</code>.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — To compose: strtrim is almost just glue
+between strchr and substr. Also to think about the edge cases before writing (empty, all set, nothing of the set,
+a single character), and to split the function into <a href="#g-static"><code>static</code> helpers</a> to meet the 25 lines
+of the <a href="#g-norma">Norm</a>.</div>
+</div>
+
+<div class="card" id="split">
+<h2><span class="ex">split</span>ft_split</h2>
+<div class="meta"><span>Submission: <b>ft_split.c</b></span><span>Allowed: <b>malloc</b>, <b>free</b></span></div>
+<p>The longest function of the project, broken into four <a href="#g-static"><code>static</code> helpers</a>. Two passes
+over the string: one to count words and allocate the array of pointers, another to copy each
+word.</p>
+<pre><code>char	**ft_split(char const *s, char c)
+{
+	char	**r;
+	size_t	n_str;
+
+	n_str = ft_count_words(s, c);
+	r = (char **)malloc(sizeof(char *) * (n_str + 1));
+	if (!r)
+		return (0);
+	if (ft_add_word(s, r, c))
+		return (r);
+	else
+		return (NULL);
+}</code></pre>
+<p>Counting and copying use the same <a href="#g-maquina-estados">two-state machine</a>: an "I am inside a word" flag
+that goes to 1 on seeing a character other than <code>c</code> and back to 0 on seeing <code>c</code> or the
+end. The loop is <code>while (1)</code> with the <code>break</code> <em>after</em> processing the
+<code>'\0'</code>, so that the last word gets closed on reaching the terminator:</p>
+<pre><code>static int	ft_add_word(char const *s, char **r, char c)
+{
+	int	i[4];
+
+	ft_bzero(i, sizeof(i));
+	while (1)
+	{
+		if (s[i[0]] &amp;&amp; s[i[0]] != c &amp;&amp; i[1] == 0)
+		{
+			i[1] = 1;
+			i[2] = i[0];
+		}
+		else if ((s[i[0]] == c || !s[i[0]]) &amp;&amp; i[1] == 1)
+		{
+			i[1] = 0;
+			r[i[3]] = ft_word_dup(s, i[2], i[0]);
+			if (!r[i[3]])
+				return (ft_free_split(r));
+			i[3]++;
+		}
+		if (!s[i[0]])
+			break ;
+		i[0]++;
+	}
+	r[i[3]] = NULL;
+	return (1);
+}</code></pre>
+<p>The four variables go into an array <code>int i[4]</code> zeroed with
+<code>ft_bzero</code>: <code>i[0]</code> walks the string, <code>i[1]</code> is the state,
+<code>i[2]</code> marks where the word started and <code>i[3]</code> is the index into the result.
+It is a device to make the function fit in the <a href="#g-norma">Norm</a>'s 25 lines (four declarations and four
+initialisations come down to two lines), at the cost of readability.</p>
+<pre><code>static int	ft_free_split(char **r)
+{
+	int	i;
+
+	i = 0;
+	while (r[i])
+	{
+		free(r[i]);
+		i++;
+	}
+	free(r);
+	return (0);
+}</code></pre>
+<p>Failure handling is the part that gets evaluated: if an <code>ft_word_dup</code> returns
+<code>NULL</code>, that same <code>NULL</code> is already written in <code>r[i[3]]</code>, so
+<code>ft_free_split</code> frees exactly the previous words, then the array, and
+<code>ft_split</code> returns <code>NULL</code> <a href="#g-fuga">without leaks</a>. With <code>"  a bb  ccc "</code> and
+<code>' '</code> you get <code>a</code>, <code>bb</code>, <code>ccc</code> — repeated separators or
+separators at the ends do not produce empty words.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — Two-level memory: an array of
+pointers, each to its own allocation, which must be freed from the inside out. And the principle that
+if you fail halfway, you undo what you did: the function cannot return <code>NULL</code> leaving half a
+result dangling on the <a href="#g-heap">heap</a>. It is the split from <a href="../../piscine/009_c07.html">C 07</a> simplified
+to a single separator, but now with freeing on error as an explicit requirement.</div>
+</div>
+
+<div class="card" id="itoa">
+<h2><span class="ex">itoa</span>ft_itoa and INT_MIN</h2>
+<div class="meta"><span>Submission: <b>ft_itoa.c</b></span><span>Allowed: <b>malloc</b></span></div>
+<p>An unusual <a href="#g-recursion">recursive</a> solution: the recursion goes down digit by digit counting the depth
+<code>d</code>, and it is the base case (the most significant digit) that by then knows how many digits the
+number has and allocates the string. On the way back, each level writes its digit in its position.</p>
+<pre><code>static char	*ft_itoa_real(int n, int d)
+{
+	char	*r;
+	int		dd;
+	int		neg;
+
+	neg = (n &lt; 0);
+	if (n / 10 != 0)
+		r = ft_itoa_real(n / 10, d + 1);
+	else
+	{
+		r = (char *)malloc(sizeof(char) * (d + 2 + neg));
+		if (!r)
+			return (NULL);
+		r = ft_char_init(r, d + 1 + neg);
+	}
+	if (!r)
+		return (NULL);
+	dd = ft_strlen(r);
+	if (neg)
+	{
+		r[0] = '-';
+		r[dd - 1 - d] = -(n % 10) + '0';
+	}
+	else
+		r[dd - 1 - d] = n % 10 + '0';
+	return (r);
+}
+
+char	*ft_itoa(int n)
+{
+	return (ft_itoa_real(n, 0));
+}</code></pre>
+<p>If the number has <code>d + 1</code> digits, the base case allocates <code>d + 1</code> bytes plus
+the sign plus the <code>'\0'</code>, and <code>ft_char_init</code> fills it with <code>'0'</code> so that
+<code>ft_strlen(r)</code> gives the final length from the start. Depth level
+<code>d</code> writes to <code>r[dd - 1 - d]</code>: level 0 (the units) in the last
+position, and so on towards the left.</p>
+<p><a href="#g-complemento-a-dos"><code>INT_MIN</code></a> is solved without <code>long</code>: the number <em>is never negated</em>.
+It is divided as is, negative, and in C99 <a href="#g-division"><code>n % 10</code></a> of a negative is negative (or zero), so
+<code>-(n % 10)</code> is a digit between 0 and 9. With <code>-2147483648</code> the last digit
+is <code>-(-8) = 8</code> and there is no need to compute <code>+2147483648</code>. The cases
+<code>0</code>, <code>-5</code>, <code>INT_MAX</code> and <code>INT_MIN</code> give the correct
+string. A <code>malloc</code> failure in the base case propagates upwards with the
+<code>if (!r) return (NULL)</code>.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — The same edge case as the putnbr of
+<a href="../../piscine/002_c00.html">C 00</a>, but now with memory: you have to know how many digits
+the number will have <em>before</em> allocating. Most people solve it with a preliminary loop that counts
+digits; here the recursion itself acts as the counter. And the semantics of <code>/</code> and
+<code>%</code> with negatives (truncation towards zero) stops being a detail of the standard and
+becomes the tool that avoids the overflow.</div>
+</div>
+
+<div class="card" id="strmapi">
+<h2><span class="ex">f(i, c)</span>strmapi / striteri</h2>
+<div class="meta"><span>Submission: <b>ft_strmapi.c</b>, <b>ft_striteri.c</b></span><span>Allowed: <b>malloc</b> (strmapi) · <b>none</b> (striteri)</span></div>
+<pre><code>	r = (char *)malloc(sizeof(char) * (l + 1));
+	if (!r)
+		return (NULL);
+	i = 0;
+	while (i &lt; l)
+	{
+		r[i] = (*f)((unsigned int)i, (char)s[i]);
+		i++;
+	}
+	r[i] = '\0';</code></pre>
+<pre><code>void	ft_striteri(char *s, void (*f)(unsigned int, char *))
+{
+	…
+	if (s &amp;&amp; f)
+	{
+		l = ft_strlen(s);
+		i = 0;
+		while (i &lt; l)
+		{
+			f((unsigned int)i, &amp;s[i]);
+			i++;
+		}
+	}
+}</code></pre>
+<p>Both walk the string and call <code>f</code> with the index and the character. The difference
+is that of <em>map</em> versus <em>for-each</em>: <code>ft_strmapi</code> receives the character by
+value and builds a new string with what <code>f</code> returns; <code>ft_striteri</code> passes it
+the <a href="#g-paso-valor"><em>address</em></a> of the character (<code>&amp;s[i]</code>) so that <code>f</code> can change it in
+place, and allocates nothing. The two call syntaxes, <code>(*f)(…)</code> and <code>f(…)</code>,
+are equivalent in C. <code>ft_striteri</code> guards against null <code>s</code> and <code>f</code>;
+<code>ft_strmapi</code> does not.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — <a href="#g-puntero-funcion">Function pointers</a>, already seen in
+<a href="../../piscine/013_c11.html">C 11</a>: the function receives the <em>behaviour</em> as a
+parameter. And the difference between transforming by returning something new and mutating what exists, which is the
+same one that separates <code>lstmap</code> from <code>lstiter</code> in Part 3.</div>
+</div>
+
+<div class="card" id="put">
+<h2><span class="ex">fd</span>putchar_fd, putstr_fd, putendl_fd, putnbr_fd</h2>
+<div class="meta"><span>Submission: <b>ft_put*_fd.c</b></span><span>Allowed: <b>write</b></span></div>
+<pre><code>void	ft_putstr_fd(char *s, int fd)
+{
+	write(fd, s, ft_strlen(s));
+}
+
+void	ft_putnbr_fd(int n, int fd)
+{
+	char	d;
+	long	nl;
+
+	nl = n;
+	if (n &lt; 0)
+	{
+		write(fd, "-", 1);
+		nl = -nl;
+	}
+	if (nl / 10 != 0)
+		ft_putnbr_fd(nl / 10, fd);
+	d = nl % 10 + '0';
+	write(fd, &amp;d, 1);
+}</code></pre>
+<p>The piscine output functions, now with the <a href="#g-fd">descriptor</a> as a parameter: 1 for stdout,
+2 for stderr or the <code>fd</code> of an open file. <code>ft_putstr_fd</code> makes a single
+<code>write</code> with the whole length instead of one per character, and
+<code>ft_putendl_fd</code> reuses <code>ft_putstr_fd</code> and adds the <code>'\n'</code>.
+<code>ft_putnbr_fd</code> is the putnbr from <a href="../../piscine/002_c00.html">C 00</a>: it copies into a
+<code>long</code> before negating so that <a href="#g-complemento-a-dos"><code>INT_MIN</code></a> fits, and uses <a href="#g-recursion">recursion</a> to print the
+digits in order (when it calls itself with <code>nl / 10</code>, the <code>long</code> is converted
+to <code>int</code> without loss, because by then it is positive and smaller).</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — That "printing" is always writing to a
+descriptor, and that stdout is just the number 1. Making the <code>fd</code> a parameter is what lets you,
+later on, send errors to stderr or write to a file with the same functions.</div>
+</div>
+
+<h2>Part 3 — Linked lists</h2>
+
+<div class="trasfondo"><b>The node</b> — The subject gives the structure, which goes in
+<code>libft.h</code>:
+<pre><code>typedef struct s_list
+{
+	void			*content;
+	struct s_list	*next;
+}					t_list;</code></pre>
+It is the same idea as the <code>t_list</code> of <a href="../../piscine/014_c12.html">C 12</a> with other
+names (<code>content</code> instead of <code>data</code>): <a href="#g-lista-enlazada">a node that points to its own kind</a> and a
+<a href="#g-void"><code>void *</code></a> that lets you store anything. In the 42next version these nine functions
+are part of the mandatory part, like the rest; there are no <code>_bonus</code> files and no
+<code>bonus</code> rule. One change from earlier versions of the subject: <code>ft_lstsize</code>
+returns <code>unsigned int</code>, and that is how it is in the code.</div>
+
+<div class="card" id="lst-basic">
+<h2><span class="ex">lst</span>lstnew, lstadd_front, lstsize, lstlast</h2>
+<div class="meta"><span>Submission: <b>ft_lstnew.c</b>, <b>ft_lstadd_front.c</b>, <b>ft_lstsize.c</b>, <b>ft_lstlast.c</b></span><span>Allowed: <b>malloc</b> (lstnew) · <b>none</b></span></div>
+<pre><code>t_list	*ft_lstnew(void *content)
+{
+	t_list	*n;
+
+	n = (t_list *)malloc(sizeof(t_list));
+	if (!n)
+		return (NULL);
+	else
+	{
+		n-&gt;content = content;
+		n-&gt;next = NULL;
+		return (n);
+	}
+}
+
+void	ft_lstadd_front(t_list **lst, t_list *new)
+{
+	if (lst &amp;&amp; new)
+	{
+		new-&gt;next = *lst;
+		*lst = new;
+	}
+}
+
+t_list	*ft_lstlast(t_list *lst)
+{
+	t_list	*n;
+
+	n = lst;
+	while (n &amp;&amp; n-&gt;next != NULL)
+		n = n-&gt;next;
+	return (n);
+}</code></pre>
+<p>The four basic pieces. <code>ft_lstnew</code> does not copy <code>content</code>: it stores the
+pointer as is. <code>ft_lstadd_front</code> takes a <a href="#g-doble-puntero"><code>t_list **</code></a> because it has to
+change the caller's head. <code>ft_lstlast</code> accepts an <a href="#g-lista-enlazada">empty list</a> (returns
+<code>NULL</code>) thanks to the <code>n &amp;&amp;</code>, and <code>ft_lstsize</code> is the
+canonical traversal <code>while (n) { n = n-&gt;next; i++; }</code>.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — A review of
+<a href="../../piscine/014_c12.html">C 12</a>: nodes on the <a href="#g-heap">heap</a>, the double pointer to modify the
+head and the traversal up to <code>NULL</code>. What is new is that the list is now yours for the whole
+cursus: these functions are going to hold the stacks of push_swap.</div>
+</div>
+
+<div class="card" id="lstadd_back">
+<h2><span class="ex">lst</span>ft_lstadd_back</h2>
+<div class="meta"><span>Submission: <b>ft_lstadd_back.c</b></span><span>Allowed: <b>none</b></span></div>
+<pre><code>void	ft_lstadd_back(t_list **lst, t_list *new)
+{
+	t_list	*n;
+
+	if (!lst)
+	{
+		lst = &amp;new;
+	}
+	else if (!(*lst))
+	{
+		n = NULL;
+		*lst = new;
+	}
+	else
+	{
+		n = *lst;
+		while (n-&gt;next != NULL)
+			n = n-&gt;next;
+		n-&gt;next = new;
+	}
+}</code></pre>
+<p>Three cases: null list pointer, empty list (the new node becomes the head) and list with
+nodes (you walk to the last one and hook it on). The behaviour is correct, but note two
+lines that do nothing: <code>lst = &amp;new;</code> changes the <a href="#g-paso-valor">local copy of the parameter</a>
+<code>lst</code>, which is lost on leaving the function (the real effect of that branch is "do
+nothing", which is the sensible thing), and <code>n = NULL;</code> assigns a variable that is never used again.
+Also, since the whole list has to be walked, appending at the end costs <a href="#g-o-grande">O(n)</a>.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — Exactly what that dead line illustrates: a
+parameter is a local variable. For a change to be seen outside you have to write through the
+pointer (<code>*lst = …</code>), not reassign the pointer itself. And that in a singly linked list with no
+tail pointer, "the end" is always n steps away.</div>
+</div>
+
+<div class="card" id="lstclear">
+<h2><span class="ex">lst</span>lstdelone, lstclear, lstiter</h2>
+<div class="meta"><span>Submission: <b>ft_lstdelone.c</b>, <b>ft_lstclear.c</b>, <b>ft_lstiter.c</b></span><span>Allowed: <b>free</b> (delone, clear) · <b>none</b> (iter)</span></div>
+<pre><code>void	ft_lstdelone(t_list *lst, void (*del)(void *))
+{
+	if (lst &amp;&amp; del)
+	{
+		del(lst-&gt;content);
+		free(lst);
+	}
+}
+
+void	ft_lstclear(t_list **lst, void (*del)(void *))
+{
+	if (lst &amp;&amp; *lst &amp;&amp; del)
+	{
+		if ((*lst)-&gt;next)
+			ft_lstclear(&amp;((*lst)-&gt;next), del);
+		del((*lst)-&gt;content);
+		free(*lst);
+		*lst = NULL;
+	}
+}</code></pre>
+<p>Freeing a node is two separate <code>free</code>s: that of the content, done by
+<a href="#g-puntero-funcion"><code>del</code></a> because only the caller knows what is behind the <a href="#g-void"><code>void *</code></a>, and that of the
+node itself. <code>ft_lstclear</code> is written with <a href="#g-recursion">recursion</a>: first it deletes the rest of the list
+from the next node on, then the current node, and leaves the caller's pointer as <code>NULL</code> as
+the subject asks. That avoids the classic problem of losing <code>next</code> when freeing a node.
+Note: each node is one level of recursion, so with a very long list (hundreds of thousands of nodes)
+the stack could overflow; an iterative version that saves <code>next</code> before freeing does not
+have that limit.</p>
+<p><code>ft_lstiter</code> applies <code>f</code> to the content of each node; the loop stops at the
+last node and processes it separately afterwards, instead of the more direct
+<code>while (n) { f(n-&gt;content); n = n-&gt;next; }</code>, with the same result.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — <a href="#g-propiedad">Memory ownership</a> when the
+container does not know what it contains: the list owns its nodes, but the content is freed by a
+function someone else supplies. And the order when destroying: never free something from which you still need to read a
+field. Recursion solves that order "for free", in exchange for using stack.</div>
+</div>
+
+<div class="card" id="lstmap">
+<h2><span class="ex">lstmap</span>ft_lstmap and freeing on failure</h2>
+<div class="meta"><span>Submission: <b>ft_lstmap.c</b></span><span>Allowed: <b>malloc</b>, <b>free</b></span></div>
+<pre><code>t_list	*ft_lstmap(t_list *lst, void *(*f)(void *), void (*del)(void *))
+{
+	t_list	*r;
+	t_list	*n;
+	void	*content;
+
+	if (!lst || !f)
+		return (NULL);
+	r = NULL;
+	while (lst)
+	{
+		content = f(lst-&gt;content);
+		n = ft_lstnew(content);
+		if (!n)
+		{
+			del(content);
+			ft_lstclear(&amp;r, del);
+			return (NULL);
+		}
+		ft_lstadd_back(&amp;r, n);
+		lst = lst-&gt;next;
+	}
+	return (r);
+}</code></pre>
+<p>It builds a new list by applying <code>f</code> to each content, without touching the original. The
+delicate part is the error path. If <code>ft_lstnew</code> fails, there are two things up in the air:
+the <code>content</code> that <code>f</code> has just created and that does not yet belong to any node
+(which is why it is freed separately with <code>del(content)</code>), and the nodes already built in
+<code>r</code>, which <code>ft_lstclear</code> deletes along with their contents. Saving the result of
+<code>f</code> in a variable before creating the node is what makes it possible to free it; the version that
+does <code>ft_lstnew(f(lst-&gt;content))</code> in one line loses it. The repo's README recounts that
+an earlier version had a <a href="#g-fuga">double <code>free</code></a> here.</p>
+<p>Note two details. It checks that <code>f</code> is not <code>NULL</code> but not
+<code>del</code>: if <code>del</code> is <code>NULL</code> and a <code>malloc</code> fails, the call
+<code>del(content)</code> would be made on a <a href="#g-indefinido">null pointer</a>. And since each node is added with
+<code>ft_lstadd_back</code>, which walks <code>r</code> from the start, building the list costs
+<a href="#g-o-grande">O(n²)</a>; keeping a pointer to the last node would leave it at O(n).</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — The rule the subject repeats throughout
+Parts 2 and 3: if you fail halfway, leave nothing dangling. Here it forces you to keep track of who
+<a href="#g-propiedad">owns</a> each piece of memory at every moment, including the "orphan" content that is not yet in
+any node. It is the same reasoning as split's <code>ft_free_split</code>, on a linked
+structure.</div>
+</div>
+
+<h2>The library</h2>
+
+<div class="card" id="makefile">
+<h2><span class="ex">make</span>Makefile and libft.a</h2>
+<div class="meta"><span>Submission: <b>Makefile</b>, <b>libft.h</b></span><span>Rules: <b>$(NAME)</b>, <b>all</b>, <b>clean</b>, <b>fclean</b>, <b>re</b></span></div>
+<pre><code>NAME	= libft.a
+
+CC		= cc
+CFLAGS	= -Wall -Wextra -Werror
+
+SRCS	= ft_isalpha.c ft_isdigit.c ft_isalnum.c ft_isascii.c ft_isprint.c \
+		  …
+		  ft_lstnew.c ft_lstadd_front.c ft_lstsize.c \
+		  ft_lstlast.c ft_lstadd_back.c ft_lstdelone.c \
+		  ft_lstclear.c ft_lstiter.c ft_lstmap.c
+
+OBJS		= $(SRCS:.c=.o)
+
+all: $(NAME)
+
+$(NAME): $(OBJS)
+	ar rcs $(NAME) $(OBJS)
+
+%.o: %.c libft.h
+	$(CC) $(CFLAGS) -c $&lt; -o $@
+
+clean:
+	rm -f $(OBJS)
+
+fclean: clean
+	rm -f $(NAME)
+
+re: fclean all
+
+.PHONY: all clean fclean re</code></pre>
+<p>Each <code>ft_*.c</code> is compiled separately into its <a href="#g-objeto"><code>.o</code></a>, and <a href="#g-libreria"><code>ar rcs</code></a> puts
+them into an archive: <code>r</code> inserts or replaces the objects, <code>c</code> creates the archive
+without warning and <code>s</code> writes the symbol index that the <a href="#g-enlazador">linker</a> uses. <code>libft.a</code>
+depends on the <code>.o</code> files and each <code>.o</code> on its <code>.c</code> and on
+<code>libft.h</code>, so a second <code>make</code> recompiles nothing (<a href="#g-relink">no relinking</a>) and touching
+the header recompiles everything. The list functions go in <code>SRCS</code> like any other function: there is no
+<code>bonus</code> rule. <code>libft.h</code> has an <a href="#g-include-guard">include guard</a>
+(<code>#ifndef LIBFT_H</code>), the <code>typedef</code> of <code>t_list</code> and the 43 prototypes.</p>
+<p>To use it, as the README explains: <code>cc main.c -I. -L. -lft</code>, where
+<code>-lft</code> looks for <code>libft.a</code> (or <code>libft.so</code>) in the
+<code>-L</code> paths.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — What a static library really is: a
+package of object files with an index, from which the linker copies into your executable only the
+objects you need. That is why the "one function per file" rule makes sense: if you use
+<code>ft_strlen</code>, only <code>ft_strlen.o</code> goes in. The Makefile dependencies are what
+<a href="../../piscine/011_c09.html">C 09</a> started and here become mandatory: compile only what
+changed.</div>
+</div>
+
+<div class="card" id="preguntas">
+<h2><span class="ex">?</span>Likely evaluation questions</h2>
+<p>What your evaluator is likely to ask, with a short answer and a link to the section
+where it is explained in depth. They are grouped into: libc functions, dynamic memory, lists,
+Makefile and norms, and weak points. Before looking at the answer, try answering yourself.</p>
+
+<h3>Libc functions</h3>
+<details id="q-memmove">
+<summary>What is the difference between <code>memcpy</code> and <code>memmove</code>?</summary>
+<p>That <code>memmove</code> works even if source and destination <a href="#g-solapamiento">overlap</a>.
+<code>ft_memmove</code> looks at where the destination is: if it is ahead of the source, it copies from the last
+byte to the first; otherwise it delegates to <code>ft_memcpy</code>, which copies forwards. With
+<code>"123456"</code> and <code>ft_memmove(m + 1, m, 4)</code> you get <code>"112346"</code>.
+→ <a href="#memmove">memmove</a></p>
+</details>
+<details id="q-strlcat">
+<summary>What does <code>strlcat</code> return and what is that value for?</summary>
+<p>The length of the string it tried to create: <code>strlen(dst) + strlen(src)</code>, or
+<code>siz + strlen(src)</code> if there is no <code>'\0'</code> in the first <code>siz</code> bytes of <code>dst</code>.
+If the value is <code>&gt;= siz</code>, there was truncation, and you know how much to allocate for
+the second try. With <code>"abc"</code>, <code>siz = 6</code> and <code>"defghijkl"</code> you get
+<code>"abcde"</code> and it returns 12. → <a href="#strlcpy">strlcpy / strlcat</a></p>
+</details>
+<details id="q-atoi">
+<summary>What does <code>ft_atoi</code> give with <code>"  -42abc"</code>, <code>"+-5"</code> and <code>"-2147483648"</code>?</summary>
+<p>-42, 0 and -2147483648. It skips whitespace (9 to 13 and 32), accepts <em>one</em> sign and reads
+digits up to the first non-digit. <code>"+-5"</code> has two signs and the second one is no longer a
+digit. <code>INT_MIN</code> comes out right because the sign is applied to each digit
+(<code>r * 10 + s * dígito</code>) and the accumulator never passes through +2147483648.
+→ <a href="#atoi">atoi</a>, <a href="#g-complemento-a-dos">two's complement</a></p>
+</details>
+<details id="q-strncmp">
+<summary>Why does <code>ft_strncmp</code> subtract as <code>unsigned char</code>?</summary>
+<p>Because the <code>man</code> requires comparing the bytes as unsigned. With <code>char</code>, which on x86
+is signed, <code>'\200'</code> would be -128 and would come out smaller than <code>'a'</code>; with
+<code>unsigned char</code> it is 128 and comes out greater, as in libc. → <a href="#libc-cmp">strncmp</a>,
+<a href="#g-unsigned-char">unsigned char</a></p>
+</details>
+
+<h3>Dynamic memory</h3>
+<details id="q-calloc">
+<summary>What does <code>ft_calloc</code> do besides zeroing?</summary>
+<p>Two things. It detects that <code>nmemb * size</code> <a href="#g-desbordamiento">overflows</a>: if
+dividing the product by <code>nmemb</code> does not give <code>size</code>, it returns <code>NULL</code>
+(<code>ft_calloc((size_t)-1, 2)</code> gives <code>NULL</code>). And with <code>nmemb</code> or
+<code>size</code> equal to 0 it returns <code>malloc(0)</code>, which in glibc is a valid pointer for
+<code>free</code>, as the subject asks. → <a href="#calloc">calloc</a></p>
+</details>
+<details id="q-split">
+<summary>If a <code>malloc</code> fails halfway through <code>ft_split</code>, are there leaks?</summary>
+<p>No. The <code>NULL</code> of the word that failed is left written in <code>r[i[3]]</code>, so
+<code>ft_free_split</code> walks the array up to that <code>NULL</code> freeing the previous
+words, frees the array and <code>ft_split</code> returns <code>NULL</code>. If the
+<code>malloc</code> of the array fails, it returns <code>NULL</code> without having allocated anything else.
+→ <a href="#split">split</a></p>
+</details>
+<details id="q-itoa">
+<summary>How does <code>ft_itoa</code> know how much memory to allocate, and how does it handle <code>INT_MIN</code>?</summary>
+<p>The <a href="#g-recursion">recursion</a> goes down digit by digit counting the depth
+<code>d</code>; the base case (the highest digit) already knows there are <code>d + 1</code> digits and
+allocates <code>d + 2</code> bytes plus one if it is negative. <code>INT_MIN</code> is never negated: it
+is divided as a negative and each digit comes from <code>-(n % 10)</code>. → <a href="#itoa">itoa</a>,
+<a href="#g-division">division with negatives</a></p>
+</details>
+
+<h3>Lists</h3>
+<details id="q-doble-puntero">
+<summary>Why does <code>ft_lstadd_front</code> take <code>t_list **</code> and <code>ft_lstsize</code> <code>t_list *</code>?</summary>
+<p>Because <code>ft_lstadd_front</code> changes the head of the caller's list, and in C
+parameters are <a href="#g-paso-valor">passed by value</a>: to change their pointer it needs its
+address and to write to <code>*lst</code>. <code>ft_lstsize</code> only reads. →
+<a href="#lst-basic">lstnew, lstadd_front…</a>, <a href="#g-doble-puntero">double pointer</a></p>
+</details>
+<details id="q-del">
+<summary>What is the <code>del</code> parameter for?</summary>
+<p>The <code>content</code> is a <code>void *</code>: the list does not know what is behind it or how it is
+freed. <code>del</code> is a <a href="#g-puntero-funcion">function pointer</a> supplied by whoever
+created the content (for a <code>content</code> allocated with <code>malloc</code>,
+<code>free</code> will do). <code>ft_lstdelone</code> calls <code>del(content)</code> and then frees the
+node. → <a href="#lstclear">lstdelone, lstclear</a></p>
+</details>
+<details id="q-lstmap">
+<summary>What does <code>ft_lstmap</code> free if <code>ft_lstnew</code> fails?</summary>
+<p>Two things: the <code>content</code> that <code>f</code> has just created and that is not yet in any
+node (<code>del(content)</code>), and the new list built up to that point
+(<code>ft_lstclear(&amp;r, del)</code>). The original is not touched. That is why the result of
+<code>f</code> is saved in a variable before creating the node. → <a href="#lstmap">lstmap</a></p>
+</details>
+
+<h3>Makefile and norms</h3>
+<details id="q-relink">
+<summary>Does it relink? What does <code>ar rcs</code> do?</summary>
+<p>No: <code>libft.a</code> depends on the <code>.o</code> files and each <code>.o</code> on its
+<code>.c</code> and on <code>libft.h</code>, so a second <code>make</code> says <code>Nothing to
+be done for 'all'</code>, and if you touch one <code>.c</code> only that one is recompiled. <code>ar rcs</code>
+puts the objects into the archive (<code>r</code>), creates it without warning (<code>c</code>) and writes the
+symbol index (<code>s</code>). To use it: <code>cc main.c -I. -L. -lft</code>.
+→ <a href="#makefile">Makefile</a>, <a href="#g-relink">relinking</a></p>
+</details>
+<details id="q-prohibidas">
+<summary>Do you use any unauthorised function? Does it pass norminette?</summary>
+<p>No and yes. <code>nm -u libft.a</code> only lists <code>malloc</code>, <code>free</code>,
+<code>write</code> and <code>__stack_chk_fail</code> (the compiler puts that one in). All the
+helpers are <a href="#g-static"><code>static</code></a>, so the only global symbols are
+the 43 <code>ft_</code> ones. And <code>norminette</code> gives OK for every file; the Norm is the reason
+<code>ft_split</code> has four helpers and an <code>int i[4]</code>.
+→ <a href="#split">split</a>, <a href="#g-norma">the Norm</a></p>
+</details>
+
+<h3>Weak points (better have the answer ready)</h3>
+<details id="q-lstadd-back">
+<summary>What does the line <code>lst = &amp;new;</code> in <code>ft_lstadd_back</code> do?</summary>
+<p>Nothing useful: it changes the local copy of the parameter, which is lost on return. The effect of that branch is
+to do nothing when <code>lst</code> is <code>NULL</code>, which is the sensible thing, but the line
+is redundant; so is the <code>n = NULL;</code> in the next branch. Also, appending at the end is O(n),
+which is why <code>ft_lstmap</code> ends up being O(n²). → <a href="#lstadd_back">lstadd_back</a></p>
+</details>
+<details id="q-strnstr">
+<summary>Does <code>ft_strnstr</code> respect the <code>len</code> limit in all reads?</summary>
+<p>Not entirely. The result is correct, but the outer loop only stops at the <code>'\0'</code> of
+<code>big</code>, not at <code>len</code>: it keeps reading <code>big</code> to the end. With a
+buffer with no <code>'\0'</code> within the <code>len</code> bytes it would read out of bounds. The fix is to add
+<code>i &lt; len</code> to that condition. Something similar in <code>ft_lstmap</code>: it does not check that
+<code>del</code> is not <code>NULL</code>. → <a href="#libc-cmp">strnstr</a>,
+<a href="#lstmap">lstmap</a></p>
+</details>
+</div>
+
+<footer>42.zenidx.com — Libft · <a href="../M1/100_ft_printf.html">continue with ft_printf →</a></footer>
+</div>
+<script src="../../../toc.js?v=20261226" defer></script>
+</body>
+</html>

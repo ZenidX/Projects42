@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Module 06 bis — 42.zenidx.com</title>
+<link rel="stylesheet" href="../../../style.css?v=20261226">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="../../index.html" aria-label="42.zenidx.com — home"><svg class="g42" viewBox="-3 -3 143.6 102.6" aria-hidden="true"><defs><path id="g42p" d="M0 71.2 L50.7 71.2 L50.7 96.6 L76 96.6 L76 50.7 L25.4 50.7 L76 0 L50.7 0 L0 50.7 Z M86.9 25.4 L112.2 0 L86.9 0 Z M112.2 25.4 L86.9 50.7 L86.9 76 L112.2 76 L112.2 50.7 L137.6 25.4 L137.6 0 L112.2 0 Z M137.6 50.7 L112.2 76 L137.6 76 Z"/><clipPath id="g42c"><use href="#g42p"/></clipPath><pattern id="g42s" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff" opacity=".8"/><circle cx="10" cy="1.5" r=".45" fill="#fff" opacity=".6"/><circle cx="20" cy="6.5" r=".5" fill="#fff" opacity=".9"/><circle cx="6.5" cy="15.5" r=".4" fill="#fff" opacity=".55"/><circle cx="18" cy="17" r=".7" fill="#fff"/><circle cx="12" cy="8" r=".3" fill="#fff" opacity=".5"/></pattern><filter id="g42h" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs><g clip-path="url(#g42c)"><rect x="-3" y="-3" width="143.6" height="102.6" fill="#000"/><rect x="-3" y="-3" width="143.6" height="102.6" fill="url(#g42s)"/></g><use href="#g42p" class="g42-halo" fill="none" stroke="#fff" stroke-width="3" filter="url(#g42h)"/><use href="#g42p" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="miter"/></svg></a>
+    <nav>
+      <a href="../../index.html">Home</a>
+      <a href="../../index.html#piscine">Piscine</a>
+      <a href="../../index.html#cursus" class="active">Cursus</a>
+      <a href="../../outercore.html">Outer core</a>
+      <a href="../../galaxia.html">Galaxy</a>
+      <a href="../../zen.html">Zen system</a>
+      <a class="lang" href="../../../cursus/M2/208_Python_Module_06_bis.html" lang="es" hreflang="es" title="Leer esta página en español">ES</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+<h1>Cursus — Python Module 06 bis <span class="tag pend">pending</span></h1>
+<p class="sub">“Code Nexus”: abstract classes, polymorphism, <code>Protocol</code> and
+design patterns (abstract factory and strategy). It is Module 06 bis, the second and last one
+of the rank 02 bis route, the one that follows <a href="207_Python_Module_05_bis.html">05 bis</a>;
+its alternative on the classic route, “The Codex”, has its own page:
+<a href="208_Python_Module_06.html">Python Module 06</a>.</p>
+
+<ul class="toc">
+  <li><a href="#pide">What it asks for</a></li>
+  <li><a href="#nexus">Module 06 bis: Code Nexus</a></li>
+  <li><a href="#nexus-ex0">ex0 — data_processor</a></li>
+  <li><a href="#nexus-ex1">ex1 — data_stream</a></li>
+  <li><a href="#nexus-ex2">ex2 — data_pipeline</a></li>
+  <li><a href="#nexus-ex3">ex3 — factories and capabilities</a></li>
+  <li><a href="#nexus-ex4">ex4 — abstract strategy</a></li>
+  <li><a href="#nexus-trampas">Code Nexus pitfalls</a></li>
+  <li><a href="#fuente">Source</a></li>
+</ul>
+
+<div class="trasfondo"><b>Two paths over the same stretch</b> — The rank 02 Python modules
+exist in two versions. The “classic” route goes like this: Module 05 (Code Nexus,
+polymorphism), Module 06 (The Codex, imports), Module 07 (DataDeck, design patterns) and
+Module 08 (The Matrix, virtual environments and dependencies). The “bis” route compresses the
+same into two: <em>05 bis</em> is another “The Codex” that combines the imports of 06 with the
+environments and configuration of 08, and <em>06 bis</em> is another “Code Nexus” that combines
+the polymorphism of 05 with the factories and strategies of 07. That is why Python Module 09
+literally requires <code>1 of python-module-06-bis and python-module-08</code>: it is enough to
+have reached the end of either of the two paths. This page covers 06 bis; 06 is on
+<a href="208_Python_Module_06.html">its own page</a>.</div>
+
+<div class="card" id="pide">
+<h2>What it asks for</h2>
+<div class="meta"><span>Rank: <b>02</b></span><span>Python: <b>3.10 or later</b></span><span>Mandatory: <b>flake8</b>, <b>mypy</b> (complete type annotations)</span><span>Forbidden: <b>eval()</b>, <b>exec()</b></span></div>
+<p>Both subjects share the general rules of all the Python modules: code
+that passes <code>flake8</code>, type annotations everywhere, checked with
+<code>mypy</code>, built-in collections and functions allowed except <code>eval</code> and
+<code>exec</code>. From there on they diverge:</p>
+<table>
+<tr><th></th><th>Module 06 — The Codex</th><th>Module 06 bis — Code Nexus</th></tr>
+<tr><td>Topic</td><td>The import system</td><td>ABC, polymorphism, <code>Protocol</code>, abstract factory, strategy</td></tr>
+<tr><td>Version</td><td>2.0</td><td>1.0</td></tr>
+<tr><td>Allowed imports</td><td>Only the modules you create</td><td><code>abc</code> and <code>typing</code></td></tr>
+<tr><td>Special ban</td><td>Modifying <code>sys.path</code></td><td>External libraries</td></tr>
+<tr><td>Structure</td><td>An <code>alchemy/</code> package and 13 test scripts</td><td>Three standalone files and two packages (<code>ex3/</code>, <code>ex4/</code>)</td></tr>
+</table>
+<p>06 bis itself warns that its exercises 3 and 4 are packages that import each other,
+and recommends doing “the packaging project” first if you are not comfortable with
+<code>__init__.py</code> and with what a package decides to expose.</p>
+</div>
+
+<h2 id="nexus">Module 06 bis: Code Nexus</h2>
+
+<div class="trasfondo"><b>From classes to architecture</b> — In 2087, in a Neo-Tokyo of
+quantum fibre, a system receives data streams of very different types and has to handle them
+with the same code. The subject has two movements. Exercises 0–2 are the
+foundations: an abstract hierarchy with <code>abc.ABC</code>, a stream that hands each piece of
+data to whoever can process it (subtype polymorphism) and a plugin system based on
+<code>typing.Protocol</code> (structural typing, “duck typing” checked by mypy).
+Exercises 3–4 are the architecture: a combat sandbox where you learn three patterns
+from the “Gang of Four” book (<em>Design Patterns</em>, 1994) and from daily
+practice: the <em>abstract factory</em>, <em>capabilities</em> as separate abstract
+classes and <em>strategy</em>. Only <code>abc</code> and <code>typing</code> may be
+imported, and the subject asks for exception handling that protects the data
+streams.</div>
+
+<p>Final tree: <code>data_processor.py</code>, <code>data_stream.py</code> and
+<code>data_pipeline.py</code> loose at the root (each one improves on the previous one); the
+<code>ex3/</code> and <code>ex4/</code> packages, each with its mandatory <code>__init__.py</code>;
+and the test scripts <code>battle.py</code>, <code>capacitor.py</code> and
+<code>tournament.py</code>, also at the root.</p>
+
+<div class="card" id="nexus-ex0">
+<h2><span class="ex">ex0</span>data_processor</h2>
+<div class="meta"><span>Submission: <b>data_processor.py</b></span><span>Authorised: <b>builtins, standard types, typing, abc</b></span></div>
+<p>An abstract class <code>DataProcessor</code> (inherits from <code>ABC</code>) with two
+abstract methods and a regular one, and three subclasses: <code>NumericProcessor</code>,
+<code>TextProcessor</code> and <code>LogProcessor</code>.</p>
+<ul>
+<li><code>validate(self, data: Any) -&gt; bool</code>: says whether the processor can handle that
+piece of data. The subclasses keep <em>the same</em> signature, because they do not know what will reach them.</li>
+<li><code>ingest(self, data: Any) -&gt; None</code>: processes the data. Here the subclasses
+<em>do</em> change the signature to reflect the types they accept, and if someone calls
+<code>ingest</code> with invalid data without validating first, an exception is raised.</li>
+<li><code>output(self) -&gt; tuple[int, str]</code>: common method, not overridden, which takes
+the oldest stored piece of data together with its sequence number in that processor, and
+removes it.</li>
+</ul>
+<p>The numeric one accepts <code>int</code>, <code>float</code> and lists of both (mixed
+ones included); the text one, <code>str</code> and lists of strings; the log one, string-to-string
+dictionaries and lists of them. All of them store each element separately, as text. The
+test must create all three, validate good and bad data, force at least one invalid
+ingestion without validating (which leaves a mypy warning on purpose) and keep extracting with
+<code>output</code>.</p>
+<p>The general syntax of an abstract class:</p>
+<pre><code>from abc import ABC, abstractmethod
+
+class Shape(ABC):
+    @abstractmethod
+    def area(self) -&gt; float: ...</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — What an abstract class really
+prevents: you cannot instantiate <code>DataProcessor</code>, nor a subclass that forgets to
+implement some abstract method; Python checks it when creating the object. And a typing
+subtlety that mypy watches: narrowing the parameters of an overridden method (accepting
+<em>less</em> than the parent) breaks the Liskov substitution principle. The subject makes
+you do it on purpose in <code>ingest</code> and keep it in <code>validate</code>, so that
+you see the difference. And a FIFO queue: first in, first out.</div>
+</div>
+
+<div class="card" id="nexus-ex1">
+<h2><span class="ex">ex1</span>data_stream</h2>
+<div class="meta"><span>Submission: <b>data_stream.py</b></span><span>Authorised: <b>builtins, standard types, typing, abc</b></span></div>
+<p>Building on ex0, a <code>DataStream</code> class with three methods with imposed
+signatures:</p>
+<ul>
+<li><code>register_processor(self, proc: DataProcessor) -&gt; None</code>: adds a
+processor.</li>
+<li><code>process_stream(self, stream: list[typing.Any]) -&gt; None</code>: walks through the
+list and sends each element to the registered processor that can handle it; if none can,
+it prints an error message.</li>
+<li><code>print_processors_stats(self) -&gt; None</code>: total processed and pending per
+processor.</li>
+</ul>
+<p>The test registers only the numeric one at first, so that texts and logs give errors;
+then it registers the others, resends the batch, consumes some elements and shows
+the statistics again.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — The question from the subject:
+how can <code>DataStream</code> handle different types without knowing their
+implementations? Because it only talks to the <code>DataProcessor</code> interface
+(<code>validate</code>, <code>ingest</code>, <code>output</code>) and each object responds in
+its own way. Adding a new processor does not force you to touch <code>DataStream</code>: that is
+the open/closed principle in practice.</div>
+</div>
+
+<div class="card" id="nexus-ex2">
+<h2><span class="ex">ex2</span>data_pipeline</h2>
+<div class="meta"><span>Submission: <b>data_pipeline.py</b></span><span>Authorised: <b>builtins, standard types, typing, abc</b></span></div>
+<p>Now the output. A class <code>ExportPlugin</code> that inherits from <code>Protocol</code>
+and sets a single method:
+<code>process_output(self, data: list[tuple[int, str]]) -&gt; None</code> (the list of
+tuples matches what <code>output</code> returns). <code>DataStream</code> gains
+<code>output_pipeline(self, nb: int, plugin: ExportPlugin) -&gt; None</code>, which consumes
+<code>nb</code> elements from each registered processor and passes them to the plugin. You have to
+create at least a CSV plugin and a JSON one, generating the text by hand, without importing
+modules for it.</p>
+<pre><code>from typing import Protocol
+
+class Flyer(Protocol):
+    def fly(self) -&gt; None: ...   # any class with fly() fits, without inheriting</code></pre>
+<div class="trasfondo"><b>What it forces you to learn</b> — The question that closes the
+exercise: <code>DataProcessor</code> is an ABC and <code>ExportPlugin</code> a
+<code>Protocol</code>; both impose what a class must have, but in different ways. The
+ABC is <em>nominal</em>: you have to inherit from it explicitly. The Protocol is
+<em>structural</em>: any class with the right method satisfies it, even if it does not know it
+exists, and it is mypy that checks it. For a plugin system that is gold: a third party
+can write an exporter without depending on your code. And along the way, that CSV and JSON have
+formatting rules (commas, quotes, escapes) worth respecting when you generate them by
+hand.</div>
+</div>
+
+<div class="card" id="nexus-ex3">
+<h2><span class="ex">ex3</span>Entity Factories and Capabilities</h2>
+<div class="meta"><span>Submission: <b>battle.py</b>, <b>capacitor.py</b>, <b>ex3/</b> as a package</span><span>Authorised: <b>builtins, standard types, typing, abc</b></span></div>
+<p>Inside <code>ex3/</code>:</p>
+<ul>
+<li><code>Creature</code> (ABC) with name and type, an abstract method
+<code>attack</code> and a concrete method <code>describe</code> that returns a standard
+message with name and type.</li>
+<li>Two simple creatures: <code>Flameling</code> and <code>Pyrodon</code>.</li>
+<li><code>TransformCapability</code> (ABC) with abstract <code>transform</code> and
+<code>revert</code>, which does <em>not</em> inherit from <code>Creature</code>. An
+attribute stores whether it is transformed and changes what <code>attack</code> returns.</li>
+<li>Two creatures that inherit from both: <code>Shiftling</code> and
+<code>Morphagon</code>.</li>
+<li><code>CreatureFactory</code> (ABC) with <code>create_base</code> and
+<code>create_evolved</code>, and two concrete factories: <code>FlameFactory</code>
+(Flameling/Pyrodon) and <code>TransformCreatureFactory</code> (Shiftling/Morphagon).</li>
+<li>The package only exposes the factories, never the concrete creatures.</li>
+</ul>
+<p>The names may change as long as the patterns are kept. <code>battle.py</code> tests
+each factory with a function that creates base and evolved, describes them and attacks, and another
+that pits the bases of two factories against each other. <code>capacitor.py</code> goes through
+describe, attack, transform, attack again and revert.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — Two questions that a hierarchy
+alone does not answer. <em>Who creates the objects</em>: with an abstract factory the code that
+uses creatures never names the concrete class, it only asks for “the base one” or “the evolved
+one” of a family. <em>How to give an ability to some types</em> without imposing it on all: a
+separate abstract class combined through multiple inheritance (what in other languages would be
+an interface or a <em>mixin</em>). The question from the subject: what would break if
+<code>transform</code> and <code>revert</code> were in <code>Creature</code>?</div>
+</div>
+
+<div class="card" id="nexus-ex4">
+<h2><span class="ex">ex4</span>Abstract Strategy</h2>
+<div class="meta"><span>Submission: <b>tournament.py</b>, <b>ex4/</b> as a package</span><span>Authorised: <b>builtins, standard types, typing, abc</b></span></div>
+<p>In <code>ex4/</code>, a <code>BattleStrategy</code> ABC with abstract <code>act</code> and
+<code>is_valid</code> (<code>is_valid</code> says whether a creature is fit for that
+strategy; <code>act</code> is called by the tournament) and at least two strategies:
+<code>NormalStrategy</code>, valid for anyone, which only attacks, and
+<code>AggressiveStrategy</code>, for creatures with the capability to transform, which
+transforms, attacks and reverts. If <code>act</code> is called with an invalid creature, a
+custom exception with a clear message is raised. Strategies check
+<em>capabilities</em> with <code>isinstance</code>, never the concrete family.</p>
+<p><code>tournament.py</code> creates ex3 factories and strategies, and defines a single
+combat function that receives a list of opponents —tuples of
+<code>(CreatureFactory, BattleStrategy)</code>—, pits each one against all the others
+once and aborts the tournament on an invalid creature-strategy pair.</p>
+<div class="trasfondo"><b>What it forces you to learn</b> — The strategy pattern: moving the
+“how it behaves” into an interchangeable object. The tournament never asks which family
+each creature belongs to and yet each one fights differently: the decision has moved into the
+strategy. The day a new capability appears, you add a strategy and the tournament does not
+change. It also practises creating your own exception class and going through all the pairs of
+a list without repeating fights.</div>
+</div>
+
+<div class="card" id="nexus-trampas">
+<h2>Code Nexus pitfalls</h2>
+<ul>
+<li><strong>The signatures are literal.</strong> The subject gives the exact signatures of
+<code>validate</code>, <code>ingest</code>, <code>output</code>,
+<code>register_processor</code>, <code>process_stream</code>,
+<code>print_processors_stats</code>, <code>process_output</code> and
+<code>output_pipeline</code>.</li>
+<li><strong><code>bool</code> is an <code>int</code>.</strong> <code>isinstance(True,
+int)</code> returns <code>True</code>; when validating numeric data it is worth deciding what
+to do with booleans and being able to explain it.</li>
+<li><strong>Empty and mixed lists.</strong> The numeric one accepts mixed lists of
+<code>int</code> and <code>float</code>; think about what happens with an empty list or with
+one containing an element of another type.</li>
+<li><strong>mypy on purpose.</strong> The subject announces one intentional mypy warning,
+the one from the invalid ingestion in ex0; everything else has complete annotations.</li>
+<li><strong>What each package exposes.</strong> <code>ex3</code> must only offer factories;
+that is exactly what the classic Module 06 teaches with <code>__init__.py</code>.</li>
+<li><strong>At the evaluation</strong> they may ask you to explain polymorphism, demonstrate
+method overriding or extend the system live with a new data type, family or
+strategy, and justify what each pattern is for.</li>
+</ul>
+</div>
+
+<div class="card" id="fuente">
+<h2>Source</h2>
+<p>Module 06 bis, “Code Nexus — Abstract Architecture, from Data Streams to Battle
+Strategies”, version 1.0: <code>packs/cursus/M2/208_Python_Module_06/bis.en.subject.pdf</code>
+(text in <code>subject_bis.txt</code>). It exists only in English. Intra slug:
+<code>python-module-06-bis</code>.</p>
+</div>
+
+<footer>42.zenidx.com — Python Module 06 bis · <a href="../../index.html#cursus">← back to the cursus</a></footer>
+</div>
+<script src="../../../toc.js?v=20261226" defer></script>
+</body>
+</html>
